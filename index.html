@@ -1278,13 +1278,29 @@ function drawProp(p,sx,sy){sx=Math.round(sx);sy=Math.round(sy);const F=(c,x,y,w,
 
 /* ================= boss beasts ================= */
 /* ================= mutant boss art (drawn at full resolution) ================= */
+// bosses are drawn at game-pixel resolution into a small canvas, then snapped, hard-edged and outlined so they match the pixel art
+const MUT={c:null,cv:null,g:null,W:140,H:230,AX:70,AY:195};
+function drawMutantPx(z,sx,sy,kind){const M=MUT;
+ if(!M.cv){M.cv=document.createElement('canvas');M.cv.width=M.W;M.cv.height=M.H;M.g=M.cv.getContext('2d',{willReadFrequently:true})}
+ const g=M.g;g.setTransform(1,0,0,1,0,0);g.filter='none';g.clearRect(0,0,M.W,M.H);g.setTransform(1/ZM,0,0,1/ZM,0,0);
+ {const fr=!!z.frenzy,K=(kind==='cow'?.78:kind==='elk'?.8:.85)*(fr?1.1:1),Sx=ZM*K,X=Math.round(sx/ZM)*ZM,Y=Math.round(sy/ZM)*ZM;
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(X-22*Sx,Y-3*Sx,44*Sx,6*Sx);ctx.fillRect(X-16*Sx,Y-5*Sx,32*Sx,10*Sx);
+  if(fr){ctx.fillStyle=`rgba(255,40,20,${.12+.06*Math.sin(R.t*5)})`;for(const[w,h]of[[40,26],[30,34],[20,40]])ctx.fillRect(X-w*Sx,Y-14*Sx-h*Sx,w*2*Sx,h*2*Sx)}}
+ M.c=g;try{drawMutant(z,M.AX*ZM,M.AY*ZM,kind)}finally{M.c=null}
+ g.setTransform(1,0,0,1,0,0);g.filter='none';
+ const im=g.getImageData(0,0,M.W,M.H),d=im.data,W=M.W,H=M.H,op=new Uint8Array(W*H);
+ for(let i=0,j=0;j<W*H;i+=4,j++){const a=d[i+3];if(a>=100){op[j]=1;d[i+3]=255;for(let k=0;k<3;k++){const v=d[i+k];d[i+k]=Math.min(255,(v>>4)*17+(v&8?17:0))}}}
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const j=y*W+x;if(op[j])continue;if(op[j-1]||op[j+1]||op[j-W]||op[j+W]){const i=j*4;d[i]=18;d[i+1]=10;d[i+2]=14;d[i+3]=255}}
+ g.putImageData(im,0,0);
+ const X=Math.round(sx/ZM)*ZM,Y=Math.round(sy/ZM)*ZM,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(M.cv,X-M.AX*ZM,Y-M.AY*ZM,W*ZM,H*ZM);ctx.imageSmoothingEnabled=sm}
 function drawMutant(z,sx,sy,kind){
- const c=ctx,t=R.t,fr=!!z.frenzy,f=z.fx>0?1:-1,wk=z.an,fl=z.hit>0,lh=(z.lh||0)*ZM;
+ const c=MUT.c||ctx,t=R.t,fr=!!z.frenzy,f=z.fx>0?1:-1,wk=z.an,fl=z.hit>0,lh=(z.lh||0)*ZM;
  const K=(kind==='cow'?.78:kind==='elk'?.8:.85)*(fr?1.1:1)*(1+Math.sin(t*3)*.015),Sx=ZM*K;
  const eyeC=fr?'#ff2a2a':kind==='elk'?'#7fe8ff':kind==='mayor'?'#ffd34d':'#9be04a';
  // shadow and frenzy aura stay on the ground
- c.save();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(sx,sy,24*Sx,7*Sx,0,0,6.283);c.fill();
- if(fr){const g=c.createRadialGradient(sx,sy-14*Sx,4,sx,sy-14*Sx,46*Sx);g.addColorStop(0,'rgba(255,40,20,.35)');g.addColorStop(1,'rgba(255,40,20,0)');c.fillStyle=g;c.beginPath();c.ellipse(sx,sy-14*Sx,46*Sx,34*Sx,0,0,6.283);c.fill()}
+ c.save();if(!MUT.c){c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(sx,sy,24*Sx,7*Sx,0,0,6.283);c.fill()}
+ if(fr&&!MUT.c){const g=c.createRadialGradient(sx,sy-14*Sx,4,sx,sy-14*Sx,46*Sx);g.addColorStop(0,'rgba(255,40,20,.35)');g.addColorStop(1,'rgba(255,40,20,0)');c.fillStyle=g;c.beginPath();c.ellipse(sx,sy-14*Sx,46*Sx,34*Sx,0,0,6.283);c.fill()}
  if(fl)c.filter='brightness(1.9) saturate(.6)';
  c.translate(sx,sy-lh);c.scale(f*Sx,Sx);c.lineJoin='round';c.lineCap='round';
  const E=(col,x,y,rx,ry,rot=0)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),rot,0,6.283);c.fill()};
@@ -1565,7 +1581,7 @@ function update(dt){
 /* ================= draw ================= */
 function drawZ(z,sx,sy){
  if(z.t==='calf'){drawBeast(z,sx,sy,'calf');return}
- if(z.t==='boss'){drawMutant(z,sx,sy,R.bossKey);drawBossFx(z);return}
+ if(z.t==='boss'){drawMutantPx(z,sx,sy,R.bossKey);drawBossFx(z);return}
  const zt=ZT[z.t],s=zt.s*ZM,st=Math.sin(z.an)>0,fl=z.hit>0;
  sx=Math.round(sx);sy=Math.round(sy);
  ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(sx-Math.round(3*s),sy-1,Math.round(6*s),2);
