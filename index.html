@@ -1001,7 +1001,7 @@ function drawTree(k,sx,sy,h){sx=Math.round(sx);sy=Math.round(sy);
 function ensureSprites(m,TH){if(m.spr)return;m.spr=[];
  for(const b of m.bl){if(m.thm)TH=THL[m.thm[b.y*N+b.x]];const x0=b.x*T,y0=b.y*T,x1=(b.x+b.w)*T,y1=(b.y+b.h)*T,h=b.z,hh=hash(b.x,b.y);
   const wall=b.c||TH.walls[hh%TH.walls.length],roof=b.rc||(TH.frozen?[236,240,245]:b.c?b.c.map(v=>v*.8):TH.roofs[(hh>>>4)%TH.roofs.length]);
-  const o={x0,y0,x1,y1,k:(x0+x1+y0+y1)/2,lit:[]};
+  const o={x0,y0,x1,y1,k:(x0+x1+y0+y1)/2,lit:[],lf:liftAt((x0+x1)/2,(y0+y1)/2)};
   o.spr=makeSprite(x0,y0,x1,y1,h+(b.dome?16:0),(g,ox,oy)=>{
    boxAt(g,ox,oy,x0,y0,x1,y1,0,h,rgb(roof,1.04),rgb(wall,.8),rgb(wall,.62));
    const P=(x,y,z)=>[Math.round(x-y+ox),Math.round((x+y)/2-z+oy)];
@@ -1062,8 +1062,14 @@ function composeWorld(){if(WORLD)return WORLD;
  for(const l of wj.labels)labels.push(l);
  N=NW;WS=N*T;OX=WS;
  const sh=new Int8Array(NN);for(let y=1;y<NW-1;y++)for(let x=1;x<NW-1;x++){const i=y*NW+x,[gx,gy]=gr(i,x,y);sh[i]=clamp(Math.round((gx+gy)*300),-48,48)}
- const m=finalize({tiles,rc,rn,names,bl,trees:tr2,labels,props,pads,bosses,pad:pads[0],mpt:40,ht,reg,thm,sh,off:wj.off,nb:bl.length,km:(NW*40/1000).toFixed(0)});
+ // raised terrain: screen lift from local relief (height minus a 1 km blur), so hills rise on screen while the long climb to Warm Lake stays gentle
+ const bx=new Float32Array(NN),by=new Float32Array(NN),RB=24,box=(src,dst,horiz)=>{for(let a=0;a<NW;a++){let sum=0;const at=b=>src[horiz?a*NW+clamp(b,0,NW-1):clamp(b,0,NW-1)*NW+a];for(let b=-RB;b<=RB;b++)sum+=at(b);
+  for(let b=0;b<NW;b++){dst[horiz?a*NW+b:b*NW+a]=sum/(2*RB+1);sum+=at(b+RB+1)-at(b-RB)}}};
+ box(ht,bx,1);box(bx,by,0);box(by,bx,1);box(bx,by,0);
+ const lf=new Float32Array(NN);for(let i=0;i<NN;i++)lf[i]=clamp((ht[i]-by[i])*.5,-50,110);
+ const m=finalize({tiles,rc,rn,names,bl,trees:tr2,labels,props,pads,bosses,pad:pads[0],mpt:40,ht,reg,thm,sh,lf,off:wj.off,nb:bl.length,km:(NW*40/1000).toFixed(0)});
  return WORLD=m}
+function liftAt(x,y){const m=gm;if(!m||!m.lf)return 0;const L=m.lf,fx=clamp(x/16-.5,0,N-1.001),fy=clamp(y/16-.5,0,N-1.001),i=fx|0,j=fy|0,ax=fx-i,ay=fy-j,k=j*N+i;return (L[k]*(1-ax)+L[k+1]*ax)*(1-ay)+(L[k+N]*(1-ax)+L[k+N+1]*ax)*ay}
 const regAt=(x,y)=>{const r=R.m.reg[tIdx(clamp(x,0,WS-1),clamp(y,0,WS-1))];return r>2?1:r};
 function hAt(x,y){const m=R.m,fx=clamp(x/T-.5,0,N-1.001),fy=clamp(y/T-.5,0,N-1.001),i=fx|0,j=fy|0,ax=fx-i,ay=fy-j,k=j*N+i,h=m.ht;return (h[k]*(1-ax)+h[k+1]*ax)*(1-ay)+(h[k+N]*(1-ax)+h[k+N+1]*ax)*ay}
 // grade (rise over run) in world x and y; 24 px is 1.5 tiles, 60 m at 40 m a tile
@@ -1075,8 +1081,9 @@ function groundChunk(cx,cy){const key=cx*1000+cy;let c=gcache.get(key);if(c){gca
  const m=gm,img=g.createImageData(GCH,GCH),d=img.data,tl=m.tiles,TL=m.thm,SH=m.sh,X0=cx*GCH,Y0=cy*GCH,PDS=m.pads||[m.pad];
  // hillshade: light from the north-west, blended between tile centres
  const sA=(ix,iy)=>{const fx=ix/16-.5,fy=iy/16-.5,x0=fx|0,y0=fy|0,ax=fx-x0,ay=fy-y0,k=y0*N+x0;if(x0<0||y0<0||x0>=N-1||y0>=N-1)return 0;return (SH[k]*(1-ax)+SH[k+1]*ax)*(1-ay)+(SH[k+N]*(1-ax)+SH[k+N+1]*ax)*ay};
+ const LA=m.lf,lfa=(x,y)=>{const fx=clamp(x/16-.5,0,N-1.001),fy=clamp(y/16-.5,0,N-1.001),i=fx|0,j=fy|0,ax=fx-i,ay=fy-j,k=j*N+i;return (LA[k]*(1-ax)+LA[k+1]*ax)*(1-ay)+(LA[k+N]*(1-ax)+LA[k+N+1]*ax)*ay};let Lp=0;
  for(let yy=0;yy<GCH;yy++){const sy=Y0+yy,row=yy*GCH;for(let xx=0;xx<GCH;xx++){const sx=X0+xx;
-  const hx=(sx-OX)/2,wx=sy+hx,wy=sy-hx,i=(row+xx)*4;d[i+3]=255;
+  const hx=(sx-OX)/2;let L=Lp;if(LA){for(let q=0;q<3;q++)L=lfa(sy+L+hx,sy+L-hx);Lp=L}const wx=sy+L+hx,wy=sy+L-hx,i=(row+xx)*4;d[i+3]=255;
   if(wx<0||wy<0||wx>=WS||wy>=WS){d[i]=12;d[i+1]=10;d[i+2]=8;continue}
   const ix=wx|0,iy=wy|0,ti=(iy>>4)*N+(ix>>4),t=tl[ti],h=hash(ix>>1,iy>>1),TH=TL?THL[TL[ti]]:gth,col=TH.col;let n=(h&15)-7+(SH?Math.round(sA(ix,iy)):0),cc=col[t]||col[0];
   switch(t){
@@ -1093,11 +1100,11 @@ function groundChunk(cx,cy){const key=cx*1000+cy;let c=gcache.get(key);if(c){gca
  }}
  g.putImageData(img,0,0);
  g.font='bold 12px monospace';g.textAlign='center';g.textBaseline='middle';
- for(const [x,y,s2] of m.labels){const px=(x-y)*T+OX-X0,py=(x+y)*T/2-Y0;if(px<-200||px>GCH+200||py<-20||py>GCH+20)continue;g.fillStyle='rgba(0,0,0,.6)';g.fillText(s2,px+1,py+1);g.fillStyle='rgba(255,255,255,.85)';g.fillText(s2,px,py)}
+ for(const [x,y,s2] of m.labels){const px=(x-y)*T+OX-X0,py=(x+y)*T/2-(LA?lfa(x*T,y*T):0)-Y0;if(px<-200||px>GCH+200||py<-20||py>GCH+20)continue;g.fillStyle='rgba(0,0,0,.6)';g.fillText(s2,px+1,py+1);g.fillStyle='rgba(255,255,255,.85)';g.fillText(s2,px,py)}
  gcache.set(key,c);if(gcache.size>GCAP)gcache.delete(gcache.keys().next().value);return c}
-function drawGround(sx0,sy0){if(!gm)return;const cx0=Math.max(0,Math.floor(sx0/GCH)),cy0=Math.max(0,Math.floor(sy0/GCH)),cx1=Math.min(WS*2/GCH-1,Math.floor((sx0+W)/GCH)),cy1=Math.min(WS/GCH-1,Math.floor((sy0+H)/GCH));
+function drawGround(sx0,sy0){if(!gm)return;const cx0=Math.max(0,Math.floor(sx0/GCH)),cy0=Math.max(-1,Math.floor(sy0/GCH)),cx1=Math.min(WS*2/GCH-1,Math.floor((sx0+W)/GCH)),cy1=Math.min(WS/GCH,Math.floor((sy0+H)/GCH));
  for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++)ctx.drawImage(groundChunk(cx,cy),cx*GCH-sx0,cy*GCH-sy0)}
-const PX=(x,y)=>x-y+OX-camX+W/2,PY=(x,y,z)=>(x+y)/2-(z||0)-camY+H/2;
+const PX=(x,y)=>x-y+OX-camX+W/2,PY=(x,y,z)=>(x+y)/2-(z||0)-liftAt(x,y)-camY+H/2;
 const tIdx=(x,y)=>(y>>4)*N+(x>>4);
 function solidAt(x,y){if(x<0||y<0||x>=WS||y>=WS)return true;return R.solid[tIdx(x,y)]>0}
 function zBlocked(x,y){if(x<0||y<0||x>=WS||y>=WS)return true;const s=R.solid[tIdx(x,y)];return s===1||s===4||s===5}
@@ -1122,7 +1129,7 @@ function msg(t,d=2.2){const m=$('msg');m.textContent=t;m.classList.add('on');R.m
 function hurtZ(z,d,kx,ky,nf){if(z.dead)return;const boss=z.t==='boss';if(z.t==='nboss'){kx*=.15;ky*=.15}if(boss){if(z.mode==='stun')d*=2;kx*=.05;ky*=.05;if(z.mode==='sleep')z.wake=1}
  z.hp-=d;if(!nf)z.hit=.08;z.kx+=kx;z.ky+=ky;if(z.hp<=0)killZ(z)}
 function parts(x,y,z,col,n,sp=60){for(let i=0;i<n;i++)R.parts.push({x,y,z,vx:rnd(-sp,sp),vy:rnd(-sp,sp),vz:rnd(20,90),t:rnd(.3,.7),c:col})}
-function decal(x,y,col,n,r=5){const sx=Math.round(x-y+OX),sy=Math.round((x+y)/2),c=groundChunk(Math.floor(sx/GCH),Math.floor(sy/GCH)),gctx=c.getContext('2d'),ox=Math.floor(sx/GCH)*GCH,oy=Math.floor(sy/GCH)*GCH;gctx.fillStyle=col;for(let i=0;i<n;i++)gctx.fillRect(sx-ox+rnd(-r,r)|0,sy-oy+rnd(-r/2,r/2)|0,rnd(1,3)|0,1)}
+function decal(x,y,col,n,r=5){const sx=Math.round(x-y+OX),sy=Math.round((x+y)/2-liftAt(x,y)),c=groundChunk(Math.floor(sx/GCH),Math.floor(sy/GCH)),gctx=c.getContext('2d'),ox=Math.floor(sx/GCH)*GCH,oy=Math.floor(sy/GCH)*GCH;gctx.fillStyle=col;for(let i=0;i<n;i++)gctx.fillRect(sx-ox+rnd(-r,r)|0,sy-oy+rnd(-r/2,r/2)|0,rnd(1,3)|0,1)}
 function killZ(z){
  z.dead=true;const zt=ZT[z.t],night=R.t>=300;R.kills++;R.xp+=zt.xp;
  parts(z.x,z.y,6,'#7a1c1c',5);parts(z.x,z.y,6,'#4e6a22',3);decal(z.x,z.y,'rgba(90,18,18,.75)',5);
@@ -1804,7 +1811,7 @@ function edgeArrow(wx,wy,col,label){const gx=PX(wx,wy),gy=PY(wx,wy,0);if(gx>-10&
  ctx.fillStyle='#000';ctx.fillText(s,lx+1,ly+1);ctx.fillStyle=col;ctx.fillText(s,lx,ly)}
 function draw(){
  const night=R.t>=300;
- camX=Math.round(R.x-R.y+OX+(R.shake?rnd(-R.shake,R.shake):0));camY=Math.round((R.x+R.y)/2-6+(R.shake?rnd(-R.shake,R.shake):0));
+ camX=Math.round(R.x-R.y+OX+(R.shake?rnd(-R.shake,R.shake):0));camY=Math.round((R.x+R.y)/2-6-liftAt(R.x,R.y)+(R.shake?rnd(-R.shake,R.shake):0));
  const sx0=camX-W/2,sy0=camY-H/2;
  ctx.fillStyle='#0c0a08';ctx.fillRect(0,0,W,H);
  drawGround(sx0,sy0);
@@ -1827,8 +1834,8 @@ function draw(){
  for(const b of R.bags){const x=Math.round(PX(b.x,b.y)),y=Math.round(PY(b.x,b.y,0));if(!on(x,y,10))continue;ctx.fillStyle=b.boss?'#ffd34d':'#6a4a2a';ctx.fillRect(x-3,y-4,6,4);ctx.fillStyle='#2a1a0a';ctx.fillRect(x-1,y-5,2,1)}
 
  const Ls=[],m=R.m;
- for(let bi=0;bi<m.spr.length;bi++){if(R.blDead.has(bi))continue;const b=m.spr[bi],s=b.spr,x=s.L-camX+W/2,y=s.Tp-camY+H/2;if(x>W||y>H||x+s.w<0||y+s.h<0)continue;Ls.push([b.k,0,b,x,y])}
- for(const w of R.wrecks){const s=w.spr,x=s.L-camX+W/2,y=s.Tp-camY+H/2;if(x>W||y>H||x+s.w<0||y+s.h<0)continue;Ls.push([w.k,1,w,x,y])}
+ for(let bi=0;bi<m.spr.length;bi++){if(R.blDead.has(bi))continue;const b=m.spr[bi],s=b.spr,x=s.L-camX+W/2,y=s.Tp-camY+H/2-(b.lf||0);if(x>W||y>H||x+s.w<0||y+s.h<0)continue;Ls.push([b.k,0,b,x,y])}
+ for(const w of R.wrecks){const s=w.spr,x=s.L-camX+W/2,y=s.Tp-camY+H/2-(w.lf||0);if(x>W||y>H||x+s.w<0||y+s.h<0)continue;Ls.push([w.k,1,w,x,y])}
  for(const tr of m.treeP){const x=PX(tr.x,tr.y),y=PY(tr.x,tr.y,0);if(x<-10||x>W+10||y<-4||y>H+24||R.crushed.has(tr.i))continue;Ls.push([tr.x+tr.y,5,tr,x,y])}
  for(const c of R.crates){if(on(PX(c.x,c.y),PY(c.x,c.y,0)))Ls.push([c.x+c.y,2,c])}
  for(const p of R.props){const x=PX(p.x,p.y),y=PY(p.x,p.y,0);if(on(x,y,20))Ls.push([p.x+p.y,6,p,x,y])}
@@ -1841,7 +1848,7 @@ function draw(){
    if(fade)ctx.globalAlpha=.45;ctx.drawImage(s.img,Math.round(e[3]),Math.round(e[4]));ctx.globalAlpha=1}
   else if(e[1]===5)drawTree(THL[m.thm[e[2].i]].tree,e[3],e[4],e[2].i);
   else if(e[1]===6)drawProp(e[2],e[3],e[4]);
-  else if(e[1]===2){const c=e[2];boxAt(ctx,ox,oy,c.x-3,c.y-3,c.x+3,c.y+3,0,5,c.night?'#5aa0c8':'#b07a40',c.night?'#3a7092':'#8a5a2b',c.night?'#2a5470':'#6a4220')}
+  else if(e[1]===2){const c=e[2];boxAt(ctx,ox,oy-liftAt(c.x,c.y),c.x-3,c.y-3,c.x+3,c.y+3,0,5,c.night?'#5aa0c8':'#b07a40',c.night?'#3a7092':'#8a5a2b',c.night?'#2a5470':'#6a4220')}
   else if(e[1]===3)hi(()=>{drawZ(e[2],e[3]*ZM,e[4]*ZM);if(e[2].t==='nboss')drawRaider(e[2],e[3]*ZM,e[4]*ZM)});
   else{const tx=PX(R.x,R.y)*ZM,ty=PY(R.x,R.y,R.liftZ||0)*ZM;if(S.saws)hi(()=>drawSaws(true));hi(()=>drawTruck(ctx,tx,ty,R.ang,ZM,R.hurt>0,R.tAng,{front:S.front,weapon:S.weapon,wAng:R.wAng,fsdOn:!!R.fsd,lv:{...save.lv,...S.fl},cards:R.cards,bag:R.inv.items.length,drones:R.droneT>0,boost:R.boostT>0,flameR:S.fl.flameR,flameA:S.fl.flameA,solar:save.lv.solar>0,nv:S.nv,flame:!!S.flame,yeti:S.sk>1,treads:S.treads,t:R.t*Math.hypot(R.vx,R.vy)/60,turrets:S.tShots,tAngs:R.tAngs,sway:R.sway}));
    if(S.saws)hi(()=>drawSaws(false))}
@@ -2054,7 +2061,7 @@ function placeCrates(n,night){
 function startRun(){
  const Z=ZONES[zoneSel];$('gar').hidden=true;$('load').hidden=false;$('loadt').textContent=WORLD?'Rolling out of '+Z.home+'…':'Building the open world…';state='loading';
  setTimeout(()=>{
-  const m=composeWorld(),pd0=m.pads[zoneSel];m.pad=pd0;ensureSprites(m,THL[0]);renderGround(m,THL[0]);S=baseStats();
+  const m=composeWorld(),pd0=m.pads[zoneSel];m.pad=pd0;renderGround(m,THL[0]);ensureSprites(m,THL[0]);S=baseStats();
   R={get Z(){return ZONES[regAt(this.x,this.y)]},get TH(){return THL[this.m.thm[tIdx(clamp(this.x,0,WS-1),clamp(this.y,0,WS-1))]]},z0:zoneSel,padZ:zoneSel,bossK:new Set(),grade:0,m,t:0,x:pd0[0]*T,y:pd0[1]*T,padX:pd0[0]*T,padY:pd0[1]*T,vx:0,vy:0,ang:-Math.PI*.75,hp:S.maxHp,bat:S.maxBat,scrap:0,want:wantedParts(),kills:0,xp:0,lvl:1,need:6,pend:0,
    inv:{w:6,h:4+save.lv.cargo,items:[]},bpOut:new Set(),scrapAcc:0,wk:null,wkT:0,sweep:null,stalker:0,flares:[],decoy:null,freeBoost:0,solid:m.sol.slice(),crushed:new Set(),wrecks:[],
    tCd:0,tAng:-Math.PI*.75,cards:{},newPart:0,tAngs:[],tCds:[],sway:0,ohp:new Map(),ocd:new Map(),props:[],stk:{t:0,x:0,y:0},unstick:null,puddles:[],waves:[],rockets:[],wAng:null,harps:[],fCd:0,heli:null,liftZ:0,blDead:new Set(),blAt:null,blHp:new Map(),raider:null,raidAt:0,frostT:0,wCd:0,cds:[0,0,0,0],boostT:0,droneT:0,drones:[],mines:[],bolts:[],tracers:[],parts:[],texts:[],picks:[],crates:[],bags:[],shots:[],slams:[],zs:[],
@@ -2063,7 +2070,7 @@ function startRun(){
    if(m.tiles[k]!==TT.ROAD||R.solid[k]||m.dist[k]<8||(m.rc&&(m.rc[k]>=3||(m.rc[k]===2&&Math.random()<.75)))||m.bosses.some(b=>Math.abs(x-b[0])<6&&Math.abs(y-b[1])<6))continue;R.solid[k]=2;i++;
    const wx=x*T,wy=y*T,col=pickA(CARS),rot=Math.random()<.5;
    const [a0,b0,a1,b1]=rot?[wx+3,wy+2,wx+13,wy+14]:[wx+2,wy+3,wx+14,wy+13];const [c0,d0,c1,d1]=rot?[wx+4,wy+5,wx+12,wy+10]:[wx+5,wy+4,wx+10,wy+12];
-   R.wrecks.push({i:k,k:wx+wy+16,spr:makeSprite(a0,b0,a1,b1,10,(g,ox,oy)=>{boxAt(g,ox,oy,a0,b0,a1,b1,1,5,rgb(col),rgb(col,.75),rgb(col,.58));boxAt(g,ox,oy,c0,d0,c1,d1,5,9,THL[m.thm[k]].frozen?'#e8eef4':'#2a313a','#1c2229','#161b21')})})}
+   R.wrecks.push({i:k,k:wx+wy+16,lf:liftAt(wx+8,wy+8),spr:makeSprite(a0,b0,a1,b1,10,(g,ox,oy)=>{boxAt(g,ox,oy,a0,b0,a1,b1,1,5,rgb(col),rgb(col,.75),rgb(col,.58));boxAt(g,ox,oy,c0,d0,c1,d1,5,9,THL[m.thm[k]].frozen?'#e8eef4':'#2a313a','#1c2229','#161b21')})})}
   for(const it of save.stash.items.filter(i=>ITEMS[i.id].k==='use'))if(addItem(R.inv,it.id))save.stash.items.splice(save.stash.items.indexOf(it),1);persist();
   if(save.wreck){const w=save.wreck;if(!w.w){const o=m.off[w.zone]||[0,0];w.x+=o[0]*T;w.y+=o[1]*T;w.w=1}R.wk={x:w.x,y:w.y,items:w.items.slice()};w.used=1;persist()}
   placeProps();placeCrates(ZONES.reduce((a,z)=>a+z.crates,0),false);for(let i=0;i<150;i++)spawnZ('map');
