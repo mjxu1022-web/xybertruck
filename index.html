@@ -111,6 +111,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 #mapm .box{width:auto;max-width:94cqw;display:grid;grid-template-columns:46cqw minmax(0,26cqw);gap:1.6cqw;align-items:start;text-align:left}
 #mapc{width:46cqw;aspect-ratio:1;image-rendering:pixelated;border:2px solid #000;box-shadow:0 0 0 2px var(--edge);cursor:crosshair;touch-action:none;display:block}
 #mapm h2{margin:0 0 .5em}
+.mapw{position:relative}.mzb{position:absolute;right:6px;top:6px;display:grid;gap:4px;justify-items:center}.mzb button{width:34px;height:34px;background:rgba(20,16,12,.85);color:var(--ink);border:2px solid #000;font-size:18px;cursor:pointer;padding:0}.mzb span{font-size:11px;color:var(--gold);text-shadow:1px 1px 0 #000}
 #mapi{font-size:.8em;line-height:1.7}
 #mapi b{color:var(--accent)}
 #mapm .ibtns{display:grid;gap:.5em;margin-top:1em}
@@ -181,9 +182,10 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .grid .it.bp{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 2px,transparent 2px 6px)}
 .grid .it[style*="--rc"]{position:relative;background-color:#1c1712;border:2px solid var(--rc);box-shadow:inset 0 -14px 16px -10px var(--rc),inset 0 0 0 1px rgba(0,0,0,.7)}
 .grid .it.r3{box-shadow:inset 0 -14px 16px -10px var(--rc),0 0 6px var(--rc)}
-.grid .it img{position:absolute;left:7%;top:14%;width:86%;height:74%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.grid .it img{position:absolute;left:10%;top:13%;width:80%;height:54%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
 .grid .it .ty{position:absolute;left:2px;top:1px;font-size:.6em;line-height:1;color:#fff;opacity:.8;pointer-events:none;white-space:nowrap}
-.grid .it .mk{position:absolute;right:2px;bottom:1px;font-size:.75em;line-height:1;color:var(--gold);pointer-events:none}
+.grid .it .nm{position:absolute;left:1px;right:1px;bottom:1px;font-size:.62em;line-height:1.1;text-align:center;color:#fff;text-shadow:1px 1px 0 #000;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;pointer-events:none}
+.grid .it .mk{position:absolute;right:2px;top:1px;font-size:.75em;line-height:1;color:var(--gold);pointer-events:none}
 .ihd{display:flex;gap:.6em;align-items:center;margin-bottom:.2em;line-height:1.5}.ihd img{width:44px;height:44px;flex:none;image-rendering:pixelated;background:#1c1712;border:2px solid #000;padding:3px}.tyl{color:var(--ink)}
 .slot img{width:26px;height:26px;image-rendering:pixelated;margin:0 auto}
 .slot.q1{border-color:#4ad04a!important}.slot.q2{border-color:#4aa0ff!important}.slot.q3{border-color:#b060ff!important}
@@ -245,7 +247,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 <div id="load" class="ov modal" hidden><div class="box"><h2>ROLLING OUT</h2><p id="loadt">Generating zone…</p></div></div>
 <div id="lvl" class="ov modal" hidden><div class="box"><h2>LEVEL UP</h2><div id="cards" class="cards"></div></div></div>
 <div id="pz" class="ov modal" hidden><div class="box"><h2>PAUSED</h2><button id="resume" class="btn">RESUME</button><button id="quit" class="btn alt">ABANDON RUN</button></div></div>
-<div id="mapm" class="ov modal" hidden><div class="box"><canvas id="mapc" width="768" height="768"></canvas><div><h2>STAIRLINK MAP</h2><div id="mapi"></div><div class="ibtns"><button id="mapx" class="alt">CANCEL ROUTE</button><button id="mapq">CLOSE (N)</button></div></div></div></div>
+<div id="mapm" class="ov modal" hidden><div class="box"><div class="mapw"><canvas id="mapc" width="768" height="768"></canvas><div class="mzb"><button id="mzi" aria-label="Zoom in">+</button><span id="mzl">2x</span><button id="mzo" aria-label="Zoom out">−</button><button id="mzc" aria-label="Centre on truck">⌖</button></div></div><div><h2>STAIRLINK MAP</h2><div id="mapi"></div><div class="ibtns"><button id="mapx" class="alt">CANCEL ROUTE</button><button id="mapq">CLOSE (N)</button></div></div></div></div>
 <div id="invm" class="ov modal" hidden><div class="box"><h2>TRUCK BAG</h2><div id="cgrid"></div><div id="csel" class="isel"></div><div class="ibtns" style="justify-content:center"><button id="invc">CLOSE (I)</button></div></div></div>
 <div id="res" class="ov modal" hidden><div class="box"><h2 id="resT">EXTRACTED</h2><dl id="resS" class="stats"></dl><button id="back" class="btn">BACK TO GARAGE</button></div></div>
 </div>
@@ -791,7 +793,7 @@ const usedCells=inv=>inv.items.reduce((s,it)=>s+ITEMS[it.id].w*ITEMS[it.id].h,0)
 function gridHTML(inv,sel){
  let h=`<div class="grid" style="grid-template-columns:repeat(${inv.w},minmax(0,1fr))">`;
  for(let y=0;y<inv.h;y++)for(let x=0;x<inv.w;x++)h+=`<i style="grid-area:${y+1}/${x+1}"></i>`;
- for(const it of inv.items){const d=ITEMS[it.id],[w,hh]=dims(it);const q=itemQ(it),t=itype(it.id);h+=`<button class="it r${q}${it.u===sel?' sel':''}${d.k==='bp'?' bp':''}" data-u="${it.u}" style="grid-area:${it.y+1}/${it.x+1}/span ${hh}/span ${w};--c:${d.c};--rc:${RAR[q][1]}" aria-label="${esc(d.n)}" title="${esc(gearName(it))} · ${t[1]} · ${RAR[q][0]}"><img src="${icon(it.id)}" alt=""><span class="ty">${t[0]}</span>${it.mk>1?`<span class="mk">${it.mk===3?'III':'II'}</span>`:''}</button>`}
+ for(const it of inv.items){const d=ITEMS[it.id],[w,hh]=dims(it);const q=itemQ(it),t=itype(it.id);h+=`<button class="it r${q}${it.u===sel?' sel':''}${d.k==='bp'?' bp':''}" data-u="${it.u}" style="grid-area:${it.y+1}/${it.x+1}/span ${hh}/span ${w};--c:${d.c};--rc:${RAR[q][1]}" aria-label="${esc(d.n)}" title="${esc(gearName(it))} · ${t[1]} · ${RAR[q][0]}"><img src="${icon(it.id)}" alt=""><span class="ty">${t[0]}</span>${it.mk>1?`<span class="mk">${it.mk===3?'III':'II'}</span>`:''}<span class="nm">${esc(d.k==='bp'?BPN(d.bp):gearName(it))}</span></button>`}
  return h+'</div>'}
 
 /* ================= stats ================= */
@@ -1311,6 +1313,7 @@ addEventListener('keydown',e=>{
  if(state==='levelup'&&['1','2','3'].includes(k)){pickCard(+k-1);return}
  if(state==='inv'&&(k==='i'||k==='tab'||k==='escape')){closeInv();return}
  if(state==='map'&&(k==='n'||k==='escape')){closeMap();return}
+ if(state==='map'&&(k==='+'||k==='='||k==='-')){mapZoom(k==='-'?.5:2);return}
  if(state==='run'){if(k>='1'&&k<='4')useSkill(+k-1);if(k===' ')useSkill(0);if(k==='escape'||k==='p')pause(true);if(k==='i'||k==='tab'){openInv();return}if(k==='n'){openMap();return}if(k==='h'){callHeli();return}if(k==='x'){setSpeed((save.speed|0)+1);msg('SPEED '+SPEEDS[save.speed]+'x',1);return}}
  else if(state==='paused'&&(k==='escape'||k==='p'))pause(false);
  keys.add(k);
@@ -2093,19 +2096,19 @@ function roadHere(){const m=R.m,cx=R.x/T|0,cy=R.y/T|0;let best=-1,bd=9;
  if(best<0){R.roadC=0;return m.tiles[cy*N+cx]===TT.PATH?'DIRT TRACK':'OFF-ROAD'}
  const c=m.rc?m.rc[best]:1,nm=m.names&&m.rn?m.names[m.rn[best]]:'';R.roadC=c;
  return (c===3?'▲ ':c===2?'◆ ':'')+'<b>'+esc(nm||(c===3?'HIGHWAY':c===2?'MAIN ROAD':'SIDE STREET'))+'</b>'}
-function mapLabels(g,sc){const m=R.m,boxes=[],put=(x,y,t,col,sz,force)=>{g.font=`bold ${sz}px monospace`;const w=g.measureText(t).width+6,h=sz+4,bx=[x-w/2,y-h/2,w,h];
+function mapLabels(g,sc,ox,oy){ox=ox||0;oy=oy||0;const CW=g.canvas.width,vis=(x,y)=>x>-30&&y>-10&&x<CW+30&&y<CW+10;const m=R.m,boxes=[],put=(x,y,t,col,sz,force)=>{if(x<-500)return;g.font=`bold ${sz}px monospace`;const w=g.measureText(t).width+6,h=sz+4,bx=[x-w/2,y-h/2,w,h];
   if(!force&&boxes.some(b=>bx[0]<b[0]+b[2]&&b[0]<bx[0]+bx[2]&&bx[1]<b[1]+b[3]&&b[1]<bx[1]+bx[3]))return;boxes.push(bx);
   g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
- const P=(x,y)=>[clamp(x*sc,60,N*sc-60),clamp(y*sc,10,N*sc-10)];
+ const P=(x,y)=>{const a=(x-ox)*sc,b=(y-oy)*sc;return vis(a,b)?[clamp(a,60,CW-60),clamp(b,10,CW-10)]:[-999,-999]};
  // places that matter first: home base, boss, then roads by class, then landmarks
  for(const q of m.pads){const hp=P(q[0]+.5,q[1]-5);put(hp[0],hp[1],'★ '+ZONES[q[2]].home,'#5aff7a',15,true)}
  for(const bz of R.zs)if(bz.t==='boss'&&!bz.dead){const p=P(bz.x/T,bz.y/T-6);put(p[0],p[1],'☠ '+BOSSES[bz.bk].name,'#ff6a5a',13,true)}
- if(m.off)WREG.forEach((id,zi)=>{const o=m.off[id],Z=ZONES[zi],p=P(o[0]+192,o[1]+150);put(p[0],p[1],Z.name.toUpperCase()+' '+'★'.repeat(Z.stars),'#ffd34d',16,true)});
+ if(m.off&&MV.z<=2)WREG.forEach((id,zi)=>{const o=m.off[id],Z=ZONES[zi],p=P(o[0]+192,o[1]+150);put(p[0],p[1],Z.name.toUpperCase()+' '+'★'.repeat(Z.stars),'#ffd34d',16,true)});
  if(!R.roadLab&&m.rc&&m.rn){const per=new Map();for(let i=0;i<N*N;i++){const n=m.rn[i];if(!n||m.rc[i]<2)continue;const x=i%N,y=i/N|0;let a=per.get(n);if(!a)per.set(n,a={c:m.rc[i],pts:[]});a.c=Math.max(a.c,m.rc[i]);if((x+y*7)%5===0)a.pts.push([x,y])}
   const out=[];for(const [n,a] of per){if(a.pts.length<6)continue;const L=[];for(let k=0;k<a.pts.length;k+=1){const q=a.pts[(k*37)%a.pts.length];if(L.every(l=>Math.hypot(l[0]-q[0],l[1]-q[1])>90))L.push(q);if(L.length>=(a.c===3?2:1))break}
    for(const q of L)out.push({x:q[0],y:q[1],t:m.names[n],c:a.c,len:a.pts.length})}
-  out.sort((a,b)=>b.c-a.c||b.len-a.len);let n2=0;R.roadLab=out.filter(l=>l.c===3||n2++<14)}
- for(const l of R.roadLab||[]){const p=P(l.x+.5,l.y+.5);put(p[0],p[1],l.t,l.c===3?'#bfe6ff':'#fff2c8',l.c===3?12:10)}
+  out.sort((a,b)=>b.c-a.c||b.len-a.len);let n2=0;R.roadLab=out}
+ {let n3=0;const lim=14*MV.z;for(const l of R.roadLab||[]){const p=P(l.x+.5,l.y+.5);if(p[0]<-500||(l.c<3&&n3++>=lim))continue;put(p[0],p[1],l.t,l.c===3?'#bfe6ff':'#fff2c8',l.c===3?12:10)}}
  const rset=R.roadSet||(R.roadSet=new Set(m.names||[]));for(const [x,y,t] of m.labels||[]){if(ZONES.some(z=>t===z.home.toUpperCase())||rset.has(t))continue;const p=P(x,y);put(p[0],p[1],t,'#d8f0ff',11)}
  g.textAlign='left';g.textBaseline='alphabetic'}
 function mapImage(){if(R.mapImg)return R.mapImg;const m=R.m,cv2=document.createElement('canvas');cv2.width=cv2.height=N;const g=cv2.getContext('2d'),id=g.createImageData(N,N),d=id.data;
@@ -2123,12 +2126,18 @@ function mapMarks(g,sc,ox,oy){const P=(x,y)=>[(x/T-ox)*sc,(y/T-oy)*sc],z=Math.ma
  const t=P(R.x,R.y),a=R.ang,r=Math.max(5,sc*3.5);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1;g.beginPath();g.moveTo(t[0]+Math.cos(a)*r,t[1]+Math.sin(a)*r);g.lineTo(t[0]+Math.cos(a+2.5)*r*.8,t[1]+Math.sin(a+2.5)*r*.8);g.lineTo(t[0]+Math.cos(a-2.5)*r*.8,t[1]+Math.sin(a-2.5)*r*.8);g.closePath();g.fill();g.stroke()}
 function drawMini(){const c=$('mini'),g=c.getContext('2d'),V=48,ox=R.x/T-V/2,oy=R.y/T-V/2,sc=c.width/V;g.imageSmoothingEnabled=false;g.fillStyle='#0c0a08';g.fillRect(0,0,c.width,c.height);
  g.drawImage(mapImage(),ox,oy,V,V,0,0,c.width,c.height);if(R.t>=300&&!S.nv){g.fillStyle='rgba(4,6,20,.55)';g.fillRect(0,0,c.width,c.height)}mapMarks(g,sc,ox,oy);g.fillStyle='#fff';g.font='9px monospace';g.fillText('N',c.width-9,10)}
-function drawMap(){const c=$('mapc'),g=c.getContext('2d'),sc=c.width/N;g.imageSmoothingEnabled=false;g.drawImage(mapImage(),0,0,c.width,c.height);mapLabels(g,sc);mapMarks(g,sc,0,0);
+// map view: zoom 1 shows the whole world; 2, 4, 8 and 16 zoom in around a centre you can drag
+const MV={z:2,cx:0,cy:0};
+function mvClamp(){const V=N/MV.z;MV.cx=clamp(MV.cx,V/2,N-V/2);MV.cy=clamp(MV.cy,V/2,N-V/2)}
+function mapZoom(f,ax,ay){const z0=MV.z,z=clamp(f>1?z0*2:z0/2,1,16);if(z===z0)return;if(ax!=null){const k=1-z0/z;MV.cx+=(ax-MV.cx)*k;MV.cy+=(ay-MV.cy)*k}MV.z=z;mvClamp();drawMap()}
+let mvRaf=0;const mapRedraw=()=>{if(!mvRaf)mvRaf=requestAnimationFrame(()=>{mvRaf=0;if(state==='map')drawMap()})};
+function drawMap(){const c=$('mapc'),g=c.getContext('2d');mvClamp();const V=N/MV.z,ox=MV.cx-V/2,oy=MV.cy-V/2,sc=c.width/V;g.imageSmoothingEnabled=false;g.fillStyle='#0c0a08';g.fillRect(0,0,c.width,c.height);g.drawImage(mapImage(),ox,oy,V,V,0,0,c.width,c.height);mapLabels(g,sc,ox,oy);mapMarks(g,sc,ox,oy);
+ $('mzl').textContent=MV.z+'x';
  const mpt=R.m.mpt||40,dist=R.fsd?R.fsd.len*mpt:0;
  $('mapi').innerHTML=`<b>N ↑</b> · <span style="color:#7fd0ff">■</span> highway · <span style="color:#ffecaa">■</span> main road<br><span style="color:#5aff7a">■</span> garages (extract at any) · <span style="color:#ffd34d">■</span> crates · <span style="color:#ff3030">■</span> boss<br>`+
-  (save.lv.fsd?(R.fsd?`<b>FSD1500 ENGAGED</b><br>${(dist/1000).toFixed(1)} km to go. Steer to take over.`:'<b>FSD1500 READY</b><br>Tap anywhere to self-drive there. It sticks to main roads and drives around buildings and wrecks.'):'Install the <b>FSD1500</b> in the garage to self-drive by tapping the map.');
+  (save.lv.fsd?(R.fsd?`<b>FSD1500 ENGAGED</b><br>${(dist/1000).toFixed(1)} km to go. Steer to take over.`:'<b>FSD1500 READY</b><br>Tap a spot to self-drive there. Drag to move the map, pinch or scroll to zoom. It sticks to main roads and drives around buildings and wrecks.'):'Install the <b>FSD1500</b> in the garage to self-drive by tapping the map.');
  $('mapx').hidden=!R.fsd}
-function openMap(){if(state!=='run'||!save.lv.stair)return;state='map';keys.clear();joy.on=false;joy.dx=joy.dy=0;drawMap();$('mapm').hidden=false}
+function openMap(){if(state!=='run'||!save.lv.stair)return;state='map';if(!MV.set){MV.set=1;MV.z=2}MV.cx=R.x/T;MV.cy=R.y/T;keys.clear();joy.on=false;joy.dx=joy.dy=0;drawMap();$('mapm').hidden=false}
 function closeMap(){if(state!=='map')return;$('mapm').hidden=true;state='run';last=performance.now()}
 function fsdCost(){if(R.fcost)return R.fcost;const t=R.m.tiles,c=new Float32Array(N*N);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,tt=t[i];let v;
@@ -2170,11 +2179,21 @@ function fsdSteer(dt){const f=R.fsd,P=f.pts,end=P[P.length-1];
  const left=f.len?Math.hypot(R.x-end[0],R.y-end[1]):0;
  let il=df>1.3?.5:df>.6?.75:1;if(left<64)il=Math.min(il,.65);
  const u=Math.cos(a),v=Math.sin(a),k=il*Math.SQRT1_2;return [(u-v)*k,(u+v)*k]}
-function mapTap(e){if(state!=='map')return;e.preventDefault();if(!save.lv.fsd){msg('INSTALL FSD1500 TO SELF-DRIVE');return}
- const r=$('mapc').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*N),y=Math.floor((e.clientY-r.top)/r.height*N);
+const mapXY=(cx,cy)=>{const r=$('mapc').getBoundingClientRect(),V=N/MV.z;return [MV.cx-V/2+(cx-r.left)/r.width*V,MV.cy-V/2+(cy-r.top)/r.height*V]};
+function mapTap(e){if(state!=='map')return;if(!save.lv.fsd){msg('INSTALL FSD1500 TO SELF-DRIVE');return}
+ const q=mapXY(e.clientX,e.clientY),x=Math.floor(q[0]),y=Math.floor(q[1]);
  const G=fsdSnap(clamp(x,1,N-2),clamp(y,1,N-2));if(G<0)return;
  if(fsdGo(G)){drawMap();msg('FSD ENGAGED');setTimeout(()=>{if(state==='map')closeMap()},450)}else drawMap()}
-$('mapc').addEventListener('pointerdown',mapTap);
+{const pts=new Map();let drag=0,pinch=0,sx=0,sy=0;const mc=$('mapc');
+ mc.addEventListener('pointerdown',e=>{if(state!=='map')return;e.preventDefault();mc.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1){drag=0;sx=e.clientX;sy=e.clientY}else{drag=1;const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+ mc.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||state!=='map')return;const p0=pts.get(e.pointerId),r=mc.getBoundingClientRect(),k=N/MV.z/r.width;
+  if(pts.size===1){if(!drag&&Math.hypot(e.clientX-sx,e.clientY-sy)>6)drag=1;if(drag){MV.cx-=(e.clientX-p0[0])*k;MV.cy-=(e.clientY-p0[1])*k;mapRedraw()}}
+  pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch&&(d/pinch>1.6||d/pinch<.62)){const c=mapXY((a[0]+b[0])/2,(a[1]+b[1])/2);mapZoom(d>pinch?2:.5,c[0],c[1]);pinch=d}}});
+ const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(!pts.size){if(!drag&&e.type==='pointerup')mapTap(e);drag=0;pinch=0}};
+ mc.addEventListener('pointerup',up);mc.addEventListener('pointercancel',up);
+ mc.addEventListener('wheel',e=>{if(state!=='map')return;e.preventDefault();const c=mapXY(e.clientX,e.clientY);mapZoom(e.deltaY<0?2:.5,c[0],c[1])},{passive:false});
+ $('mzi').addEventListener('click',()=>mapZoom(2));$('mzo').addEventListener('click',()=>mapZoom(.5));$('mzc').addEventListener('click',()=>{MV.cx=R.x/T;MV.cy=R.y/T;drawMap()})}
 $('mapq').addEventListener('click',closeMap);
 $('mapx').addEventListener('click',()=>{R.fsd=null;msg('FSD OFF');drawMap()});
 $('helib').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();callHeli()});
