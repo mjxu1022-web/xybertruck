@@ -186,6 +186,14 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .grid .it .ty{position:absolute;left:2px;top:1px;font-size:.6em;line-height:1;color:#fff;opacity:.8;pointer-events:none;white-space:nowrap}
 .grid .it .nm{position:absolute;left:1px;right:1px;bottom:1px;font-size:.62em;line-height:1.1;text-align:center;color:#fff;text-shadow:1px 1px 0 #000;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;pointer-events:none}
 .grid .it .mk{position:absolute;right:2px;top:1px;font-size:.75em;line-height:1;color:var(--gold);pointer-events:none}
+.grid .it.dim{opacity:.22;filter:grayscale(1)}
+.grid .it .ar{position:absolute;right:2px;top:9px;font-size:.8em;line-height:1;pointer-events:none;text-shadow:1px 1px 0 #000}.ar.up,.cmp .up{color:#5aff7a}.ar.dn,.cmp .dn{color:#ff5a4a}.ar.eq,.cmp .eq{color:#9a9a9a}
+.fil{display:flex;flex-wrap:wrap;gap:.35em;margin:.2em 0 .5em}.fil button{background:#1a1612;color:var(--dim);border:2px solid #000;padding:.35em .6em;cursor:pointer;font:inherit;font-size:.72em}.fil button.on{color:#1a0f05;background:var(--accent)}
+#icard{z-index:60}#icb{width:min(78cqw,460px);text-align:left;font-size:.9em}
+.ich{display:flex;gap:.8em;align-items:center;line-height:1.6}.ich img{width:64px;height:64px;flex:none;image-rendering:pixelated;background:#1c1712;border:2px solid #000;padding:4px}
+.idesc{color:var(--dim);margin:.6em 0 .3em}.dim2{color:var(--dim)}.cmph{margin:.8em 0 .3em;color:var(--gold);font-size:.85em}
+.cmp{width:100%;border-collapse:collapse;font-size:.85em}.cmp td{padding:.15em .3em;border-bottom:1px solid #2a231c}.cmp td:nth-child(2){color:var(--dim);text-align:right}.cmp td:nth-child(3){color:var(--dim);text-align:center}.cmp td:nth-child(4){text-align:right}.cmp td:last-child{text-align:center;width:1.5em}
+.verd{margin-top:.4em;color:var(--dim);font-size:.85em}#icb .row{display:flex;flex-wrap:wrap;gap:.5em;margin-top:.8em}#icb .row button{background:var(--accent);color:#1a0f05;border:2px solid #000;padding:.5em .9em;cursor:pointer;min-height:36px;font:inherit}#icb .row button.alt{background:#2c251e;color:var(--ink)}.cmsg{color:#ff6a5a;margin-top:.4em}
 .ihd{display:flex;gap:.6em;align-items:center;margin-bottom:.2em;line-height:1.5}.ihd img{width:44px;height:44px;flex:none;image-rendering:pixelated;background:#1c1712;border:2px solid #000;padding:3px}.tyl{color:var(--ink)}
 .slot img{width:26px;height:26px;image-rendering:pixelated;margin:0 auto}
 .slot.q1{border-color:#4ad04a!important}.slot.q2{border-color:#4aa0ff!important}.slot.q3{border-color:#b060ff!important}
@@ -237,7 +245,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
   <div id="bench" class="upgs" hidden></div>
   <div id="invp" hidden>
    <div id="eq" class="eq"></div>
-   <div id="stash"></div>
+   <div id="sfil" class="fil"></div><div id="stash"></div>
    <div id="isel" class="isel"></div>
    <div class="ibtns"><button id="sortb" class="alt">Sort stash</button><button id="sellm">Sell all materials</button><button id="roll10" class="alt" title="Test build only">DEV: Roll 10 gear</button></div>
   </div>
@@ -249,6 +257,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 <div id="pz" class="ov modal" hidden><div class="box"><h2>PAUSED</h2><button id="resume" class="btn">RESUME</button><button id="quit" class="btn alt">ABANDON RUN</button></div></div>
 <div id="mapm" class="ov modal" hidden><div class="box"><div class="mapw"><canvas id="mapc" width="768" height="768"></canvas><div class="mzb"><button id="mzi" aria-label="Zoom in">+</button><span id="mzl">2x</span><button id="mzo" aria-label="Zoom out">−</button><button id="mzc" aria-label="Centre on truck">⌖</button></div></div><div><h2>STAIRLINK MAP</h2><div id="mapi"></div><div class="ibtns"><button id="mapx" class="alt">CANCEL ROUTE</button><button id="mapq">CLOSE (N)</button></div></div></div></div>
 <div id="invm" class="ov modal" hidden><div class="box"><h2>TRUCK BAG</h2><div id="cgrid"></div><div id="csel" class="isel"></div><div class="ibtns" style="justify-content:center"><button id="invc">CLOSE (I)</button></div></div></div>
+<div id="icard" class="ov modal" hidden><div class="box" id="icb"></div></div>
 <div id="res" class="ov modal" hidden><div class="box"><h2 id="resT">EXTRACTED</h2><dl id="resS" class="stats"></dl><button id="back" class="btn">BACK TO GARAGE</button></div></div>
 </div>
 </main>
@@ -776,7 +785,7 @@ function addItem(inv,id){const d=ITEMS[id],o=occInv(inv);
  for(const r of [false,true]){if(r&&d.w===d.h)break;const w=r?d.h:d.w,h=r?d.w:d.h;
   for(let y=0;y+h<=inv.h;y++)for(let x=0;x+w<=inv.w;x++){let ok=true;for(let yy=0;yy<h&&ok;yy++)for(let xx=0;xx<w;xx++)if(o[(y+yy)*inv.w+x+xx]>=0){ok=false;break}
    if(ok){const it={id,x,y,r,u:++uid};inv.items.push(it);return it}}}return null}
-function sortInv(inv){const ids=inv.items.map(specOf).sort((a,b)=>ITEMS[b.id].w*ITEMS[b.id].h-ITEMS[a.id].w*ITEMS[a.id].h||a.id.localeCompare(b.id));inv.items=[];const left=[];for(const x of ids)if(!addSpec(inv,x))left.push(x.id);return left}
+function sortInv(inv){const CO={gear:0,plan:1,use:2,mat:3,part:4};const ids=inv.items.map(specOf).sort((a,b)=>ITEMS[b.id].w*ITEMS[b.id].h-ITEMS[a.id].w*ITEMS[a.id].h||CO[icat(a.id)]-CO[icat(b.id)]||itemQ(b)-itemQ(a)||a.id.localeCompare(b.id));inv.items=[];const left=[];for(const x of ids)if(!addSpec(inv,x))left.push(x.id);return left}
 // item pictures: 12x12 pixel art, one letter per pixel (c/l/x = the item's own colour, normal/light/dark)
 const ICONS={"wire":"...............kkkkkk.....kllllllk...klkkkkkklk..kck....kck..klk....klk..kck....kck..klkk..kklk...kcllllck.....kkkkkkk...........kck..........kk","chip":"..............s.s.s.s....kkkkkkkkkk..kcyyyyyyck..kcydddddck.skcydwwddcks.kcydddddck.skcydddddcks.kcyyyyyyck..kkkkkkkkkk...s.s.s.s...............","watch":"....kkkk........kddk.......kkkkkk.....kyyyyyyk...kywwwwwwyk..kywwkwwwyk..kywwkkkwyk..kywwwwwwyk...kyyyyyyk.....kkkkkk.......kddk........kkkk....","cell":"....kkkk........kssk......kkkkkkkk....klccccck....klcwwcck....klwwwwck....klcwwcck....klccccck....klccccck....klxxxxxk....kkkkkkkk..............","film":".........................kkkkkkkkkk..klclclclck..kclclclclk..kkkkkkkkkk..klclclclck..kclclclclk..kkkkkkkkkk.....kddk.......kddddk...............","gearbox":"....kkkk.....kk.kllk.kk..klkllllklk...kllxxllk..kkllxkkxllkkkllxk..kxllkkllxk..kxllkkkllxkkxllkk..kllxxllk...klkllllklk..kk.kllk.kk.....kkkk....","motor":"..............kkkkkkk....klllllllk...kcxcxcxck...kcxcxcxckkk.kcxcxcxcsss.kcxcxcxckkk.kcxcxcxck...kxxxxxxxk....kkkkkkk.....kd...dk.....kk...kk...","kit":"................kkkk........k..k.....kkkkkkkkkk..kcccwwccck..kcccwwccck..kcwwwwwwck..kcwwwwwwck..kcccwwccck..kcccwwccck..kxxxxxxxxk..kkkkkkkkkk.","pack":"....kkkk........kssk......kkkkkkkk....klccccck....klccyyck....klcyycck....klyyyyck....klcyycck....klyyccck....klccccck....kkkkkkkk..............","ocell":"..i.kkkk.i......kssk.....ikkkkkkkki...klccccck....klccwwck....klcwwcck....klwwwwck....klcwwcck....klwwccck....klccccck...ikkkkkkkki...i......i..","flare":"......o..........oyo.........oyyo.......oyyo.........kk.........krrk........krrk........krwk........krrk........krrk........krrk.........kk.....","decoy":".....r..........rrr..........k...........k.........kkkkk......kyyyyyk.....kydddyk.....kyyyyyk.....kdddddk.....kkkkkkk...........................","obsidian":".................kk.........kxlk.......kxclk.......kxcllk.....kxxcclk.....kxxccplk...kxxxccclk...kxxxcccck....kkxxcck.......kkkk................","turf":".........................kkkkkkkkkk..kclclclclk..klclclclck..kwwwwwwwwk..kclclclclk..klclclclck..kkkkkkkkkk.....................................","icecore":"...kkkkkk.....kiwwwwik....kkkkkkkk....kciwiick....kcilwick....kciiwick....kcwiiick....kciiwick....kciwiick....kcciiick....kkkkkkkk.....kkkkkk...","stairkit":"...............kkkkk......kwwwwwk....kwsssswk.y..kwssskwkky..kwsskk.k.....kwwk.k.......kkk..........kdk........kdddk......kkkkkkk...............","flamer":"......................o..........oyo.kkkkkkkkyyo.kllllllkyo..kcccccckko..kxxxxxxk....kkkkkkkk.....kd..kd......kk..kk............................","buzz":"....k..k......kkskkskk...kssssssssk.kssskkkksssk.kssk..kssk.kssk.dd.ksskkssk.dd.kssk.kssk..kssk.kssskkkksssk.kssssssssk...kkskkskk......k..k....","boom":"........................kkkkkkkkk...knnnnnnnkss.kcccccccks.skccccccckssskxxxxxxxks.sknnnnnnnkss.kkkkkkkkk.....kd..kd......kk..kk................","harpoon":"..........kk.........kwk........kwk........kgk........kgk.....kkkkgk.....kcccck......kccccck.....kxxxxk.......kddk........kddk........kkkk......","snow":"........w..w....kkk..w......kck.w..w....kckk....kkkkkckkkkk.klllllllllk.kcccccccccckkxxxxxxxxxk.kkkkkkkkkkk...kd...kd.....kk...kk...............","shock":"................y..........yy....y....yy....yy...kkkkkkkkkk..kcscscscsk..kcscscscsk..kcscscscsk..kkkkkkkkkk.....y...yy.....y.....y..............","yeti":".............kkkkkkkkkk..kllllllllk..kcccccccck..kcwcwcccck..kcccccccck..kcyyyyyyck..kcccccccck..kxxxxxxxxk..kkkkkkkkkk...kk....kk..............","rpg":"....................................kkkkkkkkkkk.klccccccclkrkccccccccckokxxxxxxxxxkrkkkkkkkkkkk....kdk.........kdk.........kkk..................","prc":"..............................kkk.........kgk...kkkkkkkkkkkkknnnnnddddd.knnnnkkkkkkkknnnk.kk....kknk..kk.....kk.................................","minigun":"..............kkkkkkkkkk..kdddddddddkkkgggggggg.kccdddddddd.kccgggggggg.kccdddddddd.kkkgggggggg...kddddddddd..kkkkkkkkkk...kk...................","cryo":"......................i..........iwi.kkkkkkkk.i..kllllllllk..kcccccccckk.kcccccccksi.kxxxxxxxkk..kkkkkkkkk....kd..kd......kk..kk................","treads":".................kk.........kddk.......kdccdk.....kdcxxcdk...kdcxggxcdk.kdcxgkkgxcdkkdddddddddk.kgkgkgkgkgkkkkkkkkkkkkkk........................","cowbell":".....kk.........k..k........kkkk.......kcllck.....kccllcck....kccclcck...kccccccccc..kcccccccck..kxxxxxxxxk..kkkkkkkkkk......kk.................","fang":"...............kkkkk......kwwwwwk.....kwwwwwk......kwwwwk......kwwwk........kwwk........kwwk.........kwk.........kwk..........kk................","sash":"kkk.........kcck.........kcck.........kcck.........kcck.........kcck.........kcck.........kcckk........kkyyk........kyyk.........kk.............","antler":"l.....l.....ll...ll......ll.ll...l....lll...ll.....ll..ll......lllll........lll.........ll..........ll.........lll..............................","bp":".............kkkkkkkkk...kuuuuuuukk..kuwwwuuukwk.kuwuwuuukwk.kuwwwuwwkwk.kuuuuuwukwk.kuwwwuwwkwk.kuuuuuuukwk.kkkkkkkkkwk..kwwwwwwwwk..kkkkkkkkkk"};
 const IPAL={k:'#15120f',w:'#f4f1ea',s:'#c8ccd2',g:'#8a8f96',d:'#4a4f56',y:'#ffd34d',o:'#ff8a1a',r:'#d83a2a',b:'#3a8ad8',e:'#3aa04a',n:'#7a5230',u:'#2a5a9a',p:'#b060ff',i:'#9fe0ff'},icCache={};
@@ -789,11 +798,38 @@ const itemQ=x=>x.q!=null?x.q:ITEMS[sid(x)].k==='bp'?2:IRAR[sid(x)]||0;
 function itype(id){const d=ITEMS[id];if(d.k==='gear')return({front:['FRONT','Front weapon'],power:['POWER','Power gear'],tracks:['TRACKS','Tracks'],weapon:['HEAVY','Heavy weapon']})[d.slot];if(d.k==='bp')return['PLAN','Blueprint'];if(d.k==='use')return['USE','Run item'];
  if(TROPHY.includes(id))return['TROPHY','Boss trophy'];if(Object.values(ZSPEC).includes(id))return['MAT','Region material'];if(id==='stairkit')return['KIT','Upgrade kit'];return['PART','Part']}
 function itemHead(x){const id=sid(x),q=itemQ(x),t=itype(id);return `<div class="ihd"><img src="${icon(id)}" alt=""><div><b>${esc(gearName(x))}</b><br><span class="tyl">${t[1]}</span> · <span style="color:${RAR[q][1]}">${RAR[q][0]}</span></div></div>`}
+const icat=id=>{const d=ITEMS[id];return d.k==='gear'?'gear':d.k==='bp'?'plan':d.k==='use'?'use':itype(id)[0]==='PART'?'part':'mat'};
+// stat comparison: run the real stat code with the candidate fitted, so every bonus is counted exactly
+function statsWith(sl,spec){const e=save.equip[sl],x=save.eqx[sl];save.equip[sl]=spec?spec.id:null;save.eqx[sl]=spec?specOf(spec):null;let s;try{s=baseStats()}finally{save.equip[sl]=e;save.eqx[sl]=x}return s}
+const pcF=v=>(v>=0?'+':'')+Math.round(v*100)+'%';
+const CMP=[
+ ['front','Tier',s=>s.front?(s.fl.mk||1):0,v=>v?MKN[v]:'–',1],['front','Damage',s=>s.fDmg,v=>pcF(v-1),1],['front','Reach',s=>s.fReach,v=>pcF(v-1),1],['front','Fire rate',s=>s.fRate,v=>pcF(v-1),1],
+ ['front','Battery use',s=>s.fEco,v=>pcF(v-1),-1],['front','Ignite or stun',s=>s.fProc,v=>Math.round(v*100)+'%',1],
+ ['power','Battery',s=>s.maxBat,v=>Math.round(v)+'s',1],['power','Drone, Tesla, mines',s=>s.sk,v=>'x'+v.toFixed(2),1],['power','Trickle charge',s=>s.regen,v=>(v*10).toFixed(1)+'/10s',1],
+ ['tracks','Top speed',s=>s.maxSpeed,v=>Math.round(v/95*100)+'%',1],['tracks','Ram damage',s=>s.ram,v=>v.toFixed(1),1],['tracks','Grip',s=>s.gripM,v=>pcF(v),1],['tracks','Hill climbing',s=>s.climbM||0,v=>pcF(v),1],
+ ['tracks','No terrain penalty',s=>s.treads?1:0,v=>v?'yes':'no',1],['any','Scrap from kills',s=>s.scrapMul,v=>pcF(v-1),1]];
+function cmpRows(spec,vsEmpty){const d=ITEMS[spec.id],sl=d.slot;if(!sl)return null;const a=statsWith(sl,vsEmpty?null:eqSpec(sl)),b=statsWith(sl,spec),rows=[];let up=0,dn=0;
+ if(sl==='weapon'||sl==='front'){const n0=vsEmpty||!save.equip[sl]?'none':ITEMS[save.equip[sl]].n;rows.push({l:sl==='front'?'Front weapon':'Heavy weapon',a:n0,b:d.n,t:n0===d.n?0:2})}
+ for(const [k,l,f,fmt,dir] of CMP){if(k!==sl&&k!=='any')continue;const va=f(a),vb=f(b);if(k==='any'&&Math.abs(va-vb)<1e-6&&Math.abs(va-1)<1e-6)continue;const df=(vb-va)*dir,t=df>1e-6?1:df<-1e-6?-1:0;if(t>0)up++;if(t<0)dn++;rows.push({l,a:fmt(va),b:fmt(vb),t})}
+ return {rows,up,dn}}
+function cmpMark(it){const d=ITEMS[it.id];if(d.k!=='gear'||!d.slot)return '';const c=cmpRows(it);if(!c)return '';const t=!save.equip[d.slot]?1:c.up>c.dn?1:c.dn>c.up?-1:0;return `<span class="ar ${t>0?'up':t<0?'dn':'eq'}">${t>0?'▲':t<0?'▼':'▬'}</span>`}
+function cardHTML(x,opts){const d=ITEMS[x.id],t=itype(x.id),q=itemQ(x);let h=`<div class="ich"><img src="${icon(x.id)}" alt=""><div><b style="color:${RAR[q][1]}">${esc(gearName(x))}</b><br>${t[1]} · <span style="color:${RAR[q][1]}">${RAR[q][0]}</span><br><span class="dim2">${d.w}x${d.h} cells · worth ${gearVal(x)}</span></div></div>`;
+ h+=`<p class="idesc">${d.use?esc(d.use):d.k==='bp'?'':'Material. Used for garage upgrades and bench crafting.'}</p>${gearInfo(x)}`;
+ if(d.k==='gear'&&d.slot){const c=cmpRows(x,opts.equipped);if(c){h+=`<div class="cmph">${opts.equipped?'WHAT IT GIVES THE TRUCK':'VS EQUIPPED · '+(save.equip[d.slot]?esc(gearName(eqSpec(d.slot))):'empty slot')}</div><table class="cmp">`+c.rows.map(r=>`<tr><td>${r.l}</td><td>${esc(r.a)}</td><td>→</td><td>${esc(r.b)}</td><td class="${r.t>0?'up':r.t<0?'dn':'eq'}">${r.t===2?'⇄':r.t>0?'▲':r.t<0?'▼':'▬'}</td></tr>`).join('')+'</table>';
+  if(!opts.equipped)h+=`<div class="verd">${c.up} better · ${c.dn} worse</div>`}}
+ return h+`<div class="row">${opts.btns}</div><div class="cmsg" id="cmsg"></div>`}
+let cardMode=null;
+function openCard(mode){cardMode=mode;let x,b='';
+ if(mode==='g'){if(!gsel)return;if(gsel.slot){x=eqSpec(gsel.slot);if(!x)return;b=`<button data-ca="uneq">Unequip</button><button class="alt" data-ca="sell">Sell +${gearVal(x)}</button>`}
+  else{const it=save.stash.items.find(i=>i.u===gsel.u);if(!it)return;x=specOf(it);const d=ITEMS[it.id];b=(d.k==='gear'&&d.slot?`<button data-ca="equip">${save.equip[d.slot]?'Swap in':'Equip'}</button>`:'')+`<button class="alt" data-ca="sell">Sell +${gearVal(x)}</button>`}}
+ else{const it=R.inv.items.find(i=>i.u===csel);if(!it)return;x=specOf(it);b=(ITEMS[it.id].k==='use'?'<button data-ca="use">Use</button>':'')+'<button class="alt" data-ca="drop">Drop</button>'}
+ $('icb').innerHTML=cardHTML(x,{equipped:mode==='g'&&!!gsel.slot,btns:b+'<button class="alt" data-ca="close">Close</button>'});$('icard').hidden=false}
+function closeCard(){$('icard').hidden=true;cardMode=null}
 const usedCells=inv=>inv.items.reduce((s,it)=>s+ITEMS[it.id].w*ITEMS[it.id].h,0);
-function gridHTML(inv,sel){
+function gridHTML(inv,sel,fil){
  let h=`<div class="grid" style="grid-template-columns:repeat(${inv.w},minmax(0,1fr))">`;
  for(let y=0;y<inv.h;y++)for(let x=0;x<inv.w;x++)h+=`<i style="grid-area:${y+1}/${x+1}"></i>`;
- for(const it of inv.items){const d=ITEMS[it.id],[w,hh]=dims(it);const q=itemQ(it),t=itype(it.id);h+=`<button class="it r${q}${it.u===sel?' sel':''}${d.k==='bp'?' bp':''}" data-u="${it.u}" style="grid-area:${it.y+1}/${it.x+1}/span ${hh}/span ${w};--c:${d.c};--rc:${RAR[q][1]}" aria-label="${esc(d.n)}" title="${esc(gearName(it))} · ${t[1]} · ${RAR[q][0]}"><img src="${icon(it.id)}" alt=""><span class="ty">${t[0]}</span>${it.mk>1?`<span class="mk">${it.mk===3?'III':'II'}</span>`:''}<span class="nm">${esc(d.k==='bp'?BPN(d.bp):gearName(it))}</span></button>`}
+ for(const it of inv.items){const d=ITEMS[it.id],[w,hh]=dims(it);const q=itemQ(it),t=itype(it.id),dm=fil&&fil!=='all'&&icat(it.id)!==fil;h+=`<button class="it r${q}${it.u===sel?' sel':''}${d.k==='bp'?' bp':''}${dm?' dim':''}" data-u="${it.u}" style="grid-area:${it.y+1}/${it.x+1}/span ${hh}/span ${w};--c:${d.c};--rc:${RAR[q][1]}" aria-label="${esc(d.n)}" title="${esc(gearName(it))} · ${t[1]} · ${RAR[q][0]}"><img src="${icon(it.id)}" alt=""><span class="ty">${t[0]}</span>${it.mk>1?`<span class="mk">${it.mk===3?'III':'II'}</span>`:''}<span class="nm">${esc(d.k==='bp'?BPN(d.bp):gearName(it))}</span>${cmpMark(it)}</button>`}
  return h+'</div>'}
 
 /* ================= stats ================= */
@@ -1318,6 +1354,7 @@ addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
  if(state!=='garage'&&state!=='results'&&['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();
  if(state==='levelup'&&['1','2','3'].includes(k)){pickCard(+k-1);return}
+ if(cardMode&&k==='escape'){closeCard();return}
  if(state==='inv'&&(k==='i'||k==='tab'||k==='escape')){closeInv();return}
  if(state==='map'&&(k==='n'||k==='escape')){closeMap();return}
  if(state==='map'&&(k==='+'||k==='='||k==='-')){mapZoom(k==='-'?.5:2);return}
@@ -1955,8 +1992,9 @@ function renderGarage(){
 function renderInvPanel(){
  $('eq').innerHTML=SLOTS.map(([k,lab])=>{const id=save.equip[k],d=id&&ITEMS[id],sel=gsel&&gsel.slot===k;
   const x=d&&eqSpec(k);return `<button class="slot${d?' full':''}${sel?' sel':''}${x&&x.q?' q'+x.q:''}" data-slot="${k}" style="${d?'--c:'+d.c:''}"><small>${lab}</small>${d?`<img src="${icon(id)}" alt="">`+esc(gearName(x)):'empty'}</button>`}).join('');
- $('stash').innerHTML=gridHTML(save.stash,gsel&&gsel.u);
- let h='Tap gear to equip it. Tap a filled slot above to unequip it. Tap anything else to see it.';
+ $('sfil').innerHTML=FILS.map(([k,l])=>`<button data-f="${k}" class="${gfil===k?'on':''}">${l}</button>`).join('');
+ $('stash').innerHTML=gridHTML(save.stash,gsel&&gsel.u,gfil);
+ let h='Tap any item or a filled slot to see its details, its stats against what you have equipped, and Equip, Sell or Close. ▲ better than equipped · ▬ about the same · ▼ worse. Border colour = rarity: '+RAR.map(r=>`<span style="color:${r[1]}">${r[0]}</span>`).join(' · ');
  if(gsel){const id=gsel.slot?save.equip[gsel.slot]:(save.stash.items.find(i=>i.u===gsel.u)||{}).id;const d=id&&ITEMS[id];
   if(d){const x=gsel.slot?eqSpec(gsel.slot):specOf(save.stash.items.find(i=>i.u===gsel.u));h=`${itemHead(x)}${d.w}x${d.h} · worth ${gearVal(x)}${gearInfo(x)}<br>${d.use?esc(d.use):'Material. Used for garage upgrades and bench crafting.'}<div class="row">`;
    if(gsel.slot)h+=`<button data-act="uneq">Unequip</button>`;else if(d.k==='gear')h+=`<button data-act="equip">Equip</button>`;
@@ -1983,19 +2021,19 @@ $('tabC').addEventListener('click',()=>{gtab='c';renderGarage()});
 $('bench').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;const r=RECIPES.find(x=>x[0]===b.dataset.r);if(!r||!hasParts(r[1]))return;
  const keep=JSON.stringify(save.stash.items);takeParts(r[1]);if(!addItem(save.stash,r[0])){save.stash.items=JSON.parse(keep);return}bolt=performance.now()+400;persist();renderGarage()});
 $('eq').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(!b)return;const k=b.dataset.slot,id=save.equip[k];
- if(id){if(addSpec(save.stash,eqSpec(k))){save.equip[k]=null;save.eqx[k]=null;gsel=null;persist();renderGarage()}else{gsel={slot:k};renderInvPanel();$('isel').firstChild.textContent='Stash is full. '}}else{gsel=null;renderInvPanel()}});
-$('stash').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;const u=+b.dataset.u,k=save.stash.items.findIndex(i=>i.u===u);if(k<0)return;const it=save.stash.items[k],d=ITEMS[it.id];
- if(d.k==='gear'&&d.slot){if(!equipIt(k)){gsel={u};renderInvPanel();return}
-  gsel=null;bolt=performance.now()+400;persist();renderGarage();return}
- gsel={u};renderInvPanel()});
-$('isel').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!gsel)return;const a=b.dataset.act;
+ if(id){gsel={slot:k};renderInvPanel();openCard('g')}else{gsel=null;renderInvPanel()}});
+$('stash').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;const u=+b.dataset.u;if(!save.stash.items.some(i=>i.u===u))return;gsel={u};renderInvPanel();openCard('g')});
+const FILS=[['all','ALL'],['gear','GEAR'],['part','PARTS'],['mat','MATERIALS'],['use','RUN ITEMS'],['plan','PLANS']];let gfil='all';
+$('sfil').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;gfil=b.dataset.f;renderInvPanel()});
+$('isel').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)invAct(b.dataset.act)});
+function invAct(a){if(!gsel)return false;
  if(gsel.slot){const id=save.equip[gsel.slot];if(!id)return;
-  if(a==='uneq'){if(addSpec(save.stash,eqSpec(gsel.slot))){save.equip[gsel.slot]=null;save.eqx[gsel.slot]=null;gsel=null}else{$('isel').firstChild.textContent='Stash is full. ';return}}
+  if(a==='uneq'){if(addSpec(save.stash,eqSpec(gsel.slot))){save.equip[gsel.slot]=null;save.eqx[gsel.slot]=null;gsel=null}else return false}
   if(a==='sell'){save.bank+=gearVal(eqSpec(gsel.slot));save.equip[gsel.slot]=null;save.eqx[gsel.slot]=null;gsel=null}}
  else{const k=save.stash.items.findIndex(i=>i.u===gsel.u);if(k<0)return;const it=save.stash.items[k],d=ITEMS[it.id];
   if(a==='sell'){save.stash.items.splice(k,1);save.bank+=gearVal(it);gsel=null}
-  if(a==='equip'&&d.slot){if(!equipIt(k))return;gsel={slot:d.slot}}}
- persist();renderGarage()});
+  if(a==='equip'&&d.slot){if(!equipIt(k))return false;gsel=null;bolt=performance.now()+400}}
+ persist();renderGarage();return true}
 function equipIt(k){const it=save.stash.items[k],d=ITEMS[it.id],sl=d.slot,old=eqSpec(sl);save.stash.items.splice(k,1);save.equip[sl]=it.id;save.eqx[sl]=specOf(it);
  if(old&&!addSpec(save.stash,old)){save.equip[sl]=old.id;save.eqx[sl]=old;save.stash.items.push(it);return false}return true}
 function gearInfo(x){if(!x||!x.m&&!x.mk)return '';let h='';if(x.mk)h+=`<span class="mods">${MKN[x.mk]} of 3</span>`;for(const m of x.m||[])h+=`<span class="mods">• ${modTxt(m)}</span>`;if(x.sig)h+=`<span class="mods sig">★ ${esc(SIGS[x.id]||'')}</span>`;return h}
@@ -2043,7 +2081,7 @@ $('osmx').addEventListener('click',()=>{const Z=ZONES[zoneSel];try{localStorage.
 let resetArm=0;
 $('reset').addEventListener('click',()=>{if(!resetArm){resetArm=1;$('reset').textContent='Click again to wipe';setTimeout(()=>{resetArm=0;$('reset').textContent='Reset save'},2500);return}
  save=JSON.parse(JSON.stringify(DEF));persist();resetArm=0;$('reset').textContent='Reset save';zoneSel=0;gsel=null;renderGarage()});
-function showGarage(){state='garage';['hud','res','pz','lvl','invm'].forEach(id=>$(id).hidden=true);$('gar').hidden=false;renderGarage();ctx.fillStyle='#0f0d0a';ctx.fillRect(0,0,W,H)}
+function showGarage(){closeCard();state='garage';['hud','res','pz','lvl','invm'].forEach(id=>$(id).hidden=true);$('gar').hidden=false;renderGarage();ctx.fillStyle='#0f0d0a';ctx.fillRect(0,0,W,H)}
 
 /* ================= run lifecycle ================= */
 function rareBP(zid){const z=zid||R.Z.id,c=Object.keys(BP).filter(k=>BP[k].z===z&&!save.bp[k]&&!R.bpOut.has(k));if(!c.length)return null;const k=pickA(c);R.bpOut.add(k);return 'bp_'+k}
@@ -2209,21 +2247,25 @@ $('mapb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagatio
 $('mini').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openMap()});
 let csel=null;
 function openInv(){if(state!=='run')return;state='inv';csel=null;renderRunInv();$('invm').hidden=false;keys.clear()}
-function closeInv(){if(state!=='inv')return;$('invm').hidden=true;state='run';last=performance.now()}
+function closeInv(){if(state!=='inv')return;closeCard();$('invm').hidden=true;state='run';last=performance.now()}
 function renderRunInv(){
  $('cgrid').innerHTML=gridHTML(R.inv,csel);
  const it=R.inv.items.find(i=>i.u===csel),d=it&&ITEMS[it.id];
  $('csel').innerHTML=d?`${itemHead(it)}worth ${gearVal(it)}${gearInfo(it)}<br>${d.use?esc(d.use):'Material. Bank it by extracting.'}<div class="row">${d.k==='use'?'<button data-act="use">Use</button>':''}<button class="alt" data-act="drop">Drop</button></div>`
   :`${usedCells(R.inv)}/${R.inv.w*R.inv.h} cells used. Everything in here is lost if the truck is wrecked.`;
 }
-$('cgrid').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;csel=+b.dataset.u;renderRunInv()});
-$('csel').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const k=R.inv.items.findIndex(i=>i.u===csel);if(k<0)return;const it=R.inv.items[k];
- if(b.dataset.act==='use'){if(it.id==='kit')R.hp=Math.min(S.maxHp,R.hp+S.maxHp*.4);if(it.id==='pack')R.bat=Math.min(S.maxBat,R.bat+45);
+$('cgrid').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;csel=+b.dataset.u;renderRunInv();openCard('r')});
+$('csel').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)bagAct(b.dataset.act)});
+function bagAct(a){const k=R.inv.items.findIndex(i=>i.u===csel);if(k<0)return;const it=R.inv.items[k];
+ if(a==='use'){if(it.id==='kit')R.hp=Math.min(S.maxHp,R.hp+S.maxHp*.4);if(it.id==='pack')R.bat=Math.min(S.maxBat,R.bat+45);
   if(it.id==='flare')R.flares.push({x:R.x,y:R.y,t:30});if(it.id==='decoy')R.decoy={x:R.x,y:R.y,t:12};if(it.id==='ocell'){R.bat=Math.min(S.maxBat,R.bat+90);R.freeBoost=20;R.boostT=20}
   R.inv.items.splice(k,1)}
  else{R.inv.items.splice(k,1);R.bags.push({x:R.x,y:R.y,items:[specOf(it)],nop:1,boss:ITEMS[it.id].k==='gear'?1:0})}
- csel=null;renderRunInv()});
-$('invc').addEventListener('click',closeInv);
+ csel=null;renderRunInv()}
+$('icard').addEventListener('click',e=>{if(e.target.id==='icard'){closeCard();return}const b=e.target.closest('[data-ca]');if(!b)return;const a=b.dataset.ca;if(a==='close'){closeCard();return}
+ if(cardMode==='g'){if(invAct(a))closeCard();else $('cmsg').textContent=a==='uneq'?'Stash is full. Sell or move something first.':'Could not do that: the stash is full.'}
+ else{bagAct(a==='use'?'use':'drop');closeCard()}});
+$('invc').addEventListener('click',()=>{closeCard();closeInv()});
 function endRun(ok,why){
  state='results';save.runs++;let sold=0;const got=[],bps=[];let kept=0,lost=0,dawn=0,wkMsg='';
  if(ok){for(const it of R.inv.items.filter(i=>i.id==='stairkit')){save.lv.stair=1;R.stairNew=1}R.inv.items=R.inv.items.filter(i=>i.id!=='stairkit');
