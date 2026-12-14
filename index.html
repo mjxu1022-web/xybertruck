@@ -705,6 +705,9 @@ const gearName=x=>{const d=ITEMS[sid(x)];return (x.set&&SETS[setK(x.set)]?SETS[s
 // front weapon tier -> the old upgrade levels it stands for
 function fLv(x){const id=x&&sid(x),mk=(x&&x.mk)||1,t=(mk-1)*2;return {flameR:id==='flamer'?mk-1:0,flameA:id==='flamer'?t:0,bzR:id==='buzz'?t:0,bzD:0,sgP:id==='boom'?t:0,sgR:id==='boom'?mk-1:0,hpN:id==='harpoon'?mk-1:0,hpD:id==='harpoon'?mk-1:0,mk}}
 const eqSpec=k=>save.equip[k]?{...(save.eqx[k]||{}),id:save.equip[k]}:null;
+const SHOP=[['wire',25,4],['chip',50,4],['cell',55,4],['film',70,3],['gearbox',140,2],['motor',350,1],['obsidian',220,2],['turf',220,2],['icecore',220,2]];
+const DISM={watch:[['chip',2],['wire',1]],gearbox:[['wire',2],['chip',1]],motor:[['gearbox',2],['wire',2]],cowbell:[['obsidian',3]],fang:[['obsidian',3]],sash:[['turf',3]],antler:[['icecore',3]]};
+function shopStock(){if(!save.shop||save.shop.run!==save.runs)save.shop={run:save.runs,left:Object.fromEntries(SHOP.map(([id,,n])=>[id,n]))};return save.shop.left}
 const LOOT=[['wire',5],['chip',3],['cell',3],['film',2],['kit',2],['pack',2],['gearbox',1.5],['motor',.8],['watch',.4]];
 const RECIPES=[['kit',[['wire',2],['chip',1]]],['pack',[['cell',2]]],['flare',[['wire',1],['obsidian',1]]],['decoy',[['chip',1],['cell',1]]],['ocell',[['cell',2],['icecore',1]]]];
 const SLOTS=[['front','FRONT'],['power','POWER'],['tracks','TRACKS'],['weapon','WEAPON']];
@@ -849,6 +852,7 @@ function cardHTML(x,opts){const d=ITEMS[x.id],t=itype(x.id),q=itemQ(x);let h=`<d
  if(d.k==='gear'&&d.slot){const c=cmpRows(x,opts.equipped);if(c){h+=`<div class="cmph">${opts.equipped?'WHAT IT GIVES THE TRUCK':'VS EQUIPPED · '+(save.equip[d.slot]?esc(gearName(eqSpec(d.slot))):'empty slot')}</div><table class="cmp">`+c.rows.map(r=>`<tr><td>${r.l}</td><td>${esc(r.a)}</td><td>→</td><td>${esc(r.b)}</td><td class="${r.t>0?'up':r.t<0?'dn':'eq'}">${r.t===2?'⇄':r.t>0?'▲':r.t<0?'▼':'▬'}</td></tr>`).join('')+'</table>';
   if(!opts.equipped)h+=`<div class="verd">${c.up} better · ${c.dn} worse</div>`}}
  if(opts.shop)h+=workshopHTML(x,opts.inStash);
+ if(opts.inStash&&DISM[x.id])h+=`<div class="cmph">WORKSHOP</div><div class="wrow"><button class="gx" data-ca="dis">Dismantle</button><span class="parts">gives ${partsHTML(DISM[x.id])} (instead of ${ITEMS[x.id].v} scrap)</span></div>`;
  return h+`<div class="row">${opts.btns}</div><div class="cmsg" id="cmsg"></div>`}
 let cardMode=null;
 function openCard(mode){cardMode=mode;let x,b='';
@@ -1224,6 +1228,7 @@ function killZ(z){
  if(Math.random()<.6)R.picks.push({x:z.x,y:z.y,v:Math.max(1,Math.round(zt.scrap*R.Z.loot*(night?2:1))),t:45,b:rnd(0,6)});
  if(S.payday&&R.kills%20===0){for(let i=0;i<10;i++)R.picks.push({x:z.x+rnd(-18,18),y:z.y+rnd(-18,18),v:Math.max(2,Math.round(2*R.Z.loot)),t:60,b:rnd(0,6)});parts(z.x,z.y,6,'#ffd34d',14,90);R.texts.push({x:z.x,y:z.y,z:20,s:'PAYDAY!',t:1.2,c:'#ffd34d'})}
  if(S.bloom&&Math.random()<.4){parts(z.x,z.y,3,'#ff8ad8',10,70);parts(z.x,z.y,3,'#ffe066',5,50);for(const o of R.zs){if(o.dead||o===z||o.t==='boss')continue;const dx=o.x-z.x,dy=o.y-z.y,d=Math.hypot(dx,dy)||1;if(d<30){o.frz=Math.max(o.frz||0,1.2);hurtZ(o,10,dx/d*60,dy/d*60,true)}}}
+ if(z.t==='brute'&&Math.random()<(night?.5:.3)){R.bags.push({x:z.x,y:z.y,items:[Math.random()<.3?R.Z.special:pickW([['gearbox',3],['chip',3],['cell',2],['motor',1]],Math.random())]});R.texts.push({x:z.x,y:z.y,z:18,s:'PARTS',t:1,c:'#9fe08a'})}
  if(z.t==='bloat')explode(z.x,z.y,30,7,true,'#c9d44a');
 }
 function explode(x,y,r,dmg,tr,col='#ff9a3a'){
@@ -1463,7 +1468,7 @@ function breakObj(i,s){
  if(s===2){R.wrecks=R.wrecks.filter(w=>w.i!==i);parts(cx,cy,4,'#8a8f96',12,90);parts(cx,cy,6,'#ffd34d',4,60);R.shake=Math.max(R.shake,3);
   if(Math.random()<.4){const n=1+(Math.random()*3|0);for(let k=0;k<n;k++)R.picks.push({x:cx+rnd(-8,8),y:cy+rnd(-8,8),v:Math.max(1,Math.round(R.Z.loot)),t:45,b:rnd(0,6)})}
   if(Math.random()<.015){const bp=rareBP();if(bp){R.bags.push({x:cx,y:cy,items:[bp],boss:1});msg('BLUEPRINT IN THE WRECK!',2.5)}}
-  if(Math.random()<.15)R.bags.push({x:cx,y:cy,items:[R.want.length&&Math.random()<.35?R.want[Math.random()*R.want.length|0]:pickW(LOOT,Math.random())]})}
+  if(Math.random()<.25)R.bags.push({x:cx,y:cy,items:[R.want.length&&Math.random()<.35?R.want[Math.random()*R.want.length|0]:pickW(LOOT,Math.random())]})}
  else if(s===3){parts(cx,cy,6,'#2e5a28',10,80);parts(cx,cy,3,'#5a3a20',4,50);R.shake=Math.max(R.shake,1.5)}
  else{R.props=R.props.filter(p=>p.i!==i);parts(cx,cy,3,'#c8c0b0',6,70)}
 }
@@ -2089,14 +2094,17 @@ const canPay=c=>save.bank>=c.sc&&hasParts(c.ps),pay=c=>{save.bank-=c.sc;takePart
 const costTxt=c=>`${c.sc} scrap · ${partsHTML(c.ps)}`;
 function benchList(){const L=[];for(const [k] of SLOTS){if(k==='weapon')continue;const x=eqSpec(k);if(x)L.push({slot:k,x})}
  for(const it of save.stash.items){const d=ITEMS[it.id];if(d.k==='gear'&&d.slot&&d.slot!=='weapon')L.push({u:it.u,x:specOf(it)})}return L}
-function benchGear(){let h='<div class="bh">FRONT WEAPONS</div><p class="ud">Front weapons are built from blueprints. Find a blueprint out there and extract with it to unlock its recipe. A boss killed at night always drops its own front weapon, Rare or Epic.</p>';
+function benchGear(){const st=shopStock();let h='<div class="bh">PARTS TRADER</div><p class="ud">Buy parts for scrap. Stock refills after every run. Tip: open a gold watch, gearbox, e-motor or boss trophy in GEAR and Dismantle it for parts.</p><div class="wrow">'+
+  SHOP.map(([id,pr])=>`<button class="gx" data-g="buy" data-id="${id}" ${st[id]>0&&save.bank>=pr?'':'disabled'}><img src="${icon(id)}" alt="" style="width:14px;height:14px;image-rendering:pixelated;vertical-align:middle"> ${esc(ITEMS[id].n)} · ${pr} · ${st[id]} left</button>`).join('')+'</div>';
+ h+='<div class="bh">FRONT WEAPONS</div><p class="ud">Front weapons are built from blueprints. Find a blueprint out there and extract with it to unlock its recipe. A boss killed at night always drops its own front weapon, Rare or Epic.</p>';
  for(const id of FRONTS){const d=ITEMS[id],c=craftCost(id);
   h+=save.bp[id]?`<div class="up"><div class="un">${esc(d.n)}</div><div class="ud">${esc(d.use)}<br><span class="parts">Craft: ${costTxt(c)}</span> · rolls Common or Uncommon</div><button data-g="craft" data-id="${id}" ${canPay(c)?'':'disabled'}>CRAFT</button></div>`
    :`<div class="up lock"><div class="un">${esc(d.n)}</div><div class="ud"><span class="miss">Needs its blueprint · ${BPSRC[id]}</span></div><button disabled>LOCKED</button></div>`}
  h+='<div class="bh">GEAR WORKSHOP</div><p class="ud">Moved into the item card: open GEAR and tap any front, power or tracks item (equipped or in the stash) to upgrade it Mk I to III, reroll a bonus or salvage it.</p>';
  return h}
 $('bench').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b||b.disabled)return;const g=b.dataset.g;
- if(g==='craft'){const id=b.dataset.id,c=craftCost(id);if(!save.bp[id]||!canPay(c))return;const x=rollGear(id,T_CRAFT,1);if(!addSpec(save.stash,x)){$('zd').textContent='Stash is full.';return}pay(c)}
+ if(g==='buy'){const id=b.dataset.id,r=SHOP.find(x=>x[0]===id),st=shopStock();if(!r||st[id]<=0||save.bank<r[1])return;if(!addItem(save.stash,id)){$('zd').textContent='Stash is full.';return}save.bank-=r[1];st[id]--}
+ else if(g==='craft'){const id=b.dataset.id,c=craftCost(id);if(!save.bp[id]||!canPay(c))return;const x=rollGear(id,T_CRAFT,1);if(!addSpec(save.stash,x)){$('zd').textContent='Stash is full.';return}pay(c)}
  else{const e2=benchList()[+b.dataset.i];if(!e2)return;const tgt=e2.slot?save.eqx[e2.slot]||(save.eqx[e2.slot]={id:e2.x.id}):save.stash.items.find(i=>i.u===e2.u);if(!tgt)return;
   if(g==='mk'){const c=mkCost(e2.x.id,tgt.mk||1);if((tgt.mk||1)>=3||!canPay(c))return;pay(c);tgt.mk=(tgt.mk||1)+1}
   if(g==='rr'){const j=+b.dataset.j,rc={sc:100,ps:[[ZSPEC[regionOf(e2.x.id)],1]]};if(!tgt.m||!tgt.m[j]||!canPay(rc))return;pay(rc);tgt.m[j]=rollMod(ITEMS[e2.x.id].slot,tgt.q|0,tgt.m.filter((_,k)=>k!==j).map(m=>m[0]))}
@@ -2302,6 +2310,7 @@ function bagAct(a){const k=R.inv.items.findIndex(i=>i.u===csel);if(k<0)return;co
  else{R.inv.items.splice(k,1);R.bags.push({x:R.x,y:R.y,items:[specOf(it)],nop:1,boss:ITEMS[it.id].k==='gear'?1:0})}
  csel=null;renderRunInv()}
 $('icard').addEventListener('click',e=>{if(e.target.id==='icard'){closeCard();return}const b=e.target.closest('[data-ca]');if(!b)return;const a=b.dataset.ca;if(a==='close'){closeCard();return}
+ if(cardMode==='g'&&a==='dis'){const k=gsel&&!gsel.slot?save.stash.items.findIndex(i=>i.u===gsel.u):-1;if(k<0)return;const it=save.stash.items[k],out=DISM[it.id];if(!out)return;save.stash.items.splice(k,1);let lost=0;for(const [id,n] of out)for(let i=0;i<n;i++)if(!addItem(save.stash,id))lost++;if(lost){save.bank+=lost*10}gsel=null;bolt=performance.now()+400;persist();renderGarage();closeCard();return}
  if(cardMode==='g'&&(a==='mk'||a==='rr'||a==='salv')){if(!b.disabled)benchAct(a,+b.dataset.j||0);return}
  if(cardMode==='g'){if(invAct(a))closeCard();else $('cmsg').textContent=a==='uneq'?'Stash is full. Sell or move something first.':'Could not do that: the stash is full.'}
  else{bagAct(a==='use'?'use':'drop');closeCard()}});
