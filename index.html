@@ -654,12 +654,12 @@ const ITEMS={
  snow:{n:'Snow blower',a:'SNOW',w:3,h:2,v:500,c:'#cfe6f2',k:'gear',slot:'front',use:'Front weapon. A wide cone of ice that pushes zombies back and slows them. Craft it from its blueprint (Warm Lake) or kill the Bull Elk at night.'},
  shock:{n:'Shock grille',a:'ZAP',w:3,h:1,v:500,c:'#e8d84a',k:'gear',slot:'front',use:'Front weapon. Arcs lightning into zombies right in front of the grille and stuns them. Craft it from its blueprint (Warm Lake crates).'},
  harpoon:{n:'Whale harpoon',a:'HARP',w:3,h:1,v:500,c:'#3a6a8a',k:'gear',slot:'front',use:'Front weapon. Fires barbed harpoons that skewer a line of zombies and drag them back. Craft it from its blueprint (Boise crates).'},
- yeti:{n:'Blue-Yeti5000',a:'YETI',w:2,h:2,v:550,c:'#1f6fd8',k:'gear',slot:'power',use:'Boss loot. Power bank: +90s battery, and doubles the damage and range of drones, Tesla and mines.'},
+ yeti:{n:'Blue-Yeti5000',a:'YETI',w:2,h:2,v:550,c:'#1f6fd8',k:'gear',slot:'power',use:'Boss loot. Power bank: more battery and much stronger drones, Tesla and mines. Higher rarity makes the base power bigger.'},
  rpg:{n:'Rocket launcher',a:'RPG',w:3,h:1,v:800,c:'#4a5a2a',k:'gear',slot:'weapon',use:'Night raider loot. Fires a rocket at the nearest zombie every 2.5s. The blast hurts everything nearby and levels buildings.'},
  prc:{n:'7mm PRC',a:'PRC',w:3,h:1,v:800,c:'#5a3a20',k:'gear',slot:'weapon',use:'Night raider loot. Long rifle: every 1.3s a round punches through every zombie in a line.'},
  minigun:{n:'Minigun',a:'MINI',w:2,h:2,v:750,c:'#3a3f47',k:'gear',slot:'weapon',use:'Night raider loot. Spins up a hail of bullets at close range.'},
  cryo:{n:'Cryo cannon',a:'CRYO',w:2,h:2,v:750,c:'#5ab4e0',k:'gear',slot:'weapon',use:'Night raider loot. Frost shells freeze every zombie in the burst, slowing them to a crawl for 4s.'},
- treads:{n:'Inferno Treads',a:'TRAX',w:3,h:2,v:900,c:'#8a1f14',k:'gear',slot:'tracks',use:'Boss loot. Four triangle track pods: no terrain penalty anywhere (sand, snow, ice, mud), +10% top speed, crushes cars and trees.'},
+ treads:{n:'Inferno Treads',a:'TRAX',w:3,h:2,v:900,c:'#8a1f14',k:'gear',slot:'tracks',use:'Boss loot. Four triangle track pods: no terrain penalty anywhere (sand, snow, ice, mud), more top speed and ram, crushes cars and trees. Higher rarity makes the base power bigger.'},
  cowbell:{n:"Moo-tant's cowbell",a:'BELL',w:1,h:2,v:220,c:'#c9a23a',k:'mat'},
  fang:{n:"Cave Mother's fang",a:'FANG',w:1,h:2,v:220,c:'#a89a70',k:'mat'},
  sash:{n:"Mayor's sash",a:'SASH',w:2,h:1,v:300,c:'#7a1a2a',k:'mat'},
@@ -675,7 +675,10 @@ const RAR=[['Common','#bdbdbd'],['Rare','#4aa0ff'],['Epic','#b060ff'],['Legendar
 const MODS={dmg:['front','Damage',10,35,'%'],reach:['front','Reach',10,30,'%'],eco:['front','Battery use',-10,-30,'%'],rate:['front','Fire rate',10,30,'%'],proc:['front','Ignite or stun chance',5,20,'%'],
  cap:['power','Battery capacity',20,60,'s'],skill:['power','Skill damage',10,35,'%'],regen:['power','Trickle charge',1,4,'/10 s'],
  grip:['tracks','Grip on snow, ice and sand',15,45,'%'],climb:['tracks','Hill climbing',15,45,'%'],ram:['tracks','Ram damage',10,30,'%'],spd:['tracks','Top speed',3,10,'%'],scrap:['any','Scrap from kills',10,25,'%']};
-const SIGS={flamer:'Burning ground: anything it lights keeps burning 3x longer',buzz:'Bone saw: +30% blade size, cars break at any speed',boom:'Piercing nails: each nail goes through 3 zombies',harpoon:'Chain barbs: each harpoon skewers twice as many',snow:'Deep freeze: zombies in the cone freeze solid',shock:'Storm grille: every zap chains to 3 more zombies'};
+const SIGS={flamer:'Burning ground: anything it lights keeps burning 3x longer',buzz:'Bone saw: +30% blade size, cars break at any speed',boom:'Piercing nails: each nail goes through 3 zombies',harpoon:'Chain barbs: each harpoon skewers twice as many',snow:'Deep freeze: zombies in the cone freeze solid',shock:'Storm grille: every zap chains to 3 more zombies',yeti:'Overclock: trickle charge +3 per 10s and drone, Tesla and mine power +25%',treads:'Juggernaut: ram damage +30% and ramming hurts the truck half as much'};
+const GQ=q=>[0,.15,.3,.5,.3][q|0];
+const yetiBase=x=>{const q=(x&&x.q)|0;return {bat:Math.round(90*(1+GQ(q))),sk:+(2*(1+.7*GQ(q))).toFixed(2)}};
+const treadBase=x=>{const q=(x&&x.q)|0;return {ram:+(1.6*(1+.5*GQ(q))).toFixed(2),spd:10+Math.round(20*GQ(q))}};
 const T_CRATE=[62,28,8,1.5,.5],T_NIGHT=[34,36,18,7,5],T_BOSS=[0,0,55,30,15],T_DAYBOSS=[0,40,38,12,10],T_CRAFT=[60,40,0,0,0];
 // set items (green): one per region, a piece fits each of the front, power and tracks slots; 2 and 3 equipped pieces unlock bonuses
 const SETS={greg:{n:"Greg's PPM",b2:'Ram damage +30%, scrap from kills +25%',b3:'PAYDAY: every 20th kill pops a jackpot of scrap',home:'Kuna'},
@@ -688,7 +691,7 @@ const rollQ=t=>{let r=Math.random()*100;for(let q=0;q<t.length;q++){if((r-=t[q])
 function rollMod(slot,q,not){const ks=Object.keys(MODS).filter(k=>(MODS[k][0]===slot||MODS[k][0]==='any')&&!(not||[]).includes(k)),k=pickA(ks),[,,lo,hi]=MODS[k],b=[0,0,1/3,2/3,1/3][q]||0,f=q===3?1.2:1;
  return [k,Math.round((lo+(hi-lo)*(b+Math.random()/3))*f)]}
 function rollGear(id,t,mk,zone){const d=ITEMS[id],sl=d.slot;if(!sl||sl==='weapon')return {id};const q=rollQ(t||T_CRATE),m=[],nm=q===4?2:q===3&&sl!=='front'?4:q;
- for(let i=0;i<nm;i++)m.push(rollMod(sl,q,m.map(x=>x[0])));const o={id,q,m};if(sl==='front')o.mk=mk||1;if(q===3&&sl==='front')o.sig=1;if(q===4)o.set=Math.random()<.22?'santy':(SETA[zone]||pickA(['greg','mingjie','xay']));return o}
+ for(let i=0;i<nm;i++)m.push(rollMod(sl,q,m.map(x=>x[0])));const o={id,q,m};if(sl==='front')o.mk=mk||1;if(q===3&&(sl==='front'||id==='yeti'||id==='treads'))o.sig=1;if(q===4)o.set=Math.random()<.22?'santy':(SETA[zone]||pickA(['greg','mingjie','xay']));return o}
 const sid=x=>typeof x==='string'?x:x.id;
 const specOf=it=>{const o={id:it.id};if(it.q!=null)o.q=it.q;if(it.m)o.m=it.m;if(it.mk)o.mk=it.mk;if(it.sig)o.sig=1;if(it.set)o.set=it.set;return o};
 function addSpec(inv,x){const it=addItem(inv,sid(x));if(it&&typeof x==='object'){if(x.q!=null)it.q=x.q;if(x.m)it.m=x.m;if(x.mk)it.mk=x.mk;if(x.sig)it.sig=1;if(x.set)it.set=x.set}return it}
@@ -850,9 +853,9 @@ function baseStats(){const L=save.lv,E=save.equip;const s={maxHp:100+25*L.armor,
   if(m==='dmg')s.fDmg*=1+v/100;if(m==='reach')s.fReach*=1+v/100;if(m==='rate')s.fRate*=1+v/100;if(m==='eco')s.fEco*=1+v/100;if(m==='proc')s.fProc+=v/100;
   if(m==='cap')s.maxBat+=v;if(m==='skill')s.skM=(s.skM||1)*(1+v/100);if(m==='regen')s.regen+=v/10;if(m==='grip')s.gripM+=v/100;if(m==='climb')s.climbM=(s.climbM||0)+v/100;if(m==='ram')s.ram*=1+v/100;if(m==='spd')s.maxSpeed*=1+v/100;if(m==='scrap')s.scrapMul*=1+v/100}}
  if(E.front==='flamer'){const f=s.fl;s.flame={r:48*(1+.25*f.flameR)*s.fReach,a:FSPREAD[f.flameA|0]*Math.PI/180,dps:12*s.fDmg}}
- if(E.power==='yeti'){s.maxBat+=90;s.sk=2}
+ if(E.power==='yeti'){const x=save.eqx.power||{},b=yetiBase(x);s.maxBat+=b.bat;s.sk=b.sk;if(x.sig){s.regen+=.3;s.sk*=1.25}}
  s.weapon=E.weapon||null;s.wDmg=1+.25*(L.wpow|0);s.wRate=1+.2*(L.wrate|0);
- if(E.tracks==='treads'){s.treads=true;s.ram*=1.6;s.maxSpeed*=1.1}
+ if(E.tracks==='treads'){const x=save.eqx.tracks||{},b=treadBase(x);s.treads=true;s.ram*=b.ram;s.maxSpeed*=1+b.spd/100;if(x.sig){s.ram*=1.3;s.ramSelf*=.5}}
  {const c=setCount('greg');if(c>=2){s.ram*=1.3;s.scrapMul*=1.25}if(c>=3)s.payday=1}
  {const c=setCount('mingjie');if(c>=2){s.maxBat+=45;s.regen+=.2}if(c>=3)s.safeRoom=1}
  {const c=setCount('xay');if(c>=2){s.gripM+=.4;s.climbM=(s.climbM||0)+.35}if(c>=3)s.bloom=1}
@@ -1185,7 +1188,7 @@ function killZ(z){
   const B=BOSSES[z.bk],ZB=ZONES[z.zi];R.bossDead=true;R.bossK.add(ZB.id);explode(z.x,z.y,60,30,false);parts(z.x,z.y,10,'#ffd34d',30,140);R.shake=6;
   for(let i=0;i<24;i++)R.picks.push({x:z.x+rnd(-30,30),y:z.y+rnd(-30,30),v:Math.round(3*ZB.loot),t:60,b:rnd(0,6)});
   const carried=R.inv.items.some(i=>i.id===B.reward);
-  const rw=owned(B.reward)||carried?B.trophy:B.reward,items=[ITEMS[rw].k==='gear'?rollGear(rw,z.frenzy?T_BOSS:T_DAYBOSS,1,ZB.id):rw];
+  const isG=ITEMS[B.reward].k==='gear',rw=!isG&&(owned(B.reward)||carried)?B.trophy:B.reward,items=[isG?rollGear(rw,z.frenzy?T_BOSS:T_DAYBOSS,1,ZB.id):rw];if(isG&&(owned(B.reward)||carried))items.push(B.trophy);
   const sw=SIG_W[z.bk];if(!z.frenzy&&!save.beaten[ZB.id]&&sw&&!save.bp[sw])items.push('bp_'+sw);
   if(z.frenzy){items.push(ZB.special,ZB.special,'motor');if(sw)items.push(rollGear(sw,T_BOSS,1,ZB.id));
    for(let i=0;i<24;i++)R.picks.push({x:z.x+rnd(-40,40),y:z.y+rnd(-40,40),v:Math.round(5*ZB.loot),t:60,b:rnd(0,6)})}
@@ -2028,11 +2031,11 @@ function grantCheat(){save.bank+=10000;
  const put=id=>{let guard=0;while(!addItem(save.stash,id)&&guard++<10)save.stash.h+=2};
  for(const id of ['wire','chip','cell','film','gearbox','motor','obsidian','turf','icecore'])for(let k=0;k<100;k++)put(id);
  for(const k in save.bp)save.bp[k]=1;
- for(const id of Object.keys(ITEMS).filter(id=>ITEMS[id].k==='gear'&&!owned(id))){const x=rollGear(id,T_NIGHT,1);let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2}save.lv.stair=1;persist()}
+ for(const id of [...Object.keys(ITEMS).filter(id=>ITEMS[id].k==='gear'&&!owned(id)&&id!=='yeti'&&id!=='treads'),'yeti','treads']){const x=rollGear(id,id==='yeti'||id==='treads'?T_BOSS:T_NIGHT,1);let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2}save.lv.stair=1;persist()}
 $('zones').addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(!b)return;zoneSel=+b.dataset.z;save.zone=zoneSel;
  const t=performance.now();if(t-zlast>3000)zseq=[];zlast=t;zseq.push(b.dataset.z);if(zseq.length>6)zseq.shift();
  let hit=false;if(zseq.join('')===ZCODE){zseq=[];grantCheat();hit=true;bolt=t+600}
- persist();renderGarage();if(hit)$('zd').textContent='CHEAT: +10000 scrap, 100 of every material and every gear item you do not own yet added with rolled rarity, every blueprint unlocked (Stairlink is installed).'});
+ persist();renderGarage();if(hit)$('zd').textContent='CHEAT: +10000 scrap, 100 of every material and every gear item you do not own yet added with rolled rarity, plus a fresh Epic-or-better Blue-Yeti and Inferno Treads, every blueprint unlocked (Stairlink is installed).'});
 $('tabU').addEventListener('click',()=>{gtab='u';renderGarage()});
 $('tabW').addEventListener('click',()=>{gtab='w';renderGarage()});
 $('tabI').addEventListener('click',()=>{gtab='i';renderGarage()});
@@ -2055,7 +2058,7 @@ function invAct(a){if(!gsel)return false;
  persist();renderGarage();return true}
 function equipIt(k){const it=save.stash.items[k],d=ITEMS[it.id],sl=d.slot,old=eqSpec(sl);save.stash.items.splice(k,1);save.equip[sl]=it.id;save.eqx[sl]=specOf(it);
  if(old&&!addSpec(save.stash,old)){save.equip[sl]=old.id;save.eqx[sl]=old;save.stash.items.push(it);return false}return true}
-function gearInfo(x){if(!x||!x.m&&!x.mk&&!x.set)return '';let h='';if(x.mk)h+=`<span class="mods">${MKN[x.mk]} of 3</span>`;for(const m of x.m||[])h+=`<span class="mods">• ${modTxt(m)}</span>`;if(x.sig)h+=`<span class="mods sig">★ ${esc(SIGS[x.id]||'')}</span>`;if(x.set&&SETS[setK(x.set)]){const S2=SETS[setK(x.set)],c=setCount(setK(x.set));h+=`<span class="mods setn">SET · ${S2.n} (${c}/3 equipped)</span><span class="mods ${c>=2?'seton':'setoff'}">(2) ${S2.b2}</span><span class="mods ${c>=3?'seton':'setoff'}">(3) ${S2.b3}</span>`}return h}
+function gearInfo(x){if(!x||!x.m&&!x.mk&&!x.set&&x.id!=='yeti'&&x.id!=='treads')return '';let h='';if(x.id==='yeti'){const b=yetiBase(x);h+=`<span class="mods">Base · battery +${b.bat}s, drone, Tesla and mine power x${b.sk}</span>`}if(x.id==='treads'){const b=treadBase(x);h+=`<span class="mods">Base · no terrain penalty, ram x${b.ram}, top speed +${b.spd}%</span>`}if(x.mk)h+=`<span class="mods">${MKN[x.mk]} of 3</span>`;for(const m of x.m||[])h+=`<span class="mods">• ${modTxt(m)}</span>`;if(x.sig)h+=`<span class="mods sig">★ ${esc(SIGS[x.id]||'')}</span>`;if(x.set&&SETS[setK(x.set)]){const S2=SETS[setK(x.set)],c=setCount(setK(x.set));h+=`<span class="mods setn">SET · ${S2.n} (${c}/3 equipped)</span><span class="mods ${c>=2?'seton':'setoff'}">(2) ${S2.b2}</span><span class="mods ${c>=3?'seton':'setoff'}">(3) ${S2.b3}</span>`}return h}
 // ---- bench: front weapon crafting, tiers, rerolls, salvage ----
 const regionOf=id=>({yeti:'kuna',treads:'warm'})[id]||(BP[id]&&BP[id].z)||'boise';
 const craftCost=id=>({sc:150,ps:[['gearbox',2],['chip',2],[ZSPEC[regionOf(id)],1]]});
