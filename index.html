@@ -185,6 +185,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .grid .it img{position:absolute;left:10%;top:13%;width:80%;height:54%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
 .grid .it .ty{position:absolute;left:2px;top:1px;font-size:.6em;line-height:1;color:#fff;opacity:.8;pointer-events:none;white-space:nowrap}
 .grid .it .nm{position:absolute;left:1px;right:1px;bottom:1px;font-size:.62em;line-height:1.1;text-align:center;color:#fff;text-shadow:1px 1px 0 #000;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;pointer-events:none}
+.grid .it .qty{position:absolute;right:2px;top:1px;font-size:.8em;line-height:1;color:#fff;text-shadow:1px 1px 0 #000;pointer-events:none}
 .grid .it .mk{position:absolute;right:2px;top:1px;font-size:.75em;line-height:1;color:var(--gold);pointer-events:none}
 .grid .it.dim{opacity:.22;filter:grayscale(1)}
 .grid .it .ar{position:absolute;right:2px;top:9px;font-size:.8em;line-height:1;pointer-events:none;text-shadow:1px 1px 0 #000}.ar.up,.cmp .up{color:#5aff7a}.ar.dn,.cmp .dn{color:#ff5a4a}.ar.eq,.cmp .eq{color:#9a9a9a}
@@ -275,7 +276,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 </style>
 <div class="zinfo"><h2 id="zinfoT">Zone</h2><ul><li id="zinfoD"></li><li id="zinfoM"></li></ul></div>
 <div><h2>Controls</h2><ul><li><b>Move</b> WASD or arrows. On a phone, drag anywhere on the game</li><li><b>Skills</b> keys 1–4 (Space = boost)</li><li><b>Bag</b> I or Tab · <b>Map</b> N · <b>Pause</b> Esc</li><li><b>Chopper</b> H, once you own Heli extraction</li><li><b>Night run</b> the ☾ button next to Deploy</li><li><b>Game speed</b> X or the speed button: 1x, 1.5x, 2x, 5x</li><li><b>Bench</b> in the garage crafts flares, decoys and more</li><li>North points up-right on screen</li></ul></div>
-<div><h2>Zones and bosses</h2><ul><li><b>Kuna</b> ★ · the Moo-tant at Kuna Cave → Blue-Yeti5000</li><li><b>Boise–Meridian</b> · the Mayor on the blue turf → Stairlink mini200 (map)</li><li><b>Warm Lake</b> · the Mutant Bull Elk on the frozen lake → Inferno Treads</li><li><b>After dark</b> · bosses frenzy and drop extra loot, and a night raider brings a heavy weapon. From 7:00 elites join in, at 8:00 a Night Stalker hunts you, and at 10:00 the Guard firebombs the region in waves closing in on your garage. Extract during the sweep for +25% scrap</li><li><b>Front weapons</b> · flamethrower, Buzzsaw ram, Nail cannon, Whale harpoon, Snow blower and Shock grille. Find a blueprint in far or night crates, extract, then craft it at the BENCH. A boss killed at night always drops its own weapon, Rare or Epic</li><li><b>Gear rarity</b> · Common (grey), Rare (blue, 1 bonus), Epic (purple, 2), Legendary (gold, 3 stronger bonuses, 4 on power and tracks, plus a signature power on front weapons). <b>Crew sets</b> (green): Greg's PPM (Kuna), Mingjie's Small House Inside (Boise–Meridian), Xay's Flowering Buds (Warm Lake) and Santy's Chopped Barrel (anywhere, rarest). Two pieces give a stat bonus; all three unlock a unique power: PAYDAY, SAFE ROOM, IN BLOOM or DOUBLE BARREL. Sets drop from bosses and far or night crates. Tap any gear to open its card: upgrade it Mk I to Mk III (fronts gain damage, reach and a special such as a wider snow cone or longer zap chains; power and tracks gear gain 20% per Mk), reroll a bonus or salvage it</li><li><b>Open world</b> · one map. Kuna (★) and Boise–Meridian (★★) touch, SH-69 links Greg's place to Mingjie's place, and Highway 55 climbs a mountain pass to Warm Lake (★★★). Leave from any garage and extract at any garage. Danger and loot follow the region you are in</li><li><b>Hills</b> · real elevation. Climbing slows you and drains the battery, rolling downhill is quicker and trickle-charges. Snow and ice slide downhill. Grades over 3% show under the road name. Kuna's relief is exaggerated, Boise–Meridian is mostly flat, the pass is gentle</li><li><b>Dying</b> · you keep half the run's scrap. Your bag waits in a wreck for your next run: park next to it to load it back</li><li>Loot only counts once you extract with it</li><li>Ram cars, trees and roadside junk. A max-level ram plow or rockets flatten buildings</li></ul></div>
+<div><h2>Zones and bosses</h2><ul><li><b>Kuna</b> ★ · the Moo-tant at Kuna Cave → Blue-Yeti5000</li><li><b>Boise–Meridian</b> · the Mayor on the blue turf → Stairlink mini200 (map)</li><li><b>Warm Lake</b> · the Mutant Bull Elk on the frozen lake → Inferno Treads</li><li><b>After dark</b> · bosses frenzy and drop extra loot, and a night raider brings a heavy weapon. From 7:00 elites join in, at 8:00 a Night Stalker hunts you, and at 10:00 the Guard firebombs the region in waves closing in on your garage. Extract during the sweep for +25% scrap</li><li><b>Front weapons</b> · flamethrower, Buzzsaw ram, Nail cannon, Whale harpoon, Snow blower and Shock grille. Find a blueprint in far or night crates, extract, then craft it at the BENCH. A boss killed at night always drops its own weapon, Rare or Epic</li><li><b>Gear rarity</b> · every roll is Rare 30%, Epic 30%, Legendary 20% or Set 20% (heavy weapons have no sets: Rare 40%, Epic 40%, Legendary 20%). Rare (blue, 1 bonus), Epic (purple, 2), Legendary (gold, 3 stronger bonuses, 4 on power and tracks, plus a signature power on front weapons). <b>Crew sets</b> (green): Greg's PPM (Kuna), Mingjie's Small House Inside (Boise–Meridian), Xay's Flowering Buds (Warm Lake) and Santy's Chopped Barrel (anywhere, rarest). Two pieces give a stat bonus; all three unlock a unique power: PAYDAY, SAFE ROOM, IN BLOOM or DOUBLE BARREL. Sets drop from bosses and far or night crates. Tap any gear to open its card: upgrade it Mk I to Mk III (fronts gain damage, reach and a special such as a wider snow cone or longer zap chains; power and tracks gear gain 20% per Mk), reroll a bonus or salvage it</li><li><b>Open world</b> · one map. Kuna (★) and Boise–Meridian (★★) touch, SH-69 links Greg's place to Mingjie's place, and Highway 55 climbs a mountain pass to Warm Lake (★★★). Leave from any garage and extract at any garage. Danger and loot follow the region you are in</li><li><b>Hills</b> · real elevation. Climbing slows you and drains the battery, rolling downhill is quicker and trickle-charges. Snow and ice slide downhill. Grades over 3% show under the road name. Kuna's relief is exaggerated, Boise–Meridian is mostly flat, the pass is gentle</li><li><b>Dying</b> · you keep half the run's scrap. Your bag waits in a wreck for your next run: park next to it to load it back</li><li>Loot only counts once you extract with it</li><li>Ram cars, trees and roadside junk. A max-level ram plow or rockets flatten buildings</li></ul></div>
 <div><h2>Real maps</h2><ul><li>Streets and buildings are baked from real OpenStreetMap data (© OpenStreetMap contributors), with roads widened for driving</li><li>Heights come from Terrain Tiles on AWS (Mapzen), sampled at about 30 m</li><li>Each boss waits at its real landmark. The mountain pass and the badlands around the map are made up</li></ul></div>
 </section>
 
@@ -683,6 +684,7 @@ const MKD=[1,1,1.3,1.6],MKR=[1,1,1.1,1.2],mkF=x=>1+.2*(((x&&x.mk)||1)-1);
 const MKFX={flamer:['','Longer flame, 120° spread','Ring of fire: 360° spread'],buzz:['','Bigger blade','Huge blade'],boom:['','10 nails a shot, fires 25% faster','14 nails a shot, fires 50% faster'],
  harpoon:['','2 harpoons, each skewers 4','3 harpoons, each skewers 5'],snow:['','Wider cone, chill lasts 1s','Whiteout: widest cone, chill lasts 1.5s'],shock:['','Zap chains to 5 zombies','Zap chains to 7 zombies']};
 const mkFx=(x,mk)=>{const d=ITEMS[x.id];if(d.slot==='weapon')return 'Heavy damage x'+MKD[mk]+', range +'+Math.round((MKR[mk]-1)*100)+'%, '+(mk>=3?'gold-plated barrels':'braced mount');if(d.slot==='front')return 'Damage x'+MKD[mk]+', reach +'+Math.round((MKR[mk]-1)*100)+'%'+(MKFX[x.id]&&MKFX[x.id][mk-1]?' · '+MKFX[x.id][mk-1]:'');return 'Base power and every bonus +'+(mk-1)*20+'%'};
+const T_ALL=[0,30,30,20,20],T_NOSET=[0,40,40,20,0];
 const T_CRATE=[62,28,8,1.5,.5],T_NIGHT=[34,36,18,7,5],T_BOSS=[0,0,55,30,15],T_DAYBOSS=[0,40,38,12,10],T_CRAFT=[60,40,0,0,0];
 // set items (green): one per region, a piece fits each of the front, power and tracks slots; 2 and 3 equipped pieces unlock bonuses
 const SETS={greg:{n:"Greg's PPM",b2:'Ram damage +30%, scrap from kills +25%',b3:'PAYDAY: every 20th kill pops a jackpot of scrap',home:'Kuna'},
@@ -694,13 +696,13 @@ const setCount=id=>['front','power','tracks'].filter(k=>save.equip[k]&&save.eqx[
 const rollQ=t=>{let r=Math.random()*100;for(let q=0;q<t.length;q++){if((r-=t[q])<0)return q}return 0};
 function rollMod(slot,q,not){const ks=Object.keys(MODS).filter(k=>(MODS[k][0]===slot||MODS[k][0]==='any')&&!(not||[]).includes(k)),k=pickA(ks),[,,lo,hi]=MODS[k],b=[0,0,1/3,2/3,1/3][q]||0,f=q===3?1.2:1;
  return [k,Math.round((lo+(hi-lo)*(b+Math.random()/3))*f)]}
-function rollGear(id,t,mk,zone){const d=ITEMS[id],sl=d.slot;if(!sl)return {id};let q=rollQ(t||T_CRATE);if(sl==='weapon'&&q===4)q=3;const m=[],nm=q===4?2:q===3&&sl!=='front'?4:q;
+function rollGear(id,t,mk,zone){const d=ITEMS[id],sl=d.slot;if(!sl)return {id};let q=rollQ(sl==='weapon'?T_NOSET:T_ALL);const m=[],nm=q===4?2:q===3&&sl!=='front'?4:q;
  for(let i=0;i<nm;i++)m.push(rollMod(sl,q,m.map(x=>x[0])));const o={id,q,m};if(sl==='front'||sl==='weapon')o.mk=mk||1;if(q===3&&(sl==='front'||sl==='weapon'||id==='yeti'||id==='treads'))o.sig=1;if(q===4)o.set=Math.random()<.22?'santy':(SETA[zone]||pickA(['greg','mingjie','xay']));return o}
 const sid=x=>typeof x==='string'?x:x.id;
-const specOf=it=>{const o={id:it.id};if(it.q!=null)o.q=it.q;if(it.m)o.m=it.m;if(it.mk)o.mk=it.mk;if(it.sig)o.sig=1;if(it.set)o.set=it.set;return o};
-function addSpec(inv,x){const it=addItem(inv,sid(x));if(it&&typeof x==='object'){if(x.q!=null)it.q=x.q;if(x.m)it.m=x.m;if(x.mk)it.mk=x.mk;if(x.sig)it.sig=1;if(x.set)it.set=x.set}return it}
+const specOf=it=>{const o={id:it.id};if(it.q!=null)o.q=it.q;if(it.m)o.m=it.m;if(it.mk)o.mk=it.mk;if(it.sig)o.sig=1;if(it.set)o.set=it.set;if(it.n>1)o.n=it.n;return o};
+function addSpec(inv,x){if(x&&typeof x==='object'&&x.n>1&&STK(x.id)){let first=null,k=0;for(;k<x.n;k++){const r=addItem(inv,x.id);if(!r)break;first=first||r}if(k<x.n){x.n-=k;return null}return first}const it=addItem(inv,sid(x));if(it&&typeof x==='object'){if(x.q!=null)it.q=x.q;if(x.m)it.m=x.m;if(x.mk)it.mk=x.mk;if(x.sig)it.sig=1;if(x.set)it.set=x.set}return it}
 const modTxt=([k,v])=>{const M=MODS[k];if(!M)return '';return `${M[1]} ${k==='regen'?'+'+v+' charge/10 s':(v>0?'+':'')+v+(M[4]==='s'?' s':'%')}`};
-const gearVal=x=>{const d=ITEMS[sid(x)];return Math.round(d.v*(1+.5*((x.m||[]).length)))};
+const gearVal=x=>{const d=ITEMS[sid(x)];return Math.round(d.v*(1+.5*((x.m||[]).length)))*((x&&x.n)||1)};
 const gearName=x=>{const d=ITEMS[sid(x)];return (x.set&&SETS[setK(x.set)]?SETS[setK(x.set)].n+' · ':'')+(x.mk&&x.mk>1?MKN[x.mk]+' ':'')+d.n};
 // front weapon tier -> the old upgrade levels it stands for
 function fLv(x){const id=x&&sid(x),mk=(x&&x.mk)||1,t=(mk-1)*2;return {flameR:id==='flamer'?mk-1:0,flameA:id==='flamer'?t:0,bzR:id==='buzz'?t:0,bzD:0,sgP:id==='boom'?t:0,sgR:id==='boom'?mk-1:0,hpN:id==='harpoon'?mk-1:0,hpD:id==='harpoon'?mk-1:0,mk}}
@@ -785,9 +787,9 @@ if((save.mig|0)<4){const L=save.lv;for(const k of ['drone','tesla','mines'])if(L
  for(const it of save.stash.items)conv(it);if(save.equip.front){const o={id:save.equip.front};conv(o);save.eqx.front=o}save.mig=4}
 let uid=0;for(const it of save.stash.items)uid=Math.max(uid,it.u|0);
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
-const stashCount=id=>save.stash.items.filter(i=>i.id===id).length;
+const stashCount=id=>save.stash.items.reduce((a,i)=>a+(i.id===id?(i.n||1):0),0);
 const hasParts=ps=>ps.every(([id,n])=>stashCount(id)>=n);
-const takeParts=ps=>{for(const [id,n] of ps)for(let k=0;k<n;k++){const j=save.stash.items.findIndex(i=>i.id===id);if(j>=0)save.stash.items.splice(j,1)}};
+const takeParts=ps=>{for(const [id,n] of ps)for(let k=0;k<n;k++){const j=save.stash.items.findIndex(i=>i.id===id);if(j<0)continue;const it=save.stash.items[j];if((it.n||1)>1)it.n--;else save.stash.items.splice(j,1)}};
 const YARD=['wire','chip','cell','film','gearbox','motor'],yardPrice=id=>Math.ceil(ITEMS[id].v*1.5);
 // scrap needed to buy the parts you are missing from the scrapyard (Infinity if a missing part is a zone special)
 const missCost=ps=>ps.reduce((s,[id,n])=>{const m=Math.max(0,n-stashCount(id));return s+(m?(YARD.includes(id)?m*yardPrice(id):Infinity):0)},0);
@@ -799,7 +801,8 @@ const owned=id=>id==='stairkit'?save.lv.stair>0:save.stash.items.some(i=>i.id===
 /* ================= inventory ================= */
 const dims=it=>{const d=ITEMS[it.id];return it.r?[d.h,d.w]:[d.w,d.h]};
 function occInv(inv){const o=new Int32Array(inv.w*inv.h).fill(-1);inv.items.forEach((it,k)=>{const [w,h]=dims(it);for(let y=0;y<h;y++)for(let x=0;x<w;x++)o[(it.y+y)*inv.w+it.x+x]=k});return o}
-function addItem(inv,id){const d=ITEMS[id],o=occInv(inv);
+const STK=id=>ITEMS[id]&&ITEMS[id].k==='mat',stCap=inv=>inv===save.stash?99:5;
+function addItem(inv,id){const d=ITEMS[id];if(STK(id)){const ex=inv.items.find(i=>i.id===id&&(i.n||1)<stCap(inv));if(ex){ex.n=(ex.n||1)+1;return ex}}const o=occInv(inv);
  for(const r of [false,true]){if(r&&d.w===d.h)break;const w=r?d.h:d.w,h=r?d.w:d.h;
   for(let y=0;y+h<=inv.h;y++)for(let x=0;x+w<=inv.w;x++){let ok=true;for(let yy=0;yy<h&&ok;yy++)for(let xx=0;xx<w;xx++)if(o[(y+yy)*inv.w+x+xx]>=0){ok=false;break}
    if(ok){const it={id,x,y,r,u:++uid};inv.items.push(it);return it}}}return null}
@@ -847,12 +850,12 @@ function benchAct(a,j){if(!gsel)return;let tgt;if(gsel.slot){if(!save.equip[gsel
  if(a==='salv'&&!gsel.slot){const k=save.stash.items.indexOf(tgt);if(k<0)return;save.stash.items.splice(k,1);const n=salvN(tgt);for(let i=0;i<n;i++)addItem(save.stash,pickA(['wire','chip','gearbox','cell']));if(BP[tgt.id]&&!save.bp[tgt.id]&&Math.random()<.5)save.bp[tgt.id]=1;gsel=null;persist();renderGarage();closeCard();return}
  persist();renderGarage();openCard('g')}
 function cmpMark(it){const d=ITEMS[it.id];if(d.k!=='gear'||!d.slot)return '';const c=cmpRows(it);if(!c)return '';const t=!save.equip[d.slot]?1:c.up>c.dn?1:c.dn>c.up?-1:0;return `<span class="ar ${t>0?'up':t<0?'dn':'eq'}">${t>0?'▲':t<0?'▼':'▬'}</span>`}
-function cardHTML(x,opts){const d=ITEMS[x.id],t=itype(x.id),q=itemQ(x);let h=`<div class="ich"><img src="${icon(x.id)}" alt=""><div><b style="color:${RAR[q][1]}">${esc(gearName(x))}</b><br>${t[1]} · <span style="color:${RAR[q][1]}">${RAR[q][0]}</span><br><span class="dim2">${d.w}x${d.h} cells · worth ${gearVal(x)}</span></div></div>`;
+function cardHTML(x,opts){const d=ITEMS[x.id],t=itype(x.id),q=itemQ(x);let h=`<div class="ich"><img src="${icon(x.id)}" alt=""><div><b style="color:${RAR[q][1]}">${esc(gearName(x))}${x.n>1?' x'+x.n:''}</b><br>${t[1]} · <span style="color:${RAR[q][1]}">${RAR[q][0]}</span><br><span class="dim2">${d.w}x${d.h} cells · worth ${gearVal(x)}</span></div></div>`;
  h+=`<p class="idesc">${d.use?esc(d.use):d.k==='bp'?'':'Material. Used for garage upgrades and bench crafting.'}</p>${gearInfo(x)}`;
  if(d.k==='gear'&&d.slot){const c=cmpRows(x,opts.equipped);if(c){h+=`<div class="cmph">${opts.equipped?'WHAT IT GIVES THE TRUCK':'VS EQUIPPED · '+(save.equip[d.slot]?esc(gearName(eqSpec(d.slot))):'empty slot')}</div><table class="cmp">`+c.rows.map(r=>`<tr><td>${r.l}</td><td>${esc(r.a)}</td><td>→</td><td>${esc(r.b)}</td><td class="${r.t>0?'up':r.t<0?'dn':'eq'}">${r.t===2?'⇄':r.t>0?'▲':r.t<0?'▼':'▬'}</td></tr>`).join('')+'</table>';
   if(!opts.equipped)h+=`<div class="verd">${c.up} better · ${c.dn} worse</div>`}}
  if(opts.shop)h+=workshopHTML(x,opts.inStash);
- if(opts.inStash&&DISM[x.id])h+=`<div class="cmph">WORKSHOP</div><div class="wrow"><button class="gx" data-ca="dis">Dismantle</button><span class="parts">gives ${partsHTML(DISM[x.id])} (instead of ${ITEMS[x.id].v} scrap)</span></div>`;
+ if(opts.inStash&&DISM[x.id])h+=`<div class="cmph">WORKSHOP</div><div class="wrow"><button class="gx" data-ca="dis">Dismantle</button><span class="parts">gives ${partsHTML(DISM[x.id])} (one at a time, instead of ${ITEMS[x.id].v} scrap each)</span></div>`;
  return h+`<div class="row">${opts.btns}</div><div class="cmsg" id="cmsg"></div>`}
 let cardMode=null;
 function openCard(mode){cardMode=mode;let x,b='';
@@ -865,7 +868,7 @@ const usedCells=inv=>inv.items.reduce((s,it)=>s+ITEMS[it.id].w*ITEMS[it.id].h,0)
 function gridHTML(inv,sel,fil){
  let h=`<div class="grid" style="grid-template-columns:repeat(${inv.w},minmax(0,1fr))">`;
  for(let y=0;y<inv.h;y++)for(let x=0;x<inv.w;x++)h+=`<i style="grid-area:${y+1}/${x+1}"></i>`;
- for(const it of inv.items){const d=ITEMS[it.id],[w,hh]=dims(it);const q=itemQ(it),t=itype(it.id),dm=fil&&fil!=='all'&&icat(it.id)!==fil;h+=`<button class="it r${q}${it.u===sel?' sel':''}${d.k==='bp'?' bp':''}${dm?' dim':''}" data-u="${it.u}" style="grid-area:${it.y+1}/${it.x+1}/span ${hh}/span ${w};--c:${d.c};--rc:${RAR[q][1]}" aria-label="${esc(d.n)}" title="${esc(gearName(it))} · ${t[1]} · ${RAR[q][0]}"><img src="${icon(it.id)}" alt=""><span class="ty">${t[0]}</span>${it.mk>1?`<span class="mk">${it.mk===3?'III':'II'}</span>`:''}<span class="nm">${esc(d.k==='bp'?BPN(d.bp):gearName(it))}</span>${cmpMark(it)}</button>`}
+ for(const it of inv.items){const d=ITEMS[it.id],[w,hh]=dims(it);const q=itemQ(it),t=itype(it.id),dm=fil&&fil!=='all'&&icat(it.id)!==fil;h+=`<button class="it r${q}${it.u===sel?' sel':''}${d.k==='bp'?' bp':''}${dm?' dim':''}" data-u="${it.u}" style="grid-area:${it.y+1}/${it.x+1}/span ${hh}/span ${w};--c:${d.c};--rc:${RAR[q][1]}" aria-label="${esc(d.n)}" title="${esc(gearName(it))} · ${t[1]} · ${RAR[q][0]}"><img src="${icon(it.id)}" alt=""><span class="ty">${t[0]}</span>${it.mk>1?`<span class="mk">${it.mk===3?'III':'II'}</span>`:''}${it.n>1?`<span class="qty">x${it.n}</span>`:''}<span class="nm">${esc(d.k==='bp'?BPN(d.bp):gearName(it))}</span>${cmpMark(it)}</button>`}
  return h+'</div>'}
 
 /* ================= stats ================= */
@@ -2111,7 +2114,7 @@ function benchGear(){const st=shopStock();let h='<div class="bh">PARTS TRADER</d
   SHOP.map(([id,pr])=>`<button class="gx" data-g="buy" data-id="${id}" ${st[id]>0&&save.bank>=pr?'':'disabled'}><img src="${icon(id)}" alt="" style="width:14px;height:14px;image-rendering:pixelated;vertical-align:middle"> ${esc(ITEMS[id].n)} · ${pr} · ${st[id]} left</button>`).join('')+'</div>';
  h+='<div class="bh">FRONT WEAPONS</div><p class="ud">Front weapons are built from blueprints. Find a blueprint out there and extract with it to unlock its recipe. A boss killed at night always drops its own front weapon, Rare or Epic.</p>';
  for(const id of FRONTS){const d=ITEMS[id],c=craftCost(id);
-  h+=save.bp[id]?`<div class="up"><div class="un">${esc(d.n)}</div><div class="ud">${esc(d.use)}<br><span class="parts">Craft: ${costTxt(c)}</span> · rolls Common or Uncommon</div><button data-g="craft" data-id="${id}" ${canPay(c)?'':'disabled'}>CRAFT</button></div>`
+  h+=save.bp[id]?`<div class="up"><div class="un">${esc(d.n)}</div><div class="ud">${esc(d.use)}<br><span class="parts">Craft: ${costTxt(c)}</span> · rolls Rare or better</div><button data-g="craft" data-id="${id}" ${canPay(c)?'':'disabled'}>CRAFT</button></div>`
    :`<div class="up lock"><div class="un">${esc(d.n)}</div><div class="ud"><span class="miss">Needs its blueprint · ${BPSRC[id]}</span></div><button disabled>LOCKED</button></div>`}
  h+='<div class="bh">GEAR WORKSHOP</div><p class="ud">Moved into the item card: open GEAR and tap any front, power or tracks item (equipped or in the stash) to upgrade it Mk I to III, reroll a bonus or salvage it.</p>';
  return h}
@@ -2127,7 +2130,7 @@ $('bench').addEventListener('click',e=>{const b=e.target.closest('button[data-g]
 $('roll10').addEventListener('click',()=>{const ids=Object.keys(ITEMS).filter(k=>ITEMS[k].k==='gear'&&ITEMS[k].slot!=='weapon');
  for(let i=0;i<10;i++){const x=rollGear(pickA(ids),[30,25,20,13,12],1+(Math.random()*3|0));let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2}persist();gtab='i';renderGarage()});
 $('sortb').addEventListener('click',()=>{const left=sortInv(save.stash);for(const id of left)save.bank+=ITEMS[id].v;gsel=null;persist();renderGarage()});
-$('sellm').addEventListener('click',()=>{let s=0;save.stash.items=save.stash.items.filter(i=>{if(ITEMS[i.id].k==='mat'){s+=ITEMS[i.id].v;return false}return true});save.bank+=s;gsel=null;persist();renderGarage()});
+$('sellm').addEventListener('click',()=>{let s=0;save.stash.items=save.stash.items.filter(i=>{if(ITEMS[i.id].k==='mat'){s+=ITEMS[i.id].v*(i.n||1);return false}return true});save.bank+=s;gsel=null;persist();renderGarage()});
 $('osmf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const Z=ZONES[zoneSel];
  $('load').hidden=false;$('loadt').textContent='Reading '+f.name+'…';
  f.text().then(txt=>new Promise(r=>setTimeout(()=>r(txt),30))).then(txt=>{
@@ -2323,7 +2326,7 @@ function bagAct(a){const k=R.inv.items.findIndex(i=>i.u===csel);if(k<0)return;co
  else{R.inv.items.splice(k,1);R.bags.push({x:R.x,y:R.y,items:[specOf(it)],nop:1,boss:ITEMS[it.id].k==='gear'?1:0})}
  csel=null;renderRunInv()}
 $('icard').addEventListener('click',e=>{if(e.target.id==='icard'){closeCard();return}const b=e.target.closest('[data-ca]');if(!b)return;const a=b.dataset.ca;if(a==='close'){closeCard();return}
- if(cardMode==='g'&&a==='dis'){const k=gsel&&!gsel.slot?save.stash.items.findIndex(i=>i.u===gsel.u):-1;if(k<0)return;const it=save.stash.items[k],out=DISM[it.id];if(!out)return;save.stash.items.splice(k,1);let lost=0;for(const [id,n] of out)for(let i=0;i<n;i++)if(!addItem(save.stash,id))lost++;if(lost){save.bank+=lost*10}gsel=null;bolt=performance.now()+400;persist();renderGarage();closeCard();return}
+ if(cardMode==='g'&&a==='dis'){const k=gsel&&!gsel.slot?save.stash.items.findIndex(i=>i.u===gsel.u):-1;if(k<0)return;const it=save.stash.items[k],out=DISM[it.id];if(!out)return;if((it.n||1)>1)it.n--;else{save.stash.items.splice(k,1);gsel=null}let lost=0;for(const [id,n] of out)for(let i=0;i<n;i++)if(!addItem(save.stash,id))lost++;if(lost){save.bank+=lost*10}bolt=performance.now()+400;persist();renderGarage();if(gsel)openCard('g');else closeCard();return}
  if(cardMode==='g'&&(a==='mk'||a==='rr'||a==='salv')){if(!b.disabled)benchAct(a,+b.dataset.j||0);return}
  if(cardMode==='g'){if(invAct(a))closeCard();else $('cmsg').textContent=a==='uneq'?'Stash is full. Sell or move something first.':'Could not do that: the stash is full.'}
  else{bagAct(a==='use'?'use':'drop');closeCard()}});
@@ -2335,7 +2338,7 @@ function endRun(ok,why){
   for(const it of R.inv.items){got.push(ITEMS[it.id].a);if(!addSpec(save.stash,specOf(it))){sold+=gearVal(it)}}
   if(R.sweep){dawn=Math.round(R.scrap*.25);R.scrap+=dawn}
   if(save.wreck&&save.wreck.used)save.wreck=null;
-  save.bank+=R.scrap+sold;save.best=Math.max(save.best,R.scrap+R.inv.items.reduce((s,i)=>s+ITEMS[i.id].v,0));for(const k of R.bossK)save.beaten[k]=1}
+  save.bank+=R.scrap+sold;save.best=Math.max(save.best,R.scrap+R.inv.items.reduce((s,i)=>s+ITEMS[i.id].v*(i.n||1),0));for(const k of R.bossK)save.beaten[k]=1}
  else{kept=Math.floor(R.scrap/2);lost=R.scrap-kept;save.bank+=kept;
   const items=R.inv.items.map(specOf);let place='';try{place=roadHere().replace(/<[^>]+>/g,'').replace(/^[▲◆] /,'')}catch(e){}
   if(items.length){save.wreck={zone:'world',w:1,x:R.x,y:R.y,items,place,used:0};wkMsg='left in wreck at '+place}else{if(save.wreck&&save.wreck.used)save.wreck=null;wkMsg='none'}}
@@ -2371,7 +2374,7 @@ $('infob').addEventListener('click',()=>{const on=!document.body.classList.conta
 // phones: go full screen and hold landscape on the first tap (ignored where the browser does not allow it)
 addEventListener('pointerdown',()=>{if(!matchMedia('(pointer:coarse)').matches||document.fullscreenElement)return;const el=document.documentElement;
  try{const r=el.requestFullscreen&&el.requestFullscreen({navigationUI:'hide'});if(r&&r.then)r.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}},{passive:true});
-showGarage();requestAnimationFrame(frame);
+if((save.mig|0)<5){sortInv(save.stash);save.mig=5;persist()}showGarage();requestAnimationFrame(frame);
 }
 </script>
 <script src="bgm.js?v=3"></script>
