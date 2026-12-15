@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.20</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.21</p>
 </header>
 
 <main>
@@ -754,23 +754,23 @@ const gearName=x=>{const d=ITEMS[sid(x)];if(PMD[sid(x)])return pmName(x);if(WGN[
 /* ================= personal kit: the driver's own gun mods and body gear, each one grows as its stat grows ================= */
 // k: stat key · M: value where it reaches full size · r: base roll per rarity [min,max] · st: per tune · nm: names by size · u: unit
 const PMD={
- g_scope:{ps:'top',n:'Scope',k:'crit',M:40,r:[[4,8],[8,14],[14,22],[22,30],[28,36]],st:4,u:'% crit chance',nm:['Pocket scope','Hunting scope','Big-game scope','Observatory scope','Space telescope'],w:2,h:1,c:'#3a5a3a',v:260,d:'Crits hit for 2.5x. The more crit, the bigger the scope.'},
+ g_scope:{ps:'top',n:'Scope',k:'crit',M:40,r:[[4,8],[8,14],[14,22],[22,30],[28,36]],st:4,u:'% crit chance',nm:['Pocket scope','Hunting scope','Big-game scope','Observatory scope','Space telescope'],w:1,h:1,c:'#3a5a3a',v:260,d:'Crits hit for 2.5x. The more crit, the bigger the scope.'},
  g_laser:{ps:'side',n:'Laser',k:'acc',M:50,r:[[8,14],[14,22],[22,32],[32,42],[40,50]],st:5,u:'% tighter spread',nm:['Cat toy laser','Pointer laser','Disco laser','Tractor beam','Death ray'],w:1,h:1,c:'#c02a2a',v:220,d:'Tighter spread and a wider aim-assist cone. The beam gets thicker with accuracy.'},
- g_barrel:{ps:'side',n:'Extra barrels',k:'xb',M:3,r:[[1,1],[1,1],[1,2],[2,2],[2,3]],st:1,u:' extra barrel(s) · +1 shot each',nm:['Spare pipe','Double-decker','Triple-taped','Pipe organ','Pipe organ'],w:2,h:1,c:'#6a6f77',v:320,d:'Duct-taped barrels. Every barrel fires its own shot at 80% damage.'},
- g_mag:{ps:'mag',n:'Extended mag',k:'xmag',M:30,r:[[3,6],[6,10],[10,15],[15,22],[20,28]],st:4,u:' extra rounds',nm:['Extended mag','Long mag','Banana mag','Baguette mag','Conga-line mag'],w:1,h:2,c:'#5a5a62',v:240,d:'More rounds per mag. The more rounds, the longer it hangs.'},
- g_drum:{ps:'mag',n:'Drum mag',k:'xmag',M:60,r:[[10,16],[16,24],[24,34],[34,46],[44,56]],st:6,u:' extra rounds · reload +40%',nm:['Drum mag','Double drum','Drum kit','Drum tower','Marching band'],w:2,h:2,c:'#4a4a52',v:300,d:'Lots more rounds but slower reloads. Stacks taller with capacity.'},
+ g_barrel:{ps:'side',n:'Extra barrels',k:'xb',M:3,r:[[1,1],[1,1],[1,2],[2,2],[2,3]],st:1,u:' extra barrel(s) · +1 shot each',nm:['Spare pipe','Double-decker','Triple-taped','Pipe organ','Pipe organ'],w:1,h:1,c:'#6a6f77',v:320,d:'Duct-taped barrels. Every barrel fires its own shot at 80% damage.'},
+ g_mag:{ps:'mag',n:'Extended mag',k:'xmag',M:30,r:[[3,6],[6,10],[10,15],[15,22],[20,28]],st:4,u:' extra rounds',nm:['Extended mag','Long mag','Banana mag','Baguette mag','Conga-line mag'],w:1,h:1,c:'#5a5a62',v:240,d:'More rounds per mag. The more rounds, the longer it hangs.'},
+ g_drum:{ps:'mag',n:'Drum mag',k:'xmag',M:60,r:[[10,16],[16,24],[24,34],[34,46],[44,56]],st:6,u:' extra rounds · reload +40%',nm:['Drum mag','Double drum','Drum kit','Drum tower','Marching band'],w:1,h:1,c:'#4a4a52',v:300,d:'Lots more rounds but slower reloads. Stacks taller with capacity.'},
  g_brake:{ps:'muzzle',n:'Muzzle brake',k:'split',M:5,r:[[1,1],[1,2],[2,3],[3,4],[4,5]],st:1,u:' split(s) per bullet',nm:['Muzzle brake','Fork brake','Trident brake','Candelabra brake','Tree-branch brake'],w:1,h:1,c:'#8a6a3a',v:280,d:'Breaks every bullet into more bullets (70% damage each). One more branch per split.'},
- g_supp:{ps:'muzzle',n:'Suppressor',k:'stealth',M:60,r:[[10,16],[16,24],[24,34],[34,46],[44,56]],st:6,u:'% quieter',nm:['Soda-can can','Pringles tube','Rain gutter','Drainpipe','Chimney'],w:2,h:1,c:'#2b2f36',v:240,d:'Zombies notice you from closer. The quieter, the longer the can.'},
+ g_supp:{ps:'muzzle',n:'Suppressor',k:'stealth',M:60,r:[[10,16],[16,24],[24,34],[34,46],[44,56]],st:6,u:'% quieter',nm:['Soda-can can','Pringles tube','Rain gutter','Drainpipe','Chimney'],w:1,h:1,c:'#2b2f36',v:240,d:'Zombies notice you from closer. The quieter, the longer the can.'},
  g_light:{ps:'under',n:'Flashlight',k:'light',M:100,r:[[15,25],[25,40],[40,60],[60,80],[75,95]],st:12,u:'% wider flashlight',nm:['Keychain light','Duct-tape torch','Car headlight','Stadium light','Lighthouse'],w:1,h:1,c:'#d8c040',v:200,d:'A torch taped under the barrel: wider, longer flashlight cone and a wider close-up glow.'},
  g_grip:{ps:'under',n:'Foregrip',k:'stab',M:50,r:[[8,14],[14,22],[22,30],[30,40],[38,48]],st:5,u:'% steadier · faster swap',nm:['Foregrip','Double grip','Grip comb','Grip centipede','Grip forest'],w:1,h:1,c:'#3a3f47',v:200,d:'Steadier aim. One more grip every 10%.'},
- g_bayo:{ps:'under',n:'Bayonet',k:'melee',M:60,r:[[8,14],[14,22],[22,32],[32,44],[42,56]],st:6,u:' knife damage',nm:['Butter knife','Steak knife','Machete','Short sword','Actual sword'],w:2,h:1,c:'#c8ccd2',v:240,d:'Stabs harder and reaches further when you are out of ammo or up close.'},
- g_stock:{ps:'stock',n:'Stock',k:'rof',M:40,r:[[5,9],[9,14],[14,20],[20,28],[26,34]],st:4,u:'% faster fire rate',nm:['Wire stock','Wood stock','Thick stock','Canoe paddle','Church pew'],w:2,h:1,c:'#8a5a2a',v:240,d:'Recoil control: fires faster. The more control, the huger the stock.'},
- p_helm:{ps:'head',n:'Helmet',k:'dr',M:30,r:[[3,6],[6,10],[10,15],[15,21],[19,26]],st:3,u:'% less damage taken',nm:['Colander','Mixing bowl','Soup pot','Stockpot','Spiked stockpot'],w:2,h:2,c:'#a8aeb6',v:260,d:'Takes the edge off every hit. Colander, then pot, then a pot with spikes.'},
- p_hat:{ps:'head',n:'Lucky hat',k:'luck',M:30,r:[[3,6],[6,10],[10,15],[15,21],[19,26]],st:3,u:' luck (whole run)',nm:['Lucky cap','Feathered cap','Plume hat','Showbird hat','Full peacock'],w:2,h:1,c:'#3a8a4a',v:260,d:'Luck for the whole run, while this crew member drives. The feather grows into a peacock tail.'},
- p_chest:{ps:'chest',n:'Chest plate',k:'hp',M:100,r:[[15,25],[25,40],[40,55],[55,75],[70,90]],st:10,u:' max health',nm:['Padded vest','Plate carrier','Riot plates','Water heater','Fridge'],w:2,h:2,c:'#4a5a3a',v:300,d:'More health in raids. Thicker plates as it goes, until you waddle like a fridge.'},
+ g_bayo:{ps:'under',n:'Bayonet',k:'melee',M:60,r:[[8,14],[14,22],[22,32],[32,44],[42,56]],st:6,u:' knife damage',nm:['Butter knife','Steak knife','Machete','Short sword','Actual sword'],w:1,h:1,c:'#c8ccd2',v:240,d:'Stabs harder and reaches further when you are out of ammo or up close.'},
+ g_stock:{ps:'stock',n:'Stock',k:'rof',M:40,r:[[5,9],[9,14],[14,20],[20,28],[26,34]],st:4,u:'% faster fire rate',nm:['Wire stock','Wood stock','Thick stock','Canoe paddle','Church pew'],w:1,h:1,c:'#8a5a2a',v:240,d:'Recoil control: fires faster. The more control, the huger the stock.'},
+ p_helm:{ps:'head',n:'Helmet',k:'dr',M:30,r:[[3,6],[6,10],[10,15],[15,21],[19,26]],st:3,u:'% less damage taken',nm:['Colander','Mixing bowl','Soup pot','Stockpot','Spiked stockpot'],w:1,h:1,c:'#a8aeb6',v:260,d:'Takes the edge off every hit. Colander, then pot, then a pot with spikes.'},
+ p_hat:{ps:'head',n:'Lucky hat',k:'luck',M:30,r:[[3,6],[6,10],[10,15],[15,21],[19,26]],st:3,u:' luck (whole run)',nm:['Lucky cap','Feathered cap','Plume hat','Showbird hat','Full peacock'],w:1,h:1,c:'#3a8a4a',v:260,d:'Luck for the whole run, while this crew member drives. The feather grows into a peacock tail.'},
+ p_chest:{ps:'chest',n:'Chest plate',k:'hp',M:100,r:[[15,25],[25,40],[40,55],[55,75],[70,90]],st:10,u:' max health',nm:['Padded vest','Plate carrier','Riot plates','Water heater','Fridge'],w:3,h:2,c:'#4a5a3a',v:300,d:'More health in raids. Thicker plates as it goes, until you waddle like a fridge.'},
  p_shin:{ps:'legs',n:'Shin guards',k:'roll',M:50,r:[[8,14],[14,20],[20,28],[28,38],[36,46]],st:5,u:'% faster roll cooldown',nm:['Yield signs','Caution signs','Speed-limit signs','Stop signs','Billboards'],w:1,h:2,c:'#e0c020',v:200,d:'Road signs strapped to your shins. Roll again sooner.'},
  p_boots:{ps:'feet',n:'Boots',k:'spd',M:40,r:[[5,9],[9,14],[14,20],[20,28],[26,34]],st:4,u:'% move speed',nm:['Sneakers','Spring boots','Pogo boots','Rocket heels','Jet boots'],w:2,h:1,c:'#5a3a2a',v:240,d:'Move faster in raids. Springs first, then rocket heels.'},
- p_pack:{ps:'back',n:'Backpack',k:'slots',M:30,r:[[9,9],[12,12],[16,16],[20,20],[25,25]],st:3,u:' backpack cells',nm:['Daypack','Hiking pack','Expedition pack','Junk tower','Moving-day pack'],w:2,h:2,c:'#7a5a3a',v:260,d:'How much loot you can carry out of a raid. Taller with more cells, with junk hanging off it.'}};
+ p_pack:{ps:'back',n:'Backpack',k:'slots',M:30,r:[[9,9],[12,12],[16,16],[20,20],[25,25]],st:3,u:' backpack cells',nm:['Daypack','Hiking pack','Expedition pack','Junk tower','Moving-day pack'],w:1,h:1,c:'#7a5a3a',v:260,d:'How much loot you can carry out of a raid. Taller with more cells, with junk hanging off it.'}};
 const PSLOTS=[['top','TOP'],['side','SIDE'],['muzzle','MUZZLE'],['under','UNDER'],['mag','MAG'],['stock','STOCK']],BSLOTS=[['head','HEAD'],['chest','CHEST'],['legs','LEGS'],['feet','FEET'],['back','BACK']];
 for(const [id,o] of Object.entries(PMD))ITEMS[id]={n:o.n,a:o.n.slice(0,4).toUpperCase(),w:o.w,h:o.h,v:o.v,c:o.c,k:id[0]==='g'?'gmod':'pgear',ps:o.ps,use:(id[0]==='g'?'Gun mod. ':'Personal gear. ')+o.d};
 const isPM=id=>!!PMD[sid(id)];
@@ -795,7 +795,7 @@ const CSETS={greg:{n:'Field Command',b2:'+8% armor',b4:'Medkits heal double'},mi
 function rollPM(id,minQ){const ids=Object.keys(PMD);id=id||pickA(ids);const f=luckNow()/100,q=Math.max(minQ|0,rollQ([55*(1-f*.75),30*(1-f*.3),10+14*f,4+14*f,1+10*f])),o=PMD[id],[a,b]=o.r[q],x={id,q,v:a+Math.floor(Math.random()*(b-a+1))};if(q===4)x.set=pickA(DRIVERS);return x}
 // each crew member keeps their own kit
 const GUNS=['pistol','smg','shotgun','rifle'];
-const WGN={w_pistol:['pistol',1,1,150],w_smg:['smg',2,1,300],w_shotgun:['shotgun',3,1,320],w_rifle:['rifle',3,1,360]};
+const WGN={w_pistol:['pistol',2,1,150],w_smg:['smg',2,2,300],w_shotgun:['shotgun',3,2,320],w_rifle:['rifle',3,2,360]};
 for(const [id,[t,w,h,v]] of Object.entries(WGN))ITEMS[id]={n:t==='smg'?'SMG':t[0].toUpperCase()+t.slice(1),a:t.slice(0,4).toUpperCase(),w,h,v,c:'#3a3f47',k:'pgun',ps:'gun',use:'Personal gun. Its mods stay on it: swap guns and each keeps its own scope, mag, muzzle and the rest. Higher rarity hits harder and comes with more mods.'};
 const GSL=new Set(['top','side','muzzle','under','mag','stock']),GQM=[1,1.1,1.2,1.35,1.35];
 const gunT=K=>K&&K.gun&&K.gun.id?WGN[K.gun.id][0]:'pistol';
@@ -1323,8 +1323,8 @@ function rdLoot(b){if(b.left){const l=b.left;b.left=null;rdStow(b,l);return}cons
  if(Math.random()<.65){const a=8+(Math.random()*12|0);P.ammo+=a;RD.texts.push({x:b.x,y:b.y-14,s:'+'+a+' AMMO',t:1.2,c:'#ffd34d'})}
  if(Math.random()<.24){P.med++;RD.texts.push({x:b.x,y:b.y-20,s:P.beer?'+BEER':'+MEDKIT',t:1.2,c:P.beer?'#ffd34d':'#9be04a'})}if(Math.random()<.16){P.gren++;RD.texts.push({x:b.x,y:b.y-26,s:P.beer?'+BEER':'+GRENADE',t:1.2,c:P.beer?'#ffd34d':'#ff9a3a'})}
  rdStow(b,out)}
-const toPack=id=>!!PMD[id]||!!WGN[id]||ITEMS[id].k==='mat';
-function rdStow(b,out){const left=[];let n=0,nm=0,fm=0;out.forEach(x=>{const id=sid(x),pk=toPack(id);if(!addSpec(pk?RD.pack:R.inv,typeof x==='object'?{...x}:x)){left.push(x);if(!pk)fm++;return}if(!pk)nm++;if(n<4)RD.texts.push({x:b.x,y:b.y-34-n*7,s:'+'+(PMD[id]?pmName(x).toUpperCase():WGN[id]?gearName(x).toUpperCase()+(typeof x==='object'?(d=>' · OP '+gunOP(x)+' ('+(d>=0?'+':'')+d+')')(gunOP(x)-gunOP(PK().gun)):''):ITEMS[id].a)+(pk?'':' → MOLLY'),t:1.6,c:PMD[id]||WGN[id]?RAR[x.q|0][1]:ITEMS[id].k==='gear'?'#ffd34d':pk?'#e8e0d0':'#9fd8ff'});n++});
+const toPack=id=>id!=='p_pack'&&(!!PMD[id]||!!WGN[id]||ITEMS[id].k==='mat');
+function rdStow(b,out){const left=[];let n=0,nm=0,fm=0;out.forEach(x=>{const id=sid(x);if(id==='p_pack'&&typeof x==='object'){const K=PK(),cur=K.m.back;if(!cur||pmVal(x)>pmVal(cur)){K.m.back=specOf(x);rdRefresh();if(cur&&!addSpec(R.inv,cur))left.push(cur);RD.texts.push({x:b.x,y:b.y-34-n*7,s:'STRAPPED ON · PACK '+RD.pack.w+'x'+RD.pack.h+'!',t:2,c:RAR[x.q|0][1]});rdMsg('BIGGER BACKPACK · WORN RIGHT AWAY'+(cur?' · OLD ONE TO MOLLY':''),2.2);n++;return}if(!addSpec(R.inv,{...x})){left.push(x);fm++;return}nm++;RD.texts.push({x:b.x,y:b.y-34-n*7,s:'+'+pmName(x).toUpperCase()+' → MOLLY',t:1.6,c:RAR[x.q|0][1]});n++;return}const pk=toPack(id);if(!addSpec(pk?RD.pack:R.inv,typeof x==='object'?{...x}:x)){left.push(x);if(!pk)fm++;return}if(!pk)nm++;if(n<4)RD.texts.push({x:b.x,y:b.y-34-n*7,s:'+'+(PMD[id]?pmName(x).toUpperCase():WGN[id]?gearName(x).toUpperCase()+(typeof x==='object'?(d=>' · OP '+gunOP(x)+' ('+(d>=0?'+':'')+d+')')(gunOP(x)-gunOP(PK().gun)):''):ITEMS[id].a)+(pk?'':' → MOLLY'),t:1.6,c:PMD[id]||WGN[id]?RAR[x.q|0][1]:ITEMS[id].k==='gear'?'#ffd34d':pk?'#e8e0d0':'#9fd8ff'});n++});
  if(n>4)RD.texts.push({x:b.x,y:b.y-34-4*7,s:'+'+(n-4)+' MORE',t:1.6,c:'#8a8070'});if(left.length){b.left=left;b.open=false;rdMsg((fm?'MOLLY':'BACKPACK')+' FULL · '+left.length+' LEFT IN THERE'+(fm?'':' (TAP THE PACK TO DROP JUNK)'),2.6)}}
 function rdUse(){const t=rdNear();if(!t)return;
  if(t.exit){rdExitMenu();return}
@@ -1704,6 +1704,8 @@ const owned=id=>id==='stairkit'?save.lv.stair>0:save.stash.items.some(i=>i.id===
 const dims=it=>{const d=ITEMS[it.id];return it.r?[d.h,d.w]:[d.w,d.h]};
 function occInv(inv){const o=new Int32Array(inv.w*inv.h).fill(-1);inv.items.forEach((it,k)=>{const [w,h]=dims(it);for(let y=0;y<h;y++)for(let x=0;x<w;x++)o[(it.y+y)*inv.w+it.x+x]=k});return o}
 const STK=id=>ITEMS[id]&&(ITEMS[id].k==='mat'||ITEMS[id].k==='charm'),stCap=(inv,id)=>{if(inv===save.stash)return 99;const d=ITEMS[id];if(!d)return 5;if(d.k==='charm')return 10;return TROPHY.includes(id)||id==='stairkit'?3:['gearbox','motor'].includes(id)?6:10};
+function placeIt(inv,it){const d=ITEMS[it.id],o=occInv(inv);for(const r of [false,true]){if(r&&d.w===d.h)break;const w=r?d.h:d.w,h=r?d.w:d.h;for(let y=0;y+h<=inv.h;y++)for(let x=0;x+w<=inv.w;x++){let ok=true;for(let yy=0;yy<h&&ok;yy++)for(let xx=0;xx<w;xx++)if(o[(y+yy)*inv.w+x+xx]>=0){ok=false;break}if(ok){it.x=x;it.y=y;it.r=r;inv.items.push(it);return true}}}return false}
+function repackInv(inv,grow){const ar=i=>ITEMS[i.id].w*ITEMS[i.id].h,old=inv.items.slice().sort((a,b)=>ar(b)-ar(a)),lost=[];inv.items=[];for(const it of old){let ok=placeIt(inv,it),g=0;while(!ok&&grow&&g++<30){inv.h+=2;ok=placeIt(inv,it)}if(!ok)lost.push(it)}return lost}
 function stashFit(){const st=save.stash;let m=0;for(const it of st.items){const [w,h]=dims(it);m=Math.max(m,it.y+h)}st.h=Math.max(7,m+2)}
 function addItem(inv,id){if(inv===save.stash){let r=addItem0(inv,id),g=0;while(!r&&g++<20){inv.h+=2;r=addItem0(inv,id)}if(r)stashFit();return r}return addItem0(inv,id)}
 function addItem0(inv,id){const d=ITEMS[id];if(STK(id)){const ex=inv.items.find(i=>i.id===id&&(i.n||1)<stCap(inv,id));if(ex){ex.n=(ex.n||1)+1;return ex}}const o=occInv(inv);
@@ -1833,7 +1835,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.20';
+const VERSION='v0.9.21';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3269,7 +3271,7 @@ function drawPreview(now){
  const lk=luckNow(),kt=save.kit&&save.kit.items?save.kit:null;T('LUCK '+lk+(setHalo()?' · SET ON':''),14,228,'bold 11px monospace',lk>=60?'#ffd34d':'#c8bca0');
  T('TRUCK BAG '+(kt?usedCells(kt):0)+'/'+6*(5+(save.lv.cargo|0)),466,228,'bold 11px monospace','#c8bca0','right');
 }
-function renderGarage(){OPV=null;JOBS();
+function renderGarage(){OPV=null;JOBS();if((save.szv|0)<1){repackInv(save.stash,true);stashFit();save.szv=1;persist()}
  $('bank').textContent=save.bank;
  $('rec').textContent=save.runs?`Runs ${save.runs} · best haul ${save.best}`:'Progress saves in this browser';
  $('zones').innerHTML=ZONES.map((z,i)=>`<button class="zone${i===zoneSel?' on':''}" data-z="${i}"><b>${esc(z.home)}</b><span>${z.name} ${'★'.repeat(z.stars)}${'☆'.repeat(3-z.stars)} x${z.loot}${save.beaten[z.id]?' ✓':''}</span></button>`).join('');
@@ -3595,11 +3597,11 @@ function openInv(){if(state!=='run')return;document.querySelector('#invm h2').te
 function closeInv(){if(state==='rinv'){closeCard();$('invm').hidden=true;state='raid';last=performance.now();return}if(state!=='inv')return;closeCard();$('invm').hidden=true;state='run';last=performance.now()}
 function renderRunInv(){
  const inv=BI(),rv=state==='rinv';$('cgrid').innerHTML=gridHTML(inv,csel);if(rv){const K=KM(PK());$('pst').textContent=statLine(RD.P.ps)+' · HP '+Math.ceil(RD.P.hp)+'/'+RD.P.mhp+(setLine(RD.P.ps)?' · '+setLine(RD.P.ps):'');
-  $('rslots').innerHTML=PSLOTS.concat(BSLOTS).map(([sl,lab])=>{const x=K[sl];if(slotLocked(PK(),sl))return `<button class="lock" disabled title="${lab} · needs a ${RAR[slotNeed(sl)][0]}+ gun">✕</button>`;return `<button data-rs="${sl}" class="${x?'full':''}${rsel===sl?' sel':''}" style="${x?'--rc:'+RAR[x.q|0][1]:''}" title="${lab}">${x?`<img src="${icon(x.id)}" alt="">`:''}${lab}</button>`}).join('');
+  $('rslots').innerHTML=PSLOTS.concat(BSLOTS).map(([sl,lab])=>{const x=K[sl];if(slotLocked(PK(),sl))return `<button class="lock" disabled title="${lab} · needs a ${RAR[slotNeed(sl)][0]}+ gun">✕</button>`;return `<button data-rs="${sl}" class="${x?'full':''}${rsel===sl?' sel':''}" style="${x?'--rc:'+RAR[x.q|0][1]:''}" title="${lab}">${x?`<img src="${icon(x.id)}" alt="">`:''}${lab.slice(0,4)}</button>`}).join('');
   if(rsel&&!csel){const x=K[rsel];$('csel').innerHTML=x?`${itemHead(x)}${gearInfo(x)}<br><span class="ud">Worn now. Tuning happens in the garage.</span><div class="row"><button data-act="unwear">Take off (into the pack)</button></div>`:`<span class="ud">${rsel.toUpperCase()} is empty. Tap crew kit in the pack that fits here to put it on.</span>`;return}}
  const it=inv.items.find(i=>i.u===csel),d=it&&ITEMS[it.id];
  $('csel').innerHTML=d?`${itemHead(it)}worth ${gearVal(it)}${gearInfo(it)}<br>${d.use?esc(d.use):'Material. Bank it by extracting.'}${rv&&WGN[it.id]?`<br><span class="ud">In hand: ${esc(gearName(PK().gun))}. Swapping puts it in the pack with its mods.</span>`:''}${rv&&PMD[it.id]?(()=>{const cur=KM(PK())[PMD[it.id].ps];return `<br><span class="ud">Wearing: ${cur?esc(pmName(cur))+' ('+pmStat(cur)+')':'nothing in '+PMD[it.id].ps}</span>`})():''}<div class="row">${rv&&(PMD[it.id]||WGN[it.id])?'<button data-act="wear">'+(WGN[it.id]?'Swap to this gun':ITEMS[it.id].k==='gmod'?'Bolt it on':'Put it on')+'</button>':''}${d.k==='use'&&!rv?'<button data-act="use">Use</button>':''}<button class="alt" data-act="drop">Drop</button></div>`
-  :rv?`${usedCells(inv)}/${inv.w*inv.h} cells used. Crew kit and guns ride here; run items go straight to Molly. Tap a gun to swap to it: each gun keeps its own mods. The pack stays with you all run and goes to the stash when you extract. Dropped items land on the floor where you stand. Everything in here is lost if you die.`:`${usedCells(R.inv)}/${R.inv.w*R.inv.h} cells used. Everything in here is lost if the truck is wrecked.${R.pack&&R.pack.items.length?` The backpack holds ${R.pack.items.length} more item${R.pack.items.length>1?'s':''}: it opens in raids and goes to the stash when you extract.`:''}`;
+  :rv?`${usedCells(inv)}/${inv.w*inv.h} cells used. Crew kit and guns ride here; run items go straight to Molly. A backpack you find takes no room: if it is bigger it straps on right away and the pack grows, otherwise it rides in Molly. Tap a gun to swap to it: each gun keeps its own mods. The pack stays with you all run and goes to the stash when you extract. Dropped items land on the floor where you stand. Everything in here is lost if you die.`:`${usedCells(R.inv)}/${R.inv.w*R.inv.h} cells used. Everything in here is lost if the truck is wrecked.${R.pack&&R.pack.items.length?` The backpack holds ${R.pack.items.length} more item${R.pack.items.length>1?'s':''}: it opens in raids and goes to the stash when you extract.`:''}`;
 }
 let rsel=null;
 $('rslots').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(!b)return;rsel=rsel===b.dataset.rs?null:b.dataset.rs;csel=null;renderRunInv()});
