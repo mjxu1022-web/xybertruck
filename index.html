@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.7.1</p>
+<p>Zombie extraction roguelite · Idaho · v0.7.2</p>
 </header>
 
 <main>
@@ -628,9 +628,9 @@ const deserMap=s=>{const o=JSON.parse(s);if(o.v!==2||o.n!==N)return null;return 
 /* ================= game data ================= */
 const ZONES=[
  {id:'kuna',name:'Kuna',theme:'desert',stars:1,loot:1,spawn:.7,hp:1,wrecks:90,crates:60,boss:'cow',seed:11,special:'obsidian',home:"Greg's place",
-  mix:[['sh',.62],['run',.12],['bloat',.1],['burrow',.09],['spitter',.07]],desc:'Sand slows you off-road. Farm grid and lava fields. The Moo-tant waits at Kuna Cave.'},
+  mix:[['sh',.62],['run',.12],['bloat',.1],['burrow',.07],['spitter',.07]],desc:'Sand slows you off-road. Farm grid and lava fields. The Moo-tant waits at Kuna Cave.'},
  {id:'boise',name:'Boise–Meridian',theme:'city',stars:2,loot:1.7,spawn:1.1,hp:1.25,wrecks:300,crates:70,boss:'mayor',seed:22,special:'turf',home:"Mingjie's place",
-  mix:[['sh',.42],['run',.26],['bloat',.1],['brute',.07],['leaper',.1],['screamer',.05]],desc:'Start in Meridian, take I-84 or Fairview east. The Mayor waits on the blue turf.'},
+  mix:[['sh',.42],['run',.26],['bloat',.1],['brute',.07],['leaper',.08],['screamer',.05]],desc:'Start in Meridian, take I-84 or Fairview east. The Mayor waits on the blue turf.'},
  {id:'warm',name:'Warm Lake',theme:'snow',stars:3,loot:2.6,spawn:1.5,hp:1.6,wrecks:70,crates:75,boss:'elk',seed:33,special:'icecore',home:'Our hunting spot',
   mix:[['sh',.34],['run',.2],['bloat',.1],['brute',.12],['wolf',.16],['hurler',.06]],desc:'Deep snow slides and the frozen lake is slick as glass. The Mutant Bull Elk rules the ice.'},
 ];
@@ -773,9 +773,9 @@ const ZT={
  boss:{hp:1,sp:1,r:12,dmg:20,xp:40,scrap:0,s:2.6,col:'#fff'},
  nboss:{hp:500,sp:24,r:8,dmg:16,xp:30,scrap:0,s:2.2,col:'#556'},
  calf:{hp:4,sp:40,r:4,dmg:5,xp:1,scrap:1,s:1,col:'#f2efe6'},
- burrow:{hp:5,sp:22,r:4,dmg:7,xp:2,scrap:2,s:1.1,col:'#c8a060'},
+ burrow:{hp:5,sp:22,r:4,dmg:5,xp:2,scrap:2,s:1.1,col:'#c8a060'},
  spitter:{hp:4,sp:15,r:5,dmg:5,xp:2,scrap:2,s:1.2,col:'#9fe04a'},
- leaper:{hp:4,sp:30,r:4,dmg:8,xp:2,scrap:2,s:1.1,col:'#a8b0b8'},
+ leaper:{hp:4,sp:30,r:4,dmg:5,xp:2,scrap:2,s:1.1,col:'#a8b0b8'},
  screamer:{hp:5,sp:20,r:4,dmg:4,xp:3,scrap:3,s:1.1,col:'#e0c8c8'},
  hurler:{hp:22,sp:9,r:7,dmg:14,xp:6,scrap:6,s:1.9,col:'#bfe4f8'},
  wolf:{hp:3,sp:50,r:4,dmg:6,xp:1,scrap:1,s:1,col:'#d8e4ec'},
@@ -967,7 +967,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.7.1';
+const VERSION='v0.7.2';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -1305,17 +1305,18 @@ function zBlocked(x,y){if(x<0||y<0||x>=WS||y>=WS)return true;const s=R.solid[tId
 function tileAt(x,y){if(x<0||y<0||x>=WS||y>=WS)return 0;return R.m.tiles[tIdx(x,y)]}
 function pickType(){let r=Math.random();for(const [t,p] of R.Z.mix){if((r-=p)<0)return t}return 'sh'}
 // biome monsters: each has its own move on top of chasing
+const ringBusy=()=>R.slams.filter(q=>q.kind==='erupt'||q.kind==='leap').length>=2;
 function zSpecial(z,zt,dt,d,dx,dy){const t=z.t;if(!(t in ZSP))return null;z.cd=(z.cd==null?rnd(1,3):z.cd)-dt;const ux=dx/d,uy=dy/d;
  if(t==='burrow'){if(z.sub==null)z.sub=1;
   if(z.sub){if(Math.random()<dt*10)parts(z.x,z.y,1,'#b89a6a',2,25);
-   if(d<36&&z.cd<=0){z.cd=4;const tx=R.x+R.vx*.4,ty=R.y+R.vy*.4;R.slams.push({x:tx,y:ty,t:.45,T:.45,r:15,dmg:12,fall:null,kind:'erupt'});z.x=tx;z.y=ty;z.sub=0;z.pop=.45;R.texts.push({x:tx,y:ty,z:16,s:'!!',t:.5,c:'#ffd0a0'})}
-   return [ux*zt.sp*1.9,uy*zt.sp*1.9]}
+   if(d<36&&z.cd<=0){if(ringBusy()){z.cd=.7}else{z.cd=6.5;const tx=R.x+R.vx*.1,ty=R.y+R.vy*.1;R.slams.push({x:tx,y:ty,t:.9,T:.9,r:12,dmg:7,fall:null,kind:'erupt'});z.x=tx;z.y=ty;z.sub=0;z.pop=.9;R.texts.push({x:tx,y:ty,z:16,s:'!!',t:.8,c:'#ffd0a0'})}}
+   return [ux*zt.sp*1.4,uy*zt.sp*1.4]}
   if(z.pop>0){z.pop-=dt;return [0,0]}
   if(z.cd<=0&&d>110){z.sub=1;z.cd=2;parts(z.x,z.y,1,'#b89a6a',8,50)}return null}
  if(t==='spitter'){if(d<170&&z.cd<=0){z.cd=2.6;const v=150,lx=R.x+R.vx*.4,ly=R.y+R.vy*.4,ex=lx-z.x,ey=ly-z.y,e=Math.hypot(ex,ey)||1;R.shots.push({x:z.x,y:z.y,vx:ex/e*v,vy:ey/e*v,t:e/v+.05,dmg:6,c:'#9fe04a',acid:1});parts(z.x,z.y,8,'#9fe04a',4,40)}
   if(d<80)return [-ux*zt.sp*1.4,-uy*zt.sp*1.4];if(d<150)return [-uy*zt.sp,ux*zt.sp];return null}
- if(t==='leaper'){if(z.leap){const L=z.leap;L.t+=dt;const f=Math.min(1,L.t/.65);z.x=L.sx+(L.tx-L.sx)*f;z.y=L.sy+(L.ty-L.sy)*f;z.hz=Math.sin(f*Math.PI)*34;if(f>=1){z.leap=null;z.hz=0;z.cd=3.2;parts(z.x,z.y,2,'#a8b0b8',8,60)}return [0,0]}
-  if(d>45&&d<150&&z.cd<=0){const tx=R.x+R.vx*.65,ty=R.y+R.vy*.65;R.slams.push({x:tx,y:ty,t:.65,T:.65,r:14,dmg:14,fall:null,kind:'leap'});z.leap={t:0,sx:z.x,sy:z.y,tx,ty}}return null}
+ if(t==='leaper'){if(z.leap){const L=z.leap;L.t+=dt;const f=Math.min(1,L.t/.9);z.x=L.sx+(L.tx-L.sx)*f;z.y=L.sy+(L.ty-L.sy)*f;z.hz=Math.sin(f*Math.PI)*34;if(f>=1){z.leap=null;z.hz=0;z.cd=5;parts(z.x,z.y,2,'#a8b0b8',8,60)}return [0,0]}
+  if(d>45&&d<150&&z.cd<=0){if(ringBusy())z.cd=.7;else{const tx=R.x+R.vx*.25,ty=R.y+R.vy*.25;R.slams.push({x:tx,y:ty,t:.9,T:.9,r:12,dmg:8,fall:null,kind:'leap'});z.leap={t:0,sx:z.x,sy:z.y,tx,ty}}}return null}
  if(t==='screamer'){if(z.scr>0)z.scr-=dt;if(d<230&&z.cd<=0){z.cd=6.5;z.scr=.8;let n=0;for(const o of R.zs)if(!o.dead&&o!==z&&o.t!=='boss'&&(o.x-z.x)**2+(o.y-z.y)**2<140*140){o.rage=4;n++}
    spawnZ('at',z.x,z.y,'run');spawnZ('at',z.x,z.y,'run');R.texts.push({x:z.x,y:z.y,z:20,s:'SCREEEE!',t:1,c:'#ffd0d0'});parts(z.x,z.y,8,'#ffffff',16,140);R.shake=Math.max(R.shake,2)}
   if(d<110)return [-ux*zt.sp*1.3,-uy*zt.sp*1.3];return null}
