@@ -2085,11 +2085,11 @@ function grantCheat(){save.bank+=10000;
  const put=id=>{let guard=0;while(!addItem(save.stash,id)&&guard++<10)save.stash.h+=2};
  for(const id of ['wire','chip','cell','film','gearbox','motor','obsidian','turf','icecore'])for(let k=0;k<100;k++)put(id);
  for(const k in save.bp)save.bp[k]=1;
- for(let k=0;k<3;k++)put('ch1');{const ids=Object.keys(ITEMS).filter(k=>ITEMS[k].k==='gear');for(let i=0;i<10;i++){const x=rollGear(pickA(ids),null,1+(Math.random()*3|0));let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2}}for(const id of Object.keys(ITEMS).filter(id=>ITEMS[id].k==='gear')){const x=rollGear(id,null,1);let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2}save.lv.stair=1;persist()}
+ for(const c of ['ch1','ch2','ch3','ch4','ch5'])for(let k=0;k<3;k++)put(c);{const ids=Object.keys(ITEMS).filter(k=>ITEMS[k].k==='gear');for(let i=0;i<10;i++){const x=rollGear(pickA(ids),null,1+(Math.random()*3|0));let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2}}for(const id of Object.keys(ITEMS).filter(id=>ITEMS[id].k==='gear')){const x=rollGear(id,null,1);let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2}save.lv.stair=1;persist()}
 $('zones').addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(!b)return;zoneSel=+b.dataset.z;save.zone=zoneSel;
  const t=performance.now();if(t-zlast>3000)zseq=[];zlast=t;zseq.push(b.dataset.z);if(zseq.length>6)zseq.shift();
  let hit=false;if(zseq.join('')===ZCODE){zseq=[];grantCheat();hit=true;bolt=t+600}
- persist();renderGarage();if(hit)$('zd').textContent='CHEAT: +10000 scrap, 100 of every material and one fresh roll of every gear item plus 10 random gear rolls (any Mk) at your current luck, 3 triangle charms, every blueprint unlocked (Stairlink is installed).'});
+ persist();renderGarage();if(hit)$('zd').textContent='CHEAT: +10000 scrap, 100 of every material and one fresh roll of every gear item plus 10 random gear rolls (any Mk) at your current luck, 3 charms of every tier, every blueprint unlocked (Stairlink is installed).'});
 $('tabU').addEventListener('click',()=>{gtab='u';renderGarage()});
 $('tabW').addEventListener('click',()=>{gtab='w';renderGarage()});
 $('tabI').addEventListener('click',()=>{gtab='i';renderGarage()});
