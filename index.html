@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.23</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.24</p>
 </header>
 
 <main>
@@ -1024,7 +1024,7 @@ const jobDone=(c,ext)=>c.k==='deliver'?(ext&&R.padZ===c.z&&R.z0!==c.z):jobProg(c
 function jobTick(){if(!save.jobs)return;R.jdone=R.jdone||{};save.jobs.list.forEach((c,i)=>{if(R.jdone[i]||c.k==='deliver'||c.k==='night'||c.k==='scrap'||c.k==='haul')return;if(jobDone(c,false)){R.jdone[i]=1;msg('CONTRACT DONE · '+CREW[c.g].n.toUpperCase()+' · EXTRACT TO GET PAID',2.6);R.texts.push({x:R.x,y:R.y,z:28,s:'JOB DONE!',t:1.4,c:CREW[c.g].c})}})}
 const rwTxt=c=>`${c.sc} scrap · ${c.it.map(([id,n])=>n+' '+ITEMS[id].a).join(' · ')} · rep +${c.rep}`;
 function jobsHTML(){const J=JOBS();let h='<p class="ud">Each crew member hands out jobs. Finish one in a single run and extract to get paid. Rep with a crew member gives a permanent perk.</p><div class="crew">';
- for(const g in CREW){const C=CREW[g],r=J.rep[g]||0,l=repLv(r),nx=REPT[l+1];h+=`<div class="cm"><b style="color:${C.c}">${C.n}</b> <span class="pips">${'■'.repeat(l)}${'□'.repeat(5-l)}</span><span>${C.perk} +${l*C.per}${C.u} <span class="dim2">(+${C.per}${C.u} per level)</span></span>${g==='greg'?'<span style="color:#7fc8ff">Tech guy: in raids he hotwires any electric door or powered vault, no keycard needed</span>':''}${g==='mingjie'?'<span style="color:#ff9a3a">Tinkerer: R tosses his mag, even a full one, as an auto-turret with the rounds left in it plus 5 bonus rounds (more with mag mods). It fires your rounds first, then the bonus, and stays until it runs dry. Walk up and press E to grab it back with your unfired rounds. Up to 3 at once</span>':''}${g==='santy'?'<span style="color:#9be04a">Hunter: his raid pack is always twice as big, +15% crit chance, crits hit for 3.5x instead of 2.5x</span>':''}${g==='xay'?'<span style="color:#ffd34d">Beer guy: in raids his meds and grenades are all beer. Drink one to heal, fire faster but stumble and no rolling for 5 s. Throw one and the zombies it hits brawl each other for 5 s</span>':''}<span class="dim2">${nx!=null?`rep ${r}/${nx}`:'max rep'}</span></div>`}
+ for(const g in CREW){const C=CREW[g],r=J.rep[g]||0,l=repLv(r),nx=REPT[l+1];h+=`<div class="cm"><b style="color:${C.c}">${C.n}</b> <span class="pips">${'■'.repeat(l)}${'□'.repeat(5-l)}</span><span>${C.perk} +${l*C.per}${C.u} <span class="dim2">(+${C.per}${C.u} per level)</span></span>${g==='greg'?'<span style="color:#7fc8ff">Tech guy: in raids he hotwires any electric door or powered vault, no keycard needed</span>':''}${g==='mingjie'?'<span style="color:#ff9a3a">Tinkerer: R tosses his mag, even a full one, as an auto-turret with the rounds left in it plus 5 bonus rounds (more with mag mods). It fires your rounds first, then the bonus, and stays until it runs dry. Walk up and press E to grab it back with your unfired rounds. No limit on how many: your spare ammo is the limit</span>':''}${g==='santy'?'<span style="color:#9be04a">Hunter: his raid pack is always twice as big, +15% crit chance, crits hit for 3.5x instead of 2.5x</span>':''}${g==='xay'?'<span style="color:#ffd34d">Beer guy: in raids his meds and grenades are all beer. Drink one to heal, fire faster but stumble and no rolling for 5 s. Throw one and the zombies it hits brawl each other for 5 s</span>':''}<span class="dim2">${nx!=null?`rep ${r}/${nx}`:'max rep'}</span></div>`}
  h+='</div><div class="bh">CONTRACTS · '+J.done+' done</div>';
  h+=J.list.map((c,i)=>{const C=CREW[c.g];return `<div class="job" style="--jc:${C.c}"><div class="jh"><b style="color:${C.c}">${C.n}</b><span class="stars">${'★'.repeat(c.st)}</span></div><div class="jl">"${esc(c.line)}"</div><div class="jo">${esc(jobText(c))}</div><div class="jr">${esc(rwTxt(c))}</div><button class="alt" data-jr="${i}" ${save.bank>=40?'':'disabled'}>New job · 40 scrap</button></div>`}).join('');
  return h}
@@ -1289,7 +1289,7 @@ function rdDodge(){const P=RD.P;if(P.drunk>0){if(!(RD.msgT>0))rdMsg('TOO MANY BE
 const RW={pistol:{n:'PISTOL',mag:12,cd:.26,dmg:12,rl:1.1,pel:1,spr:.05,rng:220},smg:{n:'SMG',mag:30,cd:.09,dmg:7,rl:1.6,pel:1,spr:.13,rng:200},shotgun:{n:'SHOTGUN',mag:6,cd:.8,dmg:10,rl:1.9,pel:6,spr:.34,rng:110},rifle:{n:'RIFLE',mag:5,cd:.7,dmg:48,rl:1.9,pel:1,spr:.01,rng:260,pierce:3}};
 const magCap=w=>{const P=RD.P;return RW[w].mag+(w===P.pw?P.ps.xmag:0)};
 function rdReload(){const P=RD.P,w=RW[P.w],mj=driverId()==='mingjie'&&P.w===P.pw;if(P.rl>0||P.ammo<=0||P.mag>=magCap(P.w)&&!mj)return;let own=0;if(mj){own=P.mag;P.mag=0}P.rl=w.rl*(P.w===P.pw&&P.ps.drum?1.4:1)*(1-(P.ps.rlf||0));rdMsg('RELOADING',1);if(mj)rdMagTurret(own)}
-function rdMagTurret(own){const P=RD.P,T=RD.turrets||(RD.turrets=[]),a=P.ang+Math.PI+rnd(-.6,.6),x0=P.x+Math.cos(a)*18,y0=P.y+Math.sin(a)*18,[x,y]=rdSolid(x0,y0)?[P.x,P.y]:[x0,y0];if(T.length>=3){rdTurretGrab(T[0])}
+function rdMagTurret(own){const P=RD.P,T=RD.turrets||(RD.turrets=[]),a=P.ang+Math.PI+rnd(-.6,.6),x0=P.x+Math.cos(a)*18,y0=P.y+Math.sin(a)*18,[x,y]=rdSolid(x0,y0)?[P.x,P.y]:[x0,y0];
  const bonus=5+Math.floor((P.ps.xmag||0)/5)+(P.ps.drum?3:0),n=(own|0)+bonus;T.push({x,y,own:own|0,bonus,shots:n,n,cd:.5,a:P.ang,big:Math.min(1,(P.ps.xmag||0)/30),fl:0});RD.texts.push({x,y:y-12,s:pickA(['MAG TURRET!','BUILT IT MYSELF','TINKER TIME','NO MAG LEFT BEHIND','DUCT TAPE ENGINEERING']),t:1.3,c:'#ff9a3a'});for(let i=0;i<6;i++)RD.parts.push({x,y,vx:rnd(-30,30),vy:rnd(-30,30),t:.3,c:'#ffd34d'})}
 function rdTurretGrab(o){const T=RD.turrets||[],i=T.indexOf(o);if(i<0)return;T.splice(i,1);if(o.own>0){RD.P.ammo+=o.own;RD.texts.push({x:o.x,y:o.y-12,s:'+'+o.own+' ROUNDS BACK',t:1.2,c:'#ffd34d'})}else RD.texts.push({x:o.x,y:o.y-12,s:'*CLUNK*',t:.8,c:'#c8c0b0'})}
 function rdTurretPop(o){RD.texts.push({x:o.x,y:o.y-10,s:'*CLUNK*',t:.8,c:'#c8c0b0'});for(let i=0;i<8;i++)RD.parts.push({x:o.x,y:o.y,vx:rnd(-40,40),vy:rnd(-50,10),t:rnd(.2,.5),c:i%2?'#5a5a62':'#c8a040'})}
@@ -1837,7 +1837,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.23';
+const VERSION='v0.9.24';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
