@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.6.3</p>
+<p>Zombie extraction roguelite · Idaho · v0.6.4</p>
 </header>
 
 <main>
@@ -688,7 +688,7 @@ const MODS={dmg:['front','Damage',10,35,'%'],reach:['front','Reach',10,30,'%'],e
  grip:['tracks','Grip on snow, ice and sand',15,45,'%'],climb:['tracks','Hill climbing',15,45,'%'],ram:['tracks','Ram damage',10,30,'%'],spd:['tracks','Top speed',3,10,'%'],wdmg:['weapon','Heavy damage',10,35,'%'],wrate:['weapon','Heavy fire rate',10,30,'%'],wrange:['weapon','Heavy range',10,30,'%'],scrap:['any','Scrap from kills',10,25,'%']};
 const SIGS={rpg:'Twin tubes: always fires two rockets',prc:'Twin rifles: always fires two rounds',minigun:'Twin barrels: a second gun joins in',cryo:'Twin cannons: always fires two shells',flamer:'Burning ground: anything it lights keeps burning 3x longer',buzz:'Bone saw: +30% blade size, cars break at any speed',boom:'Piercing nails: each nail goes through 3 zombies',harpoon:'Chain barbs: each harpoon skewers twice as many',snow:'Deep freeze: zombies in the cone freeze solid',shock:'Storm grille: every zap chains to 3 more zombies',yeti:'Overclock: trickle charge +3 per 10s and drone, Tesla and mine power +25%',treads:'Juggernaut: ram damage +30% and ramming hurts the truck half as much'};
 const GQ=q=>[0,.15,.3,.5,.3][q|0];
-const yetiBase=x=>{const q=(x&&x.q)|0,f=mkF(x);return {bat:Math.round(90*(1+GQ(q))*f),sk:+(2*(1+.7*GQ(q))*(1+(f-1)*.5)).toFixed(2)}};
+const yetiBase=x=>{const q=(x&&x.q)|0,mk=(x&&x.mk)||1;return {bat:Math.round(40*mk*(1+GQ(q))),sk:+(1+.25*mk*(1+GQ(q))).toFixed(2),regen:+(.05*mk).toFixed(2)}};
 const treadBase=x=>{const q=(x&&x.q)|0,f=mkF(x);return {ram:+(1.6*(1+.5*GQ(q))*f).toFixed(2),spd:Math.round((10+20*GQ(q))*f)}};
 const MKD=[1,1,1.3,1.6],MKR=[1,1,1.1,1.2],mkF=x=>1+.2*(((x&&x.mk)||1)-1);
 const MKFX={flamer:['','Longer flame, 120° spread','Ring of fire: 360° spread'],buzz:['','Bigger blade','Huge blade'],boom:['','10 nails a shot, fires 25% faster','14 nails a shot, fires 50% faster'],
@@ -734,7 +734,7 @@ const FSPREAD=[40,75,120,200,360];
 const UPG=[
  {id:'turret',tab:'w',parts:l=>l<=2?[['wire',2]]:[['chip',2],['gearbox',1]],name:'Roof turret',max:5,cost:l=>45*l,desc:l=>`${(1.2+.5*l).toFixed(1)} dmg · ${(1.6+.4*l).toFixed(1)} shots/s`},
  {id:'armor',parts:l=>l<=2?[['wire',3]]:[['gearbox',1],['wire',2]],name:'Armor plating',max:5,cost:l=>30*l,desc:l=>`${100+25*l} armor`},
- {id:'battery',parts:l=>l<=2?[['cell',2]]:[['cell',3],['chip',1]],name:'Battery pack',max:5,cost:l=>50*l,desc:l=>`${180+45*l}s of charge`},
+ {id:'battery',parts:l=>l<=2?[['cell',2]]:[['cell',3],['chip',1]],name:'Battery pack',max:5,cost:l=>50*l,desc:l=>`${180+30*l}s of charge`},
  {id:'cargo',parts:l=>l<=2?[['gearbox',1]]:[['gearbox',1],['motor',1]],name:'Holey Molly',max:3,cost:l=>60*l,desc:l=>`Truck bag 6x${4+l}`},
  {id:'solar',parts:l=>l<=2?[['film',2]]:[['film',3],['chip',1]],name:'Solar panels',max:3,cost:l=>90*l,desc:l=>l?`+${(.4*l).toFixed(1)} charge/s in daylight`:'Recharge while the sun is up'},
  {id:'nv',parts:l=>[['chip',2],['cell',1]],name:'Night vision',max:1,cost:()=>250,desc:l=>l?'You can see at night':'See in the dark (night = 2x loot)'},
@@ -897,7 +897,7 @@ function gridHTML(inv,sel,fil){if(inv===save.stash)stashFit();
  return h+'</div>'}
 
 /* ================= stats ================= */
-function baseStats(){const L=save.lv,E=save.equip;const s={luck:E.charm&&ITEMS[E.charm]?ITEMS[E.charm].luck:0,maxHp:100+25*L.armor,maxBat:180+45*L.battery,solar:.4*L.solar,nv:L.nv>0,
+function baseStats(){const L=save.lv,E=save.equip;const s={luck:E.charm&&ITEMS[E.charm]?ITEMS[E.charm].luck:0,maxHp:100+25*L.armor,maxBat:180+30*L.battery,solar:.4*L.solar,nv:L.nv>0,
  maxSpeed:95,accel:170,turn:3.6,drain:1,ram:6*(1+.3*L.plow),ramSelf:1-.15*L.plow,tDmg:1.2+.5*L.turret,tRate:1.6+.4*L.turret,
  tRange:115,tShots:1,magnet:30,drones:L.drone?1+L.drone:0,tesla:L.tesla?4+3*L.tesla:0,mineDmg:L.mines?8+5*L.mines:0,mineN:L.mines?1+L.mines:0,saws:0,sk:1,flame:null,treads:false};
  s.front=E.front||null;s.fl=fLv(eqSpec('front'));s.sig=!!(save.eqx.front&&save.eqx.front.sig&&E.front);
@@ -907,7 +907,7 @@ function baseStats(){const L=save.lv,E=save.equip;const s={luck:E.charm&&ITEMS[E
   if(m==='dmg')s.fDmg*=1+v/100;if(m==='reach')s.fReach*=1+v/100;if(m==='rate')s.fRate*=1+v/100;if(m==='eco')s.fEco*=1+v/100;if(m==='proc')s.fProc+=v/100;
   if(m==='cap')s.maxBat+=v;if(m==='skill')s.skM=(s.skM||1)*(1+v/100);if(m==='regen')s.regen+=v/10;if(m==='grip')s.gripM+=v/100;if(m==='climb')s.climbM=(s.climbM||0)+v/100;if(m==='ram')s.ram*=1+v/100;if(m==='spd')s.maxSpeed*=1+v/100;if(m==='scrap')s.scrapMul*=1+v/100}}
  if(E.front==='flamer'){const f=s.fl;s.flame={r:48*(1+.25*f.flameR)*s.fReach,a:FSPREAD[f.flameA|0]*Math.PI/180,dps:12*s.fDmg}}
- if(E.power==='yeti'){const x=save.eqx.power||{},b=yetiBase(x);s.maxBat+=b.bat;s.sk=b.sk;if(x.sig){s.regen+=.3;s.sk*=1.25}}
+ if(E.power==='yeti'){const x=save.eqx.power||{},b=yetiBase(x);s.maxBat+=b.bat;s.sk=b.sk;s.regen+=b.regen;if(x.sig){s.regen+=.3;s.sk*=1.25}}
  s.weapon=E.weapon||null;s.wDmg=1+.25*(L.wpow|0);s.wRate=1+.2*(L.wrate|0);s.wRange=1;s.wMk=0;
  if(E.weapon){const x=save.eqx.weapon||{},mk=x.mk||1;s.wMk=mk;s.wDmg*=MKD[mk];s.wRange*=MKR[mk];s.wTwin=!!x.sig;for(const [m,v] of x.m||[]){if(m==='wdmg')s.wDmg*=1+v/100;if(m==='wrate')s.wRate*=1+v/100;if(m==='wrange')s.wRange*=1+v/100;if(m==='scrap')s.scrapMul*=1+v/100}}
  if(E.tracks==='treads'){const x=save.eqx.tracks||{},b=treadBase(x);s.treads=true;s.ram*=b.ram;s.maxSpeed*=1+b.spd/100;if(x.sig){s.ram*=1.3;s.ramSelf*=.5}}
@@ -937,7 +937,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.6.3';
+const VERSION='v0.6.4';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -2356,7 +2356,7 @@ function invAct(a){if(!gsel)return false;
  persist();renderGarage();return true}
 function equipIt(k){const it=save.stash.items[k],d=ITEMS[it.id],sl=d.slot,old=eqSpec(sl);save.stash.items.splice(k,1);save.equip[sl]=it.id;save.eqx[sl]=specOf(it);
  if(old&&!addSpec(save.stash,old)){save.equip[sl]=old.id;save.eqx[sl]=old;save.stash.items.push(it);return false}return true}
-function gearInfo(x){if(!x||!ITEMS[x.id]||ITEMS[x.id].k!=='gear'||!ITEMS[x.id].slot)return '';let h='';if(x.id==='yeti'){const b=yetiBase(x);h+=`<span class="mods">Base · battery +${b.bat}s, drone, Tesla and mine power x${b.sk}</span>`}if(x.id==='treads'){const b=treadBase(x);h+=`<span class="mods">Base · no terrain penalty, ram x${b.ram}, top speed +${b.spd}%</span>`}{const mk=x.mk||1;h+=`<span class="mods">${MKN[mk]} of 3${mk>1?' · '+esc(mkFx(x,mk)):''}</span>`}const mf=ITEMS[x.id].slot==='front'||ITEMS[x.id].slot==='weapon'?1:mkF(x);for(const m of x.m||[])h+=`<span class="mods">• ${modTxt([m[0],Math.round(m[1]*mf*10)/10])}</span>`;if(x.sig)h+=`<span class="mods sig">★ ${esc(SIGS[x.id]||'')}</span>`;if(x.set&&SETS[setK(x.set)]){const S2=SETS[setK(x.set)],c=setCount(setK(x.set));h+=`<span class="mods setn">SET · ${S2.n} (${c}/3 equipped${c>=3?' · halo on':''})</span><span class="mods ${c>=2?'seton':'setoff'}">(2) ${S2.b2}</span><span class="mods ${c>=3?'seton':'setoff'}">(3) ${S2.b3}</span>`}return h}
+function gearInfo(x){if(!x||!ITEMS[x.id]||ITEMS[x.id].k!=='gear'||!ITEMS[x.id].slot)return '';let h='';if(x.id==='yeti'){const b=yetiBase(x);h+=`<span class="mods">Base · ${(x.mk||1)} hover pack${(x.mk||1)>1?'s':''} · battery +${b.bat}s, trickle +${(b.regen*10).toFixed(1)}/10s, drone, Tesla and mine power x${b.sk}</span>`}if(x.id==='treads'){const b=treadBase(x);h+=`<span class="mods">Base · no terrain penalty, ram x${b.ram}, top speed +${b.spd}%</span>`}{const mk=x.mk||1;h+=`<span class="mods">${MKN[mk]} of 3${mk>1?' · '+esc(mkFx(x,mk)):''}</span>`}const mf=ITEMS[x.id].slot==='front'||ITEMS[x.id].slot==='weapon'?1:mkF(x);for(const m of x.m||[])h+=`<span class="mods">• ${modTxt([m[0],Math.round(m[1]*mf*10)/10])}</span>`;if(x.sig)h+=`<span class="mods sig">★ ${esc(SIGS[x.id]||'')}</span>`;if(x.set&&SETS[setK(x.set)]){const S2=SETS[setK(x.set)],c=setCount(setK(x.set));h+=`<span class="mods setn">SET · ${S2.n} (${c}/3 equipped${c>=3?' · halo on':''})</span><span class="mods ${c>=2?'seton':'setoff'}">(2) ${S2.b2}</span><span class="mods ${c>=3?'seton':'setoff'}">(3) ${S2.b3}</span>`}return h}
 // ---- bench: front weapon crafting, tiers, rerolls, salvage ----
 const regionOf=id=>({yeti:'kuna',treads:'warm'})[id]||(BP[id]&&BP[id].z)||'boise';
 const craftCost=id=>({sc:150,ps:[['gearbox',2],['chip',2],[ZSPEC[regionOf(id)],1]]});
