@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.2</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.3</p>
 </header>
 
 <main>
@@ -958,9 +958,9 @@ function enterRaid(st){const Zr=RAIDS[st.zi],seed=(Math.random()*1e9)|0,D=genDun
  // the goal room's prize
  {const [x,y]=[goal.cx,goal.cy+(Zr.goal==='gen'?2:0)];RD.boxes.push({tx:x,ty:y,x:(x+.5)*RT,y:(y+.5)*RT,k:'vault',deep:1.2,open:false,prize:true,locked:Zr.goal!=='key'})}
  RD.decor=[];if(Zr.decor)for(const r of rooms){const n=ri(0,2);for(let i=0;i<n;i++){const top=rn()<.5,x=ri(r.x+1,r.x+r.w-2),y=top?r.y:r.y+r.h-1;if(RD.boxes.some(b=>Math.abs(b.tx-x)<2&&Math.abs(b.ty-y)<2)||r===ent&&!top)continue;RD.decor.push({x,y,k:Zr.decor[ri(0,Zr.decor.length-1)]})}}
- RD.splats=[];RD.booms=[];RD.flash=0;RD.lamps=[];{const LK=RLOOK[Zr.goal];for(const r of rooms){if(r!==ent&&rn()>.6&&r!==goal)continue;RD.lamps.push({x:(r.cx+.5)*RT,y:(r.y+.6)*RT,rad:Math.max(r.w,r.h)*RT*.75+20,c:LK.lc,fl:rn()<LK.fl,on:true,r})}}
+ RD.splats=[];RD.booms=[];RD.flash=0;RD.hits=[];RD.burst=0;RD.lock=null;P.dcd=0;P.inv=0;P.roll=null;RD.lamps=[];{const LK=RLOOK[Zr.goal];for(const r of rooms){if(r!==ent&&rn()>.6&&r!==goal)continue;RD.lamps.push({x:(r.cx+.5)*RT,y:(r.y+.6)*RT,rad:Math.max(r.w,r.h)*RT*.75+20,c:LK.lc,fl:rn()<LK.fl,on:true,r})}}
  for(const r of [ent])rdReveal(r);
- state='raid';R.cut=null;$('hud').hidden=true;$('raidui').hidden=false;rdMsg(Zr.gtxt.toUpperCase(),3);
+ state='raid';R.cut=null;$('hud').hidden=true;$('raidui').hidden=true;rdMsg(Zr.gtxt.toUpperCase(),3);
  rdMakeArt()}
 function rdMob(t,x,y){const z=RZ[t]||RZ.sh,el=t!=='lodge'&&Math.random()<.08;RD.mobs.push({t,x,y,hp:z[0]*(el?2:1),mhp:z[0]*(el?2:1),sp:z[1],r:z[2],dmg:z[3],ang:Math.random()*6.28,awake:false,cd:0,hit:0,el,lx:x,ly:y})}
 function rdMsg(s,d){RD.msg=s;RD.msgT=d||2}
@@ -970,17 +970,26 @@ function rdLOS(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/5);for
 function rdMove(o,dx,dy,r){const nx=o.x+dx;if(!rdSolid(nx+Math.sign(dx)*r,o.y-r*.6)&&!rdSolid(nx+Math.sign(dx)*r,o.y+r*.6))o.x=nx;const ny=o.y+dy;if(!rdSolid(o.x-r*.6,ny+Math.sign(dy)*r)&&!rdSolid(o.x+r*.6,ny+Math.sign(dy)*r))o.y=ny}
 
 /* ---- input: left stick moves, right stick aims and fires; WASD + mouse on desktop ---- */
-const rin={mv:{id:null,ox:0,oy:0,dx:0,dy:0},am:{id:null,ox:0,oy:0,dx:0,dy:0},mouse:false,mx:0,my:0,fire:false};
+const rin={mv:{id:null,dx:0,dy:0},am:{id:null,dx:0,dy:0,t0:0,max:0},mouse:false,touch:matchMedia('(pointer:coarse)').matches,mx:0,my:0,fire:false};
+// fixed touch layout (internal pixels): move stick left, aim stick right, action buttons in a thumb arc around it
+const RSR=28;function rdPads(){const ac=[W-58,H-50],at=(deg,r)=>[ac[0]+Math.cos(deg*Math.PI/180)*r,ac[1]+Math.sin(deg*Math.PI/180)*r];
+ return {mv:[50,H-50],am:ac,btn:[{k:'use',p:at(180,58),r:16},{k:'dodge',p:at(218,56),r:11},{k:'rl',p:at(252,56),r:11},{k:'med',p:at(286,56),r:11},{k:'nade',p:at(320,56),r:11}]}}
+function rdBtn(k){if(k==='use')rdUse();else if(k==='dodge')rdDodge();else if(k==='rl')rdReload();else if(k==='med')rdMed();else if(k==='nade')rdNade()}
 cv.addEventListener('pointerdown',e=>{if(state==='cut'){enterRaid(R.cut.st);return}if(state!=='raid')return;const p=cpt(e);
  if(e.pointerType==='mouse'){rin.mouse=true;rin.mx=p[0];rin.my=p[1];rin.fire=true;return}
- const s=p[0]<W/2?rin.mv:rin.am;Object.assign(s,{id:e.pointerId,ox:p[0],oy:p[1],dx:0,dy:0});try{cv.setPointerCapture(e.pointerId)}catch(err){}});
+ rin.touch=true;rin.mouse=false;const L=rdPads();for(const b of L.btn)if(Math.hypot(p[0]-b.p[0],p[1]-b.p[1])<b.r+5){rdBtn(b.k);if(navigator.vibrate)navigator.vibrate(12);return}
+ const s=p[0]<W/2?rin.mv:rin.am,c=s===rin.mv?L.mv:L.am;s.id=e.pointerId;s.t0=performance.now();s.max=0;rdStick(s,c,p);try{cv.setPointerCapture(e.pointerId)}catch(err){}});
+function rdStick(s,c,p){let dx=(p[0]-c[0])/RSR,dy=(p[1]-c[1])/RSR;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}s.dx=dx;s.dy=dy;s.max=Math.max(s.max||0,Math.min(1,l))}
 cv.addEventListener('pointermove',e=>{if(state!=='raid')return;const p=cpt(e);if(e.pointerType==='mouse'){rin.mouse=true;rin.mx=p[0];rin.my=p[1];return}
- for(const s of [rin.mv,rin.am])if(s.id===e.pointerId){let dx=p[0]-s.ox,dy=p[1]-s.oy;const l=Math.hypot(dx,dy),m=24;if(l>m){dx*=m/l;dy*=m/l}s.dx=dx/m;s.dy=dy/m}});
-const rend=e=>{if(e.pointerType==='mouse')rin.fire=false;for(const s of [rin.mv,rin.am])if(s.id===e.pointerId){s.id=null;s.dx=s.dy=0}};
+ const L=rdPads();if(rin.mv.id===e.pointerId)rdStick(rin.mv,L.mv,p);if(rin.am.id===e.pointerId)rdStick(rin.am,L.am,p)});
+const rend=e=>{if(e.pointerType==='mouse')rin.fire=false;if(rin.am.id===e.pointerId&&state==='raid'&&RD&&performance.now()-rin.am.t0<220&&rin.am.max<.45)rdTapFire();for(const s of [rin.mv,rin.am])if(s.id===e.pointerId){s.id=null;s.dx=s.dy=0}};
 cv.addEventListener('pointerup',rend);cv.addEventListener('pointercancel',rend);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(state==='cut'&&(k===' '||k==='enter'||k==='escape')){enterRaid(R.cut.st);return}if(state!=='raid')return;
- if(k==='r')rdReload();if(k==='e')rdUse();if(k==='q')rdMed();if(k==='g')rdNade();keys.add(k)});
-
+ if(k==='r')rdReload();if(k==='e')rdUse();if(k==='q')rdMed();if(k==='g')rdNade();if(k==='shift'||k==='f')rdDodge();keys.add(k)});
+// nearest visible target, optionally only inside a cone around angle a
+function rdTarget(a,cone){const P=RD.P;let best=null,bs=1e9;for(const m of RD.mobs){if(m.hp<=0||!m.seen)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d>230)continue;const ma=Math.atan2(m.y-P.y,m.x-P.x);let sc=d;if(a!=null){const df=Math.abs(Math.atan2(Math.sin(ma-a),Math.cos(ma-a)));if(df>cone)continue;sc=d*(1+df*3)}if(sc<bs){bs=sc;best=m}}return best}
+function rdTapFire(){const t=rdTarget(null);if(t){RD.P.ang=Math.atan2(t.y-RD.P.y,t.x-RD.P.x);RD.lock=t}RD.burst=.35}
+function rdDodge(){const P=RD.P;if(P.dcd>0)return;let ix=rin.mv.id!=null?rin.mv.dx:(keys.has('d')?1:0)-(keys.has('a')?1:0),iy=rin.mv.id!=null?rin.mv.dy:(keys.has('s')?1:0)-(keys.has('w')?1:0);if(Math.hypot(ix,iy)<.2){ix=Math.cos(P.ang);iy=Math.sin(P.ang)}const l=Math.hypot(ix,iy);P.roll={vx:ix/l*230,vy:iy/l*230,t:.24};P.dcd=2.2;P.inv=.3}
 function rdReload(){const P=RD.P;if(P.rl>0||P.mag>=12||P.ammo<=0)return;P.rl=1.1;rdMsg('RELOADING',1)}
 function rdMed(){const P=RD.P;if(P.med<=0||P.hp>=P.mhp)return;P.med--;P.hp=Math.min(P.mhp,P.hp+45);RD.texts.push({x:P.x,y:P.y-10,s:'+45',t:1,c:'#9be04a'})}
 function rdNade(){const P=RD.P;if(P.gren<=0)return;P.gren--;RD.nades.push({x:P.x,y:P.y,vx:Math.cos(P.ang)*110,vy:Math.sin(P.ang)*110,t:.8})}
@@ -1018,12 +1027,14 @@ function rdDie(){$('raidui').hidden=true;$('rex').hidden=true;RD=null;endRun(fal
 /* ---- simulation ---- */
 function raidUpdate(dt){const P=RD.P;RD.t+=dt;if(RD.flash>0)RD.flash-=dt;for(const b of RD.booms)b.t-=dt;RD.booms=RD.booms.filter(b=>b.t>0);if(RD.msgT>0)RD.msgT-=dt;
  let ix=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),iy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);
- if(rin.mv.id!=null){ix=rin.mv.dx;iy=rin.mv.dy}const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
- rdMove(P,ix*72*dt,iy*72*dt,5);
- let firing=false;
- if(rin.am.id!=null&&Math.hypot(rin.am.dx,rin.am.dy)>.25){P.ang=Math.atan2(rin.am.dy,rin.am.dx);firing=Math.hypot(rin.am.dx,rin.am.dy)>.55}
+ if(rin.mv.id!=null){const m=Math.hypot(rin.mv.dx,rin.mv.dy);ix=m<.18?0:rin.mv.dx;iy=m<.18?0:rin.mv.dy}const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
+ if(P.dcd>0)P.dcd-=dt;if(P.inv>0)P.inv-=dt;if(P.roll){P.roll.t-=dt;rdMove(P,P.roll.vx*dt,P.roll.vy*dt,5);if(Math.random()<.6)RD.parts.push({x:P.x,y:P.y+4,vx:rnd(-20,20),vy:rnd(-20,20),t:.25,c:'#8a8070'});if(P.roll.t<=0)P.roll=null}else rdMove(P,ix*72*dt,iy*72*dt,5);
+ for(const h of RD.hits)h.t-=dt;RD.hits=RD.hits.filter(h=>h.t>0);
+ let firing=false;RD.aimT=null;
+ if(RD.burst>0){RD.burst-=dt;const t=RD.lock&&RD.lock.hp>0?RD.lock:rdTarget(null);if(t){P.ang=Math.atan2(t.y-P.y,t.x-P.x);firing=true}}
+ if(rin.am.id!=null&&Math.hypot(rin.am.dx,rin.am.dy)>.25){const a=Math.atan2(rin.am.dy,rin.am.dx),t=rdTarget(a,.36);P.ang=t?Math.atan2(t.y-P.y,t.x-P.x):a;RD.aimT=t;firing=Math.hypot(rin.am.dx,rin.am.dy)>.55}
  else if(rin.mouse){P.ang=Math.atan2(rin.my-(H/2+(P.y-RD.cy)),rin.mx-(W/2+(P.x-RD.cx)));firing=rin.fire}
- else if(l>.1)P.ang=Math.atan2(iy,ix);
+ else if(l>.1&&!(RD.burst>0))P.ang=Math.atan2(iy,ix);
  if(keys.has(' '))firing=true;
  P.cd-=dt;if(P.rl>0){P.rl-=dt;if(P.rl<=0){const n=Math.min(12-P.mag,P.ammo);P.mag+=n;P.ammo-=n}}
  if(firing&&P.cd<=0&&P.rl<=0){if(P.mag<=0){rdReload()}else{P.mag--;P.cd=.26;rdShoot(P.ang+rnd(-.05,.05),12);if(P.mag===0)rdReload()}}
@@ -1035,7 +1046,7 @@ function raidUpdate(dt){const P=RD.P;RD.t+=dt;if(RD.flash>0)RD.flash-=dt;for(con
   if(!m.awake&&d<120&&rdLOS(m.x,m.y,P.x,P.y))m.awake=true;
   if(m.awake){const see=d<220&&rdLOS(m.x,m.y,P.x,P.y);if(see){m.lx=P.x;m.ly=P.y}const tx2=m.lx-m.x,ty2=m.ly-m.y,e=Math.hypot(tx2,ty2)||1;
    if(d>m.r+5){const sp=m.sp*(m.t==='leaper'&&d<60&&m.cd<=0?2.4:1);m.ang=Math.atan2(ty2,tx2);if(e>2)rdMove(m,tx2/e*sp*dt,ty2/e*sp*dt,m.r*.8)}
-   else if(m.cd<=0){if(!m.wind){m.wind=1;m.cd=.3}else{m.wind=0;m.cd=m.t==='lodge'?1.1:.95;P.hp-=m.dmg*.85*(m.el?1.4:1);P.hurt=.15;R.shake=3;if(P.hp<=0){rdDie();return}}}}}
+   else if(m.cd<=0){if(!m.wind){m.wind=1;m.cd=.3}else{m.wind=0;m.cd=m.t==='lodge'?1.1:.95;if(P.inv>0)continue;P.hp-=m.dmg*.85*(m.el?1.4:1);P.hurt=.15;R.shake=3;RD.hits.push({a:Math.atan2(m.y-P.y,m.x-P.x),t:.7});if(navigator.vibrate)navigator.vibrate(35);if(P.hp<=0){rdDie();return}}}}}
  // keep mobs apart
  for(let i=0;i<RD.mobs.length;i++){const a=RD.mobs[i];if(a.hp<=0)continue;for(let j=i+1;j<RD.mobs.length;j++){const b=RD.mobs[j];if(b.hp<=0)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),mn=a.r+b.r;if(d>0&&d<mn){const k=(mn-d)/2/d;rdMove(a,-dx*k,-dy*k,a.r*.8);rdMove(b,dx*k,dy*k,b.r*.8)}}}
  for(const n of RD.nades){n.t-=dt;rdMove(n,n.vx*dt,n.vy*dt,2);n.vx*=.96;n.vy*=.96;if(n.t<=0){for(const m of RD.mobs){if(m.hp<=0)continue;const d=Math.hypot(m.x-n.x,m.y-n.y);if(d<30)rdHurt(m,60*(1-d/45))}for(let i=0;i<24;i++)RD.parts.push({x:n.x,y:n.y,vx:rnd(-90,90),vy:rnd(-90,90),t:rnd(.2,.5),c:i%2?'#ff9a3a':'#ffd34d'});R.shake=5;RD.booms.push({x:n.x,y:n.y,t:.35});rdAddSplat({x:n.x,y:n.y,a:0,big:1,scorch:1})}}
@@ -1183,6 +1194,31 @@ function rdBake(){const c=document.createElement('canvas');c.width=c.height=RG*R
  for(const s of RD.splats||[])rdSplat(g,s);
  return c}
 function rdAddSplat(s){(RD.splats||(RD.splats=[])).push(s);if(RD.splats.length>300)RD.splats.shift();if(RD.img)rdSplat(RD.img.getContext('2d'),s)}
+function rdHudExtra(near){const P=RD.P,Z=2;
+ // hits: red wedges at the screen edge pointing at the attacker
+ for(const h of RD.hits){const a=h.a,cx=W,cy=H,rx=W-30,ry=H-30,x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=Math.min(1,h.t*2);ctx.fillStyle='#ff2a1a';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-6,-16);ctx.lineTo(-2,0);ctx.lineTo(-6,16);ctx.closePath();ctx.fill();ctx.restore()}
+ // aim-assist lock bracket
+ const t=RD.aimT||(RD.burst>0?RD.lock:null);if(t&&t.hp>0){const x=(t.x+W/2-RD.cx)*Z,y=(t.y+H/2-RD.cy)*Z,s=t.r*Z+8;ctx.strokeStyle='#ff5a4a';ctx.lineWidth=2;for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ctx.beginPath();ctx.moveTo(x+a*s,y+b*s-b*6);ctx.lineTo(x+a*s,y+b*s);ctx.lineTo(x+a*s-a*6,y+b*s);ctx.stroke()}}
+ rdMini();
+ if(!rin.touch)return;
+ const L=rdPads(),ring=(c,r,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.arc(c[0]*Z,c[1]*Z,r*Z,0,6.283);ctx.stroke()},disc=(c,r,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(c[0]*Z,c[1]*Z,r*Z,0,6.283);ctx.fill()};
+ ctx.textAlign='center';ctx.font='7px "Press Start 2P",monospace';
+ for(const [s,c,lab] of [[rin.mv,L.mv,'MOVE'],[rin.am,L.am,'AIM · FIRE']]){disc(c,RSR,'rgba(10,14,16,.45)');ring(c,RSR,s.id!=null?'rgba(220,235,240,.6)':'rgba(200,215,220,.28)',2);if(s===rin.am)ring(c,RSR*.55,'rgba(255,90,74,.35)',1);
+  disc([c[0]+s.dx*RSR,c[1]+s.dy*RSR],11,s.id!=null?'rgba(230,240,245,.7)':'rgba(200,215,220,.35)');ctx.fillStyle='rgba(220,230,235,.75)';ctx.fillText(lab,c[0]*Z,(c[1]+RSR+9)*Z)}
+ const lab={use:near?(near.exit?'LEAVE':near.gen?'POWER':near.door?(RD.key?'OPEN':'LOCKED'):near.box.locked?'LOCKED':'SEARCH'):'USE',dodge:'ROLL',rl:P.rl>0?'…':P.mag+'',med:'MED',nade:'NADE'};
+ for(const b of L.btn){const on=b.k==='use'?!!near:b.k==='dodge'?P.dcd<=0:b.k==='rl'?P.mag<12&&P.ammo>0&&P.rl<=0:b.k==='med'?P.med>0&&P.hp<P.mhp:P.gren>0;
+  disc(b.p,b.r,on?(b.k==='use'?'rgba(255,211,77,.3)':'rgba(20,26,30,.7)'):'rgba(10,12,14,.45)');ring(b.p,b.r,on?(b.k==='use'?'#ffd34d':'rgba(220,235,240,.65)'):'rgba(140,150,155,.3)',2);
+  const cd=b.k==='dodge'&&P.dcd>0?P.dcd/2.2:b.k==='rl'&&P.rl>0?P.rl/1.1:0;if(cd>0){ctx.strokeStyle='#ffd34d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.p[0]*Z,b.p[1]*Z,b.r*Z-2,-Math.PI/2,-Math.PI/2+6.283*(1-cd));ctx.stroke()}
+  const ic={rl:'item_ammo',med:'item_medkit',nade:'item_grenade'}[b.k];ctx.globalAlpha=on?1:.45;if(ic&&RART[ic]){ctx.imageSmoothingEnabled=false;ctx.drawImage(RART[ic],b.p[0]*Z-10,b.p[1]*Z-14,20,20)}
+  ctx.fillStyle=b.k==='use'?(on?'#ffd34d':'#8a8a80'):'#e8f0f2';ctx.font=(b.k==='use'?'9px':'7px')+' "Press Start 2P",monospace';ctx.fillText(lab[b.k],b.p[0]*Z,b.p[1]*Z+(ic?14:4));
+  if(b.k==='med'||b.k==='nade'){ctx.fillStyle='#000';ctx.fillRect(b.p[0]*Z+b.r*Z-12,b.p[1]*Z-b.r*Z-2,14,12);ctx.fillStyle='#fff';ctx.font='7px "Press Start 2P",monospace';ctx.fillText(''+(b.k==='med'?P.med:P.gren),b.p[0]*Z+b.r*Z-5,b.p[1]*Z-b.r*Z+8)}ctx.globalAlpha=1}}
+// explored-rooms minimap, top right
+let RMM=null,RMMt=0;function rdMini(){const Z=2,S=2,x0=W*Z-RG*S-14,y0=12;if(!RMM||RD.t-RMMt>.4||RMM.rd!==RD){RMMt=RD.t;const [c,g]=gCan(RG*S,RG*S);c.rd=RD;RMM=c;
+  for(let y=0;y<RG;y++)for(let x=0;x<RG;x++){if(!RD.seen[y*RG+x])continue;const v=RD.g[y*RG+x];g.fillStyle=v===1?'rgba(160,175,180,.55)':v===3?'#3a7ad8':v===2?'rgba(60,70,74,.8)':'#000';g.fillRect(x*S,y*S,S,S)}}
+ ctx.fillStyle='rgba(6,8,10,.7)';ctx.fillRect(x0-4,y0-4,RG*S+8,RG*S+8);ctx.strokeStyle='#3c4a50';ctx.lineWidth=1;ctx.strokeRect(x0-3.5,y0-3.5,RG*S+7,RG*S+7);ctx.drawImage(RMM,x0,y0);
+ const dot=(wx,wy,c,r)=>{ctx.fillStyle=c;ctx.fillRect(x0+wx/RT*S-r/2,y0+wy/RT*S-r/2,r,r)};
+ dot(RD.exit.x,RD.exit.y,'#9be04a',5);const g=RD.D.goal;if(g.seen){ctx.strokeStyle=RD.goal?'#9be04a':'#ffd34d';ctx.strokeRect(x0+g.x*S-.5,y0+g.y*S-.5,g.w*S+1,g.h*S+1)}
+ for(const b of RD.boxes)if(b.prize&&RD.seen[(b.y/RT|0)*RG+(b.x/RT|0)])dot(b.x,b.y,'#ffd34d',4);if((RD.t*3|0)%2)dot(RD.P.x,RD.P.y,'#ffffff',4);else dot(RD.P.x,RD.P.y,'#ff5a3a',4)}
 // visibility polygon from the player (rays stop a little inside walls so the wall faces get lit)
 function rdVis(x0,y0,ox,oy){const pts=[],n=200,maxd=250;for(let i=0;i<n;i++){const a=i/n*6.2832,ca=Math.cos(a),sa=Math.sin(a);let d=4;for(;d<maxd;d+=3)if(rdSolid(x0+ca*d,y0+sa*d))break;if(d<maxd)d+=Math.abs(sa)>.5&&sa<0?14:4;pts.push(x0+ca*d+ox,y0+sa*d+oy)}return pts}
 function rdSee(x,y){const P=RD.P,d=Math.hypot(x-P.x,y-P.y);if(d>240||!rdLOS(P.x,P.y,x,y))return false;if(d<105||RD.flash>0&&d<150)return true;
@@ -1225,7 +1261,7 @@ function raidDraw(){const P=RD.P;if(!RD.img){for(const n of [RD.Zr.art,RD.Zr.war
  // mobs only show where the driver can actually see them
  for(const m of RD.mobs){if(m.hp<=0)continue;m.seen=rdSee(m.x,m.y);if(!m.seen)continue;const c=MOBCOL[m.t]||MOBCOL.sh,bob=MOBART[m.t]&&!AFACE[MOBART[m.t]]&&m.awake?Math.round(Math.sin(RD.t*10+m.x)*1):0,X=Math.round(m.x+ox),Y=Math.round(m.y+oy);
   shad(X,Y,(ASZ[m.t]||22)*.35);rdPut(m.t,MOBART[m.t],X,Y+bob,m.ang,ASZ[m.t]||22,c[0],c[1],m.hit>0?.6:null)}
- {const C=CREW[driverId()],X=Math.round(P.x+ox),Y=Math.round(P.y+oy);shad(X,Y,8);rdPut('player','crew_'+driverId(),X,Y,P.ang,ASZ.player,C.c,'#e0b090')}
+ {const C=CREW[driverId()],X=Math.round(P.x+ox),Y=Math.round(P.y+oy);shad(X,Y,8);if(P.roll)rdPut('player','crew_'+driverId(),Math.round(X-P.roll.vx*.04),Math.round(Y-P.roll.vy*.04),P.ang,ASZ.player,C.c,'#e0b090',.35);rdPut('player','crew_'+driverId(),X,Y,P.ang,ASZ.player,C.c,'#e0b090',P.inv>0&&(RD.t*20|0)%2?.5:null)}
  for(const t of RD.tr)line(ctx,Math.round(t.x0+ox),Math.round(t.y0+oy),Math.round(t.x1+ox),Math.round(t.y1+oy),'#ffe8a0');
  for(const p of RD.parts){ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x+ox),Math.round(p.y+oy),2,2)}
  rdLight(ox,oy);
@@ -1242,10 +1278,10 @@ function raidDraw(){const P=RD.P;if(!RD.img){for(const n of [RD.Zr.art,RD.Zr.war
   // health pips over visible hurt mobs
   for(const m of RD.mobs){if(m.hp<=0||!m.seen||m.hp>=m.mhp&&!m.el)continue;const x=(m.x+ox)*2,y=(m.y+oy-m.r-6)*2;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x-17,y-1,34,5);ctx.fillStyle=m.t==='lodge'?'#ff3a3a':m.el?'#ffd34d':'#d84a3a';ctx.fillRect(x-16,y,Math.round(32*m.hp/m.mhp),3)}
   if(rin.mouse){ctx.strokeStyle='rgba(255,90,80,.8)';ctx.lineWidth=1;ctx.strokeRect(rin.mx*2-5,rin.my*2-5,10,10)}
-  for(const s of [rin.mv,rin.am])if(s.id!=null){ctx.strokeStyle='rgba(200,220,230,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.ox*2,s.oy*2,48,0,6.283);ctx.stroke();ctx.fillStyle='rgba(200,220,230,.35)';ctx.beginPath();ctx.arc((s.ox+s.dx*24)*2,(s.oy+s.dy*24)*2,14,0,6.283);ctx.fill()}
+  rdHudExtra(near);
   ctx.textAlign='center';ctx.font='10px "Press Start 2P",monospace';
   for(const t of RD.texts){ctx.fillStyle='#000';ctx.fillText(t.s,(t.x+ox)*2+1,(t.y+oy)*2+1);ctx.fillStyle=t.c;ctx.fillText(t.s,(t.x+ox)*2,(t.y+oy)*2)}
-  if(near){const lab=near.exit?'E · LEAVE':near.gen?'E · RESTART GENERATOR':near.door?(RD.key?'E · OPEN PHARMACY':'LOCKED'):near.box.locked?'LOCKED':'E · SEARCH';ctx.fillStyle='rgba(6,8,10,.8)';const w=ctx.measureText(lab).width+20;ctx.fillRect(W-w/2,H*2-90,w,24);ctx.strokeStyle='#ffd34d';ctx.strokeRect(W-w/2+.5,H*2-89.5,w-1,23);ctx.fillStyle='#ffd34d';ctx.fillText(lab,W,H*2-73)}
+  if(near&&!rin.touch){const lab=near.exit?'E · LEAVE':near.gen?'E · RESTART GENERATOR':near.door?(RD.key?'E · OPEN PHARMACY':'LOCKED'):near.box.locked?'LOCKED':'E · SEARCH';ctx.fillStyle='rgba(6,8,10,.8)';const w=ctx.measureText(lab).width+20;ctx.fillRect(W-w/2,H*2-90,w,24);ctx.strokeStyle='#ffd34d';ctx.strokeRect(W-w/2+.5,H*2-89.5,w-1,23);ctx.fillStyle='#ffd34d';ctx.fillText(lab,W,H*2-73)}
   // tactical HUD panel
   ctx.textAlign='left';ctx.fillStyle='rgba(6,8,10,.78)';ctx.fillRect(12,12,214,92);ctx.strokeStyle='#3c4a50';ctx.lineWidth=1;ctx.strokeRect(12.5,12.5,213,91);ctx.fillStyle='#3c4a50';ctx.fillRect(12,12,214,16);
   ctx.font='8px "Press Start 2P",monospace';ctx.fillStyle='#cfe0e4';ctx.fillText(CREW[driverId()].n.toUpperCase(),18,24);ctx.textAlign='right';ctx.fillStyle='#8aa0a6';ctx.fillText(Math.max(0,Math.ceil(P.hp))+'/'+P.mhp,220,24);ctx.textAlign='left';
@@ -1416,7 +1452,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.2';
+const VERSION='v0.9.3';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
