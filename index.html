@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.19</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.20</p>
 </header>
 
 <main>
@@ -1023,7 +1023,7 @@ const jobDone=(c,ext)=>c.k==='deliver'?(ext&&R.padZ===c.z&&R.z0!==c.z):jobProg(c
 function jobTick(){if(!save.jobs)return;R.jdone=R.jdone||{};save.jobs.list.forEach((c,i)=>{if(R.jdone[i]||c.k==='deliver'||c.k==='night'||c.k==='scrap'||c.k==='haul')return;if(jobDone(c,false)){R.jdone[i]=1;msg('CONTRACT DONE · '+CREW[c.g].n.toUpperCase()+' · EXTRACT TO GET PAID',2.6);R.texts.push({x:R.x,y:R.y,z:28,s:'JOB DONE!',t:1.4,c:CREW[c.g].c})}})}
 const rwTxt=c=>`${c.sc} scrap · ${c.it.map(([id,n])=>n+' '+ITEMS[id].a).join(' · ')} · rep +${c.rep}`;
 function jobsHTML(){const J=JOBS();let h='<p class="ud">Each crew member hands out jobs. Finish one in a single run and extract to get paid. Rep with a crew member gives a permanent perk.</p><div class="crew">';
- for(const g in CREW){const C=CREW[g],r=J.rep[g]||0,l=repLv(r),nx=REPT[l+1];h+=`<div class="cm"><b style="color:${C.c}">${C.n}</b> <span class="pips">${'■'.repeat(l)}${'□'.repeat(5-l)}</span><span>${C.perk} +${l*C.per}${C.u} <span class="dim2">(+${C.per}${C.u} per level)</span></span>${g==='greg'?'<span style="color:#7fc8ff">Tech guy: in raids he hotwires any electric door or powered vault, no keycard needed</span>':''}${g==='santy'?'<span style="color:#9be04a">Hunter: his raid pack is always twice as big, +15% crit chance, crits hit for 3.5x instead of 2.5x</span>':''}${g==='xay'?'<span style="color:#ffd34d">Beer guy: in raids his meds and grenades are all beer. Drink one to heal, fire faster but stumble and no rolling for 5 s. Throw one and the zombies it hits brawl each other for 5 s</span>':''}<span class="dim2">${nx!=null?`rep ${r}/${nx}`:'max rep'}</span></div>`}
+ for(const g in CREW){const C=CREW[g],r=J.rep[g]||0,l=repLv(r),nx=REPT[l+1];h+=`<div class="cm"><b style="color:${C.c}">${C.n}</b> <span class="pips">${'■'.repeat(l)}${'□'.repeat(5-l)}</span><span>${C.perk} +${l*C.per}${C.u} <span class="dim2">(+${C.per}${C.u} per level)</span></span>${g==='greg'?'<span style="color:#7fc8ff">Tech guy: in raids he hotwires any electric door or powered vault, no keycard needed</span>':''}${g==='mingjie'?'<span style="color:#ff9a3a">Tinkerer: in raids every reload tosses his old mag, which becomes a little auto-turret firing the leftover rounds at nearby zombies. Bigger mags build bigger turrets (up to 3 at once)</span>':''}${g==='santy'?'<span style="color:#9be04a">Hunter: his raid pack is always twice as big, +15% crit chance, crits hit for 3.5x instead of 2.5x</span>':''}${g==='xay'?'<span style="color:#ffd34d">Beer guy: in raids his meds and grenades are all beer. Drink one to heal, fire faster but stumble and no rolling for 5 s. Throw one and the zombies it hits brawl each other for 5 s</span>':''}<span class="dim2">${nx!=null?`rep ${r}/${nx}`:'max rep'}</span></div>`}
  h+='</div><div class="bh">CONTRACTS · '+J.done+' done</div>';
  h+=J.list.map((c,i)=>{const C=CREW[c.g];return `<div class="job" style="--jc:${C.c}"><div class="jh"><b style="color:${C.c}">${C.n}</b><span class="stars">${'★'.repeat(c.st)}</span></div><div class="jl">"${esc(c.line)}"</div><div class="jo">${esc(jobText(c))}</div><div class="jr">${esc(rwTxt(c))}</div><button class="alt" data-jr="${i}" ${save.bank>=40?'':'disabled'}>New job · 40 scrap</button></div>`}).join('');
  return h}
@@ -1287,7 +1287,13 @@ function rdTapFire(){const t=rdTarget(null);if(t){RD.P.ang=Math.atan2(t.y-RD.P.y
 function rdDodge(){const P=RD.P;if(P.drunk>0){if(!(RD.msgT>0))rdMsg('TOO MANY BEERS TO ROLL',1);return}if(P.dcd>0)return;let ix=rin.mv.id!=null?rin.mv.dx:(keys.has('d')?1:0)-(keys.has('a')?1:0),iy=rin.mv.id!=null?rin.mv.dy:(keys.has('s')?1:0)-(keys.has('w')?1:0);if(Math.hypot(ix,iy)<.2){ix=Math.cos(P.ang);iy=Math.sin(P.ang)}const l=Math.hypot(ix,iy);P.roll={vx:ix/l*230,vy:iy/l*230,t:.24};P.dcd=2.2*(1-P.ps.roll/100);P.inv=.3}
 const RW={pistol:{n:'PISTOL',mag:12,cd:.26,dmg:12,rl:1.1,pel:1,spr:.05,rng:220},smg:{n:'SMG',mag:30,cd:.09,dmg:7,rl:1.6,pel:1,spr:.13,rng:200},shotgun:{n:'SHOTGUN',mag:6,cd:.8,dmg:10,rl:1.9,pel:6,spr:.34,rng:110},rifle:{n:'RIFLE',mag:5,cd:.7,dmg:48,rl:1.9,pel:1,spr:.01,rng:260,pierce:3}};
 const magCap=w=>{const P=RD.P;return RW[w].mag+(w===P.pw?P.ps.xmag:0)};
-function rdReload(){const P=RD.P,w=RW[P.w];if(P.rl>0||P.mag>=magCap(P.w)||P.ammo<=0)return;P.rl=w.rl*(P.w===P.pw&&P.ps.drum?1.4:1)*(1-(P.ps.rlf||0));rdMsg('RELOADING',1)}
+function rdReload(){const P=RD.P,w=RW[P.w];if(P.rl>0||P.mag>=magCap(P.w)||P.ammo<=0)return;P.rl=w.rl*(P.w===P.pw&&P.ps.drum?1.4:1)*(1-(P.ps.rlf||0));rdMsg('RELOADING',1);if(driverId()==='mingjie'&&P.w===P.pw)rdMagTurret()}
+function rdMagTurret(){const P=RD.P,T=RD.turrets||(RD.turrets=[]),a=P.ang+Math.PI+rnd(-.6,.6),x0=P.x+Math.cos(a)*18,y0=P.y+Math.sin(a)*18,[x,y]=rdSolid(x0,y0)?[P.x,P.y]:[x0,y0];if(T.length>=3){const o=T.shift();rdTurretPop(o)}
+ const n=Math.min(16,4+Math.floor((P.ps.xmag||0)/5)+(P.ps.drum?3:0));T.push({x,y,shots:n,n,cd:.5,t:8,a:P.ang,big:Math.min(1,(P.ps.xmag||0)/30),fl:0});RD.texts.push({x,y:y-12,s:pickA(['MAG TURRET!','BUILT IT MYSELF','TINKER TIME','NO MAG LEFT BEHIND','DUCT TAPE ENGINEERING']),t:1.3,c:'#ff9a3a'});for(let i=0;i<6;i++)RD.parts.push({x,y,vx:rnd(-30,30),vy:rnd(-30,30),t:.3,c:'#ffd34d'})}
+function rdTurretPop(o){RD.texts.push({x:o.x,y:o.y-10,s:'*CLUNK*',t:.8,c:'#c8c0b0'});for(let i=0;i<8;i++)RD.parts.push({x:o.x,y:o.y,vx:rnd(-40,40),vy:rnd(-50,10),t:rnd(.2,.5),c:i%2?'#5a5a62':'#c8a040'})}
+function rdTurrets(dt){const T=RD.turrets;if(!T||!T.length)return;const P=RD.P,w=RW[P.pw]||RW.pistol;for(const o of T){o.t-=dt;o.cd-=dt;if(o.fl>0)o.fl-=dt;let best=null,bd=140;for(const m of RD.mobs){if(m.hp<=0||m.under)continue;const d=Math.hypot(m.x-o.x,m.y-o.y);if(d<bd&&rdLOS(o.x,o.y,m.x,m.y)){bd=d;best=m}}
+ if(best){const ta=Math.atan2(best.y-o.y,best.x-o.x);let da=((ta-o.a+Math.PI*3)%(Math.PI*2))-Math.PI;o.a+=Math.max(-8*dt,Math.min(8*dt,da));if(o.cd<=0&&Math.abs(da)<.3){o.cd=.32;o.shots--;o.fl=.06;const cr=Math.random()*100<(P.ps.crit||0)*.5;RD.crit=cr;rdShoot(o.a+rnd(-.05,.05),w.dmg*.75*(P.ps.gq||1)*(cr?(P.ps.critx||2.5):1),150,1,o);RD.crit=false}}else o.a+=dt*1.5}
+ for(const o of T)if(o.shots<=0||o.t<=0)rdTurretPop(o);RD.turrets=T.filter(o=>o.shots>0&&o.t>0)}
 function rdSwap(){const P=RD.P;if(P.guns.length<2)return;P.mags[P.w]=P.mag;const i=P.guns.indexOf(P.w);P.w=P.guns[(i+1)%P.guns.length];P.mag=P.mags[P.w]|0;P.rl=0;P.cd=.25;rdMsg(RW[P.w].n,1)}
 function rdGiveGun(id,x,y){const P=RD.P;if(!P.guns.includes(id)){P.guns.push(id);P.mags[id]=magCap(id)}P.mags[P.w]=P.mag;P.w=id;P.mag=P.mags[id];P.ammo+=RW[id].mag*2;RD.texts.push({x,y:y-40,s:RW[id].n+'!',t:2,c:'#ff9a3a'});rdMsg('NEW WEAPON · '+RW[id].n+' (SWAP TO CHANGE)',2.5)}
 // knife: the fallback when the gun is dry, or a quick stab while reloading
@@ -1380,7 +1386,7 @@ function raidUpdate(dt){const P=RD.P;if(P.lastHp!=null&&P.hp<P.lastHp&&P.hp>0&&P
  rdEnemyShots(dt);if(!RD)return;
  // keep mobs apart
  for(let i=0;i<RD.mobs.length;i++){const a=RD.mobs[i];if(a.hp<=0)continue;for(let j=i+1;j<RD.mobs.length;j++){const b=RD.mobs[j];if(b.hp<=0)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),mn=a.r+b.r;if(d>0&&d<mn){const k=(mn-d)/2/d;rdMove(a,-dx*k,-dy*k,a.r*.8);rdMove(b,dx*k,dy*k,b.r*.8)}}}
- for(const n of RD.nades){n.t-=dt;if(n.T){n.x+=n.vx*dt;n.y+=n.vy*dt}else{rdMove(n,n.vx*dt,n.vy*dt,2);n.vx*=.96;n.vy*=.96}if(n.t<=0){if(n.T){n.x=n.ex;n.y=n.ey}if(n.beer){rdBeerSplash(n.x,n.y);continue}rdBlast(n.x,n.y,36,65,0);for(const b of RD.barrels)if(!b.gone&&Math.hypot(b.x-n.x,b.y-n.y)<40)rdBarrel(b)}}
+ rdTurrets(dt);for(const n of RD.nades){n.t-=dt;if(n.T){n.x+=n.vx*dt;n.y+=n.vy*dt}else{rdMove(n,n.vx*dt,n.vy*dt,2);n.vx*=.96;n.vy*=.96}if(n.t<=0){if(n.T){n.x=n.ex;n.y=n.ey}if(n.beer){rdBeerSplash(n.x,n.y);continue}rdBlast(n.x,n.y,36,65,0);for(const b of RD.barrels)if(!b.gone&&Math.hypot(b.x-n.x,b.y-n.y)<40)rdBarrel(b)}}
  RD.nades=RD.nades.filter(n=>n.t>0);
  for(const p of RD.parts){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9}RD.parts=RD.parts.filter(p=>p.t>0);
  for(const t of RD.tr)t.t-=dt;RD.tr=RD.tr.filter(t=>t.t>0);for(const t of RD.texts){t.t-=dt;t.y-=dt*12}RD.texts=RD.texts.filter(t=>t.t>0);
@@ -1391,7 +1397,7 @@ function rdFire(w){const P=RD.P,me=P.w===P.pw,ps=me?P.ps:{crit:0,acc:0,stab:0,xb
  P.cd=w.cd/(1+ps.rof/100)/(P.drunk>0?1.6:1);
  for(let i=0;i<shots;i++){const a0=P.ang+rnd(-spr,spr)+(i>=w.pel?(Math.floor(i/w.pel)%2?1:-1)*.05*Math.ceil(i/w.pel/2):0),dm=w.dmg*(i>=w.pel?.8:1)*(ps.gq||1),n=1+ps.split;
   for(let k=0;k<n;k++){RD.crit=Math.random()*100<ps.crit;const a=n>1?a0+(k-(n-1)/2)*.09:a0;rdShoot(a,dm*(n>1?.7:1)*(RD.crit?(ps.critx||2.5):1),w.rng,w.pierce||1)}}RD.crit=false}
-function rdShoot(a,dmg,rng=220,pierce=1){const P=RD.P,ca=Math.cos(a),sa=Math.sin(a);let x=P.x+ca*6,y=P.y+sa*6,hit=null,L=0;const done=new Set();
+function rdShoot(a,dmg,rng=220,pierce=1,src){const P=src||RD.P,ca=Math.cos(a),sa=Math.sin(a);let x=P.x+ca*6,y=P.y+sa*6,hit=null,L=0;const done=new Set();
  for(L=0;L<rng;L+=3){x=P.x+ca*(6+L);y=P.y+sa*(6+L);if(rdSolid(x,y))break;const br=RD.barrels.find(b=>!b.gone&&(b.x-x)**2+(b.y-y)**2<49);if(br){rdBarrel(br);break}
   for(const m of RD.mobs){if(m.hp>0&&!m.under&&!done.has(m)&&(m.x-x)**2+(m.y-y)**2<(m.r+1)**2){hit=m;break}}if(hit){if(pierce>1){done.add(hit);hit.awake=true;rdHurt(hit,dmg);pierce--;hit=null;dmg*=.8;continue}break}}
  RD.tr.push({x0:P.x+ca*6,y0:P.y+sa*6,x1:x,y1:y,t:.06});RD.flash=.07;RD.parts.push({x:P.x+ca*8,y:P.y+sa*8,vx:ca*30,vy:sa*30,t:.06,c:'#fff3b0'});
@@ -1620,6 +1626,7 @@ function raidDraw(){const P=RD.P;if(!RD.img){for(const n of [RD.Zr.art,RD.Zr.war
  for(const a of RD.acid){const x=a.x+ox,y=a.y+oy;ctx.fillStyle=`rgba(140,220,60,${Math.min(.35,a.t*.15)})`;ctx.beginPath();ctx.ellipse(x,y,a.r,a.r*.7,0,0,6.283);ctx.fill()}
  for(const b of RD.barrels){if(b.gone)continue;const x=Math.round(b.x+ox),y=Math.round(b.y+oy),im=RART.prop_barrel;shad(x,y,7);if(im)ctx.drawImage(im,x-im.width/4,y-im.height/4,im.width/2,im.height/2);ctx.fillStyle='#ffd34d';ctx.fillRect(x-4,y-1,8,1)}
  for(const m of RD.mobs)if(m.hp>0&&m.under&&rdSee(m.x,m.y)){const x=Math.round(m.x+ox),y=Math.round(m.y+oy);ctx.fillStyle='rgba(90,70,40,.8)';ctx.beginPath();ctx.ellipse(x,y,6,3,0,0,6.283);ctx.fill();if((RD.t*8|0)%2){ctx.fillStyle='#6a5030';ctx.fillRect(x-4+(RD.t*30%8|0),y-3,2,2)}}
+ for(const o of RD.turrets||[]){const X=Math.round(o.x+ox),Y=Math.round(o.y+oy),hh=11+Math.round(o.big*8);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(X-6,Y+1,12,3);ctx.fillStyle='#0a0a0a';ctx.fillRect(X-6,Y-1,3,3);ctx.fillRect(X+3,Y-1,3,3);ctx.fillRect(X-4,Y-hh,8,hh+1);ctx.fillStyle='#5a5a62';ctx.fillRect(X-3,Y-hh+1,6,hh-1);ctx.fillStyle='#ff7a1a';ctx.fillRect(X-5,Y,2,1);ctx.fillRect(X+3,Y,2,1);for(let k=Y-hh+2;k<Y;k+=2){ctx.fillStyle=(o.shots/o.n)*(hh)>(Y-k)?'#e8b840':'#2b2f36';ctx.fillRect(X-1,k,3,1)}ctx.fillStyle='#a8a8a0';ctx.fillRect(X-4,Y-hh+3,8,2);ctx.fillRect(X-4,Y-4,8,2);const ca=Math.cos(o.a),sa=Math.sin(o.a),hx=X,hy=Y-hh-1;ctx.fillStyle='#0a0a0a';for(let i=0;i<10;i++)ctx.fillRect(Math.round(hx+ca*i)-1,Math.round(hy+sa*i)-1,3,3);ctx.fillStyle='#3a3f47';ctx.fillRect(hx-3,hy-3,6,4);ctx.fillStyle='#2c4a2c';ctx.fillRect(hx-2,hy-6,6,3);ctx.fillStyle='#8fe0ff';ctx.fillRect(hx+3,hy-6,1,3);ctx.fillStyle=(RD.t*4|0)%2?'#ff3a2a':'#5a1a1a';ctx.fillRect(hx-2,hy-1,1,1);if(o.fl>0){ctx.fillStyle='#ffd34d';ctx.fillRect(Math.round(hx+ca*11)-2,Math.round(hy+sa*11)-2,4,4)}}
  for(const n of RD.nades){const f=n.T?1-n.t/n.T:1,h=n.T?Math.round(26*4*f*(1-f)):0,X=Math.round(n.x+ox),Y=Math.round(n.y+oy);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(X-2,Y,4,2);if(n.beer){drawBeer(ctx,X,Y-h,1,RD.t*14);continue}ctx.fillStyle='#000';ctx.fillRect(X-3,Y-h-3,6,6);ctx.fillStyle='#3a5a2a';ctx.fillRect(X-2,Y-h-2,4,4);if((RD.t*12|0)%2){ctx.fillStyle='#ff3a1a';ctx.fillRect(X,Y-h-3,1,1)}}
  // mobs only show where the driver can actually see them
  for(const m of RD.mobs){if(m.hp<=0||m.under){m.seen=false;continue}m.seen=rdSee(m.x,m.y);if(!m.seen)continue;const c=MOBCOL[m.t]||MOBCOL.sh,bob=MOBART[m.t]&&!AFACE[MOBART[m.t]]&&m.awake?Math.round(Math.sin(RD.t*10+m.x)*1):0,X=Math.round(m.x+ox),Y=Math.round(m.y+oy);
@@ -1826,7 +1833,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.19';
+const VERSION='v0.9.20';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
