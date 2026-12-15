@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.14</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.15</p>
 </header>
 
 <main>
@@ -830,12 +830,13 @@ const GBASE={
  shotgun:{muz:[25,-4],top:[-6,4,-6],mag:[-2,1,4],und:[15,-1],side:[6,-4],stk:[-9,-3],h:8},
  rifle:{muz:[29,-2.5],top:[-6,9,-6],mag:[3,1,5],und:[15,-1],side:[3,-3],stk:[-11,-3],h:9}};
 function drawGun(c,ox,oy,S,gun,K,t,opt){opt=opt||{};const B=GBASE[gun]||GBASE.pistol,m=(K&&K.m)||{},f=sl=>m[sl]&&PMD[m[sl].id]?pmF(m[sl]):0,id=sl=>m[sl]&&m[sl].id;
+ const X=[...GSL].reduce((a,sl)=>a+(id(sl)?.4+f(sl):0),0);if(X>=5.5&&!opt.still){ox+=Math.round(Math.sin(t*37)*S*.35);oy+=Math.round(Math.cos(t*29)*S*.25)}
  const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(ox+x*S),Math.round(oy+y*S),Math.max(1,Math.round(w*S)),Math.max(1,Math.round(h*S)))};
  const ol=(x,y,w,h,col)=>{r(x-.5,y-.5,w+1,h+1,'#0a0a0a');r(x,y,w,h,col)};
  const ln=(x0,y0,x1,y1,w,col)=>{const n=Math.max(2,Math.ceil(Math.hypot(x1-x0,y1-y0)*2));for(let i=0;i<=n;i++){const u=i/n;r(x0+(x1-x0)*u-w/2,y0+(y1-y0)*u-w/2,w,w,col)}};
  const disc=(x,y,rr,col)=>{for(let yy=-rr;yy<=rr;yy+=.5){const hw=Math.sqrt(Math.max(0,rr*rr-yy*yy));r(x-hw,y+yy,hw*2,.5,col)}};
  // stock (mod) behind everything
- if(id('stock')){const g=f('stock'),L=5+g*16,Hh=3+g*9,[sx,sy]=B.stk,wood=g>.75?'#6a4a2a':'#8a5a2a';for(let i=0;i<=L;i+=.5){const hh=2+(Hh-2)*(i/L);r(sx-i-.5,sy-.5,1,hh+1,'#0a0a0a')}for(let i=0;i<=L;i+=.5){const hh=2+(Hh-2)*(i/L);r(sx-i,sy,.5,hh,i%3<1.5?wood:'#9a6a3a')}r(sx-L-1.5,sy-.5,2,Hh+1,'#1a1a1a');if(g>.75){r(sx-L*.6,sy+Hh*.45,L*.35,1,'#c8a060');r(sx-L*.4,sy+1,1,Hh*.5,'#5a3a1a')}}
+ if(id('stock')){const g=f('stock'),L=5+g*30,Hh=3+g*14,[sx,sy]=B.stk,wood=g>.75?'#6a4a2a':'#8a5a2a';for(let i=0;i<=L;i+=.5){const hh=2+(Hh-2)*(i/L);r(sx-i-.5,sy-.5,1,hh+1,'#0a0a0a')}for(let i=0;i<=L;i+=.5){const hh=2+(Hh-2)*(i/L);r(sx-i,sy,.5,hh,i%3<1.5?wood:'#9a6a3a')}r(sx-L-1.5,sy-.5,2,Hh+1,'#1a1a1a');if(g>.75){r(sx-L*.6,sy+Hh*.45,L*.35,1,'#c8a060');r(sx-L*.4,sy+1,1,Hh*.5,'#5a3a1a');const cx=sx-L*.55,cy=sy+Hh*.45;ol(cx-2.5,cy-.5,5,1.2,'#1a1a1a');ol(cx-1.8,cy-6,3.6,5.5,'#e83a2a');r(cx-1.8,cy-4,3.6,1.2,'#f0f0f0');ln(cx+.5,cy-6,cx+2.5,cy-9.5,.6,'#f4f4f4');ln(cx+2.5,cy-9.5,cx+3.5,cy-9.5,.6,'#f4f4f4')}}
  else if(gun!=='pistol')ol(B.stk[0]-6,B.stk[1],6,3,'#2b2f36');
  // body
  if(gun==='pistol'){ol(-7,-5,17,4,'#3a3f47');r(-7,-5,17,1,'#5a616b');for(let x=-6;x<-1;x+=1.5)r(x,-4,.5,2,'#23272d');ol(-7,-1,13,2,'#2b2f36');ol(-6,1,5,8,'#23272d');r(-5,2,1,6,'#3a3028');r(-1,1,.5,3,'#2b2f36');r(-1,3,4,.5,'#2b2f36');r(3,1,.5,2.5,'#2b2f36')}
@@ -843,38 +844,43 @@ function drawGun(c,ox,oy,S,gun,K,t,opt){opt=opt||{};const B=GBASE[gun]||GBASE.pi
  if(gun==='shotgun'){ol(-9,-6,13,6,'#3a3f47');ol(4,-6,21,2,'#1b1e23');ol(4,-4,17,2,'#2b2f36');ol(10,-4.5,7,3,'#6a4a2a');for(let x=10.5;x<17;x+=1.5)r(x,-4.5,.5,3,'#4a3218');ol(-7,0,4,7,'#6a4a2a')}
  if(gun==='rifle'){ol(-11,-6,23,6,'#3a4a2a');r(-11,-6,23,1,'#5a6a3a');ol(12,-3,17,1.5,'#1b1e23');ol(10,-4,5,4,'#2b2f36');ol(-4,0,4,8,'#2a3020')}
  // magazine
- {const [mx,my,mw]=B.mag,g=f('mag');if(id('mag')==='g_drum'){const n=1+Math.floor(g*3.2),rr=2.4+g*2.2;for(let k=0;k<n;k++){const cy=my+rr+.5+k*(rr*1.7);disc(mx+mw/2,cy,rr+.6,'#0a0a0a');disc(mx+mw/2,cy,rr,'#4a4a52');disc(mx+mw/2,cy,rr*.55,'#2b2f36');r(mx+mw/2-.5,cy-.5,1,1,'#c8a040')}}
-  else{const L=(gun==='pistol'?1:5)+(id('mag')?3+g*20:0);let bx=0;for(let i=0;i<L;i+=.5){const curve=L>9?Math.pow(Math.max(0,i-6)/L,2)*L*.55:0;r(mx+curve-.5,my+i,mw+1,1,'#0a0a0a');bx=curve}
-   for(let i=0;i<L;i+=.5){const curve=L>9?Math.pow(Math.max(0,i-6)/L,2)*L*.55:0;r(mx+curve,my+i,mw,.5,id('mag')?((i|0)%4===0?'#3a3a42':'#5a5a62'):'#2b2f36');if(id('mag')&&(i*2|0)%3===0)r(mx+curve+mw*.35,my+i,mw*.3,.5,'#c8a040')}}}
+ {const [mx,my,mw]=B.mag,g=f('mag');if(id('mag')==='g_drum'){const n=1+Math.floor(g*5.5),rr=2.4+g*2.2;for(let k=0;k<n;k++){const cy=my+rr+.5+k*(rr*1.7);disc(mx+mw/2,cy,rr+.6,'#0a0a0a');disc(mx+mw/2,cy,rr,'#4a4a52');disc(mx+mw/2,cy,rr*.55,'#2b2f36');r(mx+mw/2-.5,cy-.5,1,1,'#c8a040')}}
+  else{const L=(gun==='pistol'?1:5)+(id('mag')?3+g*38:0);let bx=0;for(let i=0;i<L;i+=.5){const curve=L>9?Math.pow(Math.max(0,i-6)/L,2)*L*.85:0;r(mx+curve-.5,my+i,mw+1,1,'#0a0a0a');bx=curve}
+   for(let i=0;i<L;i+=.5){const curve=L>9?Math.pow(Math.max(0,i-6)/L,2)*L*.85:0;r(mx+curve,my+i,mw,.5,id('mag')?((i|0)%4===0?'#3a3a42':'#5a5a62'):'#2b2f36');if(id('mag')&&(i*2|0)%3===0)r(mx+curve+mw*.35,my+i,mw*.3,.5,'#c8a040')}
+   if(id('mag')&&g>.6){const L2=L*.55;ol(mx-mw-.6,my+1,mw,L2,'#4a4a52');for(let i=2;i<L2;i+=3)r(mx-mw-.6,my+1+i,mw,.5,'#2b2f36');r(mx-mw-1.2,my+2.5,mw*2+1.8,1.6,'#a8a8a0');r(mx-mw-1.2,my+2.5,mw*2+1.8,.4,'#d0d0c8');if(g>.85)r(mx-mw-1.2,my+L2*.6,mw*2+1.8,1.6,'#a8a8a0')}}}
  // side rail: laser or extra barrels
  if(id('side')==='g_laser'){const g=f('side'),[lx,ly]=B.side,th=.5+g*2.5;ol(lx,ly-1,4,2,'#3a3f47');r(lx+4,ly-.5,.5,1,'#ff3a2a');if(opt.beam!==false){c.save();c.globalAlpha=.7;r(lx+4.5,ly-th/2,opt.beamL||60,th,'#ff2a1a');c.globalAlpha=.35;r(lx+4.5,ly-th,opt.beamL||60,th*2,'#ff6a4a');c.restore()}}
  if(id('side')==='g_barrel'){const n=Math.round(pmVal(m.side)),[bx,by]=B.muz;for(let k=1;k<=n;k++){const yy=by-1-k*2.4*(k%2?1:-1)*Math.ceil(k/2)/k*1;const y2=by+(k%2?-1:1)*Math.ceil(k/2)*2.4-1;ol(-2,y2,bx+2,1.8,'#6a6f77');for(let x=1;x<bx;x+=7)r(x,y2-.5,2,2.8,'#b8b8b0')}}
  // under: flashlight, grips, bayonet
  if(id('under')==='g_light'){const g=f('under'),[ux,uy]=B.und,L=3+g*7,D=1.6+g*3.4;ol(ux-L,uy+.5,L,D,'#3a3f47');for(let x=ux-L+1;x<ux;x+=2.5)r(x,uy+.5,1,D,'#9a9a98');r(ux,uy+.5,.8,D,'#fff6c0');if(opt.beam!==false){c.save();c.globalCompositeOperation='lighter';const bl=opt.beamL||50;for(let k=0;k<8;k++){c.globalAlpha=.06;const sp=D*.5+k/8*bl*.35*(.4+g);r(ux+1+k/8*bl,uy+.5+D/2-sp/2,bl/8+.5,sp,'#fff0b0')}c.restore()}}
  if(id('under')==='g_grip'){const n=1+Math.floor(pmVal(m.under)/10),[ux,uy]=B.und;if(n>2)ol(ux-n*2.6,uy+.5,n*2.6+1,1,'#2b2f36');for(let k=0;k<n;k++){const x=ux-1-k*2.6;ol(x,uy+.5,1.6,4+(k%2),'#2b2f36');r(x,uy+.5,.5,4,'#4a515b')}}
- if(id('under')==='g_bayo'){const g=f('under'),[ux,uy]=B.und,L=3+g*26,Wd=.8+g*1.6;ol(ux-2,uy,3,1.5,'#3a3f47');if(g>.6){ol(ux+1,uy-1-g,1,Wd+2+g*2,'#a88a40')}c.fillStyle='#0a0a0a';r(ux+1.5,uy+.3,L+.5,Wd+.6,'#0a0a0a');r(ux+2,uy+.5,L,Wd,g<.3?'#d8d8d0':'#c8ccd2');r(ux+2,uy+.5,L,Math.max(.4,Wd*.3),'#f4f6f8');for(let k=0;k<Wd+.4;k+=.5)r(ux+2+L+k*.8,uy+.5+k*.5,.6,.5,'#c8ccd2')}
+ if(id('under')==='g_bayo'){const g=f('under'),[ux,uy]=B.und,L=3+g*46,Wd=.8+g*1.6;ol(ux-2,uy,3,1.5,'#3a3f47');if(g>.6){ol(ux+1,uy-1-g,1,Wd+2+g*2,'#a88a40')}c.fillStyle='#0a0a0a';r(ux+1.5,uy+.3,L+.5,Wd+.6,'#0a0a0a');r(ux+2,uy+.5,L,Wd,g<.3?'#d8d8d0':'#c8ccd2');r(ux+2,uy+.5,L,Math.max(.4,Wd*.3),'#f4f6f8');for(let k=0;k<Wd+.4;k+=.5)r(ux+2+L+k*.8,uy+.5+k*.5,.6,.5,'#c8ccd2');if(g>.4)for(let x=ux+4;x<ux+L;x+=2.5)r(x,uy+.5+Wd,1,.8,'#c8ccd2');if(g>.7){const fx=ux+2+L*.8,wv=Math.sin(t*6)*.8;ln(fx,uy+.5,fx,uy-7,.6,'#6a4a2a');for(let k=0;k<5;k++)r(fx+.5+k,uy-7+k*.3+wv*(k/5),1,3.4-k*.6,k%2?'#ffd34d':'#e83a2a')}}
  // top: scope
- if(id('top')){const g=f('top'),[x0,x1,ty]=B.top,L=6+g*24,D=1.8+g*5,cx=(x0+x1)/2,mh=1+D*.25,yc=ty-mh-D/2;
+ if(id('top')){const g=f('top'),[x0,x1,ty]=B.top,L=6+g*42,D=1.8+g*9,cx=(x0+x1)/2,mh=1+D*.25,yc=ty-mh-D/2;if(g>.5){const t1=L*.16,t2=L*.11;ol(cx+L/2,yc-D*.42,t1,D*.84,'#2c4a2c');r(cx+L/2,yc-D*.42,t1,.6,'#4a6a3a');ol(cx+L/2+t1,yc-D*.32,t2,D*.64,'#2c4a2c');r(cx+L/2+t1+t2-.5,yc-D*.3,.6,D*.6,'#8fe0ff')}if(g>.75){ol(cx-L*.25,yc-D/2-D*.45-1,L*.4,D*.45,'#3a5a3a');ol(cx-L*.1,yc-D/2-1,1,1,'#1b1e23');r(cx+L*.15,yc-D/2-D*.45-.5,.6,D*.4,'#8fe0ff')}
   ol(cx-L*.3,ty-mh,1,mh,'#1b1e23');ol(cx+L*.3-1,ty-mh,1,mh,'#1b1e23');ol(cx-L/2,yc-D/2,L,D,'#2c4a2c');r(cx-L/2,yc-D/2,L,Math.max(.5,D*.25),'#4a6a3a');
   ol(cx+L/2-1,yc-D*.75,2.2,D*1.5,'#1f3a1f');ol(cx-L/2-1.5,yc-D*.6,2,D*1.2,'#1f3a1f');r(cx+L/2+.7,yc-D*.6,.6,D*1.2,'#8fe0ff');if((t*2|0)%3===0)r(cx+L/2+.7,yc-D*.5,.6,D*.3,'#ffffff');if(g>.6){ol(cx-1,yc-D/2-1.5,2,1.5,'#1f3a1f')}}
  // muzzle: brake tree or suppressor
  const [mx2,my2]=B.muz;
  if(id('muzzle')==='g_brake'){const n=1+Math.round(pmVal(m.muzzle));ol(mx2,my2-1.5,2.5,3,'#8a6a3a');const tip=[];
-  for(let k=0;k<n;k++){const a=n>1?(-.55+1.1*k/(n-1)):0,L=4+n*.6,x1=mx2+2.5+Math.cos(a)*L,y1=my2+Math.sin(a)*L*1.4;ln(mx2+2.5,my2,x1,y1,1,'#8a6a3a');tip.push([x1,y1,a])}
+  for(let k=0;k<n;k++){const a=n>1?(-.55+1.1*k/(n-1)):0,L=4+n*1.1,x1=mx2+2.5+Math.cos(a)*L,y1=my2+Math.sin(a)*L*1.4;ln(mx2+2.5,my2,x1,y1,1,'#8a6a3a');tip.push([x1,y1,a])}
   for(const [x1,y1,a] of tip){if(n>=4){for(const da of [-.35,.35]){const x2=x1+Math.cos(a+da)*3,y2=y1+Math.sin(a+da)*3*1.3;ln(x1,y1,x2,y2,.8,'#a88a50');r(x2-.5,y2-.5,1.2,1.2,'#5a4020')}}else r(x1-.6,y1-.6,1.4,1.4,'#5a4020')}}
- else if(id('muzzle')==='g_supp'){const g=f('muzzle'),L=6+g*30,D=2.6+g*1.6;ol(mx2,my2-D/2,L,D,'#2b2f36');r(mx2,my2-D/2,L,.6,'#4a515b');for(let x=mx2+2;x<mx2+L-1;x+=4)r(x,my2-D/2,.5,D,'#1b1e23');if(g>.6)r(mx2+L*.4,my2-D/2-.5,3,.6,'#c8a040')}
+ else if(id('muzzle')==='g_supp'){const g=f('muzzle'),L=6+g*56,D=2.6+g*3.5;if(g>.6){ol(mx2+L*.5,my2-D/2-1.5,L*.28,D+3,'#3a3f47');r(mx2+L*.5,my2-D/2-1.5,L*.28,.6,'#5a616b')}ol(mx2,my2-D/2,L,D,'#2b2f36');r(mx2,my2-D/2,L,.6,'#4a515b');for(let x=mx2+2;x<mx2+L-1;x+=4)r(x,my2-D/2,.5,D,'#1b1e23');if(g>.6)r(mx2+L*.4,my2-D/2-.5,3,.6,'#c8a040')}
  else ol(mx2,my2-.75,1,1.5,'#1b1e23');
+ // silliness by how loaded the gun is: duct tape, googly eye, sparkles
+ if(X>=2.2){for(const tx of [-6,3])if(gun!=='pistol'||tx<0){r(tx,-6.6,1.6,7,'#a8a8a0');r(tx,-6.6,.5,7,'#d0d0c8')}}
+ if(X>=3.2){const eyes=X>=5?[[-1,-3.4,2.9],[4.5,-2.6,2.2]]:[[gun==='pistol'?2:-1,-3.4,2.9]];for(const [ex,ey,er] of eyes){disc(ex,ey,er+.5,'#0a0a0a');disc(ex,ey,er,'#f8f8f8');disc(ex+Math.sin(t*5+ex)*er*.4,ey+er*.3+Math.cos(t*7+ex)*er*.2,er*.45,'#0a0a0a')}}
+ if(X>=4.2){const e=gunExt(gun,K);for(let k=0;k<7;k++){const ph=(t*1.7+k*.37)%1;if(ph>.55)continue;const sx=e[0]+((k*37)%11)/11*(e[1]-e[0]),sy=e[2]+((k*53)%7)/7*(e[3]-e[2]),z=ph<.27?ph*4:(.55-ph)*4;r(sx-z,sy-.25,z*2+.5,.5,'#fff6c0');r(sx-.25,sy-z,.5,z*2+.5,'#fff6c0')}}
  // muzzle flash (garage preview fires now and then)
- if(opt.fire){const n=id('muzzle')==='g_brake'?1+Math.round(pmVal(m.muzzle)):1,tipX=id('muzzle')==='g_supp'?mx2+6+f('muzzle')*30:mx2+(n>1?8:1);c.save();c.globalCompositeOperation='lighter';
+ if(opt.fire){const n=id('muzzle')==='g_brake'?1+Math.round(pmVal(m.muzzle)):1,tipX=id('muzzle')==='g_supp'?mx2+6+f('muzzle')*56:mx2+(n>1?8:1);c.save();c.globalCompositeOperation='lighter';
   for(let k=0;k<n;k++){const a=n>1?(-.55+1.1*k/(n-1)):0;r(tipX+Math.cos(a)*2,my2+Math.sin(a)*2-1,3,2,'#ffd34d');r(tipX+Math.cos(a)*4,my2+Math.sin(a)*3-.5,2,1,'#fff6c0')}c.restore()}}
 
 // rough bounds of a modded gun in art units, so previews can fit it
 function gunExt(gun,K){const B=GBASE[gun]||GBASE.pistol,m=(K&&K.m)||{},f=sl=>m[sl]&&PMD[m[sl].id]?pmF(m[sl]):0,id=sl=>m[sl]&&m[sl].id;
- let l=gun==='pistol'?-8:B.stk[0]-7,r=B.muz[0]+2,t=-8,b=10;if(id('stock'))l=Math.min(l,B.stk[0]-7-f('stock')*16);
- if(id('muzzle')==='g_brake')r=Math.max(r,B.muz[0]+12+pmVal(m.muzzle));if(id('muzzle')==='g_supp')r=Math.max(r,B.muz[0]+7+f('muzzle')*30);if(id('under')==='g_bayo')r=Math.max(r,B.und[0]+4+f('under')*26);
- if(id('top')){const g=f('top'),L=6+g*24,D=1.8+g*5,cx=(B.top[0]+B.top[1])/2;t=Math.min(t,B.top[2]-1-D*1.6);r=Math.max(r,cx+L/2+2);l=Math.min(l,cx-L/2-2)}
+ let l=gun==='pistol'?-8:B.stk[0]-7,r=B.muz[0]+2,t=-8,b=10;if(id('stock')&&f('stock')>.75)t=Math.min(t,B.stk[1]-4);if(id('stock'))l=Math.min(l,B.stk[0]-7-f('stock')*30);
+ if(id('muzzle')==='g_brake')r=Math.max(r,B.muz[0]+11+(1+pmVal(m.muzzle))*1.1);if(id('muzzle')==='g_supp')r=Math.max(r,B.muz[0]+7+f('muzzle')*56);if(id('under')==='g_bayo'){r=Math.max(r,B.und[0]+4+f('under')*46);if(f('under')>.7)t=Math.min(t,B.und[1]-8)}
+ if(id('top')){const g=f('top'),L=6+g*42,D=1.8+g*9,cx=(B.top[0]+B.top[1])/2;t=Math.min(t,B.top[2]-1-D*(g>.75?2.1:1.6));r=Math.max(r,cx+L/2+2+(g>.5?L*.27:0));l=Math.min(l,cx-L/2-2)}
  if(id('side')==='g_barrel')t=Math.min(t,B.muz[1]-Math.ceil(pmVal(m.side)/2)*2.4-2);
- if(id('mag')==='g_drum'){const g=f('mag'),n=1+Math.floor(g*3.2),rr=2.4+g*2.2;b=Math.max(b,B.mag[1]+n*rr*1.7+rr+2)}else if(id('mag'))b=Math.max(b,B.mag[1]+5+f('mag')*20+1);
+ if(id('mag')==='g_drum'){const g=f('mag'),n=1+Math.floor(g*5.5),rr=2.4+g*2.2;b=Math.max(b,B.mag[1]+n*rr*1.7+rr+2)}else if(id('mag'))b=Math.max(b,B.mag[1]+5+f('mag')*38+1);
  if(id('under')==='g_light')b=Math.max(b,B.und[1]+2+f('under')*4);if(id('under')==='g_grip')b=Math.max(b,B.und[1]+6);return [l,r,t,b]}
 /* ---- the crew member, side view, facing right, with their personal gear ---- */
 function drawPerson(c,ox,oy,S,cid,K,t,walk){const m=(K&&K.m)||{},f=sl=>m[sl]&&PMD[m[sl].id]?pmF(m[sl]):0,id=sl=>m[sl]&&m[sl].id;
@@ -1811,7 +1817,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.14';
+const VERSION='v0.9.15';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
