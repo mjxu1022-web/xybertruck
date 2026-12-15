@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.0</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.1</p>
 </header>
 
 <main>
@@ -229,7 +229,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .cards span{color:var(--dim);font-size:.85em;line-height:1.6}
 #raidui{pointer-events:none}#raidui .rq{position:absolute;right:1.5cqw;top:14%;display:grid;grid-template-columns:1fr 1fr;gap:.6cqw;pointer-events:auto}
 #raidui .rq button{font:inherit;font-size:.8em;width:7.5cqw;height:7.5cqw;border-radius:50%;background:rgba(30,24,18,.72);color:var(--ink);border:2px solid #000;box-shadow:0 0 0 2px var(--edge);touch-action:none}
-#raidui .rq button[data-q="e"]{color:#ffd34d}#rexb{display:grid;gap:.6em;margin-top:1em}#rexb button{font:inherit;background:var(--accent);color:#1a0f05;border:2px solid #000;box-shadow:0 3px 0 #000;padding:.8em 1.2em;cursor:pointer}
+#raidui .rq button[data-q="e"]{color:#ffd34d}#raidui .rq button{background-image:var(--i,none);background-repeat:no-repeat;background-position:50% 30%;background-size:55%;padding-top:3.4cqw;text-shadow:1px 1px 0 #000}#rexb{display:grid;gap:.6em;margin-top:1em}#rexb button{font:inherit;background:var(--accent);color:#1a0f05;border:2px solid #000;box-shadow:0 3px 0 #000;padding:.8em 1.2em;cursor:pointer}
 #rexb button.alt{background:#3a3028;color:var(--ink)}#rexb button:disabled{opacity:.45;cursor:default}#rexb small{display:block;font-size:.7em;margin-top:.4em;opacity:.8}
 .btn{background:var(--accent);color:#1a0f05;border:2px solid #000;box-shadow:0 3px 0 #000;padding:.9em 1.3em;cursor:pointer;margin:.3em;min-height:44px}
 .btn.alt{background:#2c251e;color:var(--ink)}
@@ -271,7 +271,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
  </div>
 </div>
 
-<div id="raidui" class="ov" hidden><div class="rq"><button data-q="r">RELOAD</button><button data-q="e">USE</button><button data-q="q">MED</button><button data-q="g">NADE</button></div></div>
+<div id="raidui" class="ov" hidden><div class="rq"><button data-q="r" style="--i:url(assets/raid/game/item_ammo.png)">RELOAD</button><button data-q="e">USE</button><button data-q="q" style="--i:url(assets/raid/game/item_medkit.png)">MED</button><button data-q="g" style="--i:url(assets/raid/game/item_grenade.png)">NADE</button></div></div>
 <div id="rex" class="ov modal" hidden><div class="box"><h2>LEAVE THE RAID?</h2><p id="rexs"></p><div id="rexb"></div></div></div>
 <div id="load" class="ov modal" hidden><div class="box"><h2>ROLLING OUT</h2><p id="loadt">Generating zone…</p></div></div>
 <div id="lvl" class="ov modal" hidden><div class="box"><h2>LEVEL UP</h2><div id="cards" class="cards"></div><div id="lvlx" class="lvlx" hidden></div></div></div>
@@ -861,9 +861,9 @@ function payJobs(rows){if(!save.jobs)return;const J=save.jobs;J.list=J.list.map(
 
 /* ================= raid mode: park at a barricaded site, clear a dungeon on foot ================= */
 const RAIDS=[
- {n:'GRAIN CO-OP WAREHOUSE',goal:'gen',gtxt:'Restart the generator',f0:'#4a463f',f1:'#545047',wall:'#5e4c38',wtop:'#8a7254',mobs:['sh','sh','run','burrow','bloat'],art:'floor_concrete',wart:'wall_brick'},
- {n:'CITY CLINIC',goal:'key',gtxt:'Find the keycard, open the pharmacy',f0:'#b9bdb2',f1:'#a9ada2',wall:'#4e5864',wtop:'#7d8a96',mobs:['sh','run','run','leaper','screamer','brute'],art:'floor_clinic',wart:'wall_concrete'},
- {n:'HUNTING LODGE',goal:'boss',gtxt:'Kill the lodge beast',f0:'#5a3a2a',f1:'#4f3324',wall:'#3e2a18',wtop:'#76563a',mobs:['sh','wolf','wolf','run','brute'],art:'floor_wood',wart:'wall_log'}];
+ {n:'GRAIN CO-OP WAREHOUSE',goal:'gen',gtxt:'Restart the generator',f0:'#4a463f',f1:'#545047',wall:'#5e4c38',wtop:'#8a7254',mobs:['sh','sh','run','burrow','bloat'],art:'floor_concrete',wart:'wall_brick',decor:['prop_barrel','prop_shelf','prop_barricade','prop_barrel']},
+ {n:'CITY CLINIC',goal:'key',gtxt:'Find the keycard, open the pharmacy',f0:'#b9bdb2',f1:'#a9ada2',wall:'#4e5864',wtop:'#7d8a96',mobs:['sh','run','run','leaper','screamer','brute'],art:'floor_clinic',wart:'wall_concrete',decor:['prop_bed','prop_desk','prop_terminal','prop_shelf']},
+ {n:'HUNTING LODGE',goal:'boss',gtxt:'Kill the lodge beast',f0:'#5a3a2a',f1:'#4f3324',wall:'#3e2a18',wtop:'#76563a',mobs:['sh','wolf','wolf','run','brute'],art:'floor_wood',wart:'floor_wood',wdark:1,decor:['prop_trophy','prop_weaponrack','prop_barrel','prop_desk']}];
 // on-foot stats: hp, speed, radius, damage per hit
 const RZ={sh:[22,26,5,8],run:[14,56,5,6],brute:[80,22,8,18],bloat:[34,18,7,10],burrow:[22,32,5,8],leaper:[18,44,5,9],screamer:[18,28,5,6],wolf:[16,66,5,7],spitter:[18,24,5,6],hurler:[40,18,7,12],lodge:[340,34,11,20]};
 function placeSites(m){const out=[];
@@ -894,23 +894,27 @@ function drawSites(){if(!R.sites)return;for(const st of R.sites){const sx=PX(st.
 /* ---- cutscene: the real truck rolls into the lot, the driver walks to the door ---- */
 const DRIVERS=['mingjie','greg','xay','santy'];
 const driverId=()=>save.driver&&CREW[save.driver]?save.driver:'mingjie';
-function startCut(st){state='cut';R.vx=R.vy=0;R.cut={st,t:0,sx:R.x,sy:R.y,sa:R.ang};$('hud').hidden=true;msg('',0.01)}
+function startCut(st){raidArt('lot_'+ZONES[st.zi].id);raidArt('crew_'+driverId());state='cut';R.vx=R.vy=0;R.cut={st,t:0,sx:R.x,sy:R.y,sa:R.ang};$('hud').hidden=true;msg('',0.01)}
 function cutUpdate(dt){const C=R.cut;C.t+=dt;const st=C.st,f=Math.min(1,C.t/2.6),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
  R.x=C.sx+(st.px-C.sx)*e;R.y=C.sy+(st.py-C.sy)*e;const ta=Math.atan2(st.py-C.sy,st.px-C.sx);if(f<1)R.ang=ta;else{const fa=Math.atan2(st.by-st.py,st.bx-st.px)+Math.PI;let d=Math.atan2(Math.sin(fa-R.ang),Math.cos(fa-R.ang));R.ang+=d*Math.min(1,dt*3)}
  R.tAng=(R.tAng||0)+dt*1.5;if(C.t>6)enterRaid(st)}
 function drawCut(){const C=R.cut,st=C.st,t=C.t;
- if(t>2.8&&t<5){const f=Math.min(1,(t-2.8)/1.8),wx=st.px+(st.x-st.px)*f,wy=st.py+(st.y-st.py)*f,x=Math.round(PX(wx,wy)),y=Math.round(PY(wx,wy,0)),c=CREW[driverId()].c,step=(t*8|0)%2;
+ const lot=RART['lot_'+ZONES[st.zi].id];if(lot&&t>2.8){const a=Math.min(1,(t-2.8)/.4);ctx.globalAlpha=a;ctx.imageSmoothingEnabled=true;ctx.drawImage(lot,0,0,W,H);ctx.imageSmoothingEnabled=false;
+  const f=Math.min(1,(t-3)/2),cs=RART['crew_'+driverId()],sz=34-f*12;if(cs&&t>3){ctx.save();ctx.translate(W/2,H*.86-f*H*.42);if(AFACE['crew_'+driverId()]==='d')ctx.rotate(Math.PI);ctx.imageSmoothingEnabled=true;ctx.drawImage(cs,-sz/2,-sz/2,sz,sz);ctx.restore()}ctx.globalAlpha=1}
+ else if(t>2.8&&t<5){const f=Math.min(1,(t-2.8)/1.8),wx=st.px+(st.x-st.px)*f,wy=st.py+(st.y-st.py)*f,x=Math.round(PX(wx,wy)),y=Math.round(PY(wx,wy,0)),c=CREW[driverId()].c,step=(t*8|0)%2;
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x-3,y-1,6,2);ctx.fillStyle='#2a2420';ctx.fillRect(x-2,y-3,2,3-step);ctx.fillRect(x,y-3,2,2+step);ctx.fillStyle=c;ctx.fillRect(x-2,y-8,4,5);ctx.fillStyle='#e0b090';ctx.fillRect(x-1,y-11,3,3);ctx.fillStyle='#000';ctx.fillRect(x-3,y-12,1,1)}
  const bar=Math.round(Math.min(1,t/.5)*26);ctx.fillStyle='#000';ctx.fillRect(0,0,W,bar);ctx.fillRect(0,H-bar,W,bar);
  if(t>.5){hi(()=>{ctx.font='14px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillStyle='#ff5a3a';ctx.fillText('RAID · '+RAIDS[st.zi].n,W,34);ctx.font='10px "Press Start 2P",monospace';ctx.fillStyle='#c8bca0';ctx.fillText(t<2.8?'PARKING IN THE LOT':t<5?CREW[driverId()].n.toUpperCase()+' HEADS INSIDE':'',W,H*2-20);ctx.fillStyle='#8a8070';ctx.fillText('TAP TO SKIP',W*2-80,H*2-20)})}
  if(t>5){ctx.fillStyle=`rgba(0,0,0,${Math.min(1,(t-5))})`;ctx.fillRect(0,0,W,H)}}
 
 /* ---- optional Seedream art from assets/raid (falls back to pixel placeholders) ---- */
-const RART={};
-function raidArt(name,size){const k=name+'@'+size;if(k in RART)return RART[k];RART[k]=null;const im=new Image();
- im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.drawImage(im,0,0,size,size);const d=g.getImageData(0,0,size,size),p=d.data;
-  for(let i=0;i<p.length;i+=4){if((p[i]>190&&p[i+2]>190&&p[i+1]<90)||p[i+3]<110)p[i+3]=0;else p[i+3]=255}g.putImageData(d,0,0);RART[k]=c;if(RD)RD.img=null}catch(e){}};
- im.onerror=()=>{};im.src='assets/raid/'+name+'.png';return null}
+const RART={},RAP='assets/raid/game/';
+function raidArt(name){if(name in RART)return RART[name];RART[name]=null;const im=new Image();
+ im.onload=()=>{RART[name]=im;if(RD)RD.img=null};im.onerror=()=>{};im.src=RAP+name+(name.startsWith('lot_')?'.jpg':'.png');return null}
+const RART_ALL=['crew_greg','crew_mingjie','crew_xay','crew_santy','mob_shambler','mob_runner','mob_brute','mob_bloater','mob_burrower','mob_frostwolf','boss_lodge','prop_crate','prop_locker','prop_medcab','prop_body','prop_vault','prop_generator','prop_door_closed','prop_barrel','prop_shelf','prop_desk','prop_bed','prop_terminal','prop_trophy','prop_weaponrack','prop_barricade','item_ammo','item_medkit','item_grenade','item_keycard','wpn_pistol'];
+// which way each drawing faces: 'u' up, 'd' down (rotated with aim), 'f' front view (flipped only)
+const AFACE={crew_greg:'d',crew_xay:'d',crew_mingjie:'u',crew_santy:'u',mob_shambler:'u',mob_frostwolf:'u'};
+const ASZ={player:24,sh:22,run:20,brute:30,bloat:28,burrow:22,wolf:26,lodge:44};
 // placeholder top-down sprites, facing up, rotated at draw time
 const TDS={};
 function tdSpr(kind,shirt,skin){const k=kind+shirt+skin;if(TDS[k])return TDS[k];const big=kind==='brute'||kind==='lodge',S2=kind==='lodge'?26:big?18:14,c=document.createElement('canvas');c.width=c.height=S2;const g=c.getContext('2d'),m=S2/2;
@@ -953,9 +957,10 @@ function enterRaid(st){const Zr=RAIDS[st.zi],seed=(Math.random()*1e9)|0,D=genDun
  if(Zr.goal==='boss')rdMob('lodge',(goal.cx+.5)*RT,(goal.cy+.5)*RT);
  // the goal room's prize
  {const [x,y]=[goal.cx,goal.cy+(Zr.goal==='gen'?2:0)];RD.boxes.push({tx:x,ty:y,x:(x+.5)*RT,y:(y+.5)*RT,k:'vault',deep:1.2,open:false,prize:true,locked:Zr.goal!=='key'})}
+ RD.decor=[];if(Zr.decor)for(const r of rooms){const n=ri(0,2);for(let i=0;i<n;i++){const top=rn()<.5,x=ri(r.x+1,r.x+r.w-2),y=top?r.y:r.y+r.h-1;if(RD.boxes.some(b=>Math.abs(b.tx-x)<2&&Math.abs(b.ty-y)<2)||r===ent&&!top)continue;RD.decor.push({x,y,k:Zr.decor[ri(0,Zr.decor.length-1)]})}}
  for(const r of [ent])rdReveal(r);
  state='raid';R.cut=null;$('hud').hidden=true;$('raidui').hidden=false;rdMsg(Zr.gtxt.toUpperCase(),3);
- for(const n of [MOBART.sh,MOBART.run,MOBART.brute,'crew_'+driverId(),Zr.art,Zr.wart])raidArt(n,n.startsWith('floor')||n.startsWith('wall')?16:28)}
+ for(const n of RART_ALL.concat([Zr.art,Zr.wart]))raidArt(n)}
 function rdMob(t,x,y){const z=RZ[t]||RZ.sh,el=t!=='lodge'&&Math.random()<.08;RD.mobs.push({t,x,y,hp:z[0]*(el?2:1),mhp:z[0]*(el?2:1),sp:z[1],r:z[2],dmg:z[3],ang:Math.random()*6.28,awake:false,cd:0,hit:0,el,lx:x,ly:y})}
 function rdMsg(s,d){RD.msg=s;RD.msgT=d||2}
 function rdReveal(r){for(let y=r.y-1;y<=r.y+r.h;y++)for(let x=r.x-1;x<=r.x+r.w;x++)if(x>=0&&y>=0&&x<RG&&y<RG)RD.seen[y*RG+x]=1}
@@ -1046,30 +1051,42 @@ function rdHurt(m,d){m.hp-=d;m.hit=.1;m.awake=true;for(let i=0;i<4;i++)RD.parts.
  if(m.hp<=0){R.kills++;R.xp+=2;if(Math.random()<.25){const a=3+(Math.random()*6|0);RD.P.ammo+=a;RD.texts.push({x:m.x,y:m.y-6,s:'+'+a+' AMMO',t:1,c:'#ffd34d'})}if(m.t==='lodge'){RD.boxes.push({tx:m.x/RT|0,ty:m.y/RT|0,x:m.x,y:m.y,k:'body',deep:1.2,open:false,prize:false})}}}
 
 /* ---- drawing ---- */
-function rdBake(){const c=document.createElement('canvas');c.width=c.height=RG*RT;const g=c.getContext('2d'),Zr=RD.Zr,fa=RART[Zr.art+'@16'],wa=RART[Zr.wart+'@16'];
- for(let y=0;y<RG;y++)for(let x=0;x<RG;x++){const v=RD.g[y*RG+x],X=x*RT,Y=y*RT;
-  if(v===1){if(fa)g.drawImage(fa,X,Y);else{g.fillStyle=(x+y)%2?Zr.f0:Zr.f1;g.fillRect(X,Y,RT,RT);const h=hash(x,y);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(X+(h%13),Y+((h>>4)%13),2,1);if(h%7===0){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(X+((h>>8)%10),Y+((h>>12)%10),4,3)}}}
-  else if(v===2){if(wa)g.drawImage(wa,X,Y);else{g.fillStyle=Zr.wall;g.fillRect(X,Y,RT,RT);g.fillStyle=Zr.wtop;g.fillRect(X,Y,RT,RT-4);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(X,Y+RT-1,RT,1)}}
-  else if(v===3){g.fillStyle='#1a4a8a';g.fillRect(X,Y,RT,RT);g.fillStyle='#7fc8ff';g.fillRect(X+2,Y+6,RT-4,3)}}
+function rdBake(){const c=document.createElement('canvas');c.width=c.height=RG*RT*2;const g=c.getContext('2d'),Zr=RD.Zr,fa=RART[Zr.art],wa=RART[Zr.wart],dc=RART.prop_door_closed,Q=RT*2;g.imageSmoothingEnabled=false;
+ for(let y=0;y<RG;y++)for(let x=0;x<RG;x++){const v=RD.g[y*RG+x],X=x*Q,Y=y*Q;
+  if(v===1||v===3){if(fa)g.drawImage(fa,(x%2)*32,(y%2)*32,32,32,X,Y,Q,Q);else{g.fillStyle=(x+y)%2?Zr.f0:Zr.f1;g.fillRect(X,Y,Q,Q);const h=hash(x,y);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(X+(h%13)*2,Y+((h>>4)%13)*2,4,2)}
+   if(y>0&&RD.g[(y-1)*RG+x]===2){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(X,Y,Q,5)}
+   if(v===3){if(dc)g.drawImage(dc,X-2,Y-2,Q+4,Q+4);else{g.fillStyle='#1a4a8a';g.fillRect(X,Y,Q,Q);g.fillStyle='#7fc8ff';g.fillRect(X+4,Y+12,Q-8,6)}}}
+  else if(v===2){if(wa){g.drawImage(wa,(x%2)*32,(y%2)*32,32,32,X,Y,Q,Q);if(Zr.wdark){g.fillStyle='rgba(16,8,2,.7)';g.fillRect(X,Y,Q,Q);g.fillStyle='rgba(150,100,60,.35)';g.fillRect(X,Y+10,Q,2);g.fillRect(X,Y+22,Q,2)}}else{g.fillStyle=Zr.wall;g.fillRect(X,Y,Q,Q);g.fillStyle=Zr.wtop;g.fillRect(X,Y,Q,Q-8)}
+   if(y<RG-1&&RD.g[(y+1)*RG+x]!==2){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(X,Y+Q-6,Q,6);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(X,Y,Q,2)}}}
+ for(const d of RD.decor||[]){const im=RART[d.k];if(im)g.drawImage(im,d.x*Q-6,d.y*Q-6,Q+12,Q+12)}
  return c}
-function rdSprite(kind,shirt,skin,art){const a=art&&RART[art+'@'+(kind==='lodge'?40:kind==='brute'?32:28)];return a||tdSpr(kind,shirt,skin)}
+function rdSprite(kind,shirt,skin,art){return (art&&RART[art])||tdSpr(kind,shirt,skin)}
+// draw a sprite centred at internal coords; art sprites go out at full resolution
+function rdPut(kind,art,x,y,ang,sz,shirt,skin,alpha){const a=art&&RART[art];ctx.save();ctx.translate(x,y);if(alpha!=null)ctx.globalAlpha=alpha;
+ if(!a){const s=tdSpr(kind,shirt,skin);ctx.rotate(ang+Math.PI/2);ctx.drawImage(s,-s.width/2,-s.height/2);ctx.restore();return}
+ const f=AFACE[art];ctx.imageSmoothingEnabled=true;if(f==='u')ctx.rotate(ang+Math.PI/2);else if(f==='d')ctx.rotate(ang-Math.PI/2);else if(Math.cos(ang)<0)ctx.scale(-1,1);
+ ctx.drawImage(a,-sz/2,-sz/2,sz,sz);ctx.restore()}
+const BOXART={crate:'prop_crate',locker:'prop_locker',cabinet:'prop_medcab',body:'prop_body',vault:'prop_vault'};
 function raidDraw(){const P=RD.P;if(!RD.img){for(const n of [RD.Zr.art,RD.Zr.wart])raidArt(n,16);RD.img=rdBake()}
  const sh=R.shake?rnd(-R.shake,R.shake):0;RD.cx=Math.round(P.x+sh);RD.cy=Math.round(P.y+sh);const ox=W/2-RD.cx,oy=H/2-RD.cy;
- ctx.fillStyle='#050404';ctx.fillRect(0,0,W,H);ctx.drawImage(RD.img,-ox|0,-oy|0,W,H,0,0,W,H);
+ ctx.fillStyle='#050404';ctx.fillRect(0,0,W,H);ctx.drawImage(RD.img,(-ox|0)*2,(-oy|0)*2,W*2,H*2,0,0,W,H);
  // fog
  const tx0=Math.floor(-ox/RT),ty0=Math.floor(-oy/RT);ctx.fillStyle='#050404';for(let y=ty0;y<=ty0+H/RT+1;y++)for(let x=tx0;x<=tx0+W/RT+1;x++){if(x<0||y<0||x>=RG||y>=RG||!RD.seen[y*RG+x])ctx.fillRect(x*RT+ox,y*RT+oy,RT,RT)}
  const vis=(x,y)=>{const t=(y/RT|0)*RG+(x/RT|0);return RD.seen[t]};
  // exit, generator, boxes
  {const x=RD.exit.x+ox,y=RD.exit.y+oy;ctx.fillStyle='#2a6a2a';ctx.fillRect(x-8,y-3,16,6);ctx.fillStyle=(RD.t*3|0)%2?'#9be04a':'#5a9a3a';ctx.fillRect(x-6,y-2,12,4)}
- if(RD.gen&&vis(RD.gen.x,RD.gen.y)){const x=RD.gen.x+ox,y=RD.gen.y+oy;ctx.fillStyle='#000';ctx.fillRect(x-8,y-6,16,12);ctx.fillStyle='#e0c030';ctx.fillRect(x-7,y-5,14,10);ctx.fillStyle=RD.gen.on?'#9be04a':(RD.t*4|0)%2?'#ff3a3a':'#601010';ctx.fillRect(x-2,y-2,4,4)}
- for(const b of RD.boxes){if(!vis(b.x,b.y))continue;const x=Math.round(b.x+ox),y=Math.round(b.y+oy),col=b.k==='vault'?'#8a96a2':b.k==='locker'?'#5a6470':b.k==='cabinet'?'#e8e8e0':b.k==='body'?'#6a4a3a':'#8a6a40';
+ if(RD.gen&&vis(RD.gen.x,RD.gen.y)&&RART.prop_generator){const x=Math.round(RD.gen.x+ox),y=Math.round(RD.gen.y+oy);ctx.drawImage(RART.prop_generator,x-13,y-13,26,26);ctx.fillStyle=RD.gen.on?'#9be04a':(RD.t*4|0)%2?'#ff3a3a':'#601010';ctx.fillRect(x-1,y-12,3,3)}
+ else if(RD.gen&&vis(RD.gen.x,RD.gen.y)){const x=RD.gen.x+ox,y=RD.gen.y+oy;ctx.fillStyle='#000';ctx.fillRect(x-8,y-6,16,12);ctx.fillStyle='#e0c030';ctx.fillRect(x-7,y-5,14,10);ctx.fillStyle=RD.gen.on?'#9be04a':(RD.t*4|0)%2?'#ff3a3a':'#601010';ctx.fillRect(x-2,y-2,4,4)}
+ for(const b of RD.boxes){if(!vis(b.x,b.y))continue;const x=Math.round(b.x+ox),y=Math.round(b.y+oy),im=RART[BOXART[b.k]];
+  if(im){const z=b.k==='vault'?24:b.k==='body'?20:18;ctx.globalAlpha=b.open?.4:1;ctx.drawImage(im,x-z/2,y-z/2,z,z);ctx.globalAlpha=1;if(!b.open&&b.prize){ctx.fillStyle=b.locked?'#ff3a3a':'#ffd34d';ctx.fillRect(x-1,y-z/2-3,3,3)}if(!b.open&&b.key&&RART.item_keycard)ctx.drawImage(RART.item_keycard,x+3,y-12,10,10);continue}
+  const col=b.k==='vault'?'#8a96a2':b.k==='locker'?'#5a6470':b.k==='cabinet'?'#e8e8e0':b.k==='body'?'#6a4a3a':'#8a6a40';
   ctx.fillStyle='#000';ctx.fillRect(x-6,y-5,12,10);ctx.fillStyle=b.open?'#2a2420':col;ctx.fillRect(x-5,y-4,10,8);if(!b.open){ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(x-5,y-4,10,2);if(b.k==='cabinet'){ctx.fillStyle='#c02020';ctx.fillRect(x-1,y-2,2,5);ctx.fillRect(x-3,y,6,2)}if(b.prize){ctx.fillStyle=b.locked?'#ff3a3a':'#ffd34d';ctx.fillRect(x-1,y-1,3,3)}if(b.key){ctx.fillStyle='#7fc8ff';ctx.fillRect(x+2,y-3,2,2)}}}
  for(const n of RD.nades){ctx.fillStyle='#2a4a2a';ctx.fillRect(Math.round(n.x+ox)-2,Math.round(n.y+oy)-2,4,4)}
  // mobs
- for(const m of RD.mobs){if(m.hp<=0||!vis(m.x,m.y))continue;const c=MOBCOL[m.t]||MOBCOL.sh,s=rdSprite(m.t,c[0],c[1],MOBART[m.t]);ctx.save();ctx.translate(Math.round(m.x+ox),Math.round(m.y+oy));ctx.rotate(m.ang+Math.PI/2);if(m.hit>0)ctx.globalAlpha=.6;ctx.drawImage(s,-s.width/2,-s.height/2);ctx.restore();
+ for(const m of RD.mobs){if(m.hp<=0||!vis(m.x,m.y))continue;const c=MOBCOL[m.t]||MOBCOL.sh,bob=MOBART[m.t]&&!AFACE[MOBART[m.t]]&&m.awake?Math.round(Math.sin(RD.t*10+m.x)*1):0;rdPut(m.t,MOBART[m.t],Math.round(m.x+ox),Math.round(m.y+oy)+bob,m.ang,ASZ[m.t]||22,c[0],c[1],m.hit>0?.6:null);
   if(m.el){ctx.fillStyle='#ffd34d';ctx.fillRect(Math.round(m.x+ox)-1,Math.round(m.y+oy)-m.r-6,2,2)}if(m.hp<m.mhp){ctx.fillStyle='#000';ctx.fillRect(Math.round(m.x+ox)-8,Math.round(m.y+oy)-m.r-4,16,2);ctx.fillStyle=m.t==='lodge'?'#ff3a3a':'#c84a3a';ctx.fillRect(Math.round(m.x+ox)-8,Math.round(m.y+oy)-m.r-4,Math.round(16*m.hp/m.mhp),2)}}
  // player
- {const C=CREW[driverId()],s=rdSprite('player',C.c,'#e0b090','crew_'+driverId());ctx.save();ctx.translate(Math.round(P.x+ox),Math.round(P.y+oy));ctx.rotate(P.ang+Math.PI/2);ctx.drawImage(s,-s.width/2,-s.height/2);ctx.restore();if(P.hurt>0){ctx.fillStyle='rgba(255,40,40,.25)';ctx.fillRect(0,0,W,H)}}
+ {const C=CREW[driverId()];rdPut('player','crew_'+driverId(),Math.round(P.x+ox),Math.round(P.y+oy),P.ang,ASZ.player,C.c,'#e0b090');if(P.hurt>0){ctx.fillStyle='rgba(255,40,40,.25)';ctx.fillRect(0,0,W,H)}}
  for(const t of RD.tr)line(ctx,Math.round(t.x0+ox),Math.round(t.y0+oy),Math.round(t.x1+ox),Math.round(t.y1+oy),'#ffe8a0');
  for(const p of RD.parts){ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x+ox),Math.round(p.y+oy),2,2)}
  // aim line on desktop
@@ -1081,7 +1098,8 @@ function raidDraw(){const P=RD.P;if(!RD.img){for(const n of [RD.Zr.art,RD.Zr.war
   for(const t of RD.texts){ctx.fillStyle='#000';ctx.fillText(t.s,(t.x+ox)*2+1,(t.y+oy)*2+1);ctx.fillStyle=t.c;ctx.fillText(t.s,(t.x+ox)*2,(t.y+oy)*2)}
   if(near){const lab=near.exit?'E · LEAVE':near.gen?'E · RESTART GENERATOR':near.door?(RD.key?'E · OPEN PHARMACY':'LOCKED'):near.box.locked?'LOCKED':'E · SEARCH';ctx.fillStyle='#000';ctx.fillText(lab,W+1,H*2-71);ctx.fillStyle='#ffd34d';ctx.fillText(lab,W,H*2-72)}
   ctx.textAlign='left';ctx.font='12px "Press Start 2P",monospace';ctx.fillStyle='#000';ctx.fillRect(16,14,204,14);ctx.fillStyle='#c84a3a';ctx.fillRect(18,16,Math.max(0,200*P.hp/P.mhp),10);ctx.fillStyle='#fff';ctx.font='9px "Press Start 2P",monospace';ctx.fillText(CREW[driverId()].n.toUpperCase()+' '+Math.max(0,Math.ceil(P.hp)),22,25);
-  ctx.font='11px "Press Start 2P",monospace';ctx.fillStyle='#ffd34d';ctx.fillText((P.rl>0?'RELOAD ':'AMMO ')+P.mag+'/'+P.ammo,16,48);ctx.fillStyle='#9be04a';ctx.fillText('MED '+P.med,16,66);ctx.fillStyle='#ff9a3a';ctx.fillText('NADE '+P.gren,110,66);ctx.fillStyle='#e8e0d0';ctx.fillText('PACK '+RD.bag.length,16,84);
+  ctx.font='11px "Press Start 2P",monospace';ctx.imageSmoothingEnabled=true;const ic=(n,x,y)=>{if(RART[n])ctx.drawImage(RART[n],x,y-15,20,20)};ic('wpn_pistol',14,50);ic('item_medkit',14,70);ic('item_grenade',110,70);const L=RART.item_medkit?38:16;
+  ctx.fillStyle='#ffd34d';ctx.fillText((P.rl>0?'RELOAD ':(L>16?'':'AMMO '))+P.mag+'/'+P.ammo,L,48);ctx.fillStyle='#9be04a';ctx.fillText((L>16?'':'MED ')+P.med,L,68);ctx.fillStyle='#ff9a3a';ctx.fillText((L>16?'':'NADE ')+P.gren,L>16?134:110,68);ctx.fillStyle='#e8e0d0';ctx.fillText('PACK '+RD.bag.length,16,90);
   ctx.textAlign='center';ctx.font='10px "Press Start 2P",monospace';ctx.fillStyle=RD.goal?'#9be04a':'#ffd34d';ctx.fillText((RD.goal?'GOAL DONE · HEAD TO THE EXIT':'GOAL · '+RD.Zr.gtxt.toUpperCase()),W,24);ctx.fillStyle='#8a8070';ctx.font='8px "Press Start 2P",monospace';ctx.fillText(RD.Zr.n+' · NO TIME LIMIT',W,40);
   if(RD.msgT>0){ctx.font='12px "Press Start 2P",monospace';ctx.fillStyle='#000';ctx.fillText(RD.msg,W+1,H+61);ctx.fillStyle='#fff3d0';ctx.fillText(RD.msg,W,H+60)}})}
 
@@ -1244,7 +1262,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.0';
+const VERSION='v0.9.1';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
