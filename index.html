@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.6.9</p>
+<p>Zombie extraction roguelite · Idaho · v0.7.0</p>
 </header>
 
 <main>
@@ -712,10 +712,17 @@ const SETA={kuna:'greg',boise:'mingjie',warm:'xay'},setK=k=>SETA[k]||k;
 const SETC={greg:'#57d8ff',mingjie:'#ff8a1a',xay:'#ffc23a',santy:'#ff3a3a'},setHalo=()=>{for(const k in SETS)if(setCount(k)>=3)return SETC[k];return null};
 const setCount=id=>['front','power','tracks'].filter(k=>save.equip[k]&&save.eqx[k]&&setK(save.eqx[k].set)===id).length;
 const rollQ=t=>{let r=Math.random()*100;for(let q=0;q<t.length;q++){if((r-=t[q])<0)return q}return 0};
-function rollMod(slot,q,not){const ks=Object.keys(MODS).filter(k=>(MODS[k][0]===slot||MODS[k][0]==='any')&&!(not||[]).includes(k)),k=pickA(ks),[,,lo,hi]=MODS[k],b=[0,0,1/3,2/3,1/3][q]||0,f=q===3?1.2:1;
+function rollMod(slot,q,not){const ks=Object.keys(MODS).filter(k=>(MODS[k][0]===slot||MODS[k][0]==='any')&&!(not||[]).includes(k)),k=pickA(ks),[,,lo,hi]=MODS[k],b=[0,0,1/3,2/3,2/3][q]||0,f=q>=3?1.2:1;
  let r=Math.random();if(Math.random()<luckNow()/100)r=Math.max(r,Math.random());return [k,Math.round((lo+(hi-lo)*(b+r/3))*f)]}
-function rollGear(id,t,mk,zone){const d=ITEMS[id],sl=d.slot;if(!sl)return {id};const f=luckNow()/100;let q=rollQ(sl==='weapon'?[0,40*(1-f),40*(1-f),20+80*f,0]:[0,30*(1-f),30*(1-f),20+30*f,20+30*f]);const m=[],nm=q===4?2:q===3&&sl!=='front'?4:q;
- for(let i=0;i<nm;i++)m.push(rollMod(sl,q,m.map(x=>x[0])));const o={id,q,m};if(sl==='front'||sl==='weapon')o.mk=mk||1;if(q===3&&(sl==='front'||sl==='weapon'||id==='yeti'||id==='treads'))o.sig=1;if(q===4)o.set=Math.random()<.22?'santy':(SETA[zone]||pickA(['greg','mingjie','xay']));return o}
+function rollGear(id,t,mk,zone){const d=ITEMS[id],sl=d.slot;if(!sl)return {id};const f=luckNow()/100;let q=rollQ(sl==='weapon'?[0,40*(1-f),40*(1-f),20+80*f,0]:[0,30*(1-f),30*(1-f),20+30*f,20+30*f]);let set=null;if(q===4){set=Math.random()<.22?'santy':(SETA[zone]||pickA(['greg','mingjie','xay']));const ns=setNeed(set);if(ns.length&&!ns.includes(sl)){id=setSlotId(pickA(ns));return mkGear(id,4,mk,set)}}
+ return mkGear(id,q,mk,set)}
+function mkGear(id,q,mk,set){const sl=ITEMS[id].slot,m=[],nm=q>=3?4:q;
+ for(let i=0;i<nm;i++)m.push(rollMod(sl,q,m.map(x=>x[0])));const o={id,q,m};if(sl==='front'||sl==='weapon')o.mk=mk||1;if(q===3&&(sl==='front'||sl==='weapon'||id==='yeti'||id==='treads'))o.sig=1;if(set)o.set=set;return o}
+// which of front / power / tracks this set has no piece for yet (equipped, stash or truck bag)
+function setPieces(set){const have={front:0,power:0,tracks:0};const add=x=>{if(x&&x.set&&setK(x.set)===set){const sl=ITEMS[x.id]&&ITEMS[x.id].slot;if(sl in have)have[sl]++}};
+ for(const k of ['front','power','tracks'])if(save.equip[k]&&save.eqx[k])add({...save.eqx[k],id:save.equip[k]});for(const it of save.stash.items)add(it);if(save.kit&&save.kit.items)save.kit.items.forEach(add);if(typeof R!=='undefined'&&R&&R.inv&&state==='run')R.inv.items.forEach(add);return have}
+const setNeed=set=>{const h=setPieces(set);return Object.keys(h).filter(k=>!h[k])};
+const setSlotId=sl=>{if(sl==='power')return 'yeti';if(sl==='tracks')return 'treads';if(save.equip.front)return save.equip.front;const fr=Object.keys(ITEMS).filter(k=>ITEMS[k].slot==='front'),ok=fr.filter(k=>save.bp[k]||owned(k));return pickA(ok.length?ok:fr)};
 const sid=x=>typeof x==='string'?x:x.id;
 const specOf=it=>{const o={id:it.id};if(it.q!=null)o.q=it.q;if(it.m)o.m=it.m;if(it.mk)o.mk=it.mk;if(it.sig)o.sig=1;if(it.set)o.set=it.set;if(it.n>1)o.n=it.n;return o};
 function addSpec(inv,x){if(x&&typeof x==='object'&&x.n>1&&STK(x.id)){let first=null,k=0;for(;k<x.n;k++){const r=addItem(inv,x.id);if(!r)break;first=first||r}if(k<x.n){x.n-=k;return null}return first}const it=addItem(inv,sid(x));if(it&&typeof x==='object'){if(x.q!=null)it.q=x.q;if(x.m)it.m=x.m;if(x.mk)it.mk=x.mk;if(x.sig)it.sig=1;if(x.set)it.set=x.set}return it}
@@ -848,6 +855,11 @@ function itype(id){const d=ITEMS[id];if(d.k==='gear')return({front:['FRONT','Fro
 function itemHead(x){const id=sid(x),q=itemQ(x),t=itype(id);return `<div class="ihd"><img src="${icon(id)}" alt=""><div><b>${esc(gearName(x))}</b><br><span class="tyl">${t[1]}</span> · <span style="color:${RAR[q][1]}">${RAR[q][0]}</span></div></div>`}
 const icat=id=>{const d=ITEMS[id];return d.k==='gear'?'gear':d.k==='bp'?'plan':(d.k==='use'||d.k==='charm')?'use':itype(id)[0]==='PART'?'part':'mat'};
 const fcat=id=>{const d=ITEMS[id];return d.k==='gear'?d.slot:d.k==='bp'?'plan':d.k==='use'||d.k==='charm'?d.k:'part'};
+// filtered stash: only matching items, packed from the top (a view only; stash positions don't change)
+function filterView(inv,fil){const its=inv.items.filter(i=>fcat(i.id)===fil).sort((a,b)=>{const[aw,ah]=dims(a),[bw,bh]=dims(b);return bw*bh-aw*ah||itemQ(b)-itemQ(a)||a.id.localeCompare(b.id)});
+ const W=inv.w,occ=[],free=(x,y,w,h)=>{if(x+w>W)return false;for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(occ[j*W+i])return false;return true};const out=[];let H=0;
+ for(const it of its){const[w,h]=dims(it);let y=0,x=0,ok=false;for(;!ok;y++)for(x=0;x<W;x++)if(free(x,y,w,h)){ok=true;break}y--;for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)occ[j*W+i]=1;out.push({...it,x,y});H=Math.max(H,y+h)}
+ return {w:W,h:Math.max(3,H+1),items:out}}
 // stat comparison: run the real stat code with the candidate fitted, so every bonus is counted exactly
 function statsWith(sl,spec){const e=save.equip[sl],x=save.eqx[sl];save.equip[sl]=spec?spec.id:null;save.eqx[sl]=spec?specOf(spec):null;let s;try{s=baseStats()}finally{save.equip[sl]=e;save.eqx[sl]=x}return s}
 const pcF=v=>(v>=0?'+':'')+Math.round(v*100)+'%';
@@ -863,6 +875,7 @@ function cmpRows(spec,vsEmpty){const d=ITEMS[spec.id],sl=d.slot;if(!sl)return nu
  const oa=Math.round(opRaw(a)/27.4*100),ob=Math.round(opRaw(b)/27.4*100);rows.unshift({l:'OP meter',a:String(oa),b:String(ob),t:ob>oa?1:ob<oa?-1:0});
  return {rows,up,dn,op:ob-oa,oa,ob}}
 function pairRows(sl,A,B){const a=statsWith(sl,A),b=statsWith(sl,B),rows=[];for(const [k,l,f,fmt,dir] of CMP){if(k!==sl&&k!=='any')continue;const va=f(a),vb=f(b);if(Math.abs(va-vb)<1e-6)continue;const df=(vb-va)*dir;rows.push({l,a:fmt(va),b:fmt(vb),t:df>0?1:-1})}return rows}
+const rfCost=st=>({sc:400,ps:[[{greg:'obsidian',mingjie:'turf',xay:'icecore'}[st]||'gearbox',2]]});
 const rrCost=id=>({sc:100,ps:[[ZSPEC[regionOf(id)],1]]}),salvN=x=>[2,3,4,6,6][x.q|0];
 function workshopHTML(x,inStash){const d=ITEMS[x.id];if(d.k!=='gear'||!d.slot)return '';const mk=x.mk||1;let h='<div class="cmph">WORKSHOP</div>';
  if(mk<3){const nx={...x,mk:mk+1},c=mkCost(x.id,mk),rows=pairRows(d.slot,x,nx);
@@ -871,11 +884,16 @@ function workshopHTML(x,inStash){const d=ITEMS[x.id];if(d.k!=='gear'||!d.slot)re
   h+=`<div class="wrow"><button data-ca="mk" ${canPay(c)?'':'disabled'}>Upgrade to ${MKN[mk+1]}</button><span class="parts">${costTxt(c)}</span></div>`}
  else h+='<div class="mods mkn">Mk III · fully upgraded</div>';
  if((x.m||[]).length){const rc=rrCost(x.id);h+=`<div class="wrow">${x.m.map((m,j)=>`<button class="gx" data-ca="rr" data-j="${j}" ${canPay(rc)?'':'disabled'}>↻ ${esc(MODS[m[0]][1])}</button>`).join('')}<span class="parts">reroll one bonus · ${costTxt(rc)}</span></div>`}
+ if(inStash&&x.set){const st=setK(x.set),hv=setPieces(st),nd=Object.keys(hv).filter(k=>!hv[k]),rc=rfCost(st);
+  h+=`<div class="cmph" style="color:#3ae05a">SET FORGE · ${esc(SETS[st].n)}</div><div class="mods">Pieces you own: front ${hv.front} · power ${hv.power} · tracks ${hv.tracks}</div>`;
+  if(nd.length&&hv[d.slot]>=2)h+=`<div class="wrow">${nd.map(k=>`<button class="gx" data-ca="rf" data-j="${['front','power','tracks'].indexOf(k)}" ${canPay(rc)?'':'disabled'}>Re-forge into ${k} piece</button>`).join('')}<span class="parts">keeps the set, rolls 4 new bonuses · ${costTxt(rc)}</span></div>`;
+  else h+=`<div class="mods">${nd.length?'Own a spare '+d.slot+' piece of this set to re-forge it into a missing slot.':'You own a piece for every slot of this set.'}</div>`}
  if(inStash)h+=`<div class="wrow"><button class="gx" data-ca="salv">Salvage · ${salvN(x)} parts</button></div>`;
  return h}
 function benchAct(a,j){if(!gsel)return;let tgt;if(gsel.slot){if(!save.equip[gsel.slot])return;tgt=save.eqx[gsel.slot]||(save.eqx[gsel.slot]={id:save.equip[gsel.slot]})}else tgt=save.stash.items.find(i=>i.u===gsel.u);if(!tgt)return;const id=gsel.slot?save.equip[gsel.slot]:tgt.id;
  if(a==='mk'){const mk=tgt.mk||1,c=mkCost(id,mk);if(mk>=3||!canPay(c))return;pay(c);tgt.mk=mk===1&&Math.random()<luckNow()/200?3:mk+1;bolt=performance.now()+400}
  if(a==='rr'){const rc=rrCost(id);if(!tgt.m||!tgt.m[j]||!canPay(rc))return;pay(rc);tgt.m[j]=rollMod(ITEMS[id].slot,tgt.q|0,tgt.m.filter((_,k)=>k!==j).map(m=>m[0]))}
+ if(a==='rf'&&!gsel.slot&&tgt.set){const sl=['front','power','tracks'][j],st=setK(tgt.set),rc=rfCost(st);if(!sl||!setNeed(st).includes(sl)||setPieces(st)[ITEMS[tgt.id].slot]<2||!canPay(rc))return;pay(rc);const k=save.stash.items.indexOf(tgt);save.stash.items.splice(k,1);const nw=addSpec(save.stash,mkGear(setSlotId(sl),4,1,tgt.set));gsel=nw?{u:nw.u}:null;bolt=performance.now()+400;persist();renderGarage();if(gsel)openCard('g');else closeCard();return}
  if(a==='salv'&&!gsel.slot){const k=save.stash.items.indexOf(tgt);if(k<0)return;save.stash.items.splice(k,1);const n=salvN(tgt);for(let i=0;i<n;i++)addItem(save.stash,pickA(['wire','chip','gearbox','cell']));if(BP[tgt.id]&&!save.bp[tgt.id]&&Math.random()<.5)save.bp[tgt.id]=1;gsel=null;persist();renderGarage();closeCard();return}
  persist();renderGarage();openCard('g')}
 function cmpMark(it){const d=ITEMS[it.id];if(d.k!=='gear'||!d.slot)return '';const c=cmpRows(it);if(!c)return '';const t=c.op>0?1:c.op<0?-1:0;return `<span class="ar ${t>0?'up':t<0?'dn':'eq'}">${t>0?'▲':t<0?'▼':'▬'}</span>`}
@@ -897,6 +915,7 @@ function openCard(mode){cardMode=mode;let x,b='';
 function closeCard(){$('icard').hidden=true;cardMode=null}
 const usedCells=inv=>inv.items.reduce((s,it)=>s+ITEMS[it.id].w*ITEMS[it.id].h,0);
 function gridHTML(inv,sel,fil){if(inv===save.stash)stashFit();
+ if(fil&&fil!=='all')return gridHTML(filterView(inv,fil),sel);
  let h=`<div class="grid" style="grid-template-columns:repeat(${inv.w},minmax(0,1fr))">`;
  for(let y=0;y<inv.h;y++)for(let x=0;x<inv.w;x++)h+=`<i style="grid-area:${y+1}/${x+1}"></i>`;
  for(const it of inv.items){const d=ITEMS[it.id],[w,hh]=dims(it);const q=itemQ(it),t=itype(it.id),dm=fil&&fil!=='all'&&fcat(it.id)!==fil;h+=`<button class="it r${q}${it.u===sel?' sel':''}${d.k==='bp'?' bp':''}${dm?' dim':''}" data-u="${it.u}" style="grid-area:${it.y+1}/${it.x+1}/span ${hh}/span ${w};--c:${d.c};--rc:${RAR[q][1]}" aria-label="${esc(d.n)}" title="${esc(gearName(it))} · ${t[1]} · ${RAR[q][0]}"><img src="${icon(it.id)}" alt=""><span class="ty">${t[0]}</span>${it.mk>1?`<span class="mk">${it.mk===3?'III':'II'}</span>`:''}${it.n>1?`<span class="qty">x${it.n}</span>`:''}<span class="nm">${esc(d.k==='bp'?BPN(d.bp):gearName(it))}</span>${cmpMark(it)}</button>`}
@@ -943,7 +962,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.6.9';
+const VERSION='v0.7.0';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -2647,7 +2666,7 @@ $('icard').addEventListener('click',e=>{if(e.target.id==='icard'){closeCard();re
   persist();renderGarage();if(gsel)openCard('g');else closeCard();return}
  if(cardMode==='g'&&a==='fuse'){const it=gsel&&!gsel.slot&&save.stash.items.find(i=>i.u===gsel.u);if(!it||it.id>='ch5'||stashCount(it.id)<3)return;const id=it.id,nx='ch'+(+id.slice(2)+1);takeParts([[id,3]]);addItem(save.stash,nx);const ni=save.stash.items.find(i=>i.id===nx);gsel=ni?{u:ni.u}:null;bolt=performance.now()+400;persist();renderGarage();if(gsel)openCard('g');else closeCard();return}
  if(cardMode==='g'&&a==='dis'){const k=gsel&&!gsel.slot?save.stash.items.findIndex(i=>i.u===gsel.u):-1;if(k<0)return;const it=save.stash.items[k],out=DISM[it.id];if(!out)return;if((it.n||1)>1)it.n--;else{save.stash.items.splice(k,1);gsel=null}let lost=0;for(const [id,n] of out)for(let i=0;i<n;i++)if(!addItem(save.stash,id))lost++;if(lost){save.bank+=lost*10}bolt=performance.now()+400;persist();renderGarage();if(gsel)openCard('g');else closeCard();return}
- if(cardMode==='g'&&(a==='mk'||a==='rr'||a==='salv')){if(!b.disabled)benchAct(a,+b.dataset.j||0);return}
+ if(cardMode==='g'&&(a==='mk'||a==='rr'||a==='salv'||a==='rf')){if(!b.disabled)benchAct(a,+b.dataset.j||0);return}
  if(cardMode==='g'){if(invAct(a))closeCard();else $('cmsg').textContent=a==='uneq'?'Stash is full. Sell or move something first.':'Could not do that: the stash is full.'}
  else{bagAct(a==='use'?'use':'drop');closeCard()}});
 $('invc').addEventListener('click',()=>{closeCard();closeInv()});
@@ -2696,7 +2715,7 @@ $('infob').addEventListener('click',()=>{const on=!document.body.classList.conta
 // phones: go full screen and hold landscape on the first tap (ignored where the browser does not allow it)
 addEventListener('pointerdown',()=>{if(!matchMedia('(pointer:coarse)').matches||document.fullscreenElement)return;const el=document.documentElement;
  try{const r=el.requestFullscreen&&el.requestFullscreen({navigationUI:'hide'});if(r&&r.then)r.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}},{passive:true});
-if((save.mig|0)<5){sortInv(save.stash);save.mig=5;persist()}if((save.mig|0)<6){const MP={clover:'ch1',shoe:'ch2',die:'ch3'};for(const it of save.stash.items)if(MP[it.id])it.id=MP[it.id];save.stash.items=save.stash.items.filter(i=>ITEMS[i.id]);sortInv(save.stash);save.equip.charm=save.equip.charm||null;save.mig=6;persist()}showGarage();requestAnimationFrame(frame);
+if((save.mig|0)<5){sortInv(save.stash);save.mig=5;persist()}if((save.mig|0)<6){const MP={clover:'ch1',shoe:'ch2',die:'ch3'};for(const it of save.stash.items)if(MP[it.id])it.id=MP[it.id];save.stash.items=save.stash.items.filter(i=>ITEMS[i.id]);sortInv(save.stash);save.equip.charm=save.equip.charm||null;save.mig=6;persist()}if((save.mig|0)<7){const up=x=>{if(!x||!ITEMS[x.id]||!ITEMS[x.id].slot||(x.q|0)<3)return;x.m=x.m||[];while(x.m.length<4){const r=rollMod(ITEMS[x.id].slot,x.q,x.m.map(m=>m[0]));if(x.m.some(m=>m[0]===r[0]))break;x.m.push(r)}};save.stash.items.forEach(up);for(const k in save.eqx)if(save.eqx[k]&&save.equip[k])up({...save.eqx[k],id:save.equip[k]})||(save.eqx[k].id=save.eqx[k].id||save.equip[k],up(save.eqx[k]));if(save.kit&&save.kit.items)save.kit.items.forEach(up);if(save.wreck&&save.wreck.items)save.wreck.items.forEach(x=>typeof x==='object'&&up(x));save.mig=7;persist()}showGarage();requestAnimationFrame(frame);
 }
 </script>
 <script src="bgm.js?v=3"></script>
