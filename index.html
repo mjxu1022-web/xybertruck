@@ -239,7 +239,12 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
   <p id="zd"></p>
   <div class="mapsrc"><span id="msrc"></span><label class="imp" style="display:none">Import .osm<input type="file" id="osmf" accept=".osm,.xml,application/xml,text/xml"></label><button id="osmx" class="mini" hidden>Use built-in</button></div>
   <div class="gorow"><button id="go" class="go">DEPLOY</button><button id="nightb" class="go nb" title="Start the run at nightfall">☾ NIGHT</button></div>
-  <div class="meta"><span id="rec"></span><button id="reset">Reset save</button></div>
+  <div class="meta"><span id="rec"></span><span><button id="bkup">Back up save</button> · <button id="rstr">Restore save</button> · <button id="reset">Reset save</button></span></div>
+<div id="bkm" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:99;align-items:center;justify-content:center"><div style="background:#1b1814;border:2px solid #5a4a30;padding:14px;max-width:560px;width:92%;color:#e8dcc0;font:13px monospace">
+<div id="bkt" style="font-weight:bold;margin-bottom:6px"></div><div id="bkd" style="color:#a89a80;margin-bottom:6px"></div>
+<textarea id="bkx" style="width:100%;height:120px;background:#0e0c0a;color:#d8f0a0;border:1px solid #4a3e2a;font:11px monospace;word-break:break-all"></textarea>
+<div id="bks" style="min-height:1.2em;margin:4px 0;color:#ffd34d"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="bkc" class="btn">Copy</button><button id="bkf" class="btn">Download file</button><button id="bkl" class="btn">Load file</button><button id="bkr" class="btn">Restore</button><button id="bkq" class="btn">Close</button><input id="bki" type="file" accept=".txt,.json" style="display:none"></div></div></div>
  </div>
  <div>
   <div class="tabs"><button id="tabU" class="on">CHASSIS</button><button id="tabW">WEAPONS</button><button id="tabI">GEAR</button><button id="tabC">BENCH</button></div>
@@ -645,7 +650,7 @@ const ITEMS={
  flare:{n:'Road flare',a:'FLR',w:1,h:1,v:18,c:'#ff4a2a',k:'use',use:'Use in a run: lights up the area around you for 30s, even at night.'},
  decoy:{n:'Decoy beacon',a:'DCY',w:1,h:1,v:26,c:'#e0c030',k:'use',use:'Use in a run: zombies within reach chase the beacon for 12s.'},
  ocell:{n:'Overcharge cell',a:'OVR',w:1,h:2,v:60,c:'#7fe0ff',k:'use',use:'Use in a run: +90 battery and 20s of free boost.'},
- obsidian:{n:'Lava glass',a:'OBS',w:1,h:1,v:40,c:'#3d2f45',k:'mat'},
+ obsidian:{n:'Obsidian',a:'OBS',w:1,h:1,v:40,c:'#3d2f45',k:'mat'},
  turf:{n:'Blue turf patch',a:'TURF',w:2,h:1,v:55,c:'#2456c8',k:'mat'},
  icecore:{n:'Ice core',a:'ICE',w:1,h:2,v:50,c:'#6fb4d0',k:'mat'},
  ch1:{n:'Triangle charm',a:'LUCK',w:1,h:1,v:120,c:'#bdbdbd',k:'charm',slot:'charm',luck:10,use:'Luck charm, luck +10. Put it in the CHARM slot (luck caps at 100). Luck raises gear drop chances and pushes rarity up: at 100 luck every gear drop is Legendary or Set. It also improves bonus rolls, crafting and Mk upgrades. Fuse 3 of these into a Square charm.'},
@@ -2354,6 +2359,19 @@ $('osmf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value
 });
 $('osmx').addEventListener('click',()=>{const Z=ZONES[zoneSel];try{localStorage.removeItem(MKEY+Z.id)}catch(e){}delete maps[Z.id];renderGarage()});
 let resetArm=0;
+async function bkEncode(o){const js=JSON.stringify(o);try{if(typeof CompressionStream==='undefined')throw 0;const st=new Blob([js]).stream().pipeThrough(new CompressionStream('gzip'));const buf=new Uint8Array(await new Response(st).arrayBuffer());let b='';for(let i=0;i<buf.length;i+=8192)b+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));return'XTB1-'+btoa(b)}catch(e){return'XTB0-'+btoa(unescape(encodeURIComponent(js)))}}
+async function bkDecode(c){c=(c||'').replace(/\s+/g,'');if(c.startsWith('{'))return JSON.parse(c);if(c.startsWith('XTB0-'))return JSON.parse(decodeURIComponent(escape(atob(c.slice(5)))));if(!c.startsWith('XTB1-'))throw new Error('Not a Xybertruck backup code');
+ const bin=atob(c.slice(5)),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}
+let bkMode='',bkArm=0;function bkOpen(m){bkMode=m;bkArm=0;$('bkm').style.display='flex';$('bks').textContent='';$('bkr').style.display=m==='in'?'':'none';$('bkl').style.display=m==='in'?'':'none';$('bkc').style.display=m==='out'?'':'none';$('bkf').style.display=m==='out'?'':'none';$('bkr').textContent='Restore';
+ if(m==='out'){$('bkt').textContent='BACK UP SAVE';$('bkd').textContent='This code holds your whole profile: scrap, stash, gear, blueprints, upgrades and charms. Keep it somewhere safe, like a note or a file.';$('bkx').value='Encoding…';$('bkx').readOnly=true;bkEncode(save).then(c=>{$('bkx').value=c;$('bks').textContent=c.length.toLocaleString()+' characters'})}
+ else{$('bkt').textContent='RESTORE SAVE';$('bkd').textContent='Paste a backup code or load a backup file. This replaces your current profile.';$('bkx').value='';$('bkx').readOnly=false}}
+$('bkup').addEventListener('click',()=>bkOpen('out'));$('rstr').addEventListener('click',()=>bkOpen('in'));$('bkq').addEventListener('click',()=>{$('bkm').style.display='none'});
+$('bkc').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('bkx').value);$('bks').textContent='Copied to clipboard'}catch(e){$('bkx').select();$('bks').textContent='Select all and copy (Ctrl+C)'}});
+$('bkf').addEventListener('click',()=>{const a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(new Blob([$('bkx').value],{type:'text/plain'}));a.download='xybertruck-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.txt';document.body.appendChild(a);a.click();a.remove();$('bks').textContent='File saved to your downloads'});
+$('bkl').addEventListener('click',()=>$('bki').click());$('bki').addEventListener('change',async e=>{const f=e.target.files[0];if(f){$('bkx').value=(await f.text()).trim();$('bks').textContent='Loaded '+f.name}e.target.value=''});
+$('bkr').addEventListener('click',async()=>{let o;try{o=await bkDecode($('bkx').value);if(!o||!o.lv||!o.stash||!o.stash.items)throw new Error('Code is missing profile data')}catch(err){$('bks').textContent='Invalid code: '+(err.message||'could not read it');return}
+ if(!bkArm){bkArm=1;$('bkr').textContent='Tap again to replace';$('bks').textContent='Backup OK: '+(o.bank|0).toLocaleString()+' scrap, '+((o.stash.items||[]).length)+' stash items. Tap again to restore.';return}
+ localStorage.setItem(KEY,JSON.stringify(o));$('bks').textContent='Restored. Reloading…';setTimeout(()=>location.reload(),400)});
 $('reset').addEventListener('click',()=>{if(!resetArm){resetArm=1;$('reset').textContent='Click again to wipe';setTimeout(()=>{resetArm=0;$('reset').textContent='Reset save'},2500);return}
  save=JSON.parse(JSON.stringify(DEF));persist();resetArm=0;$('reset').textContent='Reset save';zoneSel=0;gsel=null;renderGarage()});
 function showGarage(){closeCard();state='garage';['hud','res','pz','lvl','invm'].forEach(id=>$(id).hidden=true);$('gar').hidden=false;renderGarage();ctx.fillStyle='#0f0d0a';ctx.fillRect(0,0,W,H)}
