@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.7.3</p>
+<p>Zombie extraction roguelite · Idaho · v0.8.0</p>
 </header>
 
 <main>
@@ -159,6 +159,8 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .tabs{display:flex;gap:.5em;margin-bottom:.7em}
 .tabs button{flex:1;background:#1a1612;border:2px solid #000;box-shadow:inset 0 0 0 2px #342b22;padding:.6em;cursor:pointer;min-height:40px}
 .tabs button.on{box-shadow:inset 0 0 0 2px var(--accent);color:var(--gold)}
+.crew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em;margin:.4em 0 .8em}.cm{background:#14110d;box-shadow:inset 0 0 0 2px #342b22;padding:.5em .6em;display:grid;gap:.2em;font-size:.85em}.cm .pips{color:var(--gold)}
+.job{background:#14110d;box-shadow:inset 0 0 0 2px var(--jc);padding:.6em .7em;margin:.5em 0;display:grid;gap:.3em}.job .jh{display:flex;justify-content:space-between}.job .stars{color:var(--gold)}.job .jl{color:var(--dim);font-style:italic;font-size:.85em}.job .jo{color:#e8e0d0}.job .jr{color:#9be04a;font-size:.85em}.job button{justify-self:start;font-size:.8em}
 .upgs{display:grid;gap:.5em;align-content:start}
 .up{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25em .8em;align-items:center;background:#1a1612;border:2px solid #000;box-shadow:inset 0 0 0 1px #342b22;padding:.55em .7em}
 .up.new{box-shadow:inset 0 0 0 1px var(--accent)}
@@ -222,6 +224,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .cards kbd{font:inherit;color:var(--accent)}
 .cards b{color:var(--gold);font-weight:400}
 .cards button.banme{box-shadow:inset 0 0 0 2px #ff4a4a;background:#2a1010}
+.pzj{font-size:.8em;color:var(--dim);margin:.4em 0 1em;text-align:left}.pzj p{margin:.25em 0}
 .lvlx{display:flex;flex-wrap:wrap;gap:.6em;justify-content:center;margin-top:1em}.lvlx button{background:#14110d;color:var(--gold);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);padding:.6em 1em;font:inherit;cursor:pointer}.lvlx button.on{box-shadow:inset 0 0 0 2px #ff4a4a;color:#ff8a8a}.lvlx button:disabled{opacity:.4;cursor:default}.lvlx small{color:var(--dim)}.lvlx p{width:100%;text-align:center;color:var(--dim);font-size:.8em;margin:0}
 .cards span{color:var(--dim);font-size:.85em;line-height:1.6}
 .btn{background:var(--accent);color:#1a0f05;border:2px solid #000;box-shadow:0 3px 0 #000;padding:.9em 1.3em;cursor:pointer;margin:.3em;min-height:44px}
@@ -251,9 +254,10 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="bkc" class="btn">Copy</button><button id="bkf" class="btn">Download file</button><button id="bkl" class="btn">Load file</button><button id="bkr" class="btn">Restore</button><button id="bkq" class="btn">Close</button><input id="bki" type="file" accept=".txt,.json" style="display:none"></div></div></div>
  </div>
  <div>
-  <div class="tabs"><button id="tabU" class="on">CHASSIS</button><button id="tabW">WEAPONS</button><button id="tabI">GEAR</button><button id="tabC">BENCH</button></div>
+  <div class="tabs"><button id="tabU" class="on">CHASSIS</button><button id="tabW">WEAPONS</button><button id="tabI">GEAR</button><button id="tabC">BENCH</button><button id="tabJ">JOBS</button></div>
   <div id="upgs" class="upgs"></div>
   <div id="bench" class="upgs" hidden></div>
+  <div id="jobs" class="upgs" hidden></div>
   <div id="invp" hidden>
    <div id="eq" class="eq"></div>
    <div id="sfil" class="fil"></div><div id="stash"></div>
@@ -265,7 +269,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 
 <div id="load" class="ov modal" hidden><div class="box"><h2>ROLLING OUT</h2><p id="loadt">Generating zone…</p></div></div>
 <div id="lvl" class="ov modal" hidden><div class="box"><h2>LEVEL UP</h2><div id="cards" class="cards"></div><div id="lvlx" class="lvlx" hidden></div></div></div>
-<div id="pz" class="ov modal" hidden><div class="box"><h2>PAUSED</h2><button id="resume" class="btn">RESUME</button><button id="quit" class="btn alt">ABANDON RUN</button></div></div>
+<div id="pz" class="ov modal" hidden><div class="box"><h2>PAUSED</h2><div id="pzj" class="pzj"></div><button id="resume" class="btn">RESUME</button><button id="quit" class="btn alt">ABANDON RUN</button></div></div>
 <div id="mapm" class="ov modal" hidden><div class="box"><div class="mapw"><canvas id="mapc" width="768" height="768"></canvas><div class="mzb"><button id="mzi" aria-label="Zoom in">+</button><span id="mzl">2x</span><button id="mzo" aria-label="Zoom out">−</button><button id="mzc" aria-label="Centre on truck">⌖</button></div></div><div><h2>STAIRLINK MAP</h2><div id="mapi"></div><div class="ibtns"><button id="mapx" class="alt">CANCEL ROUTE</button><button id="mapq">CLOSE (N)</button></div></div></div></div>
 <div id="invm" class="ov modal" hidden><div class="box"><h2>TRUCK BAG</h2><div id="cgrid"></div><div id="csel" class="isel"></div><div class="ibtns" style="justify-content:center"><button id="invc">CLOSE (I)</button></div></div></div>
 <div id="icard" class="ov modal" hidden><div class="box" id="icb"></div></div>
@@ -702,7 +706,7 @@ const T_ALL=[0,30,30,20,20],T_NOSET=[0,40,40,20,0];
 const luckOf=inv=>(inv&&inv.items||[]).reduce((a,i)=>a+(ITEMS[i.id].luck||0)*(i.n||1),0);
 const KIT=()=>{if(!save.kit||!save.kit.items)save.kit={w:6,h:5,items:[]};save.kit.w=6;save.kit.h=5+(save.lv.cargo|0);return save.kit};
 const takeKit=()=>{const k=KIT(),it=k.items.map(i=>({...i}));k.items=[];persist();return it};
-const luckNow=()=>Math.min(100,(save.equip.charm&&ITEMS[save.equip.charm]?ITEMS[save.equip.charm].luck:0)+(state==='run'&&R&&R.inv?luckOf(R.inv):state!=='run'&&save.kit&&save.kit.items?luckOf(save.kit):0));
+const luckNow=()=>Math.min(100,3*crewLv('xay')+(save.equip.charm&&ITEMS[save.equip.charm]?ITEMS[save.equip.charm].luck:0)+(state==='run'&&R&&R.inv?luckOf(R.inv):state!=='run'&&save.kit&&save.kit.items?luckOf(save.kit):0));
 const rollCharm=()=>{const f=luckNow()/100;return pickW([['ch1',40],['ch2',30*(1+f)],['ch3',18*(1+2*f)],['ch4',9*(1+3*f)],['ch5',3*(1+4*f)]],Math.random())};
 const T_CRATE=[62,28,8,1.5,.5],T_NIGHT=[34,36,18,7,5],T_BOSS=[0,0,55,30,15],T_DAYBOSS=[0,40,38,12,10],T_CRAFT=[60,40,0,0,0];
 // set items (green): one per region, a piece fits each of the front, power and tracks slots; 2 and 3 equipped pieces unlock bonuses
@@ -808,6 +812,45 @@ const CARDS=[
 const SCRAP_CARD={name:'Scrap cache',desc:'+25 scrap',f:(s,r)=>{r.scrap+=25}};
 function sysOn(k){const L=save.lv;return k==='turret'||k==='ram'||k==='drive'?true:k==='flame'?!!S.flame:k==='front'?!!S.front&&!S.flame:k==='mines'?S.mineDmg>0:k==='weapon'?!!S.weapon:k==='drone'?S.drones>0:k==='tesla'?S.tesla>0:false}
 function topSys(){const L=save.lv,f=(S.fl&&S.fl.mk)||0,c=[['turret',L.turret],['ram',L.plow],['drone',S.drones?L.drone:0],['tesla',S.tesla?L.tesla:0],['mines',S.mineDmg?L.mines:0],[S.flame?'flame':'front',S.front?f*2:0],['weapon',S.weapon?((L.wpow|0)+(L.wrate|0))/2:0]];c.sort((a,b)=>b[1]-a[1]);return c[0][0]}
+
+
+/* ================= crew contracts ================= */
+const CREW={greg:{n:'Greg',z:0,c:'#57d8ff',perk:'Scrap from kills',per:5,u:'%',lines:['PPM says this is overdue.','Clean sweep, clean books.','Bring receipts. And scrap.']},
+ mingjie:{n:'Mingjie',z:1,c:'#ff8a1a',perk:'Turret damage',per:6,u:'%',lines:['The shop needs feeding.','Bring me parts. Good ones.','I can machine anything you haul back.']},
+ xay:{n:'Xay',z:2,c:'#ffc23a',perk:'Luck',per:3,u:'',lines:["First round's on me if you pull this off.",'Cheers in advance.','Do it for the buds.']},
+ santy:{n:'Santy',z:-1,c:'#ff3a3a',perk:'Front weapon damage',per:5,u:'%',lines:["Tracks don't lie. Go get it.",'Clean shots only.','The hunt is on.']}};
+const REPT=[0,3,8,15,25,40],repLv=r=>{let l=0;for(let i=1;i<REPT.length;i++)if(r>=REPT[i])l=i;return l};
+const ZN={sh:'shamblers',run:'runners',bloat:'bloaters',brute:'brutes',burrow:'burrowers',spitter:'spitters',leaper:'leapers',screamer:'screamers',wolf:'frost wolves',hurler:'ice hurlers'};
+function JOBS(){if(!save.jobs||!Array.isArray(save.jobs.list))save.jobs={list:[],rep:{greg:0,mingjie:0,xay:0,santy:0},done:0};const J=save.jobs;J.rep={greg:0,mingjie:0,xay:0,santy:0,...J.rep};
+ const used=()=>J.list.map(c=>c.g);while(J.list.length<3){const free=Object.keys(CREW).filter(g=>!used().includes(g));J.list.push(genJob(pickA(free)))}return J}
+const crewLv=g=>repLv((save.jobs&&save.jobs.rep&&save.jobs.rep[g])||0);
+function genJob(g,tier){tier=tier!=null?tier:Math.min(4,Math.floor(((save.jobs&&save.jobs.done)||0)/5));const C=CREW[g],z=C.z>=0?C.z:(Math.random()*3|0),Z=ZONES[z],f=1+.3*tier;
+ const kinds=[['kill',30],['killz',14],['haul',15],['scrap',10],['crates',10],['night',7],['deliver',6]];if(tier>=1||save.beaten[Z.id])kinds.push(['boss',8]);
+ const k=pickW(kinds,Math.random());const o={g,k,z,tier};
+ if(k==='kill'){const ts=Z.mix.filter(([t,p])=>t!=='sh'&&p>=.05).map(([t])=>t),t=pickA(ts),sp=['burrow','spitter','leaper','screamer','hurler','brute'].includes(t);o.t=t;o.n=Math.round((sp?10:25)*f);o.st=sp?2:1}
+ if(k==='killz'){o.n=Math.round(70*f/5)*5;o.st=1}
+ if(k==='haul'){const r=Math.random();o.m=r<.5?Z.special:r<.8?'gearbox':'motor';o.n=o.m==='motor'?1+(tier>>1):o.m==='gearbox'?2+tier:3+tier;o.st=2}
+ if(k==='scrap'){o.n=Math.round(150*(1+.4*tier)/10)*10;o.st=2}
+ if(k==='crates'){o.n=8+2*tier;o.st=1}
+ if(k==='night'){o.st=2}
+ if(k==='deliver'){o.st=1}
+ if(k==='boss'){o.st=3}
+ o.sc=Math.round([0,120,220,380][o.st]*(1+.35*tier)/10)*10;const mats=['wire','chip','cell','film'];
+ o.it=o.st===1?[[pickA(mats),3]]:o.st===2?[[Math.random()<.5?'gearbox':Z.special,2]]:[['motor',1],[Z.special,2]];o.rep=o.st>=3?2:1;o.line=pickA(C.lines);return o}
+const plN=(w,n)=>n<=1||/obsidian/i.test(w)?w:/(x|ch|sh|s)$/.test(w)?w+'es':w+'s';
+function jobText(c){const Z=ZONES[c.z];return c.k==='kill'?`Kill ${c.n} ${ZN[c.t]||c.t} in ${Z.name}`:c.k==='killz'?`Kill ${c.n} zombies in ${Z.name}`:c.k==='haul'?`Extract carrying ${c.n} ${plN(ITEMS[c.m].n,c.n)}`:c.k==='scrap'?`Extract with ${c.n}+ scrap from one run`:c.k==='crates'?`Open ${c.n} crates in one run`:c.k==='night'?'Stay out past nightfall (5:00) and extract':c.k==='deliver'?`Start elsewhere and extract at ${Z.home}`:`Take down ${BOSSES[Z.boss].name} in ${Z.name}`}
+function jobProg(c){if(!R||!R.jk)return 0;return c.k==='kill'?(R.jk[c.t+'|'+c.z]||0):c.k==='killz'?(R.jk['*|'+c.z]||0):c.k==='crates'?(R.jc||0):c.k==='scrap'?R.scrap:c.k==='haul'?R.inv.items.filter(i=>i.id===c.m).reduce((a,i)=>a+(i.n||1),0):c.k==='boss'?(R.bossK.has(ZONES[c.z].id)?1:0):c.k==='night'?(R.t>=300?1:0):0}
+const jobN=c=>c.n||1;
+const jobDone=(c,ext)=>c.k==='deliver'?(ext&&R.padZ===c.z&&R.z0!==c.z):jobProg(c)>=jobN(c);
+function jobTick(){if(!save.jobs)return;R.jdone=R.jdone||{};save.jobs.list.forEach((c,i)=>{if(R.jdone[i]||c.k==='deliver'||c.k==='night'||c.k==='scrap'||c.k==='haul')return;if(jobDone(c,false)){R.jdone[i]=1;msg('CONTRACT DONE · '+CREW[c.g].n.toUpperCase()+' · EXTRACT TO GET PAID',2.6);R.texts.push({x:R.x,y:R.y,z:28,s:'JOB DONE!',t:1.4,c:CREW[c.g].c})}})}
+const rwTxt=c=>`${c.sc} scrap · ${c.it.map(([id,n])=>n+' '+ITEMS[id].a).join(' · ')} · rep +${c.rep}`;
+function jobsHTML(){const J=JOBS();let h='<p class="ud">Each crew member hands out jobs. Finish one in a single run and extract to get paid. Rep with a crew member gives a permanent perk.</p><div class="crew">';
+ for(const g in CREW){const C=CREW[g],r=J.rep[g]||0,l=repLv(r),nx=REPT[l+1];h+=`<div class="cm"><b style="color:${C.c}">${C.n}</b> <span class="pips">${'■'.repeat(l)}${'□'.repeat(5-l)}</span><span>${C.perk} +${l*C.per}${C.u} <span class="dim2">(+${C.per}${C.u} per level)</span></span><span class="dim2">${nx!=null?`rep ${r}/${nx}`:'max rep'}</span></div>`}
+ h+='</div><div class="bh">CONTRACTS · '+J.done+' done</div>';
+ h+=J.list.map((c,i)=>{const C=CREW[c.g];return `<div class="job" style="--jc:${C.c}"><div class="jh"><b style="color:${C.c}">${C.n}</b><span class="stars">${'★'.repeat(c.st)}</span></div><div class="jl">"${esc(c.line)}"</div><div class="jo">${esc(jobText(c))}</div><div class="jr">${esc(rwTxt(c))}</div><button class="alt" data-jr="${i}" ${save.bank>=40?'':'disabled'}>New job · 40 scrap</button></div>`}).join('');
+ return h}
+function payJobs(rows){if(!save.jobs)return;const J=save.jobs;J.list=J.list.map((c,i)=>{if(!jobDone(c,true))return c;save.bank+=c.sc;for(const [id,n] of c.it)for(let k=0;k<n;k++)addItem(save.stash,id);const l0=repLv(J.rep[c.g]||0);J.rep[c.g]=(J.rep[c.g]||0)+c.rep;J.done++;const l1=repLv(J.rep[c.g]);
+  rows.push(['Job · '+CREW[c.g].n,jobText(c)+' · +'+rwTxt(c)]);if(l1>l0)rows.push([CREW[c.g].n+' rep '+l1,CREW[c.g].perk+' now +'+l1*CREW[c.g].per+CREW[c.g].u]);return genJob(c.g)});}
 
 /* ================= save ================= */
 const KEY='xybertruck.save.v1',MKEY='xybertruck.map.';
@@ -946,6 +989,7 @@ function baseStats(){const L=save.lv,E=save.equip;const s={luck:E.charm&&ITEMS[E
  {const c=setCount('xay');if(c>=2){s.gripM+=.4;s.climbM=(s.climbM||0)+.35}if(c>=3)s.bloom=1}
  {const c=setCount('santy');if(c>=2){s.fDmg*=1.2;s.fRate*=1.2}if(c>=3)s.dblB=1}
  if(s.skM)s.sk*=s.skM;
+ {const g=crewLv('greg'),m=crewLv('mingjie'),y=crewLv('santy');s.scrapMul*=1+.05*g;s.tDmg*=1+.06*m;s.fDmg*=1+.05*y}
  return s}
 
 /* ================= drawing helpers ================= */
@@ -967,7 +1011,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.7.3';
+const VERSION='v0.8.0';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -1349,9 +1393,10 @@ let PCAP=900,PQ=1,FT=8;function parts(x,y,z,col,n,sp=60){if(PQ<1)n=Math.max(1,Ma
 function decal(x,y,col,n,r=5){const sx=Math.round(x-y+OX),sy=Math.round((x+y)/2-liftAt(x,y)),c=groundChunk(Math.floor(sx/GCH),Math.floor(sy/GCH)),gctx=c.getContext('2d'),ox=Math.floor(sx/GCH)*GCH,oy=Math.floor(sy/GCH)*GCH;gctx.fillStyle=col;for(let i=0;i<n;i++)gctx.fillRect(sx-ox+rnd(-r,r)|0,sy-oy+rnd(-r/2,r/2)|0,rnd(1,3)|0,1)}
 function killZ(z){
  z.dead=true;const zt=ZT[z.t],night=R.t>=300;R.kills++;R.xp+=zt.xp;
+ if(z.t!=='boss'){R.jk=R.jk||{};let zi=0;try{zi=regAt(z.x,z.y)|0}catch(e){}R.jk[z.t+'|'+zi]=(R.jk[z.t+'|'+zi]||0)+1;R.jk['*|'+zi]=(R.jk['*|'+zi]||0)+1;jobTick()}
  parts(z.x,z.y,6,'#7a1c1c',5);parts(z.x,z.y,6,'#4e6a22',3);decal(z.x,z.y,'rgba(90,18,18,.75)',5);
  if(z.t==='boss'){
-  const B=BOSSES[z.bk],ZB=ZONES[z.zi];R.bossDead=true;R.bossK.add(ZB.id);explode(z.x,z.y,60,30,false);parts(z.x,z.y,10,'#ffd34d',30,140);R.shake=6;
+  const B=BOSSES[z.bk],ZB=ZONES[z.zi];R.bossDead=true;R.bossK.add(ZB.id);jobTick();explode(z.x,z.y,60,30,false);parts(z.x,z.y,10,'#ffd34d',30,140);R.shake=6;
   for(let i=0;i<24;i++)R.picks.push({x:z.x+rnd(-30,30),y:z.y+rnd(-30,30),v:Math.round(3*ZB.loot),t:60,b:rnd(0,6)});
   const carried=R.inv.items.some(i=>i.id===B.reward);
   const isG=ITEMS[B.reward].k==='gear',rw=!isG&&(owned(B.reward)||carried)?B.trophy:B.reward,items=[isG?rollGear(rw,z.frenzy?T_BOSS:T_DAYBOSS,1,ZB.id):rw];if(isG&&(owned(B.reward)||carried))items.push(B.trophy);
@@ -1994,7 +2039,7 @@ function update(dt){
   if(d<S.magnet){p.x+=dx/d*170*dt;p.y+=dy/d*170*dt}
   if(d<9){p.t=0;addScrap(p.v);parts(R.x,R.y,8,'#ffe27a',2,30)}}
  R.picks=R.picks.filter(p=>p.t>0);
- R.crates=R.crates.filter(c=>{if(Math.hypot(R.x-c.x,R.y-c.y)<13){const it2=c.items.slice(),lm=1+luckNow()/50,cn=c.night||R.t>=300;if(Math.random()<(cn?.05:c.far>.5?.02:0)*lm){const pool=FRONTS.filter(f=>save.bp[f]).concat(['yeti','treads'].filter(owned));if(pool.length)it2.push(rollGear(pickA(pool),null,1,c.zid))}if(Math.random()<(cn||c.far>.5?.03:.006)*lm){it2.push(rollCharm());R.texts.push({x:c.x,y:c.y,z:16,s:'LUCK!',t:1.2,c:'#3ae05a'})}R.bags.push({x:c.x,y:c.y,items:it2});parts(c.x,c.y,4,'#c89a5a',10);return false}return true});
+ R.crates=R.crates.filter(c=>{if(Math.hypot(R.x-c.x,R.y-c.y)<13){const it2=c.items.slice(),lm=1+luckNow()/50,cn=c.night||R.t>=300;if(Math.random()<(cn?.05:c.far>.5?.02:0)*lm){const pool=FRONTS.filter(f=>save.bp[f]).concat(['yeti','treads'].filter(owned));if(pool.length)it2.push(rollGear(pickA(pool),null,1,c.zid))}if(Math.random()<(cn||c.far>.5?.03:.006)*lm){it2.push(rollCharm());R.texts.push({x:c.x,y:c.y,z:16,s:'LUCK!',t:1.2,c:'#3ae05a'})}R.bags.push({x:c.x,y:c.y,items:it2});parts(c.x,c.y,4,'#c89a5a',10);R.jc=(R.jc||0)+1;jobTick();return false}return true});
  R.fullT-=dt;
  for(const b of R.bags){const d=Math.hypot(R.x-b.x,R.y-b.y);if(b.nop){if(d>30)b.nop=0;continue}
   if(d<13){const left=[];for(const x of b.items){const id=sid(x);if(addSpec(R.inv,x)){R.texts.push({x:b.x,y:b.y,z:14+R.texts.length%3*6,s:'+'+ITEMS[id].a,t:1.3,c:ITEMS[id].k==='gear'?'#ffd34d':'#e8e0d0'});if(ITEMS[id].k==='gear'||ITEMS[id].k==='bp')msg((x.q>=2?RAR[x.q][0].toUpperCase()+' ':'')+ITEMS[id].n.toUpperCase()+' · NOW EXTRACT',3)}else left.push(x)}
@@ -2368,7 +2413,7 @@ function drawPreview(now){
  const lk=luckNow(),kt=save.kit&&save.kit.items?save.kit:null;T('LUCK '+lk+(setHalo()?' · SET ON':''),14,228,'bold 11px monospace',lk>=60?'#ffd34d':'#c8bca0');
  T('TRUCK BAG '+(kt?usedCells(kt):0)+'/'+6*(5+(save.lv.cargo|0)),466,228,'bold 11px monospace','#c8bca0','right');
 }
-function renderGarage(){OPV=null;
+function renderGarage(){OPV=null;JOBS();
  $('bank').textContent=save.bank;
  $('rec').textContent=save.runs?`Runs ${save.runs} · best haul ${save.best}`:'Progress saves in this browser';
  $('zones').innerHTML=ZONES.map((z,i)=>`<button class="zone${i===zoneSel?' on':''}" data-z="${i}"><b>${esc(z.home)}</b><span>${z.name} ${'★'.repeat(z.stars)}${'☆'.repeat(3-z.stars)} x${z.loot}${save.beaten[z.id]?' ✓':''}</span></button>`).join('');
@@ -2376,13 +2421,13 @@ function renderGarage(){OPV=null;
  $('zd').textContent=`Leave from ${Z.home} in ${Z.name}. One open map: Kuna, Boise–Meridian and Warm Lake are joined by road (SH-69, then Highway 55 over the pass). Extract at any of the three garages. Danger and loot depend on the region you drive through. ${Z.name}: ${Z.desc} Boss drop: ${ITEMS[B.reward].n}.`;
  $('msrc').textContent='Map: real OpenStreetMap data (© OpenStreetMap contributors) · elevation: Terrain Tiles on AWS (Mapzen)';
  $('osmx').hidden=true;
- $('upgs').hidden=gtab!=='u'&&gtab!=='w';$('invp').hidden=gtab!=='i';$('bench').hidden=gtab!=='c';$('tabU').classList.toggle('on',gtab==='u');$('tabW').classList.toggle('on',gtab==='w');$('tabI').classList.toggle('on',gtab==='i');$('tabC').classList.toggle('on',gtab==='c');
+ $('upgs').hidden=gtab!=='u'&&gtab!=='w';$('invp').hidden=gtab!=='i';$('bench').hidden=gtab!=='c';$('jobs').hidden=gtab!=='j';$('tabJ').classList.toggle('on',gtab==='j');if(gtab==='j')$('jobs').innerHTML=jobsHTML();$('tabU').classList.toggle('on',gtab==='u');$('tabW').classList.toggle('on',gtab==='w');$('tabI').classList.toggle('on',gtab==='i');$('tabC').classList.toggle('on',gtab==='c');
  $('upgs').innerHTML=(gtab==='w'?'<p class="ud">Weapon systems built into the truck. Levels are permanent. Run cards only boost systems you have installed.</p>':'<p class="ud">The truck itself. Levels are permanent and set your base numbers.</p>')+UPG.filter(u=>(gtab==='w')===(u.tab==='w')&&(!u.show||u.show())).map(u=>{const l=save.lv[u.id];
   if(u.bp&&!save.bp[u.bp]&&!l)return `<div class="up lock"><div class="un">${u.name}</div><div class="ud">${u.desc(0)}<br><span class="miss">Needs its blueprint · ${BPSRC[u.bp]}</span></div><button disabled>LOCKED</button></div>`;
   const mx=l>=u.max,c=mx?0:u.cost(l+1),can=!mx&&save.bank>=c;
   const ps=mx?[]:u.parts(l+1),mc=mx?0:missCost(ps),tot=c+mc,ok=!mx&&save.bank>=tot;
   return `<div class="up${u.show?' new':''}"><div class="un">${u.name}<span class="pips">${'■'.repeat(l)}${'□'.repeat(u.max-l)}</span></div><div class="ud">${u.desc(l)}${mx?'':`<br><span class="parts">Parts: ${partsHTML(ps)}</span>${mc===Infinity?' <span class="miss">(zone part, find it out there)</span>':mc?` <span class="ok">(+${mc} scrapyard)</span>`:''}`}</div><button data-u="${u.id}" ${ok?'':'disabled'}>${mx?'MAX':(l?'UP ':'BUY ')+(mc===Infinity?c:tot)}</button></div>`}).join('');
- $('bench').innerHTML=benchGear()+'<div class="bh">RUN ITEMS</div><p class="ud">Crafted run items go in your stash, and every run item in the stash is packed into the truck when you deploy.</p>'+RECIPES.map(([id,ps])=>{const d=ITEMS[id],ok=hasParts(ps);
+ $('bench').innerHTML=benchGear()+'<div class="bh">RUN ITEMS</div><p class="ud">Crafted run items go in your stash. Load the ones you want into the truck bag before you deploy.</p>'+RECIPES.map(([id,ps])=>{const d=ITEMS[id],ok=hasParts(ps);
   return `<div class="up"><div class="un">${esc(d.n)} <span class="pips">x${stashCount(id)}</span></div><div class="ud">${esc(d.use)}<br><span class="parts">Needs: ${partsHTML(ps)}</span></div><button data-r="${id}" ${ok?'':'disabled'}>CRAFT</button></div>`}).join('');
  renderInvPanel();
 }
@@ -2416,6 +2461,8 @@ $('tabU').addEventListener('click',()=>{gtab='u';renderGarage()});
 $('tabW').addEventListener('click',()=>{gtab='w';renderGarage()});
 $('tabI').addEventListener('click',()=>{gtab='i';renderGarage()});
 $('tabC').addEventListener('click',()=>{gtab='c';renderGarage()});
+$('tabJ').addEventListener('click',()=>{gtab='j';renderGarage()});
+$('jobs').addEventListener('click',e=>{const b=e.target.closest('button[data-jr]');if(!b||b.disabled||save.bank<40)return;const J=JOBS(),i=+b.dataset.jr;save.bank-=40;J.list[i]=genJob(J.list[i].g);persist();renderGarage()});
 $('bench').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;const r=RECIPES.find(x=>x[0]===b.dataset.r);if(!r||!hasParts(r[1]))return;
  const keep=JSON.stringify(save.stash.items);takeParts(r[1]);if(!addItem(save.stash,r[0])){save.stash.items=JSON.parse(keep);return}bolt=performance.now()+400;persist();renderGarage()});
 $('eq').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(!b)return;const k=b.dataset.slot,id=save.equip[k];
@@ -2555,7 +2602,7 @@ function banCard(i){const c=cardOpts[i];if(!c||c===SCRAP_CARD||!(R.banLeft>0))re
 function pickCard(i){const c=cardOpts[i];if(!c||state!=='levelup')return;if(banMode){banCard(i);return}c.f(S,R);R.cards[c.name]=(R.cards[c.name]||0)+1;R.newPart=.6;R.pend--;$('lvl').hidden=true;state='run';keys.clear();if(R.pend>0)openLevel()}
 $('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)pickCard(+b.dataset.c)});
 $('lvlx').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b||b.disabled)return;if(b.dataset.x==='rr')rerollCards();else toggleBan()});
-function pause(on){if(on&&state!=='run')return;if(!on&&state!=='paused')return;state=on?'paused':'run';$('pz').hidden=!on;keys.clear();last=performance.now()}
+function pause(on){if(on&&state!=='run')return;if(!on&&state!=='paused')return;if(on&&save.jobs)$('pzj').innerHTML=save.jobs.list.map(c=>`<p><b style="color:${CREW[c.g].c}">${CREW[c.g].n}</b> · ${esc(jobText(c))} · ${c.k==='deliver'?'at extraction':Math.min(jobProg(c),jobN(c))+'/'+jobN(c)}</p>`).join('');state=on?'paused':'run';$('pz').hidden=!on;keys.clear();last=performance.now()}
 $('resume').addEventListener('click',()=>pause(false));
 $('quit').addEventListener('click',()=>{$('pz').hidden=true;state='run';endRun(false,'ABANDONED')});
 /* ================= Stairlink map + FSD1500 autopilot ================= */
@@ -2713,6 +2760,7 @@ function endRun(ok,why){
  const rows=[['Left from',ZONES[R.z0].home],[ok?'Extracted at':'Wrecked in',ok?ZONES[R.padZ].home:R.Z.name],['Time out',fmt(R.t-(R.t0||0))],['Kills',R.kills],['Bosses',R.bossK.size?[...R.bossK].map(k=>BOSSES[ZONES.find(z=>z.id===k).boss].name).join(', '):'none'],['Scrap',ok?'+'+R.scrap:`+${kept} kept, ${lost} lost`],
   ['Items',ok?(got.length?got.join(' '):'none'):wkMsg]];
  if(dawn)rows.push(['Made it out at dawn','+'+dawn+' scrap']);
+ if(ok){payJobs(rows);persist()}
  if(bps.length)rows.push(['Blueprints unlocked',bps.join(', ')]);
  if(!ok&&R.inv.items.length)rows.push(['Wreck','Your next run can recover it, from any garage']);
  if(sold)rows.push(['Spare blueprints, sold','+'+sold]);
