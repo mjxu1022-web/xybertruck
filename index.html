@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.7.0</p>
+<p>Zombie extraction roguelite · Idaho · v0.7.1</p>
 </header>
 
 <main>
@@ -221,6 +221,8 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .cards button:hover{box-shadow:inset 0 0 0 2px var(--gold)}
 .cards kbd{font:inherit;color:var(--accent)}
 .cards b{color:var(--gold);font-weight:400}
+.cards button.banme{box-shadow:inset 0 0 0 2px #ff4a4a;background:#2a1010}
+.lvlx{display:flex;flex-wrap:wrap;gap:.6em;justify-content:center;margin-top:1em}.lvlx button{background:#14110d;color:var(--gold);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);padding:.6em 1em;font:inherit;cursor:pointer}.lvlx button.on{box-shadow:inset 0 0 0 2px #ff4a4a;color:#ff8a8a}.lvlx button:disabled{opacity:.4;cursor:default}.lvlx small{color:var(--dim)}.lvlx p{width:100%;text-align:center;color:var(--dim);font-size:.8em;margin:0}
 .cards span{color:var(--dim);font-size:.85em;line-height:1.6}
 .btn{background:var(--accent);color:#1a0f05;border:2px solid #000;box-shadow:0 3px 0 #000;padding:.9em 1.3em;cursor:pointer;margin:.3em;min-height:44px}
 .btn.alt{background:#2c251e;color:var(--ink)}
@@ -262,7 +264,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 </div>
 
 <div id="load" class="ov modal" hidden><div class="box"><h2>ROLLING OUT</h2><p id="loadt">Generating zone…</p></div></div>
-<div id="lvl" class="ov modal" hidden><div class="box"><h2>LEVEL UP</h2><div id="cards" class="cards"></div></div></div>
+<div id="lvl" class="ov modal" hidden><div class="box"><h2>LEVEL UP</h2><div id="cards" class="cards"></div><div id="lvlx" class="lvlx" hidden></div></div></div>
 <div id="pz" class="ov modal" hidden><div class="box"><h2>PAUSED</h2><button id="resume" class="btn">RESUME</button><button id="quit" class="btn alt">ABANDON RUN</button></div></div>
 <div id="mapm" class="ov modal" hidden><div class="box"><div class="mapw"><canvas id="mapc" width="768" height="768"></canvas><div class="mzb"><button id="mzi" aria-label="Zoom in">+</button><span id="mzl">2x</span><button id="mzo" aria-label="Zoom out">−</button><button id="mzc" aria-label="Centre on truck">⌖</button></div></div><div><h2>STAIRLINK MAP</h2><div id="mapi"></div><div class="ibtns"><button id="mapx" class="alt">CANCEL ROUTE</button><button id="mapq">CLOSE (N)</button></div></div></div></div>
 <div id="invm" class="ov modal" hidden><div class="box"><h2>TRUCK BAG</h2><div id="cgrid"></div><div id="csel" class="isel"></div><div class="ibtns" style="justify-content:center"><button id="invc">CLOSE (I)</button></div></div></div>
@@ -755,6 +757,9 @@ const UPG=[
  {id:'tesla',tab:'w',bp:'tesla',parts:l=>l<=2?[['wire',3],['cell',2]]:[['cell',2],['icecore',1]],name:'Tesla coil',max:3,cost:l=>130*l,desc:l=>l?`Skill 3 · chains ${4+3*l} zombies`:'Unlocks skill 3: chain lightning'},
  {id:'wpow',tab:'w',parts:l=>l<=2?[['gearbox',1],['chip',1]]:[['motor',1],['chip',2]],name:'Weapon power',max:5,cost:l=>90*l,desc:l=>`Heavy weapon damage x${(1+.25*l).toFixed(2)} · twin mount once power + fire rate reach 4`,show:()=>!!save.equip.weapon},
  {id:'wrate',tab:'w',parts:l=>l<=2?[['wire',2],['gearbox',1]]:[['motor',1],['gearbox',1]],name:'Weapon fire rate',max:5,cost:l=>90*l,desc:l=>`Heavy weapon fires x${(1+.2*l).toFixed(1)} as fast · twin mount once power + fire rate reach 4`,show:()=>!!save.equip.weapon},
+ {id:'pick4',parts:l=>[['chip',3],['film',1],['gearbox',1]],name:'Fourth option',max:1,cost:()=>350,desc:l=>l?'Level ups offer 4 cards (key 4)':'Level ups offer 4 cards instead of 3'},
+ {id:'reroll',parts:l=>l<=1?[['chip',1],['wire',2]]:[['chip',2],['gearbox',1]],name:'Card reroll',max:3,cost:l=>70*l,desc:l=>l?`${l} reroll${l>1?'s':''} per run (key R on level up) · deals a fresh hand`:'Reroll the level-up cards once per run'},
+ {id:'ban',parts:l=>l<=1?[['chip',1],['obsidian',1]]:[['chip',2],['icecore',1]],name:'Card ban',max:3,cost:l=>90*l,desc:l=>l?`${l} ban${l>1?'s':''} per run (key B, then pick a card) · that upgrade never shows up again this run`:'Ban a level-up card so it never shows up again this run'},
  {id:'heli',parts:l=>l<=1?[['motor',2],['gearbox',2],['chip',2]]:[['motor',1],['gearbox',1],['film',2]],name:'Heli extraction',max:2,cost:l=>l<=1?450:300,desc:l=>l?`Call a chopper (H) once per run · arrives in ${HELI_ETA[l]}s and airlifts the truck and cargo`:'Call a chopper once per run to airlift you out from anywhere'},
  {id:'stair',parts:l=>[['chip',2],['film',1]],name:'Stairlink mini200',max:1,show:()=>save.lv.stair>0,cost:()=>200,desc:l=>'Boss loot from the Mayor · map (N) and minimap online'},
  {id:'fsd',parts:l=>[['motor',1],['chip',3],['gearbox',1]],name:'FSD1500',max:1,cost:()=>400,desc:l=>l?'Tap the map to self-drive there':'Self-driving: tap a spot on the map and the truck drives there, sticking to main roads',show:()=>save.lv.stair>0},
@@ -808,7 +813,7 @@ function topSys(){const L=save.lv,f=(S.fl&&S.fl.mk)||0,c=[['turret',L.turret],['
 const KEY='xybertruck.save.v1',MKEY='xybertruck.map.';
 const SPEEDS=[1,1.5,2,5];
 function setSpeed(i){save.speed=i%SPEEDS.length;persist();const b=$('spdb');if(b){$('spdt').textContent=SPEEDS[save.speed]+'x';b.classList.toggle('on',save.speed>0)}}
-const DEF={mig:4,wreck:null,bp:{flamer:0,buzz:0,boom:0,harpoon:0,snow:0,shock:0,drone:0,tesla:0,mines:0},eqx:{front:null,power:null,tracks:null,weapon:null,charm:null},night:0,speed:0,bank:0,lv:{motor:0,turret:1,armor:0,battery:0,solar:0,nv:0,plow:0,drone:0,tesla:0,mines:0,cargo:0,flameR:0,flameA:0,stair:0,fsd:0,wpow:0,wrate:0,heli:0,bzR:0,bzD:0,sgP:0,sgR:0,hpN:0,hpD:0},runs:0,best:0,zone:0,
+const DEF={mig:4,wreck:null,bp:{flamer:0,buzz:0,boom:0,harpoon:0,snow:0,shock:0,drone:0,tesla:0,mines:0},eqx:{front:null,power:null,tracks:null,weapon:null,charm:null},night:0,speed:0,bank:0,lv:{motor:0,turret:1,armor:0,battery:0,solar:0,nv:0,plow:0,drone:0,tesla:0,mines:0,cargo:0,flameR:0,flameA:0,stair:0,fsd:0,wpow:0,wrate:0,heli:0,bzR:0,bzD:0,sgP:0,sgR:0,hpN:0,hpD:0,pick4:0,reroll:0,ban:0},runs:0,best:0,zone:0,
  stash:{w:10,h:7,items:[]},equip:{front:null,power:null,tracks:null,weapon:null,charm:null},beaten:{}};
 let save=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.lv){save={...save,...s,lv:{...DEF.lv,...s.lv},stash:s.stash||save.stash,equip:{...DEF.equip,...(s.equip||{})},beaten:s.beaten||{},bp:{...DEF.bp,...(s.bp||{})},eqx:{...DEF.eqx,...(s.eqx||{})}};if(!s.mig)save.mig=0}}catch(e){}
@@ -962,7 +967,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.7.0';
+const VERSION='v0.7.1';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -1537,7 +1542,7 @@ cv.addEventListener('pointerup',jend);cv.addEventListener('pointercancel',jend);
 addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
  if(state!=='garage'&&state!=='results'&&['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();
- if(state==='levelup'&&['1','2','3'].includes(k)){pickCard(+k-1);return}
+ if(state==='levelup'&&['1','2','3','4'].includes(k)){pickCard(+k-1);return}if(state==='levelup'&&k==='r'){rerollCards();return}if(state==='levelup'&&k==='b'){toggleBan();return}
  if(cardMode&&k==='escape'){closeCard();return}
  if(state==='inv'&&(k==='i'||k==='tab'||k==='escape')){closeInv();return}
  if(state==='map'&&(k==='n'||k==='escape')){closeMap();return}
@@ -2522,13 +2527,24 @@ $('go').addEventListener('click',startRun);
 const nightUI=()=>{$('nightb').classList.toggle('on',!!save.night);$('go').textContent=save.night?'DEPLOY AT NIGHT':'DEPLOY'};
 $('nightb').addEventListener('click',()=>{save.night=save.night?0:1;persist();nightUI()});nightUI();
 let cardOpts=[];
-function openLevel(){state='levelup';const pool=CARDS.filter(c=>sysOn(c.sys)&&(!c.req||c.req(S))&&(R.cards[c.name]|0)<(c.cap||3));cardOpts=[];
+let banMode=false;
+const cardPool=()=>CARDS.filter(c=>sysOn(c.sys)&&(!c.req||c.req(S))&&(R.cards[c.name]|0)<(c.cap||3)&&!(R.banned&&R.banned.has(c.name)));
+function dealCards(){const pool=cardPool(),n=3+(save.lv.pick4?1:0);cardOpts=[];
  {const ts=topSys(),mine=pool.filter(c=>c.sys===ts);if(mine.length){const c=pickA(mine);cardOpts.push(c);pool.splice(pool.indexOf(c),1)}}
- while(cardOpts.length<3&&pool.length)cardOpts.push(pool.splice(Math.random()*pool.length|0,1)[0]);
- while(cardOpts.length<3)cardOpts.push(SCRAP_CARD);
- $('cards').innerHTML=cardOpts.map((c,i)=>`<button data-c="${i}"><kbd>${i+1}</kbd><b>${c.name}</b><span>${c.desc}</span></button>`).join('');$('lvl').hidden=false}
-function pickCard(i){const c=cardOpts[i];if(!c||state!=='levelup')return;c.f(S,R);R.cards[c.name]=(R.cards[c.name]||0)+1;R.newPart=.6;R.pend--;$('lvl').hidden=true;state='run';keys.clear();if(R.pend>0)openLevel()}
+ while(cardOpts.length<n&&pool.length)cardOpts.push(pool.splice(Math.random()*pool.length|0,1)[0]);
+ while(cardOpts.length<n)cardOpts.push(SCRAP_CARD)}
+function renderCards(){const n=cardOpts.length;$('cards').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+ $('cards').innerHTML=cardOpts.map((c,i)=>`<button data-c="${i}" class="${banMode&&c!==SCRAP_CARD?'banme':''}"><kbd>${i+1}</kbd><b>${c.name}</b><span>${c.desc}</span></button>`).join('');
+ const rr=R.rrLeft|0,bn=R.banLeft|0;$('lvlx').innerHTML=(save.lv.reroll?`<button data-x="rr" ${rr?'':'disabled'}>↻ Reroll <small>(R) · ${rr} left</small></button>`:'')+(save.lv.ban?`<button data-x="ban" class="${banMode?'on':''}" ${bn?'':'disabled'}>⊘ ${banMode?'Pick a card to ban':'Ban'} <small>(B) · ${bn} left</small></button>`:'')+(R.banned&&R.banned.size?`<p>Banned this run: ${[...R.banned].join(', ')}</p>`:'');
+ $('lvlx').hidden=!$('lvlx').innerHTML}
+function openLevel(){state='levelup';if(R.rrLeft==null){R.rrLeft=save.lv.reroll|0;R.banLeft=save.lv.ban|0;R.banned=new Set()}banMode=false;dealCards();renderCards();$('lvl').hidden=false}
+function rerollCards(){if(state!=='levelup'||!(R.rrLeft>0))return;R.rrLeft--;banMode=false;dealCards();renderCards()}
+function toggleBan(){if(state!=='levelup'||!(R.banLeft>0))return;banMode=!banMode;renderCards()}
+function banCard(i){const c=cardOpts[i];if(!c||c===SCRAP_CARD||!(R.banLeft>0))return;R.banLeft--;R.banned.add(c.name);banMode=false;
+ const pool=cardPool().filter(x=>!cardOpts.includes(x));cardOpts[i]=pool.length?pickA(pool):SCRAP_CARD;renderCards()}
+function pickCard(i){const c=cardOpts[i];if(!c||state!=='levelup')return;if(banMode){banCard(i);return}c.f(S,R);R.cards[c.name]=(R.cards[c.name]||0)+1;R.newPart=.6;R.pend--;$('lvl').hidden=true;state='run';keys.clear();if(R.pend>0)openLevel()}
 $('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)pickCard(+b.dataset.c)});
+$('lvlx').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b||b.disabled)return;if(b.dataset.x==='rr')rerollCards();else toggleBan()});
 function pause(on){if(on&&state!=='run')return;if(!on&&state!=='paused')return;state=on?'paused':'run';$('pz').hidden=!on;keys.clear();last=performance.now()}
 $('resume').addEventListener('click',()=>pause(false));
 $('quit').addEventListener('click',()=>{$('pz').hidden=true;state='run';endRun(false,'ABANDONED')});
