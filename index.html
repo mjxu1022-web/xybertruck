@@ -114,7 +114,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .mapw{position:relative}.mzb{position:absolute;right:6px;top:6px;display:grid;gap:4px;justify-items:center}.mzb button{width:34px;height:34px;background:rgba(20,16,12,.85);color:var(--ink);border:2px solid #000;font-size:18px;cursor:pointer;padding:0}.mzb span{font-size:11px;color:var(--gold);text-shadow:1px 1px 0 #000}
 #mapi{font-size:.8em;line-height:1.7}
 #mapi b{color:var(--accent)}
-#mapm .ibtns{display:grid;gap:.5em;margin-top:1em}
+#mapm .ibtns{display:grid;gap:.5em;margin-top:1em}#sellq{font:inherit;background:#2c251e;color:var(--ink);border:2px solid #000;padding:.3em}
 </style>
 <div id="frame">
 <canvas id="cv" width="768" height="432" tabindex="0" aria-label="Game view"></canvas>
@@ -249,7 +249,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
    <div id="eq" class="eq"></div>
    <div id="sfil" class="fil"></div><div id="stash"></div>
    <div id="isel" class="isel"></div>
-   <div class="ibtns"><button id="sortb" class="alt">Sort stash</button><button id="sellm">Sell all materials</button></div>
+   <div class="ibtns"><button id="sortb" class="alt">Sort stash</button><button id="sellm">Sell all materials</button><div class="wrow"><select id="sellq" aria-label="Rarity to sell up to"><option value="1">Rare and below</option><option value="2">Epic and below</option><option value="3">Legendary and below</option></select><button id="sellg" class="alt">Sell stash gear</button></div></div>
   </div>
  </div>
 </div>
@@ -700,6 +700,7 @@ const SETS={greg:{n:"Greg's PPM",b2:'Ram damage +30%, scrap from kills +25%',b3:
  xay:{n:"Xay's Flowering Buds",b2:'Grip +40%, hill climbing +35%',b3:'IN BLOOM: kills burst into pollen that hurts and slows zombies nearby',home:'Warm Lake'},
  santy:{n:"Santy's Chopped Barrel",b2:'Front damage +20%, fire rate +20%',b3:'DOUBLE BARREL: every 4s a buckshot blast clears the road ahead',home:'anywhere, rarest'}};
 const SETA={kuna:'greg',boise:'mingjie',warm:'xay'},setK=k=>SETA[k]||k;
+const SETC={greg:'#ffd34d',mingjie:'#7fd0ff',xay:'#ff8ad8',santy:'#ff6a3a'},setHalo=()=>{for(const k in SETS)if(setCount(k)>=3)return SETC[k];return null};
 const setCount=id=>['front','power','tracks'].filter(k=>save.equip[k]&&save.eqx[k]&&setK(save.eqx[k].set)===id).length;
 const rollQ=t=>{let r=Math.random()*100;for(let q=0;q<t.length;q++){if((r-=t[q])<0)return q}return 0};
 function rollMod(slot,q,not){const ks=Object.keys(MODS).filter(k=>(MODS[k][0]===slot||MODS[k][0]==='any')&&!(not||[]).includes(k)),k=pickA(ks),[,,lo,hi]=MODS[k],b=[0,0,1/3,2/3,1/3][q]||0,f=q===3?1.2:1;
@@ -931,6 +932,11 @@ function drawTruck(c,ox,oy,a,s,flash,tAng,o){
  const lp=(i,j,t)=>[w[i][0]+(w[j][0]-w[i][0])*t,w[i][1]+(w[j][1]-w[i][1])*t,w[i][2]+(w[j][2]-w[i][2])*t];
  const px=Math.max(1,Math.round(s));
  poly(c,[at(12,-6.5,0),at(12,6.5,0),at(-12,6.5,0),at(-12,-6.5,0)].map(p=>[p[0]+2*s,p[1]+s]),'rgba(0,0,0,.35)');
+ const hc=o.halo,hT=performance.now()/1000,ringH=(r,z,al,lw,col)=>{c.globalAlpha=al;c.strokeStyle=col||hc;c.lineWidth=lw;c.beginPath();for(let k=0;k<=48;k++){const a2=k/48*6.283,p=pr([Math.cos(a2)*r,Math.sin(a2)*r,z]);k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke()};
+ if(hc){c.save();c.globalCompositeOperation='lighter';const pu=.5+.5*Math.sin(hT*3);
+  ringH(16+pu*2,0,.45,Math.max(2,2*s));ringH(20+pu*4,0,.18,Math.max(1,s));ringH(24+((hT*10)%8),0,.25*(1-((hT*10)%8)/8),Math.max(1,s));
+  for(let k=0;k<8;k++){const a2=hT*1.4+k*.785,zz=(hT*9+k*2.3)%16,p=pr([Math.cos(a2)*17,Math.sin(a2)*17,zz]);c.globalAlpha=.9*(1-zz/16);c.fillStyle=k%2?'#ffffff':hc;c.fillRect(Math.round(p[0]),Math.round(p[1]),Math.max(2,px),Math.max(2,px))}
+  c.restore()}
  if(o.treads){}
  else{c.fillStyle='#0d0d0f';for(const [l,q] of [[7,-6],[7,6],[-7,6],[-7,-6]]){const p=at(l,q,1.6);c.fillRect(Math.round(p[0]-1.5*s),Math.round(p[1]-1.5*s),Math.max(2,Math.round(3*s)),Math.max(2,Math.round(3*s)))}}
  const L=o.lv||{},C=o.cards||{};
@@ -1092,6 +1098,7 @@ function drawTruck(c,ox,oy,a,s,flash,tAng,o){
  if(o.nv)for(const sg of [-1,1]){box(9,10.6,sg*3.6-.9,sg*3.6+.9,6,7.6,'#1b1e23');const p=at(10.7,sg*3.6,6.8);
   if(frontVis){c.fillStyle='#ff3ad8';c.fillRect(Math.round(p[0]-px),Math.round(p[1]-px),Math.max(2,px*2),Math.max(2,px*2));c.fillStyle='#ffd0f4';c.fillRect(Math.round(p[0]-px/2),Math.round(p[1]-px/2),Math.max(1,px),Math.max(1,px))}
   else{const q=at(9.8,sg*3.6,7.7);c.fillStyle='#ff3ad8';c.fillRect(Math.round(q[0]),Math.round(q[1]),px,px)}}
+ if(hc){c.save();c.globalCompositeOperation='lighter';const zh=18+Math.sin(hT*2.2)*.8;ringH(6.5,zh,.55,Math.max(2,2.2*s));ringH(6.5,zh,.9,Math.max(1,s*.7),'#ffffff');c.restore()}
 }
 
 function turretMounts(n,sway){sway=sway||0;const base=n===1?[[-3,0,10.4]]:[[-3,-2.4,10.4],[-3,2.4,10.4],[-9,0,7.6],[7,0,5.8],[-6,-4.2,7.2],[-6,4.2,7.2]];
@@ -1964,7 +1971,7 @@ function draw(){
   else if(e[1]===6)drawProp(e[2],e[3],e[4]);
   else if(e[1]===2){const c=e[2];boxAt(ctx,ox,oy-liftAt(c.x,c.y),c.x-3,c.y-3,c.x+3,c.y+3,0,5,c.night?'#5aa0c8':'#b07a40',c.night?'#3a7092':'#8a5a2b',c.night?'#2a5470':'#6a4220')}
   else if(e[1]===3)hi(()=>{drawZ(e[2],e[3]*ZM,e[4]*ZM);if(e[2].t==='nboss')drawRaider(e[2],e[3]*ZM,e[4]*ZM)});
-  else{const tx=PX(R.x,R.y)*ZM,ty=PY(R.x,R.y,R.liftZ||0)*ZM;if(S.saws)hi(()=>drawSaws(true));hi(()=>drawTruck(ctx,tx,ty,R.ang,ZM,R.hurt>0,R.tAng,{wmk:S.wMk,fmk:S.fl.mk||1,pmk:S.pMk,tmk:S.tMk,front:S.front,weapon:S.weapon,wAng:R.wAng,fsdOn:!!R.fsd,lv:{...save.lv,...S.fl},cards:R.cards,bag:R.inv.items.length,drones:R.droneT>0,boost:R.boostT>0,flameR:S.fl.flameR,flameA:S.fl.flameA,solar:save.lv.solar>0,nv:S.nv,flame:!!S.flame,yeti:S.sk>1,treads:S.treads,t:R.t*Math.hypot(R.vx,R.vy)/60,turrets:S.tShots,tAngs:R.tAngs,sway:R.sway}));
+  else{const tx=PX(R.x,R.y)*ZM,ty=PY(R.x,R.y,R.liftZ||0)*ZM;if(S.saws)hi(()=>drawSaws(true));hi(()=>drawTruck(ctx,tx,ty,R.ang,ZM,R.hurt>0,R.tAng,{halo:R.halo,wmk:S.wMk,fmk:S.fl.mk||1,pmk:S.pMk,tmk:S.tMk,front:S.front,weapon:S.weapon,wAng:R.wAng,fsdOn:!!R.fsd,lv:{...save.lv,...S.fl},cards:R.cards,bag:R.inv.items.length,drones:R.droneT>0,boost:R.boostT>0,flameR:S.fl.flameR,flameA:S.fl.flameA,solar:save.lv.solar>0,nv:S.nv,flame:!!S.flame,yeti:S.sk>1,treads:S.treads,t:R.t*Math.hypot(R.vx,R.vy)/60,turrets:S.tShots,tAngs:R.tAngs,sway:R.sway}));
    if(S.saws)hi(()=>drawSaws(false))}
  }
 
@@ -2046,7 +2053,7 @@ function drawPreview(now){
  pc.setTransform(3,0,0,3,0,0);pc.fillStyle='#0d0b09';pc.fillRect(0,0,160,70);
  poly(pc,[[80,22],[140,50],[80,78],[20,50]],'#ff7a1a');poly(pc,[[80,28],[128,50],[80,72],[32,50]],'#221d17');pc.setTransform(1,0,0,1,0,0);
  const E=save.equip,b=Math.max(0,bolt-now)/400,sh=b?Math.round(Math.sin(now/20)*4*b):0;
- const fl=fLv(eqSpec('front'));drawTruck(pc,240+sh,170-Math.round(b*10),now/1700,6,false,Math.sin(now/700)*1.4+now/1700,{wmk:(save.eqx.weapon&&save.eqx.weapon.mk)||1,fmk:fl.mk||1,pmk:(save.eqx.power&&save.eqx.power.mk)||1,tmk:(save.eqx.tracks&&save.eqx.tracks.mk)||1,front:E.front,weapon:E.weapon,lv:{...save.lv,...fl},cards:{},bag:0,flameR:fl.flameR,flameA:fl.flameA,solar:save.lv.solar>0,nv:save.lv.nv>0,flame:E.front==='flamer',yeti:E.power==='yeti',treads:E.tracks==='treads',t:now/1000,turrets:1});
+ const fl=fLv(eqSpec('front'));drawTruck(pc,240+sh,170-Math.round(b*10),now/1700,6,false,Math.sin(now/700)*1.4+now/1700,{halo:setHalo(),wmk:(save.eqx.weapon&&save.eqx.weapon.mk)||1,fmk:fl.mk||1,pmk:(save.eqx.power&&save.eqx.power.mk)||1,tmk:(save.eqx.tracks&&save.eqx.tracks.mk)||1,front:E.front,weapon:E.weapon,lv:{...save.lv,...fl},cards:{},bag:0,flameR:fl.flameR,flameA:fl.flameA,solar:save.lv.solar>0,nv:save.lv.nv>0,flame:E.front==='flamer',yeti:E.power==='yeti',treads:E.tracks==='treads',t:now/1000,turrets:1});
 }
 function renderGarage(){
  $('bank').textContent=save.bank;
@@ -2113,7 +2120,7 @@ function invAct(a){if(!gsel)return false;
  persist();renderGarage();return true}
 function equipIt(k){const it=save.stash.items[k],d=ITEMS[it.id],sl=d.slot,old=eqSpec(sl);save.stash.items.splice(k,1);save.equip[sl]=it.id;save.eqx[sl]=specOf(it);
  if(old&&!addSpec(save.stash,old)){save.equip[sl]=old.id;save.eqx[sl]=old;save.stash.items.push(it);return false}return true}
-function gearInfo(x){if(!x||!ITEMS[x.id]||ITEMS[x.id].k!=='gear'||!ITEMS[x.id].slot)return '';let h='';if(x.id==='yeti'){const b=yetiBase(x);h+=`<span class="mods">Base · battery +${b.bat}s, drone, Tesla and mine power x${b.sk}</span>`}if(x.id==='treads'){const b=treadBase(x);h+=`<span class="mods">Base · no terrain penalty, ram x${b.ram}, top speed +${b.spd}%</span>`}{const mk=x.mk||1;h+=`<span class="mods">${MKN[mk]} of 3${mk>1?' · '+esc(mkFx(x,mk)):''}</span>`}const mf=ITEMS[x.id].slot==='front'||ITEMS[x.id].slot==='weapon'?1:mkF(x);for(const m of x.m||[])h+=`<span class="mods">• ${modTxt([m[0],Math.round(m[1]*mf*10)/10])}</span>`;if(x.sig)h+=`<span class="mods sig">★ ${esc(SIGS[x.id]||'')}</span>`;if(x.set&&SETS[setK(x.set)]){const S2=SETS[setK(x.set)],c=setCount(setK(x.set));h+=`<span class="mods setn">SET · ${S2.n} (${c}/3 equipped)</span><span class="mods ${c>=2?'seton':'setoff'}">(2) ${S2.b2}</span><span class="mods ${c>=3?'seton':'setoff'}">(3) ${S2.b3}</span>`}return h}
+function gearInfo(x){if(!x||!ITEMS[x.id]||ITEMS[x.id].k!=='gear'||!ITEMS[x.id].slot)return '';let h='';if(x.id==='yeti'){const b=yetiBase(x);h+=`<span class="mods">Base · battery +${b.bat}s, drone, Tesla and mine power x${b.sk}</span>`}if(x.id==='treads'){const b=treadBase(x);h+=`<span class="mods">Base · no terrain penalty, ram x${b.ram}, top speed +${b.spd}%</span>`}{const mk=x.mk||1;h+=`<span class="mods">${MKN[mk]} of 3${mk>1?' · '+esc(mkFx(x,mk)):''}</span>`}const mf=ITEMS[x.id].slot==='front'||ITEMS[x.id].slot==='weapon'?1:mkF(x);for(const m of x.m||[])h+=`<span class="mods">• ${modTxt([m[0],Math.round(m[1]*mf*10)/10])}</span>`;if(x.sig)h+=`<span class="mods sig">★ ${esc(SIGS[x.id]||'')}</span>`;if(x.set&&SETS[setK(x.set)]){const S2=SETS[setK(x.set)],c=setCount(setK(x.set));h+=`<span class="mods setn">SET · ${S2.n} (${c}/3 equipped${c>=3?' · halo on':''})</span><span class="mods ${c>=2?'seton':'setoff'}">(2) ${S2.b2}</span><span class="mods ${c>=3?'seton':'setoff'}">(3) ${S2.b3}</span>`}return h}
 // ---- bench: front weapon crafting, tiers, rerolls, salvage ----
 const regionOf=id=>({yeti:'kuna',treads:'warm'})[id]||(BP[id]&&BP[id].z)||'boise';
 const craftCost=id=>({sc:150,ps:[['gearbox',2],['chip',2],[ZSPEC[regionOf(id)],1]]});
@@ -2140,6 +2147,11 @@ $('bench').addEventListener('click',e=>{const b=e.target.closest('button[data-g]
    if(BP[tgt.id]&&!save.bp[tgt.id]&&Math.random()<.5)save.bp[tgt.id]=1}}
  bolt=performance.now()+400;persist();renderGarage()});
 $('sortb').addEventListener('click',()=>{const left=sortInv(save.stash);for(const id of left)save.bank+=ITEMS[id].v;gsel=null;persist();renderGarage()});
+let sellArm=0;const sellPick=()=>{const qm=+$('sellq').value;return save.stash.items.filter(i=>ITEMS[i.id].k==='gear'&&(i.q|0)<=qm&&i.q!==4)};
+$('sellq').addEventListener('change',()=>{sellArm=0;$('sellg').textContent='Sell stash gear'});
+$('sellg').addEventListener('click',()=>{const L=sellPick(),v=L.reduce((a,i)=>a+gearVal(i),0);if(!L.length){$('sellg').textContent='Nothing to sell';setTimeout(()=>{$('sellg').textContent='Sell stash gear'},1500);return}
+ if(!sellArm){sellArm=1;$('sellg').textContent=`Tap again: sell ${L.length} for ${v}`;setTimeout(()=>{if(sellArm){sellArm=0;$('sellg').textContent='Sell stash gear'}},3000);return}
+ sellArm=0;save.stash.items=save.stash.items.filter(i=>!L.includes(i));save.bank+=v;gsel=null;$('sellg').textContent=`Sold ${L.length} for ${v}`;setTimeout(()=>{$('sellg').textContent='Sell stash gear'},1800);persist();renderGarage()});
 $('sellm').addEventListener('click',()=>{let s=0;save.stash.items=save.stash.items.filter(i=>{if(ITEMS[i.id].k==='mat'){s+=ITEMS[i.id].v*(i.n||1);return false}return true});save.bank+=s;gsel=null;persist();renderGarage()});
 $('osmf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const Z=ZONES[zoneSel];
  $('load').hidden=false;$('loadt').textContent='Reading '+f.name+'…';
@@ -2173,7 +2185,7 @@ function startRun(){
  const Z=ZONES[zoneSel];$('gar').hidden=true;$('load').hidden=false;$('loadt').textContent=WORLD?'Rolling out of '+Z.home+'…':'Building the open world…';state='loading';
  setTimeout(()=>{
   const m=composeWorld(),pd0=m.pads[zoneSel];m.pad=pd0;renderGround(m,THL[0]);ensureSprites(m,THL[0]);S=baseStats();
-  R={get Z(){return ZONES[regAt(this.x,this.y)]},get TH(){return THL[this.m.thm[tIdx(clamp(this.x,0,WS-1),clamp(this.y,0,WS-1))]]},z0:zoneSel,padZ:zoneSel,bossK:new Set(),grade:0,m,t:0,x:pd0[0]*T,y:pd0[1]*T,padX:pd0[0]*T,padY:pd0[1]*T,vx:0,vy:0,ang:-Math.PI*.75,hp:S.maxHp,bat:S.maxBat,scrap:0,want:wantedParts(),kills:0,xp:0,lvl:1,need:6,pend:0,
+  R={halo:setHalo(),get Z(){return ZONES[regAt(this.x,this.y)]},get TH(){return THL[this.m.thm[tIdx(clamp(this.x,0,WS-1),clamp(this.y,0,WS-1))]]},z0:zoneSel,padZ:zoneSel,bossK:new Set(),grade:0,m,t:0,x:pd0[0]*T,y:pd0[1]*T,padX:pd0[0]*T,padY:pd0[1]*T,vx:0,vy:0,ang:-Math.PI*.75,hp:S.maxHp,bat:S.maxBat,scrap:0,want:wantedParts(),kills:0,xp:0,lvl:1,need:6,pend:0,
    inv:{w:6,h:4+save.lv.cargo,items:[]},bpOut:new Set(),scrapAcc:0,wk:null,wkT:0,sweep:null,stalker:0,flares:[],decoy:null,freeBoost:0,solid:m.sol.slice(),crushed:new Set(),wrecks:[],
    tCd:0,tAng:-Math.PI*.75,cards:{},newPart:0,tAngs:[],tCds:[],sway:0,ohp:new Map(),ocd:new Map(),props:[],stk:{t:0,x:0,y:0},unstick:null,puddles:[],waves:[],rockets:[],wAng:null,harps:[],fCd:0,heli:null,liftZ:0,blDead:new Set(),blAt:null,blHp:new Map(),raider:null,raidAt:0,frostT:0,wCd:0,cds:[0,0,0,0],boostT:0,droneT:0,drones:[],mines:[],bolts:[],tracers:[],parts:[],texts:[],picks:[],crates:[],bags:[],shots:[],slams:[],zs:[],
    spawnAcc:0,nextHorde:50,extT:0,hurt:0,shake:0,sawA:0,wallCd:0,fullT:0,ev:{},left:false,warn:false,msgT:0,grip:1};
