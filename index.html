@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.27</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.28</p>
 </header>
 
 <main>
@@ -1280,7 +1280,7 @@ function enterRaid(st,carry){const Zr=st.q?questZr(st):RAIDS[st.zi],seed=(Math.r
  RD.decor=[];if(Zr.decor)for(const r of rooms){const n=ri(0,2);for(let i=0;i<n;i++){const top=rn()<.5,x=ri(r.x+1,r.x+r.w-2),y=top?r.y:r.y+r.h-1;if(RD.boxes.some(b=>Math.abs(b.tx-x)<2&&Math.abs(b.ty-y)<2)||r===ent&&!top)continue;RD.decor.push({x,y,k:Zr.decor[ri(0,Zr.decor.length-1)]})}}
  RD.splats=[];RD.booms=[];RD.flash=0;RD.hits=[];RD.burst=0;RD.lock=null;P.dcd=0;P.inv=0;P.roll=null;P.drunk=carry?P.drunk:0;if(!carry&&driverId()==='xay'){P.beer=1;P.med+=P.gren;Object.defineProperty(P,'gren',{get(){return this.med},set(v){this.med=v},configurable:true,enumerable:false})}RD.lamps=[];{const LK=RLOOK[Zr.sty||Zr.goal];for(const r of rooms){if(r!==ent&&rn()>.6&&r!==goal||r.kind==='dark'||RD.mod==='blackout'&&r!==ent)continue;RD.lamps.push({x:(r.cx+.5)*RT,y:(r.y+.6)*RT,rad:Math.max(r.w,r.h)*RT*.75+20,c:LK.lc,fl:rn()<LK.fl,on:true,r})}}
  for(const r of [ent])rdReveal(r);
- state='raid';R.cut=null;$('hud').hidden=true;$('raidui').hidden=true;rdMsg(Zr.kind==='climb'?'FLOOR '+RD.floor+' OF '+RD.floors+(RD.floor<RD.floors?' · FIND THE STAIRS UP':' · THE ROOF · MOUNT THE NODE'):RD.modT||Zr.gtxt.toUpperCase(),3);RD.fade=1;RD.turrets=[];
+ state='raid';R.cut=null;$('hud').hidden=true;$('raidui').hidden=true;rdMsg(Zr.kind==='climb'?'FLOOR '+RD.floor+' OF '+RD.floors+(RD.floor<RD.floors?' · FIND THE STAIRS UP':' · THE ROOF · MOUNT THE NODE'):RD.modT||Zr.gtxt.toUpperCase(),3);RD.fade=1;RD.turrets=[];RD.cx=P.x;RD.cy=P.y;if(!isFinite(P.ang))P.ang=-Math.PI/2;
  rdMakeArt()}
 function rdMob(t,x,y,ep=.08){const z=RZ[t]||RZ.sh,el=t!=='lodge'&&Math.random()<ep;RD.mobs.push({t,x,y,hp:z[0]*(el?2:1),mhp:z[0]*(el?2:1),sp:z[1],r:z[2],dmg:z[3],ang:Math.random()*6.28,awake:false,cd:0,hit:0,el,lx:x,ly:y})}
 function rdMsg(s,d){RD.msg=s;RD.msgT=d||2}
@@ -1315,7 +1315,11 @@ function rdDodge(){const P=RD.P;if(P.drunk>0){if(!(RD.msgT>0))rdMsg('TOO MANY BE
 const RW={pistol:{n:'PISTOL',mag:12,cd:.26,dmg:12,rl:1.1,pel:1,spr:.05,rng:220},smg:{n:'SMG',mag:30,cd:.09,dmg:7,rl:1.6,pel:1,spr:.13,rng:200},shotgun:{n:'SHOTGUN',mag:6,cd:.8,dmg:10,rl:1.9,pel:6,spr:.34,rng:110},rifle:{n:'RIFLE',mag:5,cd:.7,dmg:48,rl:1.9,pel:1,spr:.01,rng:260,pierce:3}};
 const magCap=w=>{const P=RD.P;return RW[w].mag+(w===P.pw?P.ps.xmag:0)};
 function rdReload(){const P=RD.P,w=RW[P.w],mj=driverId()==='mingjie'&&P.w===P.pw;if(P.rl>0||P.ammo<=0||P.mag>=magCap(P.w)&&!mj)return;let own=0;if(mj){own=P.mag;P.mag=0}P.rl=w.rl*(P.w===P.pw&&P.ps.drum?1.4:1)*(1-(P.ps.rlf||0));rdMsg('RELOADING',1);if(mj)rdMagTurret(own)}
-function rdMagTurret(own){const P=RD.P,T=RD.turrets||(RD.turrets=[]),a=P.ang+Math.PI+rnd(-.6,.6),x0=P.x+Math.cos(a)*18,y0=P.y+Math.sin(a)*18,[x,y]=rdSolid(x0,y0)?[P.x,P.y]:[x0,y0];
+function rdTurretSpot(P){// drop the mag behind you, but only on open floor you can walk back to
+ const ok=(x,y)=>![[0,0],[7,0],[-7,0],[0,7],[0,-7],[5,5],[-5,5],[5,-5],[-5,-5]].some(([dx,dy])=>rdSolid(x+dx,y+dy)),base=(isFinite(P.ang)?P.ang:0)+Math.PI+rnd(-.5,.5);
+ for(const da of [0,.8,-.8,1.6,-1.6,2.4,-2.4,Math.PI]){const a=base+da;let bx=null,by=null;for(let d=4;d<=18;d+=2){const x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;if(!ok(x,y))break;bx=x;by=y}if(bx!=null&&Math.hypot(bx-P.x,by-P.y)>=10)return [bx,by]}
+ return [P.x,P.y]}
+function rdMagTurret(own){const P=RD.P,T=RD.turrets||(RD.turrets=[]),[x,y]=rdTurretSpot(P);
  const bonus=5+Math.floor((P.ps.xmag||0)/5)+(P.ps.drum?3:0),n=(own|0)+bonus;T.push({x,y,own:own|0,bonus,shots:n,n,cd:.5,a:P.ang,big:Math.min(1,(P.ps.xmag||0)/30),fl:0});RD.texts.push({x,y:y-12,s:pickA(['MAG TURRET!','BUILT IT MYSELF','TINKER TIME','NO MAG LEFT BEHIND','DUCT TAPE ENGINEERING']),t:1.3,c:'#ff9a3a'});for(let i=0;i<6;i++)RD.parts.push({x,y,vx:rnd(-30,30),vy:rnd(-30,30),t:.3,c:'#ffd34d'})}
 function rdTurretGrab(o){const T=RD.turrets||[],i=T.indexOf(o);if(i<0)return;T.splice(i,1);if(o.own>0){RD.P.ammo+=o.own;RD.texts.push({x:o.x,y:o.y-12,s:'+'+o.own+' ROUNDS BACK',t:1.2,c:'#ffd34d'})}else RD.texts.push({x:o.x,y:o.y-12,s:'*CLUNK*',t:.8,c:'#c8c0b0'})}
 function rdTurretPop(o){RD.texts.push({x:o.x,y:o.y-10,s:'*CLUNK*',t:.8,c:'#c8c0b0'});for(let i=0;i<8;i++)RD.parts.push({x:o.x,y:o.y,vx:rnd(-40,40),vy:rnd(-50,10),t:rnd(.2,.5),c:i%2?'#5a5a62':'#c8a040'})}
@@ -1390,7 +1394,7 @@ function raidUpdate(dt){const P=RD.P;if(P.lastHp!=null&&P.hp<P.lastHp&&P.hp>0&&P
  let firing=false;RD.aimT=null;
  if(RD.burst>0){RD.burst-=dt;const t=RD.lock&&RD.lock.hp>0?RD.lock:rdTarget(null);if(t){P.ang=Math.atan2(t.y-P.y,t.x-P.x);firing=true}}
  if(rin.am.id!=null&&Math.hypot(rin.am.dx,rin.am.dy)>.25){const a=Math.atan2(rin.am.dy,rin.am.dx),t=rdTarget(a,.36*(1+(P.w===P.pw?P.ps.acc/100:0)));P.ang=t?Math.atan2(t.y-P.y,t.x-P.x):a;RD.aimT=t;firing=Math.hypot(rin.am.dx,rin.am.dy)>.55}
- else if(rin.mouse){P.ang=Math.atan2(rin.my-(H/2+(P.y-RD.cy)),rin.mx-(W/2+(P.x-RD.cx)));firing=rin.fire}
+ else if(rin.mouse){const a=Math.atan2(rin.my-(H/2+(P.y-(RD.cy??P.y))),rin.mx-(W/2+(P.x-(RD.cx??P.x))));if(isFinite(a))P.ang=a;firing=rin.fire}
  else if(l>.1&&!(RD.burst>0))P.ang=Math.atan2(iy,ix);
  if(keys.has(' '))firing=true;
  P.cd-=dt;if(P.rl>0){P.rl-=dt;if(P.rl<=0){const n=Math.min(magCap(P.w)-P.mag,P.ammo);P.mag+=n;P.ammo-=n}}
@@ -1873,7 +1877,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.27';
+const VERSION='v0.9.28';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3700,6 +3704,7 @@ $('back').addEventListener('click',()=>{gtab=R&&R.inv.items.length?'i':gtab;show
 /* ================= loop ================= */
 let last=performance.now();
 function frame(now){
+ requestAnimationFrame(frame);// schedule first so one bad frame can't freeze the game
  const dt=Math.min(.1,(now-last)/1000);last=now;const w0=performance.now();
  if(state==='run'){const k=SPEEDS[save.speed|0]||1,tot=dt*k,n=Math.min(Math.ceil(k)+2,Math.max(Math.ceil(k),Math.ceil(tot/.04)));for(let i=0;i<n&&state==='run';i++)update(tot/n)}
  if(R&&gm&&['run','levelup','paused','results','inv','map'].includes(state)){draw();if(state!=='results')hud()}
@@ -3708,7 +3713,6 @@ function frame(now){
  if(state==='cut'){cutUpdate(dt);if(state==='cut'){draw();drawCut()}}
  if(state==='raid'){raidUpdate(dt);if(state==='raid')raidDraw()}else if(state==='rexit'&&RD)raidDraw();
  if(state==='garage'){if(gtab==='k')drawKit(pc,480,240,now,driverId());else drawPreview(now)}if(state==='rinv'){const c2=$('rpv');if(c2)drawKit(c2.getContext('2d'),c2.width,c2.height,now,driverId(),{fire:false,solo:true})}
- requestAnimationFrame(frame);
 }
 setSpeed(save.speed|0);
 $('rot').hidden=false;
