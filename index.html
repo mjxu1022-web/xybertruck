@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.29</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.30</p>
 </header>
 
 <main>
@@ -160,7 +160,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .tabs button{flex:1;background:#1a1612;border:2px solid #000;box-shadow:inset 0 0 0 2px #342b22;padding:.6em;cursor:pointer;min-height:40px}
 .tabs button.on{box-shadow:inset 0 0 0 2px var(--accent);color:var(--gold)}
 .crew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em;margin:.4em 0 .8em}.cm{background:#14110d;box-shadow:inset 0 0 0 2px #342b22;padding:.5em .6em;display:grid;gap:.2em;font-size:.85em}.cm .pips{color:var(--gold)}
-.qjr{display:grid;gap:.15em;border-left:4px solid var(--jc);background:#17130f;padding:.4em .6em;margin:.3em 0;font-size:.85em}.qjr b{color:var(--jc)}.qjr span{color:#a89a80;font-size:.85em}.job.acc{box-shadow:inset 0 0 0 3px var(--jc),0 0 10px -2px var(--jc)}.reps{display:grid;gap:.25em;font-size:.8em}.qhud{position:absolute;right:12px;top:172px;z-index:2;display:grid;gap:3px;pointer-events:none;font-size:9px;text-align:right}.qhud div{background:rgba(6,8,10,.78);border-right:3px solid var(--jc);padding:3px 6px;color:var(--jc)}.qhud div.ok{color:#9be04a}.job{background:#14110d;box-shadow:inset 0 0 0 2px var(--jc);padding:.6em .7em;margin:.5em 0;display:grid;gap:.3em}.job .jh{display:flex;justify-content:space-between}.job .stars{color:var(--gold)}.job .jl{color:var(--dim);font-style:italic;font-size:.85em}.job .jo{color:#e8e0d0}.job .jr{color:#9be04a;font-size:.85em}.job button{justify-self:start;font-size:.8em}
+.qjr{display:grid;gap:.15em;border-left:4px solid var(--jc);background:#17130f;padding:.4em .6em;margin:.3em 0;font-size:.85em}.qjr b{color:var(--jc)}.qjr span{color:#a89a80;font-size:.85em}.job.acc{box-shadow:inset 0 0 0 3px var(--jc),0 0 10px -2px var(--jc)}.reps{display:grid;gap:.25em;font-size:.8em}.qhud{position:absolute;right:12px;top:172px;display:grid;gap:3px;pointer-events:none;font-size:9px;text-align:right}.qhud div{background:rgba(6,8,10,.78);border-right:3px solid var(--jc);padding:3px 6px;color:var(--jc)}.qhud div.ok{color:#9be04a}.job{background:#14110d;box-shadow:inset 0 0 0 2px var(--jc);padding:.6em .7em;margin:.5em 0;display:grid;gap:.3em}.job .jh{display:flex;justify-content:space-between}.job .stars{color:var(--gold)}.job .jl{color:var(--dim);font-style:italic;font-size:.85em}.job .jo{color:#e8e0d0}.job .jr{color:#9be04a;font-size:.85em}.job button{justify-self:start;font-size:.8em}
 .upgs{display:grid;gap:.5em;align-content:start}
 .up{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25em .8em;align-items:center;background:#1a1612;border:2px solid #000;box-shadow:inset 0 0 0 1px #342b22;padding:.55em .7em}
 .up.new{box-shadow:inset 0 0 0 1px var(--accent)}
@@ -803,7 +803,7 @@ const gunT=K=>K&&K.gun&&K.gun.id?WGN[K.gun.id][0]:'pistol';
 const KM=K=>Object.assign({},K.m,(K.gun&&K.gun.gm)||{});
 const KV=K=>({m:KM(K),gun:K.gun});
 const slotBox=(K,sl)=>GSL.has(sl)?K.gun.gm:K.m;
-const GORD=['top','mag','muzzle','stock','side','under'],GSN=[3,4,5,6,6];
+const GORD=['top','mag','muzzle','stock','side','under'],GSN=[6,6,6,6,6];// every frame gets all 6 slots for now (was 3,4,5,6,6 by rarity)
 const gunSlots=g=>GORD.slice(0,GSN[(g&&g.q)|0]);
 const slotNeed=sl=>{const i=GORD.indexOf(sl);return GSN.findIndex(n=>n>i)};
 const slotLocked=(K,sl)=>GSL.has(sl)&&!gunSlots(K.gun).includes(sl)&&!(K.gun.gm||{})[sl];
@@ -1003,7 +1003,7 @@ const LORE={greg:['THE TECH GUY',"Keeps the books and the wiring straight at Gre
  mingjie:['THE TINKERER',"Built Holey Molly in a small house in Boise-Meridian out of a lot of scrap and a little optimism. Every problem is one mount point away from solved, and every empty mag is a turret that hasn't been built yet.",'Raid perk: R tosses the mag, even a full one, as an auto-turret with its rounds plus a bonus. Walk up and press E to grab back the unfired rounds. Spare ammo is the only limit.'],
  xay:['THE BEER GUY',"Happy Hour starts wherever Xay is standing. He swears a cold one is a medkit, a grenade and a personality all at once, and the zombies of Idaho are slowly coming around to his point of view.",'Raid perk: every med and grenade is a beer. Drinking heals, speeds up your fire rate and makes you stumble with no rolling for 5 s. A thrown beer starts a zombie bar fight for 5 s.'],
  santy:['THE HUNTER',"Spends more time in a tree stand than in a chair. He packs like he expects to haul a whole elk out of Warm Lake and shoots like he only has one tag left.",'Raid perk: raid pack always doubled, +15% crit chance, and crits hit for 3.5x.']};
-const REPT=[0,3,8,15,25,40],repLv=r=>{let l=0;for(let i=1;i<REPT.length;i++)if(r>=REPT[i])l=i;return l};
+const REPT=[0,2,5,10,18,30],repLv=r=>{let l=0;for(let i=1;i<REPT.length;i++)if(r>=REPT[i])l=i;return l};
 const ZN={sh:'shamblers',run:'runners',bloat:'bloaters',brute:'brutes',burrow:'burrowers',spitter:'spitters',leaper:'leapers',screamer:'screamers',wolf:'frost wolves',hurler:'ice hurlers'};
 function JOBS(){if(!save.jobs||!Array.isArray(save.jobs.list))save.jobs={list:[],rep:{greg:0,mingjie:0,xay:0,santy:0},done:0};const J=save.jobs;J.rep={greg:0,mingjie:0,xay:0,santy:0,...J.rep};
  J.list=J.list.map(c=>c.k==='quest'||!Object.values(QDEF).some(q=>q.g===c.g)?c:genQuest(c.g));J.list=Object.keys(CREW).map(g=>J.list.find(c=>c.g===g)||genQuest(g));return J}
@@ -1040,7 +1040,7 @@ function jobsHTML(){const J=JOBS(),drv=driverId(),acc=J.list.filter(c=>c.k==='qu
  let h=`<p class="ud">You drive as <b style="color:${CREW[drv].c}">${CREW[drv].n}</b>. The rest of the crew offer raid quests. Accept one and it goes in your quest journal for the next run: its building shows up on the map in that crew member's colour. Clear it, get out, and extract the truck to get paid.</p>`;
  h+=`<div class="bh">QUEST JOURNAL · NEXT RUN · ${acc.length}</div>`+(acc.length?acc.map(c=>`<div class="qjr" style="--jc:${CREW[c.g].c}"><b>✔ ${QDEF[c.q].n}</b><span>${CREW[c.g].n} · ${esc(c.place)} · ${ZONES[c.z].name}</span></div>`).join(''):'<p class="ud">Empty. Accept a contract below to take it on your next run.</p>');
  h+='<div class="bh">CONTRACTS</div>'+J.list.map((c,i)=>{if(c.g===drv)return '';const C=CREW[c.g],Q=QDEF[c.q];return `<div class="job${c.acc?' acc':''}" style="--jc:${C.c}"><div class="jh"><b style="color:${C.c}">${C.n} · ${Q.n}</b><span class="stars">${'★'.repeat(c.st)}</span></div><div class="jl">"${esc(c.line)}"</div><div class="jo">${esc(c.place)} · ${ZONES[c.z].name}<br>${esc(Q.gtxt)}${c.floors?' · '+c.floors+' floors':''}</div><div class="jr">Reward: ${esc(rwTxt(c))}</div><div class="row">${c.acc?`<button class="alt" data-ja="${i}">✔ IN JOURNAL · DROP</button>`:`<button data-ja="${i}">ACCEPT</button>`}<button class="alt" data-jr="${i}" ${save.bank>=40&&!c.acc?'':'disabled'}>New job · 40 scrap</button></div></div>`}).join('');
- h+=`<div class="bh">CREW REP · ${J.done} quests done</div><div class="reps">`+Object.keys(CREW).map(g=>{const C=CREW[g],l=repLv(J.rep[g]||0);return `<div><b style="color:${C.c}">${C.n}</b> <span class="pips">${'■'.repeat(l)}${'□'.repeat(5-l)}</span> <span class="dim2">${C.perk} +${l*C.per}${C.u}</span></div>`}).join('')+'</div>';
+ h+=`<div class="bh">CREW REP · ${J.done} quests done</div><div class="reps">`+Object.keys(CREW).map(g=>{const C=CREW[g],l=repLv(J.rep[g]||0);return `<div><b style="color:${C.c}">${C.n}</b> <span class="pips">${'■'.repeat(l)}${'□'.repeat(5-l)}</span> <span class="dim2">Lv ${l} · rep ${J.rep[g]||0}${l<5?'/'+REPT[l+1]:' MAX'} · ${C.perk} +${l*C.per}${C.u}</span></div>`}).join('')+'</div>';
  return h}
 function payJobs(rows){if(!save.jobs)return;const J=save.jobs;J.list=J.list.map((c,i)=>{if(!jobDone(c,true))return c;save.bank+=c.sc;for(const [id,n] of c.it)for(let k=0;k<n;k++)addItem(save.stash,id);const l0=repLv(J.rep[c.g]||0);J.rep[c.g]=(J.rep[c.g]||0)+c.rep;J.done++;const l1=repLv(J.rep[c.g]);
   rows.push(['Job · '+CREW[c.g].n,jobText(c)+' · +'+rwTxt(c)]);if(l1>l0)rows.push([CREW[c.g].n+' rep '+l1,CREW[c.g].perk+' now +'+l1*CREW[c.g].per+CREW[c.g].u]);return genJob(c.g)});}
@@ -1878,7 +1878,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.29';
+const VERSION='v0.9.30';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3114,14 +3114,16 @@ const VC=128;function visIdx(m){if(m._vb)return m._vb;const g=new Map(),cell=k=>
  return m._vb={g,f:0,st:new Int32Array(m.spr.length)}}
 const fxRing=(x,y,r0,r1,T,c,k)=>{(R.fx||(R.fx=[])).push({x,y,r0,r1,t:T,T,c,k:k||''})};
 function ring(x,y,r,col,n=40){ctx.fillStyle=col;const k=6.283/n;for(let i=0;i<n;i++){const a=i*k,wx=x+Math.cos(a)*r,wy=y+Math.sin(a)*r,sx=PX(wx,wy);if(sx<-2||sx>W+2)continue;const sy=PY(wx,wy,0);if(sy<-2||sy>H+2)continue;ctx.fillRect(Math.round(sx),Math.round(sy),1,1)}}
-function edgeArrow(wx,wy,col,label){const gx=PX(wx,wy),gy=PY(wx,wy,0);if(gx>-10&&gx<W+10&&gy>-10&&gy<H+10)return;
+const EAL=[];let FRN=0;function edgeArrow(wx,wy,col,label){const gx=PX(wx,wy),gy=PY(wx,wy,0);if(gx>-10&&gx<W+10&&gy>-10&&gy<H+10)return;
  const dx=gx-W/2,dy=gy-H/2,k=Math.min((W/2-16)/Math.abs(dx||1e-3),(H/2-16)/Math.abs(dy||1e-3)),px=W/2+dx*k,py=clamp(H/2+dy*k,40,H-42),a=Math.atan2(dy,dx);
  const tri=[[7,0],[-4,-5],[-4,5]].map(([u,v])=>[px+u*Math.cos(a)-v*Math.sin(a),py+u*Math.sin(a)+v*Math.cos(a)]);
  poly(ctx,tri.map(p=>[p[0]+1,p[1]+1]),'#000');poly(ctx,tri,col);
- const s=label+' '+Math.round(Math.hypot(R.x-wx,R.y-wy)*R.m.mpt/T/100)/10+'km',lx=clamp(px-Math.cos(a)*30,30,W-30),ly=clamp(py-Math.sin(a)*14+3,12,H-6);
+ const s=label+' '+Math.round(Math.hypot(R.x-wx,R.y-wy)*R.m.mpt/T/100)/10+'km',tw=ctx.measureText(s).width,al=ctx.textAlign,lx=al==='center'?clamp(px-Math.cos(a)*30,tw/2+4,W-tw/2-4):clamp(px-Math.cos(a)*30,30,W-30);let ly=clamp(py-Math.sin(a)*14+3,12,H-6);
+ // stack labels that would overlap another arrow's label this frame
+ const x0=al==='center'?lx-tw/2:lx,L=EAL.f===FRN?EAL:(EAL.length=0,EAL.f=FRN,EAL),dir=ly>H/2?-1:1;for(let k=0;k<8&&L.some(b=>x0<b[0]+b[2]+4&&b[0]<x0+tw+4&&Math.abs(b[1]-ly)<10);k++)ly+=dir*11;L.push([x0,ly,tw]);
  ctx.fillStyle='#000';ctx.fillText(s,lx+1,ly+1);ctx.fillStyle=col;ctx.fillText(s,lx,ly)}
 function draw(){
- const night=R.t>=300;
+ FRN++;const night=R.t>=300;
  camX=Math.round(R.x-R.y+OX+(R.shake?rnd(-R.shake,R.shake):0));camY=Math.round((R.x+R.y)/2-6-liftAt(R.x,R.y)+(R.shake?rnd(-R.shake,R.shake):0));
  const sx0=camX-W/2,sy0=camY-H/2;
  ctx.fillStyle='#0c0a08';ctx.fillRect(0,0,W,H);
@@ -3547,6 +3549,8 @@ function mapMarks(g,sc,ox,oy){const P=(x,y)=>[(x/T-ox)*sc,(y/T-oy)*sc],z=Math.ma
  if(R.wk){const p=P(R.wk.x,R.wk.y),r=Math.max(3,sc*2);g.fillStyle='#c080ff';g.fillRect(p[0]-r,p[1]-r,r*2,r*2);g.fillStyle='#000';g.fillRect(p[0]-r/2,p[1]-r/2,r,r)}
  if(R.sweep){const c=P(R.padX+8,R.padY+8);g.strokeStyle='rgba(255,80,30,.9)';g.lineWidth=Math.max(2,sc);g.beginPath();g.arc(c[0],c[1],R.sweep.r/T*sc,0,6.283);g.stroke()}
  for(const q of R.m.pads){const pd=P(q[0]*T+8,q[1]*T+8),pr2=Math.max(4,sc*2.5);g.strokeStyle='#5aff7a';g.lineWidth=Math.max(1,sc/2);g.strokeRect(pd[0]-pr2,pd[1]-pr2,pr2*2,pr2*2)}
+ {const big=g.canvas.id==='mapc';for(const st of R.sites||[]){if(!st.q||st.done&&!(R.qd&&R.qd[st.q]))continue;const ok=R.qd&&R.qd[st.q],C=CREW[st.qj.g].c,p=P(st.x,st.y),r=Math.max(big?6:4,sc*3);g.fillStyle='#000';g.beginPath();g.moveTo(p[0],p[1]-r-2);g.lineTo(p[0]+r+2,p[1]);g.lineTo(p[0],p[1]+r+2);g.lineTo(p[0]-r-2,p[1]);g.closePath();g.fill();g.fillStyle=ok?'#9be04a':C;g.beginPath();g.moveTo(p[0],p[1]-r);g.lineTo(p[0]+r,p[1]);g.lineTo(p[0],p[1]+r);g.lineTo(p[0]-r,p[1]);g.closePath();g.fill();
+  if(big){const lab=(ok?'✔ ':'')+QDEF[st.qj.q].n;g.font='bold 11px "Press Start 2P",monospace';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(lab,p[0],p[1]-r-6);g.fillStyle=ok?'#9be04a':C;g.fillText(lab,p[0],p[1]-r-6);g.textAlign='left'}}}
  if(R.fsd){const Q=R.fsd.pts;g.strokeStyle='#57d8ff';g.lineWidth=Math.max(1.5,sc*.9);g.beginPath();g.moveTo(...P(R.x,R.y));for(let k=R.fsd.i;k<Q.length;k++)g.lineTo(...P(Q[k][0],Q[k][1]));g.stroke();const e=P(...Q[Q.length-1]);g.fillStyle='#fff';g.fillRect(e[0]-1,e[1]-sc*5,2,sc*5);g.fillStyle='#57d8ff';g.fillRect(e[0]+1,e[1]-sc*5,sc*3,sc*2)}
  const t=P(R.x,R.y),a=R.ang,r=Math.max(5,sc*3.5);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1;g.beginPath();g.moveTo(t[0]+Math.cos(a)*r,t[1]+Math.sin(a)*r);g.lineTo(t[0]+Math.cos(a+2.5)*r*.8,t[1]+Math.sin(a+2.5)*r*.8);g.lineTo(t[0]+Math.cos(a-2.5)*r*.8,t[1]+Math.sin(a-2.5)*r*.8);g.closePath();g.fill();g.stroke()}
 function drawMini(){const c=$('mini'),g=c.getContext('2d'),V=48,ox=R.x/T-V/2,oy=R.y/T-V/2,sc=c.width/V;g.imageSmoothingEnabled=false;g.fillStyle='#0c0a08';g.fillRect(0,0,c.width,c.height);
@@ -3559,7 +3563,7 @@ let mvRaf=0;const mapRedraw=()=>{if(!mvRaf)mvRaf=requestAnimationFrame(()=>{mvRa
 function drawMap(){const c=$('mapc'),g=c.getContext('2d');mvClamp();const V=N/MV.z,ox=MV.cx-V/2,oy=MV.cy-V/2,sc=c.width/V;g.imageSmoothingEnabled=false;g.fillStyle='#0c0a08';g.fillRect(0,0,c.width,c.height);g.drawImage(mapImage(),ox,oy,V,V,0,0,c.width,c.height);mapLabels(g,sc,ox,oy);mapMarks(g,sc,ox,oy);
  $('mzl').textContent=MV.z+'x';
  const mpt=R.m.mpt||40,dist=R.fsd?R.fsd.len*mpt:0;
- $('mapi').innerHTML=`<b>N ↑</b> · <span style="color:#7fd0ff">■</span> highway · <span style="color:#ffecaa">■</span> main road<br><span style="color:#5aff7a">■</span> garages (extract at any) · <span style="color:#ffd34d">■</span> crates · <span style="color:#ff3030">■</span> boss<br>`+
+ $('mapi').innerHTML=`<b>N ↑</b> · <span style="color:#7fd0ff">■</span> highway · <span style="color:#ffecaa">■</span> main road<br><span style="color:#5aff7a">■</span> garages (extract at any) · <span style="color:#ffd34d">■</span> crates · <span style="color:#ff3030">■</span> boss · <span style="color:#c8a0ff">◆</span> accepted quests (crew colour)<br>`+
   (save.lv.fsd?(R.fsd?`<b>FSD1500 ENGAGED</b><br>${(dist/1000).toFixed(1)} km to go. Steer to take over.`:'<b>FSD1500 READY</b><br>Tap a spot to self-drive there. Drag to move the map, pinch or scroll to zoom. It sticks to main roads and drives around buildings and wrecks.'):'Install the <b>FSD1500</b> in the garage to self-drive by tapping the map.');
  $('mapx').hidden=!R.fsd}
 function openMap(){if(state!=='run'||!save.lv.stair)return;state='map';if(!MV.set){MV.set=1;MV.z=2}MV.cx=R.x/T;MV.cy=R.y/T;keys.clear();joy.on=false;joy.dx=joy.dy=0;drawMap();$('mapm').hidden=false}
