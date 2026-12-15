@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.10</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.11</p>
 </header>
 
 <main>
@@ -201,7 +201,8 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .ihd{display:flex;gap:.6em;align-items:center;margin-bottom:.2em;line-height:1.5}.ihd img{width:44px;height:44px;flex:none;image-rendering:pixelated;background:#1c1712;border:2px solid #000;padding:3px}.tyl{color:var(--ink)}
 .slot img{width:26px;height:26px;image-rendering:pixelated;margin:0 auto}
 .eq.ks .slot{min-height:3.6em;font-size:.72em;padding:.35em}.eq.ks .slot img{width:34px;height:34px}.slot.pkg{cursor:default;border-style:solid}.slot.pkg .grid{gap:2px;margin:0 auto;width:80%}.slot.pkg .grid i{aspect-ratio:1;background:#221d17;border:1px solid #3a3026}
-#invm .pkw{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:1em;align-items:start}#invm .pkw canvas{width:100%;image-rendering:pixelated;border:2px solid #000;box-shadow:0 0 0 2px #342b22}#invm .pkw .pst{font-size:.7em;color:#ffd34d;margin-top:.4em}#invm.solo .pkw{display:block}#invm.solo .pkl{display:none}
+#invm .pkw{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:1em;align-items:start}#invm .pkw canvas{width:100%;image-rendering:pixelated;border:2px solid #000;box-shadow:0 0 0 2px #342b22}#invm .rslots{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:.4em}#invm .rslots button{background:#14110d;border:2px solid #4a3e31;padding:2px;min-height:34px;font:inherit;font-size:.5em;color:var(--dim);display:grid;place-items:center;cursor:pointer}#invm .rslots button.full{border-color:var(--rc)}#invm .rslots button.sel{box-shadow:0 0 0 2px #ffd34d}#invm .rslots img{width:26px;height:26px;image-rendering:pixelated}
+#invm .pkw .pst{font-size:.7em;color:#ffd34d;margin-top:.4em}#invm.solo .pkw{display:block}#invm.solo .pkl{display:none}
 #invm .box{width:min(86cqw,760px)}
 .slot.q1{border-color:#4aa0ff!important}.slot.q2{border-color:#b060ff!important}.slot.q3{border-color:#ffb020!important}.slot.q4{border-color:#3ae05a!important}
 .mods.setn{color:#3ae05a;margin-top:.3em}.mods.mkn{color:#ffd34d}.wrow{display:flex;flex-wrap:wrap;align-items:center;gap:.35em;margin:.35em 0}.wrow .parts{font-size:.85em;opacity:.85}#icard .row{flex-wrap:wrap}.mods.seton{color:#7aff8a}.mods.setoff{color:#6a7a6a}
@@ -281,7 +282,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 <div id="lvl" class="ov modal" hidden><div class="box"><h2>LEVEL UP</h2><div id="cards" class="cards"></div><div id="lvlx" class="lvlx" hidden></div></div></div>
 <div id="pz" class="ov modal" hidden><div class="box"><h2>PAUSED</h2><div id="pzj" class="pzj"></div><button id="resume" class="btn">RESUME</button><button id="quit" class="btn alt">ABANDON RUN</button></div></div>
 <div id="mapm" class="ov modal" hidden><div class="box"><div class="mapw"><canvas id="mapc" width="768" height="768"></canvas><div class="mzb"><button id="mzi" aria-label="Zoom in">+</button><span id="mzl">2x</span><button id="mzo" aria-label="Zoom out">−</button><button id="mzc" aria-label="Centre on truck">⌖</button></div></div><div><h2>STAIRLINK MAP</h2><div id="mapi"></div><div class="ibtns"><button id="mapx" class="alt">CANCEL ROUTE</button><button id="mapq">CLOSE (N)</button></div></div></div></div>
-<div id="invm" class="ov modal" hidden><div class="box"><h2>TRUCK BAG</h2><div class="pkw"><div class="pkl"><canvas id="rpv" width="200" height="280"></canvas><div id="pst" class="pst"></div></div><div id="cgrid"></div></div><div id="csel" class="isel"></div><div class="ibtns" style="justify-content:center"><button id="invc">CLOSE (I)</button></div></div></div>
+<div id="invm" class="ov modal" hidden><div class="box"><h2>TRUCK BAG</h2><div class="pkw"><div class="pkl"><canvas id="rpv" width="200" height="280"></canvas><div id="rslots" class="rslots"></div><div id="pst" class="pst"></div></div><div id="cgrid"></div></div><div id="csel" class="isel"></div><div class="ibtns" style="justify-content:center"><button id="invc">CLOSE (I)</button></div></div></div>
 <div id="icard" class="ov modal" hidden><div class="box" id="icb"></div></div>
 <div id="res" class="ov modal" hidden><div class="box"><h2 id="resT">EXTRACTED</h2><dl id="resS" class="stats"></dl><button id="back" class="btn">BACK TO GARAGE</button></div></div>
 </div>
@@ -772,15 +773,19 @@ const isPM=id=>!!PMD[sid(id)];
 // a mod's value: rolled base plus tunes
 const pmVal=x=>{const o=PMD[sid(x)],q=(x&&x.q)|0;return (x&&x.v!=null?x.v:o.r[q][0])+((x&&x.tn)|0)*o.st};
 const pmF=x=>pmVal(x)/PMD[sid(x)].M;
-const pmName=x=>{const o=PMD[sid(x)];return o.nm[Math.max(0,Math.min(4,Math.floor(pmF(x)*5-.001)))]};
+const pmName=x=>{const o=PMD[sid(x)];return (x&&x.set&&CSETS[x.set]?CREW[x.set].n+"'s ":'')+o.nm[Math.max(0,Math.min(4,Math.floor(pmF(x)*5-.001)))]};
 const pmStat=x=>{const o=PMD[sid(x)];return (o.k==='slots'?'':'+')+pmVal(x)+o.u};
 const packDims=n=>{const w=Math.min(6,Math.max(3,Math.ceil(Math.sqrt(n*1.4))));return [w,Math.ceil(n/w)]};
-function rollPM(id){const ids=Object.keys(PMD);id=id||pickA(ids);const f=luckNow()/100,q=rollQ([50*(1-f*.6),30,14+10*f,5+10*f,1+4*f]),o=PMD[id],[a,b]=o.r[q];return {id,q,v:a+Math.floor(Math.random()*(b-a+1))}}
+// rarity follows luck: at 0 luck most drops are Common, at 100 luck Epic, Legendary and Set pieces are common
+const CSETS={greg:{n:'Field Command',b2:'+8% armor',b4:'Medkits heal double'},mingjie:{n:'Shop Rat',b2:'+8 rounds per mag',b4:'Reloads 40% faster'},xay:{n:'Happy Hour',b2:'+10 luck',b4:'+15% crit chance'},santy:{n:'Big Game',b2:'+20 knife damage',b4:'Every kill heals 4 hp'}};
+function rollPM(id){const ids=Object.keys(PMD);id=id||pickA(ids);const f=luckNow()/100,q=rollQ([55*(1-f*.75),30*(1-f*.3),10+14*f,4+14*f,1+10*f]),o=PMD[id],[a,b]=o.r[q],x={id,q,v:a+Math.floor(Math.random()*(b-a+1))};if(q===4)x.set=pickA(DRIVERS);return x}
 // each crew member keeps their own kit
 const GUNS=['pistol','smg','shotgun','rifle'];
 function PK(c){c=c||driverId();if(!save.pk)save.pk={};if(!save.pk[c])save.pk[c]={gun:'pistol',m:{}};if(!save.pk[c].m)save.pk[c].m={};if(!save.guns)save.guns=['pistol'];return save.pk[c]}
 function pkStats(c){const K=PK(c),s={crit:0,acc:0,xb:0,xmag:0,split:0,stealth:0,light:0,stab:0,melee:0,rof:0,dr:0,luck:0,hp:0,roll:0,spd:0,slots:6,drum:0};
  for(const sl in K.m){const x=K.m[sl];if(!x||!PMD[x.id])continue;const o=PMD[x.id];if(o.k==='slots')s.slots=pmVal(x);else s[o.k]+=pmVal(x);if(x.id==='g_drum')s.drum=1}
+ s.sets={};for(const sl in K.m){const x=K.m[sl];if(x&&x.set&&CSETS[x.set])s.sets[x.set]=(s.sets[x.set]|0)+1}const sn=c2=>s.sets[c2]|0;
+ if(sn('greg')>=2)s.dr+=8;if(sn('greg')>=4)s.medx=2;if(sn('mingjie')>=2)s.xmag+=8;if(sn('mingjie')>=4)s.rlf=.4;if(sn('xay')>=2)s.luck+=10;if(sn('xay')>=4)s.crit+=15;if(sn('santy')>=2)s.melee+=20;if(sn('santy')>=4)s.kheal=4;
  s.crit=Math.min(75,s.crit);s.acc=Math.min(80,s.acc);s.stealth=Math.min(80,s.stealth);s.dr=Math.min(60,s.dr);s.roll=Math.min(70,s.roll);return s}
 const pkLuck=()=>{try{return save.pk?pkStats().luck:0}catch(e){return 0}};
 const tuneCost=x=>{const t=(x.tn|0)+1,q=(x.q|0);return Math.round((70+50*q)*t*t)};
@@ -870,6 +875,7 @@ function drawPerson(c,ox,oy,S,cid,K,t,walk){const m=(K&&K.m)||{},f=sl=>m[sl]&&PM
  else if(O.cap)r(2,hy,4,1,O.hd);
  // arms holding the gun
  r(1,by-16,6,2,O.sh);c.restore();
+ {const cnt={};for(const sl in m)if(m[sl]&&m[sl].set)cnt[m[sl].set]=(cnt[m[sl].set]|0)+1;for(const c2 in cnt)if(cnt[c2]>=2){const n=cnt[c2]>=4?12:6;for(let k=0;k<n;k++){const a=t*1.5+k/n*6.283,rr=10+Math.sin(t*3+k)*1.5;r(Math.cos(a)*rr-.5,by-12+Math.sin(a)*rr*1.3,1,1,k%2?CREW[c2].c:'#3ae05a')}}}
  return [ox+7*S,oy+(by-15)*S]}
 // front weapon tier -> the old upgrade levels it stands for
 function fLv(x){const id=x&&sid(x),mk=(x&&x.mk)||1,t=(mk-1)*2;return {flameR:id==='flamer'?mk-1:0,flameA:id==='flamer'?t:0,bzR:id==='buzz'?t:0,bzD:0,sgP:id==='boom'?t:0,sgR:id==='boom'?mk-1:0,hpN:id==='harpoon'?mk-1:0,hpD:id==='harpoon'?mk-1:0,mk}}
@@ -1244,12 +1250,12 @@ function rdTapFire(){const t=rdTarget(null);if(t){RD.P.ang=Math.atan2(t.y-RD.P.y
 function rdDodge(){const P=RD.P;if(P.dcd>0)return;let ix=rin.mv.id!=null?rin.mv.dx:(keys.has('d')?1:0)-(keys.has('a')?1:0),iy=rin.mv.id!=null?rin.mv.dy:(keys.has('s')?1:0)-(keys.has('w')?1:0);if(Math.hypot(ix,iy)<.2){ix=Math.cos(P.ang);iy=Math.sin(P.ang)}const l=Math.hypot(ix,iy);P.roll={vx:ix/l*230,vy:iy/l*230,t:.24};P.dcd=2.2*(1-P.ps.roll/100);P.inv=.3}
 const RW={pistol:{n:'PISTOL',mag:12,cd:.26,dmg:12,rl:1.1,pel:1,spr:.05,rng:220},smg:{n:'SMG',mag:30,cd:.09,dmg:7,rl:1.6,pel:1,spr:.13,rng:200},shotgun:{n:'SHOTGUN',mag:6,cd:.8,dmg:10,rl:1.9,pel:6,spr:.34,rng:110},rifle:{n:'RIFLE',mag:5,cd:.7,dmg:48,rl:1.9,pel:1,spr:.01,rng:260,pierce:3}};
 const magCap=w=>{const P=RD.P;return RW[w].mag+(w===P.pw?P.ps.xmag:0)};
-function rdReload(){const P=RD.P,w=RW[P.w];if(P.rl>0||P.mag>=magCap(P.w)||P.ammo<=0)return;P.rl=w.rl*(P.w===P.pw&&P.ps.drum?1.4:1);rdMsg('RELOADING',1)}
+function rdReload(){const P=RD.P,w=RW[P.w];if(P.rl>0||P.mag>=magCap(P.w)||P.ammo<=0)return;P.rl=w.rl*(P.w===P.pw&&P.ps.drum?1.4:1)*(1-(P.ps.rlf||0));rdMsg('RELOADING',1)}
 function rdSwap(){const P=RD.P;if(P.guns.length<2)return;P.mags[P.w]=P.mag;const i=P.guns.indexOf(P.w);P.w=P.guns[(i+1)%P.guns.length];P.mag=P.mags[P.w]|0;P.rl=0;P.cd=.25;rdMsg(RW[P.w].n,1)}
 function rdGiveGun(id,x,y){const P=RD.P;if(!P.guns.includes(id)){P.guns.push(id);P.mags[id]=magCap(id)}P.mags[P.w]=P.mag;P.w=id;P.mag=P.mags[id];P.ammo+=RW[id].mag*2;RD.texts.push({x,y:y-40,s:RW[id].n+'!',t:2,c:'#ff9a3a'});rdMsg('NEW WEAPON · '+RW[id].n+' (SWAP TO CHANGE)',2.5)}
 // knife: the fallback when the gun is dry, or a quick stab while reloading
 function rdKnife(){const P=RD.P;P.cd=.36;RD.slash={a:P.ang,t:.14};let hit=0;for(const m of RD.mobs){if(m.hp<=0||m.under)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d>m.r+20+(P.ps?P.ps.melee*.25:0))continue;const a=Math.atan2(m.y-P.y,m.x-P.x),df=Math.abs(Math.atan2(Math.sin(a-P.ang),Math.cos(a-P.ang)));if(df>1)continue;rdHurt(m,22+(P.ps?P.ps.melee:0));const k=m.t==='brute'||m.t==='lodge'?1:6;rdMove(m,Math.cos(a)*k,Math.sin(a)*k,m.r*.8);hit++}if(hit)R.shake=2}
-function rdMed(){const P=RD.P;if(P.med<=0||P.hp>=P.mhp)return;P.med--;P.hp=Math.min(P.mhp,P.hp+45);RD.texts.push({x:P.x,y:P.y-10,s:'+45',t:1,c:'#9be04a'})}
+function rdMed(){const P=RD.P;if(P.med<=0||P.hp>=P.mhp)return;P.med--;const hl=45*(P.ps.medx||1);P.hp=Math.min(P.mhp,P.hp+hl);RD.texts.push({x:P.x,y:P.y-10,s:'+'+hl,t:1,c:'#9be04a'})}
 const NADE_R=150;
 // where a drag on the NADE button lands: drag direction is the throw direction, drag length is the distance
 function rdNadeAim(n){const l=Math.hypot(n.dx,n.dy);if(l<8)return null;const P=RD.P,f=Math.min(1,l/40);return [P.x+n.dx/l*(24+(NADE_R-24)*f),P.y+n.dy/l*(24+(NADE_R-24)*f)]}
@@ -1361,7 +1367,7 @@ function rdBlast(x,y,r,dmg,pd){for(const m of RD.mobs){if(m.hp<=0||m.under)conti
 function rdBarrel(b){if(b.gone)return;b.gone=true;rdBlast(b.x,b.y,42,80,30);for(const o of RD.barrels)if(!o.gone&&Math.hypot(o.x-b.x,o.y-b.y)<46)setTimeout(()=>RD&&rdBarrel(o),120)}
 function rdHurt(m,d){m.hp-=d;m.hit=.1;m.awake=true;if(Math.random()<.35)rdAddSplat({x:m.x+rnd(-4,4),y:m.y+rnd(-4,4),a:Math.random()*6});if(m.hp<=0)rdAddSplat({x:m.x,y:m.y,a:Math.random()*6.28,big:1,k:m.t});for(let i=0;i<4;i++)RD.parts.push({x:m.x,y:m.y,vx:rnd(-50,50),vy:rnd(-50,50),t:rnd(.2,.4),c:i%2?'#7a1c1c':'#a82020'});
  if(m.hp<=0&&m.t==='bloat'&&!m.popped){m.popped=1;RD.acid.push({x:m.x,y:m.y,r:26,t:4});for(let i=0;i<18;i++)RD.parts.push({x:m.x,y:m.y,vx:rnd(-80,80),vy:rnd(-80,80),t:rnd(.3,.6),c:i%2?'#9fe04a':'#c8ff60'});const P=RD.P;if(Math.hypot(P.x-m.x,P.y-m.y)<30&&!(P.inv>0)){P.hp-=12;P.hurt=.2}}
- if(m.hp<=0){R.kills++;R.xp+=2;RD.kills=(RD.kills|0)+1;if(Math.random()<.25){const a=3+(Math.random()*6|0);RD.P.ammo+=a;RD.texts.push({x:m.x,y:m.y-6,s:'+'+a+' AMMO',t:1,c:'#ffd34d'})}if(m.t==='lodge'){RD.boxes.push({tx:m.x/RT|0,ty:m.y/RT|0,x:m.x,y:m.y,k:'body',deep:1.2,open:false,prize:false})}}}
+ if(m.hp<=0){R.kills++;R.xp+=2;RD.kills=(RD.kills|0)+1;if(RD.P.ps.kheal)RD.P.hp=Math.min(RD.P.mhp,RD.P.hp+RD.P.ps.kheal);if(Math.random()<.25){const a=3+(Math.random()*6|0);RD.P.ammo+=a;RD.texts.push({x:m.x,y:m.y-6,s:'+'+a+' AMMO',t:1,c:'#ffd34d'})}if(m.t==='lodge'){RD.boxes.push({tx:m.x/RT|0,ty:m.y/RT|0,x:m.x,y:m.y,k:'body',deep:1.2,open:false,prize:false})}}}
 
 /* ---- drawing ---- */
 function rdSprite(kind,shirt,skin,art){return (art&&RART[art])||tdSpr(kind,shirt,skin)}
@@ -1504,7 +1510,7 @@ function rdHudExtra(near){const P=RD.P,Z=2;
  // aim-assist lock bracket
  const t=RD.aimT||(RD.burst>0?RD.lock:null);if(t&&t.hp>0){const x=(t.x+W/2-RD.cx)*Z,y=(t.y+H/2-RD.cy)*Z,s=t.r*Z+8;ctx.strokeStyle='#ff5a4a';ctx.lineWidth=2;for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ctx.beginPath();ctx.moveTo(x+a*s,y+b*s-b*6);ctx.lineTo(x+a*s,y+b*s);ctx.lineTo(x+a*s-a*6,y+b*s);ctx.stroke()}}
  rdMini();
- if(!rin.touch)return;
+ if(!rin.touch){rdKeys(near);return}
  const L=rdPads(),ring=(c,r,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.arc(c[0]*Z,c[1]*Z,r*Z,0,6.283);ctx.stroke()},disc=(c,r,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(c[0]*Z,c[1]*Z,r*Z,0,6.283);ctx.fill()};
  ctx.textAlign='center';ctx.font='7px "Press Start 2P",monospace';
  for(const [s,c,lab] of [[rin.mv,L.mv,'MOVE'],[rin.am,L.am,'AIM · FIRE']]){disc(c,RSR,'rgba(10,14,16,.45)');ring(c,RSR,s.id!=null?'rgba(220,235,240,.6)':'rgba(200,215,220,.28)',2);if(s===rin.am)ring(c,RSR*.55,'rgba(255,90,74,.35)',1);
@@ -1517,6 +1523,12 @@ function rdHudExtra(near){const P=RD.P,Z=2;
   const ic={rl:'item_ammo',med:'item_medkit',nade:'item_grenade'}[b.k];ctx.globalAlpha=on?1:.45;if(ic&&RART[ic]){ctx.imageSmoothingEnabled=false;ctx.drawImage(RART[ic],b.p[0]*Z-10,b.p[1]*Z-14,20,20)}
   ctx.fillStyle=b.k==='use'?(on?'#ffd34d':'#8a8a80'):'#e8f0f2';ctx.font=(b.k==='use'?'9px':'7px')+' "Press Start 2P",monospace';ctx.fillText(lab[b.k],b.p[0]*Z,b.p[1]*Z+(ic?14:4));
   if(b.k==='med'||b.k==='nade'){ctx.fillStyle='#000';ctx.fillRect(b.p[0]*Z+b.r*Z-12,b.p[1]*Z-b.r*Z-2,14,12);ctx.fillStyle='#fff';ctx.font='7px "Press Start 2P",monospace';ctx.fillText(''+(b.k==='med'?P.med:P.gren),b.p[0]*Z+b.r*Z-5,b.p[1]*Z-b.r*Z+8)}ctx.globalAlpha=1}}
+// keyboard prompts for PC players: the key over whatever you can use, and a key bar along the bottom
+function rdKeys(near){const P=RD.P,Z=2;ctx.font='8px "Press Start 2P",monospace';ctx.textAlign='center';
+ const key=(k,lab,x,y,on)=>{const kw=ctx.measureText(k).width+10,lw=ctx.measureText(lab).width,w=kw+lw+8;ctx.globalAlpha=on?1:.4;ctx.fillStyle='rgba(6,8,10,.8)';ctx.fillRect(x-w/2,y-11,w,16);ctx.fillStyle='#e8e0d0';ctx.fillRect(x-w/2+2,y-9,kw,12);ctx.fillStyle='#0a0a0a';ctx.fillText(k,x-w/2+2+kw/2,y+1);ctx.fillStyle=on?'#ffd34d':'#8a8a80';ctx.textAlign='left';ctx.fillText(lab,x-w/2+kw+6,y+1);ctx.textAlign='center';ctx.globalAlpha=1;return w};
+
+ const ks=[['WASD','MOVE',1],['CLICK','FIRE',1],['R','RELOAD',P.mag<magCap(P.w)&&P.ammo>0],['Q','MED',P.med>0],['G','NADE',P.gren>0],['F','ROLL',P.dcd<=0],['X','SWAP',P.guns.length>1],['B','PACK',1]];
+ let tot=0;const ws=ks.map(([k,l])=>{const w=ctx.measureText(k).width+10+ctx.measureText(l).width+8;tot+=w+6;return w});let x=W*Z/2-tot/2;ks.forEach(([k,l,on],i)=>{key(k,l,x+ws[i]/2,H*Z-12,!!on);x+=ws[i]+6})}
 // explored-rooms minimap, top right
 let RMM=null,RMMt=0;function rdMini(){const Z=2,S=2,x0=W*Z-RG*S-14,y0=12;if(!RMM||RD.t-RMMt>.4||RMM.rd!==RD){RMMt=RD.t;const [c,g]=gCan(RG*S,RG*S);c.rd=RD;RMM=c;
   for(let y=0;y<RG;y++)for(let x=0;x<RG;x++){if(!RD.seen[y*RG+x])continue;const v=RD.g[y*RG+x];g.fillStyle=v===1?'rgba(160,175,180,.55)':v===3?'#3a7ad8':v===2?'rgba(60,70,74,.8)':'#000';g.fillRect(x*S,y*S,S,S)}}
@@ -1770,7 +1782,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.10';
+const VERSION='v0.9.11';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3165,11 +3177,12 @@ function pkEquip(cid,k){const it=save.stash.items[k],o=PMD[it.id];if(!o)return f
  if(old&&!addSpec(save.stash,old)){K.m[o.ps]=old;save.stash.items.push(it);return false}return true}
 function pkUnequip(cid,sl){const K=PK(cid),x=K.m[sl];if(!x)return true;if(!addSpec(save.stash,x))return false;K.m[sl]=null;return true}
 let ksel=null;
+const setLine=s=>Object.entries(s.sets||{}).map(([c2,n])=>`${CSETS[c2].n} ${n}/4${n>=2?' ✓ '+CSETS[c2].b2:''}${n>=4?' ✓ '+CSETS[c2].b4:''}`).join(' · ');
 const statLine=s=>[s.crit&&`crit ${s.crit}%`,s.acc&&`spread -${s.acc}%`,s.xb&&`+${s.xb} barrel${s.xb>1?'s':''}`,s.xmag&&`+${s.xmag} rounds`,s.split&&`${s.split} split${s.split>1?'s':''}`,s.stealth&&`${s.stealth}% quieter`,s.light&&`light +${s.light}%`,s.stab&&`steady +${s.stab}%`,s.melee&&`knife +${s.melee}`,s.rof&&`fire rate +${s.rof}%`,s.dr&&`armor ${s.dr}%`,s.luck&&`luck +${s.luck}`,s.hp&&`+${s.hp} hp`,s.roll&&`roll -${s.roll}%`,s.spd&&`speed +${s.spd}%`,`pack ${packDims(s.slots).join('x')}`].filter(Boolean).join(' · ');
 function crewHTML(){const cid=driverId(),K=PK(cid),s=pkStats(cid);
  let h=`<p class="ud">Your driver and their gun are on the big screen. Each crew member keeps their own kit, and every part grows on the drawing as its stat grows. Tap a slot to see, tune or swap it.</p>`;
  h+=`<div class="wrow crewp">${DRIVERS.map(c=>`<button data-kc="${c}" class="${c===cid?'on':''}" style="color:${CREW[c].c}">${CREW[c].n}${c===cid?' · DRIVER':''}</button>`).join('')}</div>`;
- h+=`<p class="ud" style="color:#ffd34d">${statLine(s)}</p>`;
+ h+=`<p class="ud" style="color:#ffd34d">${statLine(s)}</p>`+(setLine(s)?`<p class="ud" style="color:#3ae05a">SETS · ${esc(setLine(s))}</p>`:'')+`<p class="ud">Rarity follows luck (now ${luckNow()}): more luck means more Epic, Legendary and green Set pieces. Each crew member has a 4-piece set with bonuses at 2 and 4 pieces.</p>`;
  h+=`<div class="bh">GUN</div><div class="wrow">${GUNS.map(gn=>{const own=save.guns.includes(gn);return `<button data-kg="${gn}" class="${K.gun===gn?'on':''}" ${own?'':'disabled title="Grab one from a raid weapon rack and extract with it"'}>${RW[gn].n}${own?'':' 🔒'}</button>`}).join('')}</div>`;
  const slotBtn=([sl,lab])=>{const x=K.m[sl];return `<button class="slot${x?' full q'+(x.q|0):''}${ksel===sl?' sel':''}" data-ks="${sl}"><small>${lab}</small>${x?`<img src="${icon(x.id)}" alt="">${esc(pmName(x))}<br><span style="color:${RAR[x.q|0][1]}">${pmStat(x)}</span>`:'empty'}</button>`};
  const [pw,ph]=packDims(s.slots);h+=`<div class="bh">GUN MODS</div><div class="eq ks">${PSLOTS.map(slotBtn).join('')}</div><div class="bh">GEAR</div><div class="eq ks">${BSLOTS.map(slotBtn).join('')}<div class="slot pkg"><small>RAID PACK ${pw}x${ph}</small><div class="grid" style="grid-template-columns:repeat(${pw},1fr)">${'<i></i>'.repeat(pw*ph)}</div></div></div>`;
@@ -3282,7 +3295,7 @@ function invAct(a){if(!gsel)return false;
  persist();renderGarage();return true}
 function equipIt(k){const it=save.stash.items[k],d=ITEMS[it.id],sl=d.slot,old=eqSpec(sl);save.stash.items.splice(k,1);save.equip[sl]=it.id;save.eqx[sl]=specOf(it);
  if(old&&!addSpec(save.stash,old)){save.equip[sl]=old.id;save.eqx[sl]=old;save.stash.items.push(it);return false}return true}
-function gearInfo(x){if(x&&PMD[sid(x)]){const o=PMD[sid(x)];return `<span class="mods">${pmStat(x)}${x.tn?' · tuned x'+x.tn:''}${o.k==='slots'?' ('+packDims(pmVal(x)).join('x')+')':''} · size ${Math.round(pmF(x)*100)}%</span>`}if(!x||!ITEMS[x.id]||ITEMS[x.id].k!=='gear'||!ITEMS[x.id].slot)return '';let h='';if(x.id==='yeti'){const b=yetiBase(x);h+=`<span class="mods">Base · ${(x.mk||1)} hover pack${(x.mk||1)>1?'s':''} · battery +${b.bat}s, trickle +${(b.regen*10).toFixed(1)}/10s, drone, Tesla and mine power x${b.sk}</span>`}if(x.id==='treads'){const b=treadBase(x);h+=`<span class="mods">Base · no terrain penalty, ram x${b.ram}, top speed +${b.spd}%</span>`}{const mk=x.mk||1;h+=`<span class="mods">${MKN[mk]} of 3${mk>1?' · '+esc(mkFx(x,mk)):''}</span>`}const mf=ITEMS[x.id].slot==='front'||ITEMS[x.id].slot==='weapon'?1:mkF(x);for(const m of x.m||[])h+=`<span class="mods">• ${modTxt([m[0],Math.round(m[1]*mf*10)/10])}</span>`;if(x.sig)h+=`<span class="mods sig">★ ${esc(SIGS[x.id]||'')}</span>`;if(x.set&&SETS[setK(x.set)]){const S2=SETS[setK(x.set)],c=setCount(setK(x.set));h+=`<span class="mods setn">SET · ${S2.n} (${c}/3 equipped${c>=3?' · halo on':''})</span><span class="mods ${c>=2?'seton':'setoff'}">(2) ${S2.b2}</span><span class="mods ${c>=3?'seton':'setoff'}">(3) ${S2.b3}</span>`}return h}
+function gearInfo(x){if(x&&PMD[sid(x)]){const o=PMD[sid(x)];return `${x.set&&CSETS[x.set]?`<span class="mods" style="color:#3ae05a">${CREW[x.set].n.toUpperCase()} SET · ${CSETS[x.set].n} · 2 pieces: ${CSETS[x.set].b2} · 4 pieces: ${CSETS[x.set].b4}</span><br>`:''}<span class="mods">${pmStat(x)}${x.tn?' · tuned x'+x.tn:''}${o.k==='slots'?' ('+packDims(pmVal(x)).join('x')+')':''} · size ${Math.round(pmF(x)*100)}%</span>`}if(!x||!ITEMS[x.id]||ITEMS[x.id].k!=='gear'||!ITEMS[x.id].slot)return '';let h='';if(x.id==='yeti'){const b=yetiBase(x);h+=`<span class="mods">Base · ${(x.mk||1)} hover pack${(x.mk||1)>1?'s':''} · battery +${b.bat}s, trickle +${(b.regen*10).toFixed(1)}/10s, drone, Tesla and mine power x${b.sk}</span>`}if(x.id==='treads'){const b=treadBase(x);h+=`<span class="mods">Base · no terrain penalty, ram x${b.ram}, top speed +${b.spd}%</span>`}{const mk=x.mk||1;h+=`<span class="mods">${MKN[mk]} of 3${mk>1?' · '+esc(mkFx(x,mk)):''}</span>`}const mf=ITEMS[x.id].slot==='front'||ITEMS[x.id].slot==='weapon'?1:mkF(x);for(const m of x.m||[])h+=`<span class="mods">• ${modTxt([m[0],Math.round(m[1]*mf*10)/10])}</span>`;if(x.sig)h+=`<span class="mods sig">★ ${esc(SIGS[x.id]||'')}</span>`;if(x.set&&SETS[setK(x.set)]){const S2=SETS[setK(x.set)],c=setCount(setK(x.set));h+=`<span class="mods setn">SET · ${S2.n} (${c}/3 equipped${c>=3?' · halo on':''})</span><span class="mods ${c>=2?'seton':'setoff'}">(2) ${S2.b2}</span><span class="mods ${c>=3?'seton':'setoff'}">(3) ${S2.b3}</span>`}return h}
 // ---- bench: front weapon crafting, tiers, rerolls, salvage ----
 const regionOf=id=>({yeti:'kuna',treads:'warm'})[id]||(BP[id]&&BP[id].z)||'boise';
 const craftCost=id=>({sc:150,ps:[['gearbox',2],['chip',2],[ZSPEC[regionOf(id)],1]]});
@@ -3518,24 +3531,29 @@ $('mapb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagatio
 $('mini').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openMap()});
 let csel=null;
 const BI=()=>state==='rinv'&&RD?RD.pack:R.inv;
+function rdRefresh(){const P=RD.P,ps=pkStats(),drop=x=>RD.boxes.push({tx:P.x/RT|0,ty:P.y/RT|0,x:P.x+rnd(-5,5),y:P.y+6,k:'pile',deep:0,open:false,left:[x]});P.mhp+=ps.hp-P.ps.hp;P.hp=Math.max(1,Math.min(P.mhp,P.hp+Math.max(0,ps.hp-P.ps.hp)));P.ps=ps;P.lastHp=P.hp;if(P.w===P.pw)P.mag=Math.min(P.mag,magCap(P.w));
+ const [w,h]=packDims(ps.slots);if(RD.pack.w!==w||RD.pack.h!==h){const np={w,h,items:[]};for(const i2 of RD.pack.items){const x=specOf(i2);if(!addSpec(np,x))drop(x)}RD.pack=np;R.pack=np}return ps}
 // wear crew kit found in the raid right away: the old part goes in the pack, or on the floor if it does not fit
 function rdWear(k){const P=RD.P,it=RD.pack.items[k],o=PMD[it.id];if(!o)return;const K=PK(),old=K.m[o.ps];RD.pack.items.splice(k,1);K.m[o.ps]=specOf(it);
- const ps=pkStats(),drop=x=>RD.boxes.push({tx:P.x/RT|0,ty:P.y/RT|0,x:P.x+rnd(-5,5),y:P.y+6,k:'pile',deep:0,open:false,left:[x]});
- P.mhp+=ps.hp-P.ps.hp;P.hp=Math.max(1,Math.min(P.mhp,P.hp+Math.max(0,ps.hp-P.ps.hp)));P.ps=ps;P.lastHp=P.hp;if(P.w===P.pw)P.mag=Math.min(P.mag,magCap(P.w));
- if(o.ps==='back'){const [w,h]=packDims(ps.slots),np={w,h,items:[]};for(const i2 of RD.pack.items){const x=specOf(i2);if(!addSpec(np,x))drop(x)}RD.pack=np;R.pack=np}
+ const drop=x=>RD.boxes.push({tx:P.x/RT|0,ty:P.y/RT|0,x:P.x+rnd(-5,5),y:P.y+6,k:'pile',deep:0,open:false,left:[x]}),ps=rdRefresh();
  if(old&&!addSpec(RD.pack,old))drop(old);persist();rdMsg((ITEMS[it.id].k==='gmod'?'BOLTED ON · ':'PUT ON · ')+pmName(K.m[o.ps]).toUpperCase(),1.6)}
-function openPack(){if(state!=='raid'||!RD)return;state='rinv';csel=null;document.querySelector('#invm h2').textContent='BACKPACK · '+CREW[driverId()].n.toUpperCase();$('invm').classList.remove('solo');renderRunInv();$('invm').hidden=false;keys.clear();rin.fire=false;for(const s2 of [rin.mv,rin.am]){s2.id=null;s2.dx=s2.dy=0}}
+function openPack(){if(state!=='raid'||!RD)return;state='rinv';csel=null;rsel=null;document.querySelector('#invm h2').textContent='BACKPACK · '+CREW[driverId()].n.toUpperCase();$('invm').classList.remove('solo');renderRunInv();$('invm').hidden=false;keys.clear();rin.fire=false;for(const s2 of [rin.mv,rin.am]){s2.id=null;s2.dx=s2.dy=0}}
 function openInv(){if(state!=='run')return;document.querySelector('#invm h2').textContent='TRUCK BAG';$('invm').classList.add('solo');state='inv';csel=null;renderRunInv();$('invm').hidden=false;keys.clear()}
 function closeInv(){if(state==='rinv'){closeCard();$('invm').hidden=true;state='raid';last=performance.now();return}if(state!=='inv')return;closeCard();$('invm').hidden=true;state='run';last=performance.now()}
 function renderRunInv(){
- const inv=BI(),rv=state==='rinv';$('cgrid').innerHTML=gridHTML(inv,csel);if(rv)$('pst').textContent=statLine(RD.P.ps)+' · HP '+Math.ceil(RD.P.hp)+'/'+RD.P.mhp;
+ const inv=BI(),rv=state==='rinv';$('cgrid').innerHTML=gridHTML(inv,csel);if(rv){const K=PK();$('pst').textContent=statLine(RD.P.ps)+' · HP '+Math.ceil(RD.P.hp)+'/'+RD.P.mhp+(setLine(RD.P.ps)?' · '+setLine(RD.P.ps):'');
+  $('rslots').innerHTML=PSLOTS.concat(BSLOTS).map(([sl,lab])=>{const x=K.m[sl];return `<button data-rs="${sl}" class="${x?'full':''}${rsel===sl?' sel':''}" style="${x?'--rc:'+RAR[x.q|0][1]:''}" title="${lab}">${x?`<img src="${icon(x.id)}" alt="">`:''}${lab}</button>`}).join('');
+  if(rsel&&!csel){const x=K.m[rsel];$('csel').innerHTML=x?`${itemHead(x)}${gearInfo(x)}<br><span class="ud">Worn now. Tuning happens in the garage.</span><div class="row"><button data-act="unwear">Take off (into the pack)</button></div>`:`<span class="ud">${rsel.toUpperCase()} is empty. Tap crew kit in the pack that fits here to put it on.</span>`;return}}
  const it=inv.items.find(i=>i.u===csel),d=it&&ITEMS[it.id];
  $('csel').innerHTML=d?`${itemHead(it)}worth ${gearVal(it)}${gearInfo(it)}<br>${d.use?esc(d.use):'Material. Bank it by extracting.'}${rv&&PMD[it.id]?(()=>{const cur=PK().m[PMD[it.id].ps];return `<br><span class="ud">Wearing: ${cur?esc(pmName(cur))+' ('+pmStat(cur)+')':'nothing in '+PMD[it.id].ps}</span>`})():''}<div class="row">${rv&&PMD[it.id]?'<button data-act="wear">'+(ITEMS[it.id].k==='gmod'?'Bolt it on':'Put it on')+'</button>':''}${d.k==='use'&&!rv?'<button data-act="use">Use</button>':''}<button class="alt" data-act="drop">Drop</button></div>`
   :rv?`${usedCells(inv)}/${inv.w*inv.h} cells used. Crew kit and materials ride here; truck gear and run items go straight to Molly. The pack stays with you all run and goes to the stash when you extract. Dropped items land on the floor where you stand. Everything in here is lost if you die.`:`${usedCells(R.inv)}/${R.inv.w*R.inv.h} cells used. Everything in here is lost if the truck is wrecked.${R.pack&&R.pack.items.length?` The backpack holds ${R.pack.items.length} more item${R.pack.items.length>1?'s':''}: it opens in raids and goes to the stash when you extract.`:''}`;
 }
-$('cgrid').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;csel=+b.dataset.u;renderRunInv();openCard('r')});
+let rsel=null;
+$('rslots').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(!b)return;rsel=rsel===b.dataset.rs?null:b.dataset.rs;csel=null;renderRunInv()});
+$('cgrid').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;csel=+b.dataset.u;rsel=null;renderRunInv();openCard('r')});
 $('csel').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)bagAct(b.dataset.act)});
-function bagAct(a){if(state==='rinv'){const k=RD.pack.items.findIndex(i=>i.u===csel);if(k<0)return;const it=RD.pack.items[k];if(a==='wear'){rdWear(k);csel=null;closeCard();renderRunInv();return}if(a==='drop'){RD.pack.items.splice(k,1);const P=RD.P;RD.boxes.push({tx:P.x/RT|0,ty:P.y/RT|0,x:P.x+rnd(-4,4),y:P.y+6,k:'pile',deep:0,open:false,left:[specOf(it)]})}csel=null;closeCard();renderRunInv();return}
+function bagAct(a){if(state==='rinv'&&a==='unwear'){const K=PK(),x=K.m[rsel];if(!x)return;if(!addSpec(RD.pack,x)){rdMsg('NO ROOM IN THE PACK',1.4);$('csel').insertAdjacentHTML('beforeend','<p class="ud" style="color:#ff5a3a">No room in the pack. Drop something first.</p>');return}K.m[rsel]=null;rdRefresh();persist();rsel=null;renderRunInv();return}
+ if(state==='rinv'){const k=RD.pack.items.findIndex(i=>i.u===csel);if(k<0)return;const it=RD.pack.items[k];if(a==='wear'){rdWear(k);csel=null;closeCard();renderRunInv();return}if(a==='drop'){RD.pack.items.splice(k,1);const P=RD.P;RD.boxes.push({tx:P.x/RT|0,ty:P.y/RT|0,x:P.x+rnd(-4,4),y:P.y+6,k:'pile',deep:0,open:false,left:[specOf(it)]})}csel=null;closeCard();renderRunInv();return}
  const k=R.inv.items.findIndex(i=>i.u===csel);if(k<0)return;const it=R.inv.items[k];
  if(a==='use'){if(it.id==='kit')R.hp=Math.min(S.maxHp,R.hp+S.maxHp*.4);if(it.id==='pack')R.bat=Math.min(S.maxBat,R.bat+45);
   if(it.id==='flare')R.flares.push({x:R.x,y:R.y,t:30});if(it.id==='decoy')R.decoy={x:R.x,y:R.y,t:12};if(it.id==='ocell'){R.bat=Math.min(S.maxBat,R.bat+90);R.freeBoost=20;R.boostT=20}
