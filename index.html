@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.15</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.16</p>
 </header>
 
 <main>
@@ -866,10 +866,9 @@ function drawGun(c,ox,oy,S,gun,K,t,opt){opt=opt||{};const B=GBASE[gun]||GBASE.pi
   for(const [x1,y1,a] of tip){if(n>=4){for(const da of [-.35,.35]){const x2=x1+Math.cos(a+da)*3,y2=y1+Math.sin(a+da)*3*1.3;ln(x1,y1,x2,y2,.8,'#a88a50');r(x2-.5,y2-.5,1.2,1.2,'#5a4020')}}else r(x1-.6,y1-.6,1.4,1.4,'#5a4020')}}
  else if(id('muzzle')==='g_supp'){const g=f('muzzle'),L=6+g*56,D=2.6+g*3.5;if(g>.6){ol(mx2+L*.5,my2-D/2-1.5,L*.28,D+3,'#3a3f47');r(mx2+L*.5,my2-D/2-1.5,L*.28,.6,'#5a616b')}ol(mx2,my2-D/2,L,D,'#2b2f36');r(mx2,my2-D/2,L,.6,'#4a515b');for(let x=mx2+2;x<mx2+L-1;x+=4)r(x,my2-D/2,.5,D,'#1b1e23');if(g>.6)r(mx2+L*.4,my2-D/2-.5,3,.6,'#c8a040')}
  else ol(mx2,my2-.75,1,1.5,'#1b1e23');
- // silliness by how loaded the gun is: duct tape, googly eye, sparkles
+ // silliness by how loaded the gun is: duct tape, sparkles
  if(X>=2.2){for(const tx of [-6,3])if(gun!=='pistol'||tx<0){r(tx,-6.6,1.6,7,'#a8a8a0');r(tx,-6.6,.5,7,'#d0d0c8')}}
- if(X>=3.2){const eyes=X>=5?[[-1,-3.4,2.9],[4.5,-2.6,2.2]]:[[gun==='pistol'?2:-1,-3.4,2.9]];for(const [ex,ey,er] of eyes){disc(ex,ey,er+.5,'#0a0a0a');disc(ex,ey,er,'#f8f8f8');disc(ex+Math.sin(t*5+ex)*er*.4,ey+er*.3+Math.cos(t*7+ex)*er*.2,er*.45,'#0a0a0a')}}
- if(X>=4.2){const e=gunExt(gun,K);for(let k=0;k<7;k++){const ph=(t*1.7+k*.37)%1;if(ph>.55)continue;const sx=e[0]+((k*37)%11)/11*(e[1]-e[0]),sy=e[2]+((k*53)%7)/7*(e[3]-e[2]),z=ph<.27?ph*4:(.55-ph)*4;r(sx-z,sy-.25,z*2+.5,.5,'#fff6c0');r(sx-.25,sy-z,.5,z*2+.5,'#fff6c0')}}
+  if(X>=4.2){const e=gunExt(gun,K);for(let k=0;k<7;k++){const ph=(t*1.7+k*.37)%1;if(ph>.55)continue;const sx=e[0]+((k*37)%11)/11*(e[1]-e[0]),sy=e[2]+((k*53)%7)/7*(e[3]-e[2]),z=ph<.27?ph*4:(.55-ph)*4;r(sx-z,sy-.25,z*2+.5,.5,'#fff6c0');r(sx-.25,sy-z,.5,z*2+.5,'#fff6c0')}}
  // muzzle flash (garage preview fires now and then)
  if(opt.fire){const n=id('muzzle')==='g_brake'?1+Math.round(pmVal(m.muzzle)):1,tipX=id('muzzle')==='g_supp'?mx2+6+f('muzzle')*56:mx2+(n>1?8:1);c.save();c.globalCompositeOperation='lighter';
   for(let k=0;k<n;k++){const a=n>1?(-.55+1.1*k/(n-1)):0;r(tipX+Math.cos(a)*2,my2+Math.sin(a)*2-1,3,2,'#ffd34d');r(tipX+Math.cos(a)*4,my2+Math.sin(a)*3-.5,2,1,'#fff6c0')}c.restore()}}
@@ -1817,7 +1816,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.15';
+const VERSION='v0.9.16';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
