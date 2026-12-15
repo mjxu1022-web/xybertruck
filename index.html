@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.6.7</p>
+<p>Zombie extraction roguelite · Idaho · v0.6.8</p>
 </header>
 
 <main>
@@ -237,7 +237,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
   <div class="ghead"><h2>GARAGE</h2><span class="bank">SCRAP <span id="bank">0</span></span></div>
   <canvas id="pv" width="480" height="240"></canvas>
   <div id="zones" class="zones"></div>
-  <div class="kitp"><div class="kith"><b>HOLEY MOLLY · TRUCK BAG</b><span id="kitn"></span></div><div id="kit"></div><p class="kitd">Pack run items and charms for the next run: tap one in the stash, then <b>Load into truck bag</b>. Tap an item here to put it back. Charms in the bag add luck. Whatever rides along is lost if the truck is wrecked.</p></div>
+  <div class="kitp"><div class="kith"><b>HOLEY MOLLY · TRUCK BAG</b><span id="kitn"></span></div><div id="kit"></div><p class="kitd">Pack run items for the next run, like repair kits, charge packs and flares: tap one in the stash, then <b>Load into truck bag</b>. Tap an item here to put it back. Luck comes from the CHARM slot, so charms stay home. Whatever rides along is lost if the truck is wrecked.</p></div>
   <p id="zd"></p>
   <div class="mapsrc"><span id="msrc"></span><label class="imp" style="display:none">Import .osm<input type="file" id="osmf" accept=".osm,.xml,application/xml,text/xml"></label><button id="osmx" class="mini" hidden>Use built-in</button></div>
   <div class="gorow"><button id="go" class="go">DEPLOY</button><button id="nightb" class="go nb" title="Start the run at nightfall">☾ NIGHT</button></div>
@@ -643,18 +643,18 @@ const ITEMS={
  wire:{n:'Copper wire',a:'CU',w:1,h:1,v:10,c:'#b8642c',k:'mat'},
  chip:{n:'Circuit board',a:'PCB',w:1,h:1,v:22,c:'#2f8a4a',k:'mat'},
  watch:{n:'Gold watch',a:'AU',w:1,h:1,v:90,c:'#c99a2a',k:'mat'},
- cell:{n:'Battery cell',a:'CELL',w:1,h:2,v:28,c:'#2f86b0',k:'mat'},
- film:{n:'Solar film',a:'PV',w:2,h:1,v:34,c:'#2c4a86',k:'mat'},
- gearbox:{n:'Gearbox',a:'GBX',w:2,h:2,v:60,c:'#6f7782',k:'mat'},
- motor:{n:'E-motor',a:'MTR',w:2,h:2,v:85,c:'#8d96a3',k:'mat'},
- kit:{n:'Repair kit',a:'FIX',w:2,h:1,v:20,c:'#b23a3a',k:'use',use:'Use in a run: repairs 40% armor.'},
- pack:{n:'Charge pack',a:'CHG',w:1,h:2,v:24,c:'#1f9fb8',k:'use',use:'Use in a run: +45 battery.'},
+ cell:{n:'Battery cell',a:'CELL',w:1,h:1,v:28,c:'#2f86b0',k:'mat'},
+ film:{n:'Solar film',a:'PV',w:1,h:1,v:34,c:'#2c4a86',k:'mat'},
+ gearbox:{n:'Gearbox',a:'GBX',w:1,h:1,v:60,c:'#6f7782',k:'mat'},
+ motor:{n:'E-motor',a:'MTR',w:1,h:1,v:85,c:'#8d96a3',k:'mat'},
+ kit:{n:'Repair kit',a:'FIX',w:1,h:1,v:20,c:'#b23a3a',k:'use',use:'Use in a run: repairs 40% armor.'},
+ pack:{n:'Charge pack',a:'CHG',w:1,h:1,v:24,c:'#1f9fb8',k:'use',use:'Use in a run: +45 battery.'},
  flare:{n:'Road flare',a:'FLR',w:1,h:1,v:18,c:'#ff4a2a',k:'use',use:'Use in a run: lights up the area around you for 30s, even at night.'},
  decoy:{n:'Decoy beacon',a:'DCY',w:1,h:1,v:26,c:'#e0c030',k:'use',use:'Use in a run: zombies within reach chase the beacon for 12s.'},
- ocell:{n:'Overcharge cell',a:'OVR',w:1,h:2,v:60,c:'#7fe0ff',k:'use',use:'Use in a run: +90 battery and 20s of free boost.'},
+ ocell:{n:'Overcharge cell',a:'OVR',w:1,h:1,v:60,c:'#7fe0ff',k:'use',use:'Use in a run: +90 battery and 20s of free boost.'},
  obsidian:{n:'Obsidian',a:'OBS',w:1,h:1,v:40,c:'#3d2f45',k:'mat'},
- turf:{n:'Blue turf patch',a:'TURF',w:2,h:1,v:55,c:'#2456c8',k:'mat'},
- icecore:{n:'Ice core',a:'ICE',w:1,h:2,v:50,c:'#6fb4d0',k:'mat'},
+ turf:{n:'Blue turf patch',a:'TURF',w:1,h:1,v:55,c:'#2456c8',k:'mat'},
+ icecore:{n:'Ice core',a:'ICE',w:1,h:1,v:50,c:'#6fb4d0',k:'mat'},
  ch1:{n:'Triangle charm',a:'LUCK',w:1,h:1,v:120,c:'#bdbdbd',k:'charm',slot:'charm',luck:10,use:'Luck charm, luck +10. Put it in the CHARM slot (luck caps at 100). Luck raises gear drop chances and pushes rarity up: at 100 luck every gear drop is Legendary or Set. It also improves bonus rolls, crafting and Mk upgrades. Fuse 3 of these into a Square charm.'},
  ch2:{n:'Square charm',a:'LUCK',w:1,h:1,v:360,c:'#4aa0ff',k:'charm',slot:'charm',luck:20,use:'Luck charm, luck +20. Put it in the CHARM slot (luck caps at 100). Luck raises gear drop chances and pushes rarity up: at 100 luck every gear drop is Legendary or Set. It also improves bonus rolls, crafting and Mk upgrades. Fuse 3 of these into a Pentagon charm.'},
  ch3:{n:'Pentagon charm',a:'LUCK',w:1,h:1,v:1000,c:'#b060ff',k:'charm',slot:'charm',luck:35,use:'Luck charm, luck +35. Put it in the CHARM slot (luck caps at 100). Luck raises gear drop chances and pushes rarity up: at 100 luck every gear drop is Legendary or Set. It also improves bonus rolls, crafting and Mk upgrades. Fuse 3 of these into a Hexagon charm.'},
@@ -698,7 +698,7 @@ const MKFX={flamer:['','Longer flame, 120° spread','Ring of fire: 360° spread'
 const mkFx=(x,mk)=>{const d=ITEMS[x.id];if(d.slot==='weapon')return 'Heavy damage x'+MKD[mk]+', range +'+Math.round((MKR[mk]-1)*100)+'%, '+(mk>=3?'gold-plated barrels':'braced mount');if(d.slot==='front')return 'Damage x'+MKD[mk]+', reach +'+Math.round((MKR[mk]-1)*100)+'%'+(MKFX[x.id]&&MKFX[x.id][mk-1]?' · '+MKFX[x.id][mk-1]:'');return 'Base power and every bonus +'+(mk-1)*20+'%'};
 const T_ALL=[0,30,30,20,20],T_NOSET=[0,40,40,20,0];
 const luckOf=inv=>(inv&&inv.items||[]).reduce((a,i)=>a+(ITEMS[i.id].luck||0)*(i.n||1),0);
-const KIT=()=>{if(!save.kit||!save.kit.items)save.kit={w:6,h:4,items:[]};save.kit.w=6;save.kit.h=4+(save.lv.cargo|0);return save.kit};
+const KIT=()=>{if(!save.kit||!save.kit.items)save.kit={w:6,h:5,items:[]};save.kit.w=6;save.kit.h=5+(save.lv.cargo|0);return save.kit};
 const takeKit=()=>{const k=KIT(),it=k.items.map(i=>({...i}));k.items=[];persist();return it};
 const luckNow=()=>Math.min(100,(save.equip.charm&&ITEMS[save.equip.charm]?ITEMS[save.equip.charm].luck:0)+(state==='run'&&R&&R.inv?luckOf(R.inv):state!=='run'&&save.kit&&save.kit.items?luckOf(save.kit):0));
 const rollCharm=()=>{const f=luckNow()/100;return pickW([['ch1',40],['ch2',30*(1+f)],['ch3',18*(1+2*f)],['ch4',9*(1+3*f)],['ch5',3*(1+4*f)]],Math.random())};
@@ -739,7 +739,7 @@ const UPG=[
  {id:'turret',tab:'w',parts:l=>l<=2?[['wire',2]]:[['chip',2],['gearbox',1]],name:'Roof turret',max:5,cost:l=>45*l,desc:l=>`${(1.2+.5*l).toFixed(1)} dmg · ${(1.6+.4*l).toFixed(1)} shots/s`},
  {id:'armor',parts:l=>l<=2?[['wire',3]]:[['gearbox',1],['wire',2]],name:'Armor plating',max:5,cost:l=>30*l,desc:l=>`${100+25*l} armor`},
  {id:'battery',parts:l=>l<=2?[['cell',2]]:[['cell',3],['chip',1]],name:'Battery pack',max:5,cost:l=>50*l,desc:l=>`${180+30*l}s of charge`},
- {id:'cargo',parts:l=>l<=2?[['gearbox',1]]:[['gearbox',1],['motor',1]],name:'Holey Molly',max:3,cost:l=>60*l,desc:l=>`Truck bag 6x${4+l}`},
+ {id:'cargo',parts:l=>l<=2?[['gearbox',1]]:[['gearbox',1],['motor',1]],name:'Holey Molly',max:3,cost:l=>60*l,desc:l=>`Truck bag 6x${5+l}`},
  {id:'solar',parts:l=>l<=2?[['film',2]]:[['film',3],['chip',1]],name:'Solar panels',max:3,cost:l=>90*l,desc:l=>l?`+${(.4*l).toFixed(1)} charge/s in daylight`:'Recharge while the sun is up'},
  {id:'nv',parts:l=>[['chip',2],['cell',1]],name:'Night vision',max:1,cost:()=>250,desc:l=>l?'You can see at night':'See in the dark (night = 2x loot)'},
  {id:'motor',parts:l=>l<=1?[['motor',1]]:[['motor',1],['gearbox',1]],name:'Motor tune',max:3,cost:l=>80*l,desc:l=>l?`Top speed +${5*l}%`:'+5% top speed per level'},
@@ -826,10 +826,10 @@ const owned=id=>id==='stairkit'?save.lv.stair>0:save.stash.items.some(i=>i.id===
 /* ================= inventory ================= */
 const dims=it=>{const d=ITEMS[it.id];return it.r?[d.h,d.w]:[d.w,d.h]};
 function occInv(inv){const o=new Int32Array(inv.w*inv.h).fill(-1);inv.items.forEach((it,k)=>{const [w,h]=dims(it);for(let y=0;y<h;y++)for(let x=0;x<w;x++)o[(it.y+y)*inv.w+it.x+x]=k});return o}
-const STK=id=>ITEMS[id]&&(ITEMS[id].k==='mat'||ITEMS[id].k==='charm'),stCap=inv=>inv===save.stash?99:5;
+const STK=id=>ITEMS[id]&&(ITEMS[id].k==='mat'||ITEMS[id].k==='charm'),stCap=(inv,id)=>{if(inv===save.stash)return 99;const d=ITEMS[id];if(!d)return 5;if(d.k==='charm')return 10;return TROPHY.includes(id)||id==='stairkit'?3:['gearbox','motor'].includes(id)?6:10};
 function stashFit(){const st=save.stash;let m=0;for(const it of st.items){const [w,h]=dims(it);m=Math.max(m,it.y+h)}st.h=Math.max(7,m+2)}
 function addItem(inv,id){if(inv===save.stash){let r=addItem0(inv,id),g=0;while(!r&&g++<20){inv.h+=2;r=addItem0(inv,id)}if(r)stashFit();return r}return addItem0(inv,id)}
-function addItem0(inv,id){const d=ITEMS[id];if(STK(id)){const ex=inv.items.find(i=>i.id===id&&(i.n||1)<stCap(inv));if(ex){ex.n=(ex.n||1)+1;return ex}}const o=occInv(inv);
+function addItem0(inv,id){const d=ITEMS[id];if(STK(id)){const ex=inv.items.find(i=>i.id===id&&(i.n||1)<stCap(inv,id));if(ex){ex.n=(ex.n||1)+1;return ex}}const o=occInv(inv);
  for(const r of [false,true]){if(r&&d.w===d.h)break;const w=r?d.h:d.w,h=r?d.w:d.h;
   for(let y=0;y+h<=inv.h;y++)for(let x=0;x+w<=inv.w;x++){let ok=true;for(let yy=0;yy<h&&ok;yy++)for(let xx=0;xx<w;xx++)if(o[(y+yy)*inv.w+x+xx]>=0){ok=false;break}
    if(ok){const it={id,x,y,r,u:++uid};inv.items.push(it);return it}}}return null}
@@ -890,7 +890,7 @@ function cardHTML(x,opts){const d=ITEMS[x.id],t=itype(x.id),q=itemQ(x);let h=`<d
 let cardMode=null;
 function openCard(mode){cardMode=mode;let x,b='';
  if(mode==='g'){if(!gsel)return;if(gsel.slot){x=eqSpec(gsel.slot);if(!x)return;b=`<button data-ca="uneq">Unequip</button><button class="alt" data-ca="sell">Sell +${gearVal(x)}</button>`}
-  else{const it=save.stash.items.find(i=>i.u===gsel.u);if(!it)return;x=specOf(it);const d=ITEMS[it.id];b=(d.slot?`<button data-ca="equip">${save.equip[d.slot]?'Swap in':'Equip'}</button>`:'')+(d.k==='use'||d.k==='charm'?`<button data-ca="kit">Load into truck bag</button>`:'')+`<button class="alt" data-ca="sell">Sell +${gearVal(x)}</button>`}}
+  else{const it=save.stash.items.find(i=>i.u===gsel.u);if(!it)return;x=specOf(it);const d=ITEMS[it.id];b=(d.slot?`<button data-ca="equip">${save.equip[d.slot]?'Swap in':'Equip'}</button>`:'')+(d.k==='use'?`<button data-ca="kit">Load into truck bag</button>`:'')+`<button class="alt" data-ca="sell">Sell +${gearVal(x)}</button>`}}
  else{const it=R.inv.items.find(i=>i.u===csel);if(!it)return;x=specOf(it);b=(ITEMS[it.id].k==='use'?'<button data-ca="use">Use</button>':'')+'<button class="alt" data-ca="drop">Drop</button>'}
  $('icb').innerHTML=cardHTML(x,{equipped:mode==='g'&&!!gsel.slot,shop:mode==='g',inStash:mode==='g'&&!gsel.slot,btns:b+'<button class="alt" data-ca="close">Close</button>'});$('icard').hidden=false}
 function closeCard(){$('icard').hidden=true;cardMode=null}
@@ -942,7 +942,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.6.7';
+const VERSION='v0.6.8';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -2331,7 +2331,7 @@ function drawPreview(now){
  T('OP '+OPV,466,27,'bold 18px monospace',tc,'right');T(tn,466,42,'bold 11px monospace',tc,'right');
  const f=Math.min(1,Math.log(Math.max(1,OPV)/50)/Math.log(60));pc.fillStyle='#2a241c';pc.fillRect(312,46,154,4);pc.fillStyle=tc;pc.fillRect(312,46,Math.round(154*f),4);
  const lk=luckNow(),kt=save.kit&&save.kit.items?save.kit:null;T('LUCK '+lk+(setHalo()?' · SET ON':''),14,228,'bold 11px monospace',lk>=60?'#ffd34d':'#c8bca0');
- T('TRUCK BAG '+(kt?usedCells(kt):0)+'/'+6*(4+(save.lv.cargo|0)),466,228,'bold 11px monospace','#c8bca0','right');
+ T('TRUCK BAG '+(kt?usedCells(kt):0)+'/'+6*(5+(save.lv.cargo|0)),466,228,'bold 11px monospace','#c8bca0','right');
 }
 function renderGarage(){OPV=null;
  $('bank').textContent=save.bank;
@@ -2479,7 +2479,7 @@ function startRun(){
  setTimeout(()=>{
   const m=composeWorld(),pd0=m.pads[zoneSel];m.pad=pd0;renderGround(m,THL[0]);ensureSprites(m,THL[0]);S=baseStats();
   R={halo:setHalo(),get Z(){return ZONES[regAt(this.x,this.y)]},get TH(){return THL[this.m.thm[tIdx(clamp(this.x,0,WS-1),clamp(this.y,0,WS-1))]]},z0:zoneSel,padZ:zoneSel,bossK:new Set(),grade:0,m,t:0,x:pd0[0]*T,y:pd0[1]*T,padX:pd0[0]*T,padY:pd0[1]*T,vx:0,vy:0,ang:-Math.PI*.75,hp:S.maxHp,bat:S.maxBat,scrap:0,want:wantedParts(),kills:0,xp:0,lvl:1,need:6,pend:0,
-   inv:{w:6,h:4+save.lv.cargo,items:takeKit()},bpOut:new Set(),scrapAcc:0,wk:null,wkT:0,sweep:null,stalker:0,flares:[],decoy:null,freeBoost:0,solid:m.sol.slice(),crushed:new Set(),wrecks:[],
+   inv:{w:6,h:5+save.lv.cargo,items:takeKit()},bpOut:new Set(),scrapAcc:0,wk:null,wkT:0,sweep:null,stalker:0,flares:[],decoy:null,freeBoost:0,solid:m.sol.slice(),crushed:new Set(),wrecks:[],
    tCd:0,tAng:-Math.PI*.75,cards:{},newPart:0,tAngs:[],tCds:[],sway:0,ohp:new Map(),ocd:new Map(),props:[],stk:{t:0,x:0,y:0},unstick:null,puddles:[],waves:[],rockets:[],wAng:null,harps:[],fCd:0,heli:null,liftZ:0,blDead:new Set(),blAt:null,blHp:new Map(),raider:null,raidAt:0,frostT:0,acid:[],wCd:0,cds:[0,0,0,0],boostT:0,droneT:0,drones:[],mines:[],bolts:[],tracers:[],parts:[],texts:[],picks:[],crates:[],bags:[],shots:[],slams:[],zs:[],
    spawnAcc:0,nextHorde:50,extT:0,hurt:0,shake:0,sawA:0,wallCd:0,fullT:0,ev:{},left:false,warn:false,msgT:0,grip:1};
   const nW=ZONES.reduce((a,z)=>a+z.wrecks,0);for(let i=0,tries=0;i<nW&&tries<900000;tries++){const k=Math.random()*N*N|0,x=k%N,y=k/N|0;
@@ -2487,7 +2487,7 @@ function startRun(){
    const wx=x*T,wy=y*T,col=pickA(CARS),rot=Math.random()<.5;
    const [a0,b0,a1,b1]=rot?[wx+3,wy+2,wx+13,wy+14]:[wx+2,wy+3,wx+14,wy+13];const [c0,d0,c1,d1]=rot?[wx+4,wy+5,wx+12,wy+10]:[wx+5,wy+4,wx+10,wy+12];
    R.wrecks.push({i:k,k:wx+wy+16,lf:liftAt(wx+8,wy+8),spr:makeSprite(a0,b0,a1,b1,10,(g,ox,oy)=>{boxAt(g,ox,oy,a0,b0,a1,b1,1,5,rgb(col),rgb(col,.75),rgb(col,.58));boxAt(g,ox,oy,c0,d0,c1,d1,5,9,THL[m.thm[k]].frozen?'#e8eef4':'#2a313a','#1c2229','#161b21')})})}
-  for(const it of save.stash.items.filter(i=>ITEMS[i.id].k==='use'))if(addItem(R.inv,it.id))save.stash.items.splice(save.stash.items.indexOf(it),1);persist();
+  persist();
   if(save.wreck){const w=save.wreck;if(!w.w){const o=m.off[w.zone]||[0,0];w.x+=o[0]*T;w.y+=o[1]*T;w.w=1}R.wk={x:w.x,y:w.y,items:w.items.slice()};w.used=1;persist()}
   placeProps();placeCrates(ZONES.reduce((a,z)=>a+z.crates,0),false);for(let i=0;i<150;i++)spawnZ('map');
   for(const [x0,y0,bz] of m.bosses){const bk=ZONES[bz].boss,B=BOSSES[bk],bx=x0*T+8,by=y0*T+8;
@@ -2641,8 +2641,8 @@ function bagAct(a){const k=R.inv.items.findIndex(i=>i.u===csel);if(k<0)return;co
  else{R.inv.items.splice(k,1);R.bags.push({x:R.x,y:R.y,items:[specOf(it)],nop:1,boss:ITEMS[it.id].k==='gear'?1:0})}
  csel=null;renderRunInv()}
 $('icard').addEventListener('click',e=>{if(e.target.id==='icard'){closeCard();return}const b=e.target.closest('[data-ca]');if(!b)return;const a=b.dataset.ca;if(a==='close'){closeCard();return}
- if(cardMode==='g'&&a==='kit'){const k=gsel&&!gsel.slot?save.stash.items.findIndex(i=>i.u===gsel.u):-1;if(k<0)return;const it=save.stash.items[k],x=specOf(it),n0=x.n||1;const r=addSpec(KIT(),x);
-  if(r){save.stash.items.splice(k,1);gsel=null}else{const left=x.n||0;if(left>=n0){$('cmsg').textContent='The truck bag is full. Tap an item in the bag to take it out first.';return}it.n=left}
+ if(cardMode==='g'&&a==='kit'){const k=gsel&&!gsel.slot?save.stash.items.findIndex(i=>i.u===gsel.u):-1;if(k<0)return;const it=save.stash.items[k],x=specOf(it),n0=x.n||1,take=STK(it.id)?Math.min(n0,stCap(KIT(),it.id)):1;x.n=take;const r=addSpec(KIT(),x),put=r?take:take-(x.n||0);
+  if(put<=0){$('cmsg').textContent='The truck bag is full. Tap an item in the bag to take it out first.';return}if(put>=n0){save.stash.items.splice(k,1);gsel=null}else it.n=n0-put
   persist();renderGarage();if(gsel)openCard('g');else closeCard();return}
  if(cardMode==='g'&&a==='fuse'){const it=gsel&&!gsel.slot&&save.stash.items.find(i=>i.u===gsel.u);if(!it||it.id>='ch5'||stashCount(it.id)<3)return;const id=it.id,nx='ch'+(+id.slice(2)+1);takeParts([[id,3]]);addItem(save.stash,nx);const ni=save.stash.items.find(i=>i.id===nx);gsel=ni?{u:ni.u}:null;bolt=performance.now()+400;persist();renderGarage();if(gsel)openCard('g');else closeCard();return}
  if(cardMode==='g'&&a==='dis'){const k=gsel&&!gsel.slot?save.stash.items.findIndex(i=>i.u===gsel.u):-1;if(k<0)return;const it=save.stash.items[k],out=DISM[it.id];if(!out)return;if((it.n||1)>1)it.n--;else{save.stash.items.splice(k,1);gsel=null}let lost=0;for(const [id,n] of out)for(let i=0;i<n;i++)if(!addItem(save.stash,id))lost++;if(lost){save.bank+=lost*10}bolt=performance.now()+400;persist();renderGarage();if(gsel)openCard('g');else closeCard();return}
