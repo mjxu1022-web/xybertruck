@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.26</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.27</p>
 </header>
 
 <main>
@@ -125,7 +125,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
   <div class="bar bat"><span>BATT</span><i><b id="batB"></b></i><em id="batT"></em></div>
  </div>
  <div class="tc"><div id="clock">DAY 5:00</div><div id="road"></div><div id="grade" hidden></div><div id="bossb" hidden><span id="bossn"></span><i><b id="bossB"></b></i></div></div>
- <div class="tr"><div>SCRAP <b id="scrap">0</b></div><div>BAG <b id="bagn">0/24</b></div><div>LV <b id="lvn">1</b> · N↗</div><i class="xp"><b id="xpB"></b></i></div>
+ <div id="qhud" class="qhud"></div><div class="tr"><div>SCRAP <b id="scrap">0</b></div><div>BAG <b id="bagn">0/24</b></div><div>LV <b id="lvn">1</b> · N↗</div><i class="xp"><b id="xpB"></b></i></div>
  <canvas id="mini" width="96" height="96" hidden></canvas>
  <div id="warn" hidden>RETURN TO GARAGE</div>
  <div id="msg"></div>
@@ -160,7 +160,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .tabs button{flex:1;background:#1a1612;border:2px solid #000;box-shadow:inset 0 0 0 2px #342b22;padding:.6em;cursor:pointer;min-height:40px}
 .tabs button.on{box-shadow:inset 0 0 0 2px var(--accent);color:var(--gold)}
 .crew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em;margin:.4em 0 .8em}.cm{background:#14110d;box-shadow:inset 0 0 0 2px #342b22;padding:.5em .6em;display:grid;gap:.2em;font-size:.85em}.cm .pips{color:var(--gold)}
-.job{background:#14110d;box-shadow:inset 0 0 0 2px var(--jc);padding:.6em .7em;margin:.5em 0;display:grid;gap:.3em}.job .jh{display:flex;justify-content:space-between}.job .stars{color:var(--gold)}.job .jl{color:var(--dim);font-style:italic;font-size:.85em}.job .jo{color:#e8e0d0}.job .jr{color:#9be04a;font-size:.85em}.job button{justify-self:start;font-size:.8em}
+.qjr{display:grid;gap:.15em;border-left:4px solid var(--jc);background:#17130f;padding:.4em .6em;margin:.3em 0;font-size:.85em}.qjr b{color:var(--jc)}.qjr span{color:#a89a80;font-size:.85em}.job.acc{box-shadow:inset 0 0 0 3px var(--jc),0 0 10px -2px var(--jc)}.reps{display:grid;gap:.25em;font-size:.8em}.qhud{position:absolute;right:12px;top:172px;z-index:2;display:grid;gap:3px;pointer-events:none;font-size:9px;text-align:right}.qhud div{background:rgba(6,8,10,.78);border-right:3px solid var(--jc);padding:3px 6px;color:var(--jc)}.qhud div.ok{color:#9be04a}.job{background:#14110d;box-shadow:inset 0 0 0 2px var(--jc);padding:.6em .7em;margin:.5em 0;display:grid;gap:.3em}.job .jh{display:flex;justify-content:space-between}.job .stars{color:var(--gold)}.job .jl{color:var(--dim);font-style:italic;font-size:.85em}.job .jo{color:#e8e0d0}.job .jr{color:#9be04a;font-size:.85em}.job button{justify-self:start;font-size:.8em}
 .upgs{display:grid;gap:.5em;align-content:start}
 .up{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25em .8em;align-items:center;background:#1a1612;border:2px solid #000;box-shadow:inset 0 0 0 1px #342b22;padding:.55em .7em}
 .up.new{box-shadow:inset 0 0 0 1px var(--accent)}
@@ -1006,7 +1006,7 @@ const LORE={greg:['THE TECH GUY',"Keeps the books and the wiring straight at Gre
 const REPT=[0,3,8,15,25,40],repLv=r=>{let l=0;for(let i=1;i<REPT.length;i++)if(r>=REPT[i])l=i;return l};
 const ZN={sh:'shamblers',run:'runners',bloat:'bloaters',brute:'brutes',burrow:'burrowers',spitter:'spitters',leaper:'leapers',screamer:'screamers',wolf:'frost wolves',hurler:'ice hurlers'};
 function JOBS(){if(!save.jobs||!Array.isArray(save.jobs.list))save.jobs={list:[],rep:{greg:0,mingjie:0,xay:0,santy:0},done:0};const J=save.jobs;J.rep={greg:0,mingjie:0,xay:0,santy:0,...J.rep};
- J.list=J.list.map(c=>c.k==='quest'||!Object.values(QDEF).some(q=>q.g===c.g)?c:genQuest(c.g));const used=()=>J.list.map(c=>c.g);while(J.list.length<3){const free=Object.keys(CREW).filter(g=>!used().includes(g));J.list.push(genJob(pickA(free)))}return J}
+ J.list=J.list.map(c=>c.k==='quest'||!Object.values(QDEF).some(q=>q.g===c.g)?c:genQuest(c.g));J.list=Object.keys(CREW).map(g=>J.list.find(c=>c.g===g)||genQuest(g));return J}
 const crewLv=g=>repLv((save.jobs&&save.jobs.rep&&save.jobs.rep[g])||0);
 const QDEF={
  sixpack:{g:'xay',n:'SIX-PACK RUN',place:'ABANDONED BREWERY',kind:'collect',item:'SIX-PACK',need:4,box:'crate',sty:'gen',gtxt:'Grab 4 six-packs from the brewery',f0:'#5a4a30',f1:'#4e4028',wall:'#5a3a22',wtop:'#8a6040',mobs:['sh','sh','bloat','bloat','run','screamer','brute'],art:'floor_concrete',wart:'wall_brick',decor:['prop_barrel','prop_barrel','prop_barrel','prop_shelf'],lines:['Four six-packs. Cold ones.','The brewery still has stock. Probably.','Bring the good stuff, not the light stuff.']},
@@ -1031,15 +1031,16 @@ function genQuest(g,tier){tier=tier!=null?tier:Math.min(4,Math.floor(((save.jobs
  o.sc=Math.round(260*(1+.35*tier)/10)*10;o.it=[[Math.random()<.5?'gearbox':ZONES[z].special,2],[pickA(['wire','chip','cell','film']),2]];o.rep=2;o.line=pickA(Q.lines||C.lines);return o}
 const plN=(w,n)=>n<=1||/obsidian/i.test(w)?w:/(x|ch|sh|s)$/.test(w)?w+'es':w+'s';
 function jobText(c){const Z=ZONES[c.z];if(c.k==='quest'){const Q=QDEF[c.q];return `${Q.n} · ${c.place} in ${Z.name}: ${Q.gtxt}${c.floors?' ('+c.floors+' floors)':''}. Find the quest building on the map, clear it, then extract.`}return c.k==='kill'?`Kill ${c.n} ${ZN[c.t]||c.t} in ${Z.name}`:c.k==='killz'?`Kill ${c.n} zombies in ${Z.name}`:c.k==='haul'?`Extract carrying ${c.n} ${plN(ITEMS[c.m].n,c.n)}`:c.k==='scrap'?`Extract with ${c.n}+ scrap from one run`:c.k==='crates'?`Open ${c.n} crates in one run`:c.k==='night'?'Stay out past nightfall (5:00) and extract':c.k==='deliver'?`Start elsewhere and extract at ${Z.home}`:`Take down ${BOSSES[Z.boss].name} in ${Z.name}`}
-function jobProg(c){if(c.k==='quest')return R&&R.qd&&R.qd[c.id]?1:0;if(!R||!R.jk)return 0;return c.k==='kill'?(R.jk[c.t+'|'+c.z]||0):c.k==='killz'?(R.jk['*|'+c.z]||0):c.k==='crates'?(R.jc||0):c.k==='scrap'?R.scrap:c.k==='haul'?R.inv.items.filter(i=>i.id===c.m).reduce((a,i)=>a+(i.n||1),0):c.k==='boss'?(R.bossK.has(ZONES[c.z].id)?1:0):c.k==='night'?(R.t>=300?1:0):0}
+function jobProg(c){if(c.k==='quest')return c.acc&&R&&R.qd&&R.qd[c.id]?1:0;if(!R||!R.jk)return 0;return c.k==='kill'?(R.jk[c.t+'|'+c.z]||0):c.k==='killz'?(R.jk['*|'+c.z]||0):c.k==='crates'?(R.jc||0):c.k==='scrap'?R.scrap:c.k==='haul'?R.inv.items.filter(i=>i.id===c.m).reduce((a,i)=>a+(i.n||1),0):c.k==='boss'?(R.bossK.has(ZONES[c.z].id)?1:0):c.k==='night'?(R.t>=300?1:0):0}
 const jobN=c=>c.n||1;
 const jobDone=(c,ext)=>c.k==='deliver'?(ext&&R.padZ===c.z&&R.z0!==c.z):jobProg(c)>=jobN(c);
 function jobTick(){if(!save.jobs)return;R.jdone=R.jdone||{};save.jobs.list.forEach((c,i)=>{if(c.k==='quest'||R.jdone[i]||c.k==='deliver'||c.k==='night'||c.k==='scrap'||c.k==='haul')return;if(jobDone(c,false)){R.jdone[i]=1;msg('CONTRACT DONE · '+CREW[c.g].n.toUpperCase()+' · EXTRACT TO GET PAID',2.6);R.texts.push({x:R.x,y:R.y,z:28,s:'JOB DONE!',t:1.4,c:CREW[c.g].c})}})}
 const rwTxt=c=>`${c.sc} scrap · ${c.it.map(([id,n])=>n+' '+ITEMS[id].a).join(' · ')} · rep +${c.rep}`;
-function jobsHTML(){const J=JOBS();let h='<p class="ud">Each crew member hands out a raid quest. It puts a themed building on the map in their zone, marked in their colour. Clear the quest inside, get out, and extract the truck to get paid. Rep with a crew member gives a permanent perk.</p><div class="crew">';
- for(const g in CREW){const C=CREW[g],r=J.rep[g]||0,l=repLv(r),nx=REPT[l+1];h+=`<div class="cm"><b style="color:${C.c}">${C.n}</b> <span class="pips">${'■'.repeat(l)}${'□'.repeat(5-l)}</span><span>${C.perk} +${l*C.per}${C.u} <span class="dim2">(+${C.per}${C.u} per level)</span></span>${g==='greg'?'<span style="color:#7fc8ff">Tech guy: in raids he hotwires any electric door or powered vault, no keycard needed</span>':''}${g==='mingjie'?'<span style="color:#ff9a3a">Tinkerer: R tosses his mag, even a full one, as an auto-turret with the rounds left in it plus 5 bonus rounds (more with mag mods). It fires your rounds first, then the bonus, and stays until it runs dry. Walk up and press E to grab it back with your unfired rounds. No limit on how many: your spare ammo is the limit</span>':''}${g==='santy'?'<span style="color:#9be04a">Hunter: his raid pack is always twice as big, +15% crit chance, crits hit for 3.5x instead of 2.5x</span>':''}${g==='xay'?'<span style="color:#ffd34d">Beer guy: in raids his meds and grenades are all beer. Drink one to heal, fire faster but stumble and no rolling for 5 s. Throw one and the zombies it hits brawl each other for 5 s</span>':''}<span class="dim2">${nx!=null?`rep ${r}/${nx}`:'max rep'}</span></div>`}
- h+='</div><div class="bh">CONTRACTS · '+J.done+' done</div>';
- h+=J.list.map((c,i)=>{const C=CREW[c.g];return `<div class="job" style="--jc:${C.c}"><div class="jh"><b style="color:${C.c}">${C.n}</b><span class="stars">${'★'.repeat(c.st)}</span></div><div class="jl">"${esc(c.line)}"</div><div class="jo">${esc(jobText(c))}</div><div class="jr">${esc(rwTxt(c))}</div><button class="alt" data-jr="${i}" ${save.bank>=40?'':'disabled'}>New job · 40 scrap</button></div>`}).join('');
+function jobsHTML(){const J=JOBS(),drv=driverId(),acc=J.list.filter(c=>c.k==='quest'&&c.acc&&c.g!==drv);
+ let h=`<p class="ud">You drive as <b style="color:${CREW[drv].c}">${CREW[drv].n}</b>. The rest of the crew offer raid quests. Accept one and it goes in your quest journal for the next run: its building shows up on the map in that crew member's colour. Clear it, get out, and extract the truck to get paid.</p>`;
+ h+=`<div class="bh">QUEST JOURNAL · NEXT RUN · ${acc.length}</div>`+(acc.length?acc.map(c=>`<div class="qjr" style="--jc:${CREW[c.g].c}"><b>✔ ${QDEF[c.q].n}</b><span>${CREW[c.g].n} · ${esc(c.place)} · ${ZONES[c.z].name}</span></div>`).join(''):'<p class="ud">Empty. Accept a contract below to take it on your next run.</p>');
+ h+='<div class="bh">CONTRACTS</div>'+J.list.map((c,i)=>{if(c.g===drv)return '';const C=CREW[c.g],Q=QDEF[c.q];return `<div class="job${c.acc?' acc':''}" style="--jc:${C.c}"><div class="jh"><b style="color:${C.c}">${C.n} · ${Q.n}</b><span class="stars">${'★'.repeat(c.st)}</span></div><div class="jl">"${esc(c.line)}"</div><div class="jo">${esc(c.place)} · ${ZONES[c.z].name}<br>${esc(Q.gtxt)}${c.floors?' · '+c.floors+' floors':''}</div><div class="jr">Reward: ${esc(rwTxt(c))}</div><div class="row">${c.acc?`<button class="alt" data-ja="${i}">✔ IN JOURNAL · DROP</button>`:`<button data-ja="${i}">ACCEPT</button>`}<button class="alt" data-jr="${i}" ${save.bank>=40&&!c.acc?'':'disabled'}>New job · 40 scrap</button></div></div>`}).join('');
+ h+=`<div class="bh">CREW REP · ${J.done} quests done</div><div class="reps">`+Object.keys(CREW).map(g=>{const C=CREW[g],l=repLv(J.rep[g]||0);return `<div><b style="color:${C.c}">${C.n}</b> <span class="pips">${'■'.repeat(l)}${'□'.repeat(5-l)}</span> <span class="dim2">${C.perk} +${l*C.per}${C.u}</span></div>`}).join('')+'</div>';
  return h}
 function payJobs(rows){if(!save.jobs)return;const J=save.jobs;J.list=J.list.map((c,i)=>{if(!jobDone(c,true))return c;save.bank+=c.sc;for(const [id,n] of c.it)for(let k=0;k<n;k++)addItem(save.stash,id);const l0=repLv(J.rep[c.g]||0);J.rep[c.g]=(J.rep[c.g]||0)+c.rep;J.done++;const l1=repLv(J.rep[c.g]);
   rows.push(['Job · '+CREW[c.g].n,jobText(c)+' · +'+rwTxt(c)]);if(l1>l0)rows.push([CREW[c.g].n+' rep '+l1,CREW[c.g].perk+' now +'+l1*CREW[c.g].per+CREW[c.g].u]);return genJob(c.g)});}
@@ -1872,7 +1873,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.26';
+const VERSION='v0.9.27';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3248,7 +3249,7 @@ function hud(){
  set('batB','w',clamp(R.bat/S.maxBat*100,0,100)+'%');set('batT','t',Math.ceil(R.bat)+'s');
  set('clock','t',R.sweep?(Math.hypot(R.x-R.padX,R.y-R.padY)>R.sweep.r?`OUTSIDE THE SAFE RING · SHELLING! · RING SHRINKS IN ${fmt(R.sweep.next-R.t)}`:`DAWN SWEEP · INSIDE THE SAFE RING · SHRINKS IN ${fmt(R.sweep.next-R.t)}`):night?`NIGHT ${fmt(600-R.t)} TO DAWN${R.heat>=2?' · HEAT '+(R.t>=480?3:2):''}`:`DAY ${fmt(300-R.t)} TO DUSK`);set('clock','c',night?'night':'');
  {const g=Math.round(R.grade*100),show=Math.abs(g)>=3;set('grade','h',!show);if(show){set('grade','t',(g>0?'▲ ':'▼ ')+Math.abs(g)+'%');set('grade','c',g<0?'dn':'')}}
- set('scrap','t',R.scrap+'');set('bagn','t',usedCells(R.inv)+'/'+R.inv.w*R.inv.h);set('lvn','t',R.lvl+'');set('xpB','w',clamp(R.xp/R.need*100,0,100)+'%');
+ set('scrap','t',R.scrap+'');{const qs=(R.sites||[]).filter(st=>st.q);const hq=qs.map(st=>{const ok=R.qd&&R.qd[st.q];return `<div class="${ok?'ok':''}" style="--jc:${CREW[st.qj.g].c}">${ok?'✔ ':'◆ '}${QDEF[st.qj.q].n}${ok?' · EXTRACT TO GET PAID':st.done?' · LEFT':''}</div>`}).join('');if(hq!==R.qhudS){R.qhudS=hq;$('qhud').innerHTML=qs.length?'<div style="--jc:#ffd34d">QUEST JOURNAL</div>'+hq:''}}set('bagn','t',usedCells(R.inv)+'/'+R.inv.w*R.inv.h);set('lvn','t',R.lvl+'');set('xpB','w',clamp(R.xp/R.need*100,0,100)+'%');
  set('warn','h',!R.warn);set('ext','h',!(R.extT>0));set('extB','w',clamp(R.extT/3*100,0,100)+'%');
  const boss=R.zs.find(z=>z.t==='boss'&&!z.dead&&z.mode!=='sleep');set('bossb','h',!boss);
  if(boss){const bn=BOSSES[boss.bk].name;set('bossn','t',boss.frenzy?frenzyName(bn):bn);set('bossB','w',clamp(boss.hp/boss.mhp*100,0,100)+'%')}
@@ -3365,7 +3366,7 @@ $('crew').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  else if(b.dataset.kt){const x=KM(K)[ksel];if(!x)return;const c=tuneCost(x);if(save.bank<c||(x.tn|0)>=TUNE_MAX)return;save.bank-=c;x.tn=(x.tn|0)+1}
  else if(b.dataset.kx){if(!pkUnequip(cid,ksel))return}
  persist();renderGarage()});
-$('jobs').addEventListener('click',e=>{const b=e.target.closest('button[data-jr]');if(!b||b.disabled||save.bank<40)return;const J=JOBS(),i=+b.dataset.jr;save.bank-=40;J.list[i]=genJob(J.list[i].g);persist();renderGarage()});
+$('jobs').addEventListener('click',e=>{const ba=e.target.closest('button[data-ja]');if(ba){const c=JOBS().list[+ba.dataset.ja];if(c){c.acc=!c.acc;persist();renderGarage()}return}const b=e.target.closest('button[data-jr]');if(!b||b.disabled||save.bank<40)return;const J=JOBS(),i=+b.dataset.jr;save.bank-=40;J.list[i]=genJob(J.list[i].g);persist();renderGarage()});
 $('bench').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;const r=RECIPES.find(x=>x[0]===b.dataset.r);if(!r||!hasParts(r[1]))return;
  const keep=JSON.stringify(save.stash.items);takeParts(r[1]);if(!addItem(save.stash,r[0])){save.stash.items=JSON.parse(keep);return}bolt=performance.now()+400;persist();renderGarage()});
 $('eq').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(!b)return;const k=b.dataset.slot,id=save.equip[k];
@@ -3477,7 +3478,7 @@ function startRun(){
   placeProps();placeCrates(ZONES.reduce((a,z)=>a+z.crates,0),false);for(let i=0;i<150;i++)spawnZ('map');
   for(const [x0,y0,bz] of m.bosses){const bk=ZONES[bz].boss,B=BOSSES[bk],bx=x0*T+8,by=y0*T+8;
   R.zs.push({bk,zi:bz,x:bx,y:by,lx:bx,ly:by,t:'boss',hp:B.hp,mhp:B.hp,kx:0,ky:0,hit:0,ram:0,saw:0,burn:0,an:0,fx:1,shirt:B.body,dead:false,mode:'sleep',st:0,ai:0})}
-  R.blAt=new Int32Array(N*N).fill(-1);m.bl.forEach((b,bi)=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)R.blAt[y*N+x]=bi});R.sites=placeSites(m);if(save.jobs)for(const c of JOBS().list)if(c.k==='quest'){const st=questSite(m,c.z,R.sites);if(st){st.q=c.id;st.qj=c;R.sites.push(st)}}
+  R.blAt=new Int32Array(N*N).fill(-1);m.bl.forEach((b,bi)=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)R.blAt[y*N+x]=bi});R.sites=placeSites(m);if(save.jobs)for(const c of JOBS().list)if(c.k==='quest'&&c.acc&&c.g!==driverId()){const st=questSite(m,c.z,R.sites);if(st){st.q=c.id;st.qj=c;R.sites.push(st)}}
   R.fsd=null;R.fcost=null;R.mapImg=null;R.roadLab=null;R.roadT=null;R.roadSet=null;$('mapb').hidden=$('mini').hidden=!save.lv.stair;$('helib').hidden=!save.lv.heli;$('helib').classList.remove('used');
   $('load').hidden=true;$('hud').hidden=false;state='run';last=performance.now();cv.focus();
   if(save.night){R.t=R.t0=300;R.ev[240]=R.ev[300]=1;placeCrates(70,true);msg(Z.home.toUpperCase()+' · NIGHT RUN · LOOT x2',3)}else msg(Z.home.toUpperCase()+' · OPEN ROAD · EXTRACT AT ANY GARAGE',3);
