@@ -823,7 +823,9 @@ const owned=id=>id==='stairkit'?save.lv.stair>0:save.stash.items.some(i=>i.id===
 const dims=it=>{const d=ITEMS[it.id];return it.r?[d.h,d.w]:[d.w,d.h]};
 function occInv(inv){const o=new Int32Array(inv.w*inv.h).fill(-1);inv.items.forEach((it,k)=>{const [w,h]=dims(it);for(let y=0;y<h;y++)for(let x=0;x<w;x++)o[(it.y+y)*inv.w+it.x+x]=k});return o}
 const STK=id=>ITEMS[id]&&(ITEMS[id].k==='mat'||ITEMS[id].k==='charm'),stCap=inv=>inv===save.stash?99:5;
-function addItem(inv,id){const d=ITEMS[id];if(STK(id)){const ex=inv.items.find(i=>i.id===id&&(i.n||1)<stCap(inv));if(ex){ex.n=(ex.n||1)+1;return ex}}const o=occInv(inv);
+function stashFit(){const st=save.stash;let m=0;for(const it of st.items){const [w,h]=dims(it);m=Math.max(m,it.y+h)}st.h=Math.max(7,m+2)}
+function addItem(inv,id){if(inv===save.stash){let r=addItem0(inv,id),g=0;while(!r&&g++<20){inv.h+=2;r=addItem0(inv,id)}if(r)stashFit();return r}return addItem0(inv,id)}
+function addItem0(inv,id){const d=ITEMS[id];if(STK(id)){const ex=inv.items.find(i=>i.id===id&&(i.n||1)<stCap(inv));if(ex){ex.n=(ex.n||1)+1;return ex}}const o=occInv(inv);
  for(const r of [false,true]){if(r&&d.w===d.h)break;const w=r?d.h:d.w,h=r?d.w:d.h;
   for(let y=0;y+h<=inv.h;y++)for(let x=0;x+w<=inv.w;x++){let ok=true;for(let yy=0;yy<h&&ok;yy++)for(let xx=0;xx<w;xx++)if(o[(y+yy)*inv.w+x+xx]>=0){ok=false;break}
    if(ok){const it={id,x,y,r,u:++uid};inv.items.push(it);return it}}}return null}
@@ -888,7 +890,7 @@ function openCard(mode){cardMode=mode;let x,b='';
  $('icb').innerHTML=cardHTML(x,{equipped:mode==='g'&&!!gsel.slot,shop:mode==='g',inStash:mode==='g'&&!gsel.slot,btns:b+'<button class="alt" data-ca="close">Close</button>'});$('icard').hidden=false}
 function closeCard(){$('icard').hidden=true;cardMode=null}
 const usedCells=inv=>inv.items.reduce((s,it)=>s+ITEMS[it.id].w*ITEMS[it.id].h,0);
-function gridHTML(inv,sel,fil){
+function gridHTML(inv,sel,fil){if(inv===save.stash)stashFit();
  let h=`<div class="grid" style="grid-template-columns:repeat(${inv.w},minmax(0,1fr))">`;
  for(let y=0;y<inv.h;y++)for(let x=0;x<inv.w;x++)h+=`<i style="grid-area:${y+1}/${x+1}"></i>`;
  for(const it of inv.items){const d=ITEMS[it.id],[w,hh]=dims(it);const q=itemQ(it),t=itype(it.id),dm=fil&&fil!=='all'&&icat(it.id)!==fil;h+=`<button class="it r${q}${it.u===sel?' sel':''}${d.k==='bp'?' bp':''}${dm?' dim':''}" data-u="${it.u}" style="grid-area:${it.y+1}/${it.x+1}/span ${hh}/span ${w};--c:${d.c};--rc:${RAR[q][1]}" aria-label="${esc(d.n)}" title="${esc(gearName(it))} · ${t[1]} · ${RAR[q][0]}"><img src="${icon(it.id)}" alt=""><span class="ty">${t[0]}</span>${it.mk>1?`<span class="mk">${it.mk===3?'III':'II'}</span>`:''}${it.n>1?`<span class="qty">x${it.n}</span>`:''}<span class="nm">${esc(d.k==='bp'?BPN(d.bp):gearName(it))}</span>${cmpMark(it)}</button>`}
@@ -2585,7 +2587,7 @@ function endRun(ok,why){
  if(dawn)rows.push(['Made it out at dawn','+'+dawn+' scrap']);
  if(bps.length)rows.push(['Blueprints unlocked',bps.join(', ')]);
  if(!ok&&R.inv.items.length)rows.push(['Wreck','Your next run can recover it, from any garage']);
- if(sold)rows.push(['Stash full, sold','+'+sold]);
+ if(sold)rows.push(['Spare blueprints, sold','+'+sold]);
  if(R.stairNew)rows.push(['Installed','Stairlink mini200']);
  $('resS').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
  $('res').hidden=false;
