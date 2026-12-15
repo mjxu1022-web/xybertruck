@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.16</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.17</p>
 </header>
 
 <main>
@@ -1023,7 +1023,7 @@ const jobDone=(c,ext)=>c.k==='deliver'?(ext&&R.padZ===c.z&&R.z0!==c.z):jobProg(c
 function jobTick(){if(!save.jobs)return;R.jdone=R.jdone||{};save.jobs.list.forEach((c,i)=>{if(R.jdone[i]||c.k==='deliver'||c.k==='night'||c.k==='scrap'||c.k==='haul')return;if(jobDone(c,false)){R.jdone[i]=1;msg('CONTRACT DONE · '+CREW[c.g].n.toUpperCase()+' · EXTRACT TO GET PAID',2.6);R.texts.push({x:R.x,y:R.y,z:28,s:'JOB DONE!',t:1.4,c:CREW[c.g].c})}})}
 const rwTxt=c=>`${c.sc} scrap · ${c.it.map(([id,n])=>n+' '+ITEMS[id].a).join(' · ')} · rep +${c.rep}`;
 function jobsHTML(){const J=JOBS();let h='<p class="ud">Each crew member hands out jobs. Finish one in a single run and extract to get paid. Rep with a crew member gives a permanent perk.</p><div class="crew">';
- for(const g in CREW){const C=CREW[g],r=J.rep[g]||0,l=repLv(r),nx=REPT[l+1];h+=`<div class="cm"><b style="color:${C.c}">${C.n}</b> <span class="pips">${'■'.repeat(l)}${'□'.repeat(5-l)}</span><span>${C.perk} +${l*C.per}${C.u} <span class="dim2">(+${C.per}${C.u} per level)</span></span><span class="dim2">${nx!=null?`rep ${r}/${nx}`:'max rep'}</span></div>`}
+ for(const g in CREW){const C=CREW[g],r=J.rep[g]||0,l=repLv(r),nx=REPT[l+1];h+=`<div class="cm"><b style="color:${C.c}">${C.n}</b> <span class="pips">${'■'.repeat(l)}${'□'.repeat(5-l)}</span><span>${C.perk} +${l*C.per}${C.u} <span class="dim2">(+${C.per}${C.u} per level)</span></span>${g==='greg'?'<span style="color:#7fc8ff">Tech guy: in raids he hotwires any electric door or powered vault, no keycard needed</span>':''}<span class="dim2">${nx!=null?`rep ${r}/${nx}`:'max rep'}</span></div>`}
  h+='</div><div class="bh">CONTRACTS · '+J.done+' done</div>';
  h+=J.list.map((c,i)=>{const C=CREW[c.g];return `<div class="job" style="--jc:${C.c}"><div class="jh"><b style="color:${C.c}">${C.n}</b><span class="stars">${'★'.repeat(c.st)}</span></div><div class="jl">"${esc(c.line)}"</div><div class="jo">${esc(jobText(c))}</div><div class="jr">${esc(rwTxt(c))}</div><button class="alt" data-jr="${i}" ${save.bank>=40?'':'disabled'}>New job · 40 scrap</button></div>`}).join('');
  return h}
@@ -1321,8 +1321,8 @@ function rdStow(b,out){const left=[];let n=0,nm=0,fm=0;out.forEach(x=>{const id=
 function rdUse(){const t=rdNear();if(!t)return;
  if(t.exit){rdExitMenu();return}
  if(t.gen){RD.gen.on=true;rdGoal('GENERATOR ONLINE · THE VAULT IS OPEN');for(let i=0;i<5;i++){const r=RD.D.goal;rdMob(pickA(['sh','run','burrow']),(r.x+1+Math.random()*(r.w-2))*RT,(r.y+.5)*RT)}RD.mobs.forEach(m=>m.awake=true);return}
- if(t.door){if(!RD.key){rdMsg('LOCKED · FIND THE KEYCARD',1.6);return}for(let i=0;i<RG*RG;i++)if(RD.g[i]===3)RD.g[i]=1;RD.img=null;rdMsg('PHARMACY OPEN',2);rdGoal('PHARMACY OPEN · GRAB THE STASH');return}
- const b=t.box;if(b.locked){rdMsg(RD.Zr.goal==='gen'?'NO POWER · RESTART THE GENERATOR':'KILL THE LODGE BEAST FIRST',1.8);return}if(RD.search&&RD.search.b===b)return;
+ if(t.door){const gw=!RD.key&&driverId()==='greg';if(!RD.key&&!gw){rdMsg('KEYCARD NEEDED · OR GRAB GREG',2);return}if(gw){RD.texts.push({x:RD.P.x,y:RD.P.y-16,s:'GREG HOTWIRES IT',t:1.8,c:'#7fc8ff'})}for(let i=0;i<RG*RG;i++)if(RD.g[i]===3)RD.g[i]=1;RD.img=null;rdMsg('PHARMACY OPEN',2);rdGoal('PHARMACY OPEN · GRAB THE STASH');return}
+ const b=t.box;if(b.locked){if(RD.Zr.goal==='gen'&&driverId()==='greg'){b.locked=false;RD.texts.push({x:b.x,y:b.y-16,s:'GREG HOTWIRES IT',t:1.8,c:'#7fc8ff'});rdMsg('GREG JUMPED THE LOCK · NO GENERATOR NEEDED',2);return}rdMsg(RD.Zr.goal==='gen'?'NO POWER · RESTART THE GENERATOR, OR GRAB GREG':'KILL THE LODGE BEAST FIRST',2);return}if(RD.search&&RD.search.b===b)return;
  RD.search={b,t:0,dur:rdSearchTime(b),hp:RD.P.hp}}
 // searching takes time: stay close, don't shoot, roll or get hit, or it stops
 const rdSearchTime=b=>b.left?.4:b.prize?2.6:b.cache?1.8:b.key?1.4:b.k==='rack'?.7:b.supply?.9:b.k==='body'?1.3:1+.4*(b.deep||0);
@@ -1550,7 +1550,7 @@ function rdHudExtra(near){const P=RD.P,Z=2;
  for(const [s,c,lab] of [[rin.mv,L.mv,'MOVE'],[rin.am,L.am,'AIM · FIRE']]){disc(c,RSR,'rgba(10,14,16,.45)');ring(c,RSR,s.id!=null?'rgba(220,235,240,.6)':'rgba(200,215,220,.28)',2);if(s===rin.am)ring(c,RSR*.55,'rgba(255,90,74,.35)',1);
   disc([c[0]+s.dx*RSR,c[1]+s.dy*RSR],11,s.id!=null?'rgba(230,240,245,.7)':'rgba(200,215,220,.35)');ctx.fillStyle='rgba(220,230,235,.75)';ctx.fillText(lab,c[0]*Z,(c[1]+RSR+9)*Z)}
  {const hp=L.hand;disc(hp,10,'rgba(10,14,16,.55)');ring(hp,10,'rgba(200,215,220,.4)',2);ctx.fillStyle='#c8d4d8';ctx.font='7px "Press Start 2P",monospace';ctx.fillText(save.lefty?'L':'R',hp[0]*Z,hp[1]*Z+1);ctx.fillText('HAND',hp[0]*Z,hp[1]*Z+30)}
- const lab={swap:'SWAP',use:near?(near.exit?'LEAVE':near.gen?'POWER':near.door?(RD.key?'OPEN':'LOCKED'):near.box.locked?'LOCKED':RD.search?'…':'SEARCH'):'USE',dodge:'ROLL',rl:P.rl>0?'…':P.mag+'',med:'MED',nade:'NADE'};
+ const lab={swap:'SWAP',use:near?(near.exit?'LEAVE':near.gen?'POWER':near.door?(RD.key?'OPEN':driverId()==='greg'?'HOTWIRE':'LOCKED'):near.box.locked?(RD.Zr.goal==='gen'&&driverId()==='greg'?'HOTWIRE':'LOCKED'):RD.search?'…':'SEARCH'):'USE',dodge:'ROLL',rl:P.rl>0?'…':P.mag+'',med:'MED',nade:'NADE'};
  for(const b of L.btn){const on=b.k==='swap'?P.guns.length>1:b.k==='use'?!!near:b.k==='dodge'?P.dcd<=0:b.k==='rl'?P.mag<magCap(P.w)&&P.ammo>0&&P.rl<=0:b.k==='med'?P.med>0&&P.hp<P.mhp:P.gren>0;
   disc(b.p,b.r,on?(b.k==='use'?'rgba(255,211,77,.3)':'rgba(20,26,30,.7)'):'rgba(10,12,14,.45)');ring(b.p,b.r,on?(b.k==='use'?'#ffd34d':'rgba(220,235,240,.65)'):'rgba(140,150,155,.3)',2);
   const cd=b.k==='dodge'&&P.dcd>0?P.dcd/2.2:b.k==='rl'&&P.rl>0?P.rl/RW[P.w].rl:0;if(cd>0){ctx.strokeStyle='#ffd34d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.p[0]*Z,b.p[1]*Z,b.r*Z-2,-Math.PI/2,-Math.PI/2+6.283*(1-cd));ctx.stroke()}
@@ -1644,7 +1644,7 @@ function raidDraw(){const P=RD.P;if(!RD.img){for(const n of [RD.Zr.art,RD.Zr.war
   rdHudExtra(near);
   ctx.textAlign='center';ctx.font='10px "Press Start 2P",monospace';
   for(const t of RD.texts){ctx.fillStyle='#000';ctx.fillText(t.s,(t.x+ox)*2+1,(t.y+oy)*2+1);ctx.fillStyle=t.c;ctx.fillText(t.s,(t.x+ox)*2,(t.y+oy)*2)}
-  if(near&&!rin.touch){const lab=near.exit?'E · LEAVE':near.gen?'E · RESTART GENERATOR':near.door?(RD.key?'E · OPEN PHARMACY':'LOCKED'):near.box.locked?'LOCKED':'E · SEARCH';ctx.fillStyle='rgba(6,8,10,.8)';const w=ctx.measureText(lab).width+20;ctx.fillRect(W-w/2,H*2-90,w,24);ctx.strokeStyle='#ffd34d';ctx.strokeRect(W-w/2+.5,H*2-89.5,w-1,23);ctx.fillStyle='#ffd34d';ctx.fillText(lab,W,H*2-73)}
+  if(near&&!rin.touch){const lab=near.exit?'E · LEAVE':near.gen?'E · RESTART GENERATOR':near.door?(RD.key?'E · OPEN PHARMACY':driverId()==='greg'?'E · GREG HOTWIRES THE DOOR':'KEYCARD NEEDED · OR GRAB GREG'):near.box.locked?(RD.Zr.goal==='gen'?(driverId()==='greg'?'E · GREG HOTWIRES THE VAULT':'NO POWER · OR GRAB GREG'):'LOCKED'):'E · SEARCH';ctx.fillStyle='rgba(6,8,10,.8)';const w=ctx.measureText(lab).width+20;ctx.fillRect(W-w/2,H*2-90,w,24);ctx.strokeStyle='#ffd34d';ctx.strokeRect(W-w/2+.5,H*2-89.5,w-1,23);ctx.fillStyle='#ffd34d';ctx.fillText(lab,W,H*2-73)}
   // tactical HUD panel
   ctx.textAlign='left';ctx.fillStyle='rgba(6,8,10,.78)';ctx.fillRect(12,12,214,92);ctx.strokeStyle='#3c4a50';ctx.lineWidth=1;ctx.strokeRect(12.5,12.5,213,91);
   {const px0=12,py0=108,K=PK();ctx.fillStyle='rgba(6,8,10,.78)';ctx.fillRect(px0,py0,66,92);ctx.strokeStyle='#3c4a50';ctx.strokeRect(px0+.5,py0+.5,65,91);ctx.save();ctx.beginPath();ctx.rect(px0+1,py0+1,64,90);ctx.clip();const hp2=drawPerson(ctx,px0+36,py0+86,1.6,driverId(),KV(K),RD.t,!!P.moving);if(P.w===P.pw)drawGun(ctx,hp2[0]-1.6,hp2[1]-1,.8,P.w,KV(K),RD.t,{beam:false,fire:P.cd>RW[P.w].cd*.6});ctx.restore();ctx.font='6px "Press Start 2P",monospace';ctx.fillStyle='#6a7a80';ctx.textAlign='left';ctx.fillText('TAP: PACK',px0+4,py0+10);ctx.textAlign='left'}ctx.fillStyle='#3c4a50';ctx.fillRect(12,12,214,16);
@@ -1816,7 +1816,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.16';
+const VERSION='v0.9.17';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
