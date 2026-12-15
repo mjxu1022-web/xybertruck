@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.6.4</p>
+<p>Zombie extraction roguelite · Idaho · v0.6.5</p>
 </header>
 
 <main>
@@ -937,7 +937,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.6.4';
+const VERSION='v0.6.5';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -950,6 +950,14 @@ function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),p
  seg([-3.6,-4.45,z0+2.1],[3.6,-4.45,z0+2.1],gl);seg([-3.6,4.45,z0+2.1],[3.6,4.45,z0+2.1],gl);seg([3.65,-4.4,z0+2.1],[3.65,4.4,z0+2.1],gl);seg([-3.65,-4.4,z0+2.1],[-3.65,4.4,z0+2.1],gl);
  const bolt=[[.4,.6,z0+4.9],[-.6,-.4,z0+4.9],[.2,-.4,z0+4.9],[-.8,-1.6,z0+4.9]];for(let k=0;k<3;k++)seg(bolt[k],bolt[k+1],'#ffe27a');
  if(Math.random()<.15){const p=at(0,0,z0+5);line(c,p[0],p[1],p[0]+(Math.random()-.5)*8*s,p[1]-Math.random()*5*s,'#bff4ff')}}
+// OP meter: one number for how strong the whole build is (stock truck = 100)
+function opRaw(s){const off=s.tDmg*s.tRate*(s.tShots||1)+(s.front&&!s.flame?6*s.fDmg*s.fRate*s.fReach:0)+(s.flame?s.flame.dps*.5*s.fReach:0)+(s.weapon?8*s.wDmg*s.wRate*(s.wRange||1):0)
+  +s.sk*((s.drones?2*s.drones:0)+(s.tesla?s.tesla*.4:0)+(s.mineDmg?s.mineDmg*s.mineN*.1:0))+(s.dblB?4:0)+(s.payday?2:0);
+ const def=s.maxHp/20+s.ram*.5+(1-s.ramSelf)*5+(s.safeRoom?5:0),end=s.maxBat/40+s.regen*20+s.solar*5,mob=s.maxSpeed/20+(s.treads?3:0)+(s.gripM||0)*3+(s.bloom?3:0),luck=(s.luck||0)/10;
+ return off*3+def+end+mob+luck}
+function opScore(){try{const s=baseStats();return Math.round(opRaw(s)/27.4*100)}catch(e){return 0}}
+const opTier=n=>n<150?['STOCK','#a89a80']:n<300?['SPICY','#ffd34d']:n<550?['STRONG','#ff9a3a']:n<1000?['BROKEN','#ff5a5a']:n<2000?['WAY OP','#ff3ad8']:['ABSOLUTELY BONKERS','#7fe8ff'];
+let OPV=null;
 function upFrac(L){let a=0;for(const u of UPG)a+=Math.min(1,(L[u.id]|0)/u.max);return a/UPG.length}
 function drawTruck(c,ox,oy,a,s,flash,tAng,o){
  const ca=Math.cos(a),sa=Math.sin(a);
@@ -980,9 +988,19 @@ function drawTruck(c,ox,oy,a,s,flash,tAng,o){
  const frontVis=ca+sa>0,leftVis=sa-ca>0;
  // ram plow / bumper (front)
  const pl=L.plow|0,rb=C['Reinforced bumper']|0;
-  const flamer=()=>{if(!o.flame)return;for(const q of [-2.6,1.4]){box(11,15+(o.flameR|0)*.7,q,q+1.2,3.2,4.6,'#3a3f47');box(15+(o.flameR|0)*.7,15.8+(o.flameR|0)*.7,q-.2,q+1.4,3,4.8,'#1c1f24');
-  const p=at(15.9+(o.flameR|0)*.7,q+.6,3.9);c.fillStyle=(Date.now()/90|0)%2?'#ff9a3a':'#ffd34d';c.fillRect(Math.round(p[0]-s/2),Math.round(p[1]-s/2),Math.max(2,s),Math.max(2,s))}
-  box(10.6,11.4,-3.6,3.6,2.4,5.4,'#c0302a')};
+  const flamer=()=>{if(!o.flame)return;const fr=(o.flameR|0)*.7,on=!!o.fOn,tt=performance.now()/1000,jaw=on?1.3:.25+.15*Math.sin(tt*3),sn=15+fr;
+  box(10.6,11.4,-3.6,3.6,2.4,5.4,'#c0302a');box(10.5,11.5,-3.7,3.7,3.6,4.1,'#ffd34d');
+  for(const sg of [-1,1])seg([11.8,sg*1.7,6.3],[10.2,sg*3.2,9.2],'#e8e0c0'),seg([10.2,sg*3.2,9.2],[9.6,sg*3.6,10.2],'#fff6dc');
+  box(11.4,14.6,-2.3,2.3,3.2,6.4,'#3c6a3a');box(11.6,14.4,-2.4,2.4,5.6,6.6,'#2c5a2a');
+  box(14.6,sn,-1.7,1.7,3.9,5.5,'#4a7a46');box(sn-.6,sn,-1.8,1.8,5.3,5.9,'#2c5a2a');
+  box(14.6,sn-.2,-1.5,1.5,3.9-jaw,3.9-jaw+.8,'#3c6a3a');
+  for(let k=0;k<3;k++)for(const sg of [-1,1]){const tp=at(15.2+k*((sn-15.4)/3),sg*1.5,3.8);c.fillStyle='#ffffff';c.fillRect(Math.round(tp[0]),Math.round(tp[1]),Math.max(1,px/2|0)+1,Math.max(1,px/2|0)+1)}
+  if(on){const m=at(sn+.2,0,3.9-jaw/2);for(let k=0;k<3;k++){c.fillStyle=['#fff3b0','#ffd34d','#ff7a1a'][k];const r=Math.max(1,Math.round((1.6-k*.4)*s));c.fillRect(Math.round(m[0]-r+rnd(-1,1)),Math.round(m[1]-r+rnd(-1,1)),r*2,r*2)}}
+  else if(Math.random()<.25){const m=at(sn,rnd(-.8,.8),5.2);c.fillStyle='rgba(160,160,160,.7)';c.fillRect(Math.round(m[0]),Math.round(m[1]-rnd(0,4)*s),Math.max(1,px),Math.max(1,px))}
+  for(const sg of [-1,1]){const e=at(14.2,sg*1.9,5.7);c.fillStyle=on?((tt*10|0)%2?'#ffffff':'#ffd34d'):'#ff3a1a';c.fillRect(Math.round(e[0]-px/2),Math.round(e[1]-px/2),Math.max(2,px),Math.max(2,px))}
+  const mal=clamp(o.mallow||0,0,1),stick0=[12,2.8,6.4],stick1=[sn+2.5,3.6,8.2];seg(stick0,stick1,'#8a5a2a');
+  const mc=mal<.35?'#fffaf0':mal<.7?'#e8b870':mal<.95?'#9a5a20':'#1a1410';box(stick1[0]-.2,stick1[0]+1.3,stick1[1]-.6,stick1[1]+.6,stick1[2]-.6,stick1[2]+.6,mc);
+  if(mal>=.95&&Math.random()<.5){const fp=at(stick1[0]+.5,stick1[1],stick1[2]+1);c.fillStyle=Math.random()<.5?'#ff7a1a':'#ffd34d';c.fillRect(Math.round(fp[0]),Math.round(fp[1]-rnd(0,3)*s),Math.max(1,px),Math.max(1,px))}};
  const fw=o.front,bzL=L.bzR|0;
  const frontGear=()=>{
   if(fw==='buzz'){const r=BZR(bzL),cl=13+r,sp2=(performance.now()/25)%6.283,N2=18;box(10.6,13.4,-.8,.8,2.4,3.6,'#3a3f47');box(10.4,11.4,-3,3,1.6,4.4,'#c0302a');
@@ -1083,7 +1101,8 @@ function drawTruck(c,ox,oy,a,s,flash,tAng,o){
   if(tl>=5){c.fillStyle='#4a4f57';c.fillRect(Math.round(tp[0]+ux*2*s-1.5*s),Math.round(tp[1]+uy*2*s-2.5*s),Math.max(2,Math.round(3*s)),Math.max(2,Math.round(2*s)))}
   if(C['Servo overclock']){c.fillStyle='#ff5a1a';c.fillRect(Math.round(tp[0]-1.5*s),Math.round(tp[1]+.8*s),Math.max(1,s/2|0),Math.max(1,s/2|0));c.fillRect(Math.round(tp[0]+.8*s),Math.round(tp[1]+.8*s),Math.max(1,s/2|0),Math.max(1,s/2|0))}}
  if(frontVis)front();
- if(o.flame)for(const sg of [-1,1]){if((sg<0)!==leftVis)continue;box(-10,-3.5,sg<0?-6.9:5.6,sg<0?-5.6:6.9,2.2,5,'#c0302a');box(-9.2,-8.6,sg<0?-7:5.5,sg<0?-5.5:7,2,5.2,'#2b2f36');box(-5,-4.4,sg<0?-7:5.5,sg<0?-5.5:7,2,5.2,'#2b2f36');
+ if(o.flame)for(const sg of [-1,1]){if((sg<0)!==leftVis)continue;box(-10,-3.5,sg<0?-6.9:5.6,sg<0?-5.6:6.9,2.2,5,'#c0302a');for(const l2 of [-9.2,-7.6,-6,-4.4])box(l2,l2+.7,sg<0?-7:5.5,sg<0?-5.5:7,2,5.2,(l2*10|0)%2?'#ffd34d':'#1b1e23');
+  {const g=at(-3.4,sg*6.4,5.6);c.fillStyle='#ffffff';c.fillRect(Math.round(g[0]-px),Math.round(g[1]-px),Math.max(3,px*2),Math.max(3,px*2));const na=o.fOn?Math.sin(performance.now()/60):-.8;c.fillStyle='#c0302a';c.fillRect(Math.round(g[0]+na*px*.8),Math.round(g[1]-px*.6),Math.max(1,px/2|0),Math.max(1,px/2|0))}
   const p=at(-6.7,sg*7,4.1);c.fillStyle='#ffd34d';c.fillRect(Math.round(p[0]),Math.round(p[1]),Math.max(1,s/2|0)+1,Math.max(1,s/2|0))}
  // cargo rack, crates
  const cg=L.cargo|0;if(cg>=1){seg([-2,-4.4,12.6],[3,-4.4,12.6],'#2a2a2a');seg([-2,4.4,12.6],[3,4.4,12.6],'#2a2a2a');seg([-2,-4.4,12.6],[-2,4.4,12.6],'#2a2a2a');seg([3,-4.4,12.6],[3,4.4,12.6],'#2a2a2a')}
@@ -1568,8 +1587,15 @@ function breakObj(i,s){
  else if(s===3){parts(cx,cy,6,'#2e5a28',10,80);parts(cx,cy,3,'#5a3a20',4,50);R.shake=Math.max(R.shake,1.5)}
  else{R.props=R.props.filter(p=>p.i!==i);parts(cx,cy,3,'#c8c0b0',6,70)}
 }
+function startHop(){const first=!R.hopN;R.hopN=(R.hopN||0)+1;R.hop={t:0,T:.85};const sp=Math.hypot(R.vx,R.vy);if(sp<70){R.vx=Math.cos(R.ang)*70;R.vy=Math.sin(R.ang)*70}
+ parts(R.x,R.y,2,'#bfe8ff',14,70);parts(R.x,R.y,2,'#ffffff',6,40);if(first)msg('SOLAR WINGS · HOVER HOP!',1.6);else R.texts.push({x:R.x,y:R.y,z:18,s:'HOP!',t:.6,c:'#9fe8ff'})}
+function hopUpdate(dt){if(!R.hop)return;R.hop.t+=dt;const sp=Math.hypot(R.vx,R.vy);if(sp<60){R.vx=Math.cos(R.ang)*60;R.vy=Math.sin(R.ang)*60}
+ if(Math.random()<dt*30)R.parts.push({x:R.x+rnd(-5,5),y:R.y+rnd(-5,5),z:hopZ()-2,vx:rnd(-8,8),vy:rnd(-8,8),vz:-30,t:.3,c:Math.random()<.5?'#7fe0ff':'#ffffff',ng:1});
+ if(R.hop.t>=R.hop.T){R.hop=null;if(R.solid[tIdx(R.x,R.y)]===4&&save.lv.solar>=3)startHop();else{parts(R.x,R.y,2,'#c8b89a',8,50);R.shake=Math.max(R.shake,1.5)}}}
+function hopZ(){if(!R||!R.hop)return 0;const f=R.hop.t/R.hop.T;return 13*4*f*(1-f)}
 function moveTruck(dt,sp,boost,il){
- const rr=7,steps=Math.max(1,Math.ceil(sp*dt/3));
+ const rr=7,steps=Math.max(1,Math.ceil(sp*dt/3)),hov=save.lv.solar>=3;
+ hopUpdate(dt);
  R.wallCd-=dt;
  for(let st=0;st<steps;st++){
   R.x+=R.vx*dt/steps;R.y+=R.vy*dt/steps;
@@ -1577,6 +1603,7 @@ function moveTruck(dt,sp,boost,il){
    const tx0=Math.floor((R.x-rr)/T),tx1=Math.floor((R.x+rr)/T),ty0=Math.floor((R.y-rr)/T),ty1=Math.floor((R.y+rr)/T);
    for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
     const out=tx<0||ty<0||tx>=N||ty>=N,i=ty*N+tx,s=out?1:R.solid[i];if(!s)continue;
+    if(s===4&&hov){if(!R.hop)startHop();continue}
     const bx=tx*T,by=ty*T,cx=clamp(R.x,bx,bx+T),cy=clamp(R.y,by,by+T);let dx=R.x-cx,dy=R.y-cy,d=Math.hypot(dx,dy);
     if(d>=rr)continue;
     let nx,ny,pen;
@@ -1844,7 +1871,7 @@ function update(dt){
  if(S.flame&&R.bat>0){const F=S.flame;let any=false;
   for(const z of R.zs){if(z.dead||z.mode==='sleep')continue;const ex=z.x-R.x,ey=z.y-R.y,d=Math.hypot(ex,ey);if(d<1||d>F.r+ZT[z.t].r)continue;
    let df=Math.atan2(ey,ex)-R.ang;df=Math.atan2(Math.sin(df),Math.cos(df));if(F.a<6.2&&Math.abs(df)>F.a/2)continue;any=true;z.burn=Math.max(z.burn,S.sig?6:2);hurtZ(z,F.dps*dt,ex/d*40*dt,ey/d*40*dt,true)}
-  R.flameOn=any;
+  R.flameOn=any;if(any){R.mallow=(R.mallow||0)+dt*.12;if(R.mallow>1.35){R.mallow=0;R.texts.push({x:R.x,y:R.y,z:20,s:'FRESH MALLOW!',t:1,c:'#fffaf0'})}}
   if(any){R.bat-=.35*dt*S.fEco;const ring=F.a>=6.2,ox=ring?R.x:R.x+Math.cos(R.ang)*12,oy=ring?R.y:R.y+Math.sin(R.ang)*12;
    for(let i=0;i<(ring?7:3);i++){const a=R.ang+rnd(-F.a/2,F.a/2),v=F.r*rnd(1.7,2.4);R.parts.push({x:ox,y:oy,z:5,vx:Math.cos(a)*v+R.vx,vy:Math.sin(a)*v+R.vy,vz:rnd(0,12),t:rnd(.32,.42),c:pickA(['#ffd34d','#ff9a3a','#ff5a1a','#fff3b0']),ng:1,big:1})}}}
  fireWeapon(dt);heliUpdate(dt);if(state!=='run')return;
@@ -2207,7 +2234,7 @@ function draw(){
   else if(e[1]===2){const c=e[2];boxAt(ctx,ox,oy-liftAt(c.x,c.y),c.x-3,c.y-3,c.x+3,c.y+3,0,5,c.night?'#5aa0c8':'#b07a40',c.night?'#3a7092':'#8a5a2b',c.night?'#2a5470':'#6a4220')}
   else if(e[1]===7){const pd=e[2],pv=pd.i?R.ypods[pd.i-1]:null,X=PX(pd.x,pd.y)*ZM,Y=PY(pd.x,pd.y,0)*ZM;hi(()=>{const fx=pv?pv.x+Math.cos(pv.an)*-4:R.x-Math.cos(R.ang)*11,fy=pv?pv.y+Math.sin(pv.an)*-4:R.y-Math.sin(R.ang)*11,fz=pv?pv.hz+2:3.5,A=[PX(fx,fy)*ZM,PY(fx,fy,fz)*ZM],bx=pd.x+Math.cos(pd.an)*4,by=pd.y+Math.sin(pd.an)*4,B=[PX(bx,by)*ZM,PY(bx,by,pd.hz+2)*ZM];line(ctx,A[0],A[1],B[0],B[1],'#3fb8ff');drawYetiPod(ctx,X,Y,pd.an,ZM,pd.hz,false)})}
   else if(e[1]===3)hi(()=>{drawZ(e[2],e[3]*ZM,e[4]*ZM);if(e[2].t==='nboss')drawRaider(e[2],e[3]*ZM,e[4]*ZM)});
-  else{const tx=PX(R.x,R.y)*ZM,ty=PY(R.x,R.y,R.liftZ||0)*ZM;if(S.saws)hi(()=>drawSaws(true));hi(()=>drawTruck(ctx,tx,ty,R.ang,ZM,R.hurt>0,R.tAng,{halo:R.halo,wmk:S.wMk,fmk:S.fl.mk||1,pmk:S.pMk,tmk:S.tMk,front:S.front,weapon:S.weapon,wAng:R.wAng,fsdOn:!!R.fsd,lv:{...save.lv,...S.fl},cards:R.cards,bag:R.inv.items.length,drones:R.droneT>0,boost:R.boostT>0,flameR:S.fl.flameR,flameA:S.fl.flameA,solar:save.lv.solar>0,nv:S.nv,flame:!!S.flame,yeti:S.sk>1,treads:S.treads,t:R.t*Math.hypot(R.vx,R.vy)/60,turrets:S.tShots,tAngs:R.tAngs,sway:R.sway}));
+  else{const hz=hopZ(),tx=PX(R.x,R.y)*ZM,ty=PY(R.x,R.y,(R.liftZ||0)+hz)*ZM;if(hz>0)hi(()=>{const gx=PX(R.x,R.y)*ZM,gy=PY(R.x,R.y,0)*ZM;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(gx,gy,16*ZM*(1-hz/30),7*ZM*(1-hz/30),0,0,6.283);ctx.fill();for(const sg of [-1,1]){const bx=gx+sg*7*ZM;ctx.fillStyle=(R.t*20|0)%2?'#9fe8ff':'#3fb8ff';ctx.fillRect(Math.round(bx-ZM),Math.round(ty+2*ZM),2*ZM,Math.max(2,Math.round(gy-ty-2*ZM)))}});if(S.saws)hi(()=>drawSaws(true));hi(()=>drawTruck(ctx,tx,ty,R.ang,ZM,R.hurt>0,R.tAng,{halo:R.halo,wmk:S.wMk,fmk:S.fl.mk||1,pmk:S.pMk,tmk:S.tMk,front:S.front,weapon:S.weapon,wAng:R.wAng,fsdOn:!!R.fsd,lv:{...save.lv,...S.fl},cards:R.cards,bag:R.inv.items.length,drones:R.droneT>0,boost:R.boostT>0,flameR:S.fl.flameR,flameA:S.fl.flameA,solar:save.lv.solar>0,nv:S.nv,flame:!!S.flame,fOn:!!R.flameOn,mallow:R.mallow||0,yeti:S.sk>1,treads:S.treads,t:R.t*Math.hypot(R.vx,R.vy)/60,turrets:S.tShots,tAngs:R.tAngs,sway:R.sway}));
    if(S.saws)hi(()=>drawSaws(false))}
  }
 
@@ -2289,9 +2316,11 @@ function drawPreview(now){
  pc.setTransform(3,0,0,3,0,0);pc.fillStyle='#0d0b09';pc.fillRect(0,0,160,70);
  poly(pc,[[80,22],[140,50],[80,78],[20,50]],'#ff7a1a');poly(pc,[[80,28],[128,50],[80,72],[32,50]],'#221d17');pc.setTransform(1,0,0,1,0,0);
  const E=save.equip,b=Math.max(0,bolt-now)/400,sh=b?Math.round(Math.sin(now/20)*4*b):0;
- const fl=fLv(eqSpec('front'));{const uf=upFrac(save.lv);pc.font='bold 22px monospace';pc.textAlign='center';pc.fillStyle='#000';pc.fillText('XYBERTRUCK '+VERSION,242,30);pc.fillStyle='#ffd34d';pc.fillText('XYBERTRUCK '+VERSION,240,28);pc.font='16px monospace';pc.fillStyle=uf>=.999?'#ff7a1a':'#a89a80';pc.fillText(uf>=.999?'FULLY UPGRADED · MAXIMUM SILLY':'GARAGE '+Math.round(uf*100)+'% UPGRADED',240,50)}drawTruck(pc,240+sh,170-Math.round(b*10),now/1700,6,false,Math.sin(now/700)*1.4+now/1700,{halo:setHalo(),wmk:(save.eqx.weapon&&save.eqx.weapon.mk)||1,fmk:fl.mk||1,pmk:(save.eqx.power&&save.eqx.power.mk)||1,tmk:(save.eqx.tracks&&save.eqx.tracks.mk)||1,front:E.front,weapon:E.weapon,lv:{...save.lv,...fl},cards:{},bag:0,flameR:fl.flameR,flameA:fl.flameA,solar:save.lv.solar>0,nv:save.lv.nv>0,flame:E.front==='flamer',yeti:E.power==='yeti',treads:E.tracks==='treads',t:now/1000,turrets:1,yTrain:1});
+ const fl=fLv(eqSpec('front'));drawTruck(pc,240+sh,170-Math.round(b*10),now/1700,6,false,Math.sin(now/700)*1.4+now/1700,{halo:setHalo(),wmk:(save.eqx.weapon&&save.eqx.weapon.mk)||1,fmk:fl.mk||1,pmk:(save.eqx.power&&save.eqx.power.mk)||1,tmk:(save.eqx.tracks&&save.eqx.tracks.mk)||1,front:E.front,weapon:E.weapon,lv:{...save.lv,...fl},cards:{},bag:0,flameR:fl.flameR,flameA:fl.flameA,solar:save.lv.solar>0,nv:save.lv.nv>0,flame:E.front==='flamer',yeti:E.power==='yeti',treads:E.tracks==='treads',t:now/1000,turrets:1,yTrain:1});{const uf=upFrac(save.lv);pc.fillStyle='rgba(13,11,9,.78)';pc.fillRect(110,8,260,72);pc.font='bold 22px monospace';pc.textAlign='center';pc.fillStyle='#000';pc.fillText('XYBERTRUCK '+VERSION,242,30);pc.fillStyle='#ffd34d';pc.fillText('XYBERTRUCK '+VERSION,240,28);if(OPV==null)OPV=opScore();const [tn,tc]=opTier(OPV);pc.font='bold 16px monospace';pc.fillStyle='#000';pc.fillText('OP '+OPV+' · '+tn,241,51);pc.fillStyle=tc;pc.fillText('OP '+OPV+' · '+tn,240,50);
+  const bw=160,f=Math.min(1,Math.log(Math.max(1,OPV)/50)/Math.log(60));pc.fillStyle='#2a241c';pc.fillRect(240-bw/2,56,bw,5);pc.fillStyle=tc;pc.fillRect(240-bw/2,56,Math.round(bw*f),5);
+  pc.font='12px monospace';pc.fillStyle='#a89a80';pc.fillText(Math.round(uf*100)+'% UPGRADED',240,74)}
 }
-function renderGarage(){
+function renderGarage(){OPV=null;
  $('bank').textContent=save.bank;
  $('rec').textContent=save.runs?`Runs ${save.runs} · best haul ${save.best}`:'Progress saves in this browser';
  $('zones').innerHTML=ZONES.map((z,i)=>`<button class="zone${i===zoneSel?' on':''}" data-z="${i}"><b>${esc(z.home)}</b><span>${z.name} ${'★'.repeat(z.stars)}${'☆'.repeat(3-z.stars)} x${z.loot}${save.beaten[z.id]?' ✓':''}</span></button>`).join('');
