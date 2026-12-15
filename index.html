@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho build 0.5 (test)</p>
+<p>Zombie extraction roguelite · Idaho · v0.6.0</p>
 </header>
 
 <main>
@@ -1274,7 +1274,7 @@ function addScrap(v){R.scrapAcc+=v*(S.scrapMul||1);const n=Math.floor(R.scrapAcc
 function msg(t,d=2.2){const m=$('msg');m.textContent=t;m.classList.add('on');R.msgT=d}
 function hurtZ(z,d,kx,ky,nf){if(z.dead||z.sub)return;const boss=z.t==='boss';if(z.t==='nboss'){kx*=.15;ky*=.15}if(boss){if(z.mode==='stun')d*=2;kx*=.05;ky*=.05;if(z.mode==='sleep')z.wake=1}
  z.hp-=d;if(!nf)z.hit=.08;z.kx+=kx;z.ky+=ky;if(z.hp<=0)killZ(z)}
-function parts(x,y,z,col,n,sp=60){for(let i=0;i<n;i++)R.parts.push({x,y,z,vx:rnd(-sp,sp),vy:rnd(-sp,sp),vz:rnd(20,90),t:rnd(.3,.7),c:col})}
+let PCAP=900,PQ=1,FT=8;function parts(x,y,z,col,n,sp=60){if(PQ<1)n=Math.max(1,Math.round(n*PQ));for(let i=0;i<n;i++)R.parts.push({x,y,z,vx:rnd(-sp,sp),vy:rnd(-sp,sp),vz:rnd(20,90),t:rnd(.3,.7),c:col})}
 function decal(x,y,col,n,r=5){const sx=Math.round(x-y+OX),sy=Math.round((x+y)/2-liftAt(x,y)),c=groundChunk(Math.floor(sx/GCH),Math.floor(sy/GCH)),gctx=c.getContext('2d'),ox=Math.floor(sx/GCH)*GCH,oy=Math.floor(sy/GCH)*GCH;gctx.fillStyle=col;for(let i=0;i<n;i++)gctx.fillRect(sx-ox+rnd(-r,r)|0,sy-oy+rnd(-r/2,r/2)|0,rnd(1,3)|0,1)}
 function killZ(z){
  z.dead=true;const zt=ZT[z.t],night=R.t>=300;R.kills++;R.xp+=zt.xp;
@@ -1921,7 +1921,7 @@ function update(dt){
  R.bags=R.bags.filter(b=>b.items.length);
 
  for(const p of R.parts){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(!p.ng){p.vz-=240*dt;if(p.z<0){p.z=0;p.vx*=.5;p.vy*=.5;p.vz=0}}}
- R.parts=R.parts.filter(p=>p.t>0);
+ R.parts=R.parts.filter(p=>p.t>0);if(R.parts.length>PCAP)R.parts.splice(0,R.parts.length-PCAP);
  for(const a of [R.tracers,R.bolts,R.texts])for(const o of a){o.t-=dt;if(o.z!=null)o.z+=dt*14}
  R.tracers=R.tracers.filter(o=>o.t>0);R.bolts=R.bolts.filter(o=>o.t>0);R.texts=R.texts.filter(o=>o.t>0);
  R.shake=Math.max(0,R.shake-dt*12);R.hurt-=dt;R.newPart-=dt;
@@ -2112,7 +2112,12 @@ function drawBossFx(z){const ex=z.ex,ey=z.ey,hs=z.ew||3,Q=(x,y)=>[PX(x,y)*ZM,PY(
   if(z.mode==='sleep'&&(R.t*2|0)%2){ctx.fillStyle='#fff';ctx.font='16px monospace';ctx.fillText('z',ex+hs+6,ey-8)}
  }
 }
-function ring(x,y,r,col,n=40){ctx.fillStyle=col;for(let i=0;i<n;i++){const a=i/n*6.283;ctx.fillRect(Math.round(PX(x+Math.cos(a)*r,y+Math.sin(a)*r)),Math.round(PY(x+Math.cos(a)*r,y+Math.sin(a)*r,0)),1,1)}}
+// screen-space buckets so a frame only looks at buildings and trees near the camera
+const VC=128;function visIdx(m){if(m._vb)return m._vb;const g=new Map(),cell=k=>{let c=g.get(k);if(!c)g.set(k,c={b:[],t:[]});return c};
+ m.spr.forEach((b,bi)=>{const s=b.spr,x0=s.L,y0=s.Tp-(b.lf||0);for(let cy=Math.floor(y0/VC);cy<=Math.floor((y0+s.h)/VC);cy++)for(let cx=Math.floor(x0/VC);cx<=Math.floor((x0+s.w)/VC);cx++)cell(cx*65536+cy).b.push(bi)});
+ for(const tr of m.treeP){const x=tr.x-tr.y+OX,y=(tr.x+tr.y)/2-liftAt(tr.x,tr.y);cell(Math.floor(x/VC)*65536+Math.floor(y/VC)).t.push(tr)}
+ return m._vb={g,f:0,st:new Int32Array(m.spr.length)}}
+function ring(x,y,r,col,n=40){ctx.fillStyle=col;const k=6.283/n;for(let i=0;i<n;i++){const a=i*k,wx=x+Math.cos(a)*r,wy=y+Math.sin(a)*r,sx=PX(wx,wy);if(sx<-2||sx>W+2)continue;const sy=PY(wx,wy,0);if(sy<-2||sy>H+2)continue;ctx.fillRect(Math.round(sx),Math.round(sy),1,1)}}
 function edgeArrow(wx,wy,col,label){const gx=PX(wx,wy),gy=PY(wx,wy,0);if(gx>-10&&gx<W+10&&gy>-10&&gy<H+10)return;
  const dx=gx-W/2,dy=gy-H/2,k=Math.min((W/2-16)/Math.abs(dx||1e-3),(H/2-16)/Math.abs(dy||1e-3)),px=W/2+dx*k,py=clamp(H/2+dy*k,40,H-42),a=Math.atan2(dy,dx);
  const tri=[[7,0],[-4,-5],[-4,5]].map(([u,v])=>[px+u*Math.cos(a)-v*Math.sin(a),py+u*Math.sin(a)+v*Math.cos(a)]);
@@ -2156,12 +2161,15 @@ function draw(){
  for(const b of R.bags){const x=Math.round(PX(b.x,b.y)),y=Math.round(PY(b.x,b.y,0));if(!on(x,y,10))continue;ctx.fillStyle=b.boss?'#ffd34d':'#6a4a2a';ctx.fillRect(x-3,y-4,6,4);ctx.fillStyle='#2a1a0a';ctx.fillRect(x-1,y-5,2,1)}
 
  const Ls=[],m=R.m;
- for(let bi=0;bi<m.spr.length;bi++){if(R.blDead.has(bi))continue;const b=m.spr[bi],s=b.spr,x=s.L-camX+W/2,y=s.Tp-camY+H/2-(b.lf||0);if(x>W||y>H||x+s.w<0||y+s.h<0)continue;Ls.push([b.k,0,b,x,y])}
+ const VB=visIdx(m),vx0=camX-W/2,vy0=camY-H/2,c0=Math.floor((vx0-40)/VC),c1=Math.floor((vx0+W+40)/VC),r0=Math.floor((vy0-40)/VC),r1=Math.floor((vy0+H+40)/VC),bSeen=++VB.f,vTr=[];
+ for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){const cell=VB.g.get(cx*65536+cy);if(!cell)continue;
+  for(const bi of cell.b){if(VB.st[bi]===bSeen||R.blDead.has(bi))continue;VB.st[bi]=bSeen;const b=m.spr[bi],s=b.spr,x=s.L-camX+W/2,y=s.Tp-camY+H/2-(b.lf||0);if(x>W||y>H||x+s.w<0||y+s.h<0)continue;Ls.push([b.k,0,b,x,y])}
+  for(const tr of cell.t)vTr.push(tr)}
  for(const w of R.wrecks){const s=w.spr,x=s.L-camX+W/2,y=s.Tp-camY+H/2-(w.lf||0);if(x>W||y>H||x+s.w<0||y+s.h<0)continue;Ls.push([w.k,1,w,x,y])}
- for(const tr of m.treeP){const x=PX(tr.x,tr.y),y=PY(tr.x,tr.y,0);if(x<-10||x>W+10||y<-4||y>H+24||R.crushed.has(tr.i))continue;Ls.push([tr.x+tr.y,5,tr,x,y])}
+ for(const tr of vTr){const x=PX(tr.x,tr.y);if(x<-10||x>W+10)continue;const y=PY(tr.x,tr.y,0);if(y<-4||y>H+24||R.crushed.has(tr.i))continue;Ls.push([tr.x+tr.y,5,tr,x,y])}
  for(const c of R.crates){if(on(PX(c.x,c.y),PY(c.x,c.y,0)))Ls.push([c.x+c.y,2,c])}
- for(const p of R.props){const x=PX(p.x,p.y),y=PY(p.x,p.y,0);if(on(x,y,20))Ls.push([p.x+p.y,6,p,x,y])}
- for(const z of R.zs){const x=PX(z.x,z.y),y=PY(z.x,z.y,0);if(on(x,y,30))Ls.push([z.x+z.y,3,z,x,y]);else z.ex=null}
+ for(const p of R.props){const x=PX(p.x,p.y);if(x<-20||x>W+20)continue;const y=PY(p.x,p.y,0);if(on(x,y,20))Ls.push([p.x+p.y,6,p,x,y])}
+ for(const z of R.zs){const x=PX(z.x,z.y);if(x<-30||x>W+30){z.ex=null;continue}const y=PY(z.x,z.y,0);if(on(x,y,30))Ls.push([z.x+z.y,3,z,x,y]);else z.ex=null}
  Ls.push([R.x+R.y,4]);
  Ls.sort((a,b)=>a[0]-b[0]);
  const tsx=PX(R.x,R.y),tsy=PY(R.x,R.y,6),tk=R.x+R.y;
@@ -2198,7 +2206,7 @@ function draw(){
  for(const c of R.crates){const x=Math.round(PX(c.x,c.y)),y=Math.round(PY(c.x,c.y,9));if(on(x,y,2)&&(R.t*3+c.x|0)%2){ctx.fillStyle=c.night?'#8fe3ff':'#ff9a3a';ctx.fillRect(x,y,1,2)}}
  for(const b of R.bags)if(b.boss){const x=Math.round(PX(b.x,b.y)),y=Math.round(PY(b.x,b.y,10+Math.sin(R.t*4)*2));ctx.fillStyle='#ffd34d';ctx.fillRect(x-1,y,2,2)}
 
- for(const p of R.parts){const x=PX(p.x,p.y),y=PY(p.x,p.y,p.z);if(on(x,y,2)){ctx.fillStyle=p.c;ctx.fillRect(Math.round(x),Math.round(y),p.big?2:1,p.big?2:1)}}
+ {let lc=null;for(const p of R.parts){const x=PX(p.x,p.y);if(x<-2||x>W+2)continue;const y=PY(p.x,p.y,p.z);if(y<-2||y>H+2)continue;if(p.c!==lc){ctx.fillStyle=lc=p.c}ctx.fillRect(Math.round(x),Math.round(y),p.big?2:1,p.big?2:1)}}
  for(const h of R.harps){const x=Math.round(PX(h.x,h.y)),y=Math.round(PY(h.x,h.y,5)),d=Math.hypot(h.vx,h.vy)||1,bx=Math.round(PX(h.x-h.vx/d*14,h.y-h.vy/d*14)),by=Math.round(PY(h.x-h.vx/d*14,h.y-h.vy/d*14,5));line(ctx,bx,by,x,y,'#c8ccd2');ctx.fillStyle='#e8eef4';ctx.fillRect(x-1,y-1,3,3);line(ctx,Math.round(PX(R.x,R.y)),Math.round(PY(R.x,R.y,5)),bx,by,'rgba(40,30,20,.6)')}
  for(const r of R.rockets){const x=Math.round(PX(r.x,r.y)),y=Math.round(PY(r.x,r.y,r.z)),dx=Math.round((r.vx-r.vy)/90),dy=Math.round((r.vx+r.vy)/180);line(ctx,x-dx*2,y-dy*2,x,y,'#4a5a2a');ctx.fillStyle='#c0302a';ctx.fillRect(x-1,y-1,2,2);ctx.fillStyle='#ffd34d';ctx.fillRect(x-dx*2-1,y-dy*2-1,2,2)}
  if(R.heli)hi(drawHeli);
@@ -2597,9 +2605,11 @@ $('back').addEventListener('click',()=>{gtab=R&&R.inv.items.length?'i':gtab;show
 /* ================= loop ================= */
 let last=performance.now();
 function frame(now){
- const dt=Math.min(.05,(now-last)/1000);last=now;
- if(state==='run'){const k=SPEEDS[save.speed|0]||1,n=Math.ceil(k);for(let i=0;i<n&&state==='run';i++)update(dt*k/n)}
+ const dt=Math.min(.1,(now-last)/1000);last=now;const w0=performance.now();
+ if(state==='run'){const k=SPEEDS[save.speed|0]||1,tot=dt*k,n=Math.min(Math.ceil(k)+2,Math.max(Math.ceil(k),Math.ceil(tot/.04)));for(let i=0;i<n&&state==='run';i++)update(tot/n)}
  if(R&&gm&&['run','levelup','paused','results','inv','map'].includes(state)){draw();if(state!=='results')hud()}
+ if(state==='run'){const w=performance.now()-w0;FT=FT*.95+w*.05;// auto quality: thin out cosmetic particles when a frame gets heavy
+  if(FT>16){PQ=.35;PCAP=300}else if(FT>11){PQ=.6;PCAP=550}else if(FT<7){PQ=1;PCAP=900}}
  if(state==='garage')drawPreview(now);
  requestAnimationFrame(frame);
 }
