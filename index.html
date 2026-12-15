@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.6.6</p>
+<p>Zombie extraction roguelite · Idaho · v0.6.7</p>
 </header>
 
 <main>
@@ -142,7 +142,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 #gar h2{margin:0;font-size:1.6em;color:var(--steel)}
 .ghead{display:flex;justify-content:space-between;align-items:baseline;gap:1em;margin-bottom:.8em}
 .bank{color:var(--gold)}
-#pv{display:block;width:100%;aspect-ratio:16/7;image-rendering:pixelated;background:#0d0b09;border:2px solid #000;box-shadow:0 0 0 2px var(--edge)}
+#pv{display:block;width:100%;aspect-ratio:2/1;image-rendering:pixelated;background:#0d0b09;border:2px solid #000;box-shadow:0 0 0 2px var(--edge)}
 .zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em;margin:.8em 0 .4em}
 .zone{text-align:left;background:#1a1612;border:2px solid #000;box-shadow:inset 0 0 0 2px #342b22;padding:.6em;cursor:pointer;display:grid;gap:.3em;min-height:44px}
 .zone.on{box-shadow:inset 0 0 0 2px var(--accent);background:#261d14}
@@ -235,7 +235,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 <div id="gar" class="ov">
  <div>
   <div class="ghead"><h2>GARAGE</h2><span class="bank">SCRAP <span id="bank">0</span></span></div>
-  <canvas id="pv" width="480" height="210"></canvas>
+  <canvas id="pv" width="480" height="240"></canvas>
   <div id="zones" class="zones"></div>
   <div class="kitp"><div class="kith"><b>HOLEY MOLLY · TRUCK BAG</b><span id="kitn"></span></div><div id="kit"></div><p class="kitd">Pack run items and charms for the next run: tap one in the stash, then <b>Load into truck bag</b>. Tap an item here to put it back. Charms in the bag add luck. Whatever rides along is lost if the truck is wrecked.</p></div>
   <p id="zd"></p>
@@ -859,7 +859,8 @@ const CMP=[
 function cmpRows(spec,vsEmpty){const d=ITEMS[spec.id],sl=d.slot;if(!sl)return null;const a=statsWith(sl,vsEmpty?null:eqSpec(sl)),b=statsWith(sl,spec),rows=[];let up=0,dn=0;
  if(sl==='weapon'||sl==='front'){const n0=vsEmpty||!save.equip[sl]?'none':ITEMS[save.equip[sl]].n;rows.push({l:sl==='front'?'Front weapon':'Heavy weapon',a:n0,b:d.n,t:n0===d.n?0:2})}
  for(const [k,l,f,fmt,dir] of CMP){if(k!==sl&&k!=='any')continue;const va=f(a),vb=f(b);if(k==='any'&&Math.abs(va-vb)<1e-6&&Math.abs(va-1)<1e-6)continue;const df=(vb-va)*dir,t=df>1e-6?1:df<-1e-6?-1:0;if(t>0)up++;if(t<0)dn++;rows.push({l,a:fmt(va),b:fmt(vb),t})}
- return {rows,up,dn}}
+ const oa=Math.round(opRaw(a)/27.4*100),ob=Math.round(opRaw(b)/27.4*100);rows.unshift({l:'OP meter',a:String(oa),b:String(ob),t:ob>oa?1:ob<oa?-1:0});
+ return {rows,up,dn,op:ob-oa,oa,ob}}
 function pairRows(sl,A,B){const a=statsWith(sl,A),b=statsWith(sl,B),rows=[];for(const [k,l,f,fmt,dir] of CMP){if(k!==sl&&k!=='any')continue;const va=f(a),vb=f(b);if(Math.abs(va-vb)<1e-6)continue;const df=(vb-va)*dir;rows.push({l,a:fmt(va),b:fmt(vb),t:df>0?1:-1})}return rows}
 const rrCost=id=>({sc:100,ps:[[ZSPEC[regionOf(id)],1]]}),salvN=x=>[2,3,4,6,6][x.q|0];
 function workshopHTML(x,inStash){const d=ITEMS[x.id];if(d.k!=='gear'||!d.slot)return '';const mk=x.mk||1;let h='<div class="cmph">WORKSHOP</div>';
@@ -876,12 +877,12 @@ function benchAct(a,j){if(!gsel)return;let tgt;if(gsel.slot){if(!save.equip[gsel
  if(a==='rr'){const rc=rrCost(id);if(!tgt.m||!tgt.m[j]||!canPay(rc))return;pay(rc);tgt.m[j]=rollMod(ITEMS[id].slot,tgt.q|0,tgt.m.filter((_,k)=>k!==j).map(m=>m[0]))}
  if(a==='salv'&&!gsel.slot){const k=save.stash.items.indexOf(tgt);if(k<0)return;save.stash.items.splice(k,1);const n=salvN(tgt);for(let i=0;i<n;i++)addItem(save.stash,pickA(['wire','chip','gearbox','cell']));if(BP[tgt.id]&&!save.bp[tgt.id]&&Math.random()<.5)save.bp[tgt.id]=1;gsel=null;persist();renderGarage();closeCard();return}
  persist();renderGarage();openCard('g')}
-function cmpMark(it){const d=ITEMS[it.id];if(d.k!=='gear'||!d.slot)return '';const c=cmpRows(it);if(!c)return '';const t=!save.equip[d.slot]?1:c.up>c.dn?1:c.dn>c.up?-1:0;return `<span class="ar ${t>0?'up':t<0?'dn':'eq'}">${t>0?'▲':t<0?'▼':'▬'}</span>`}
+function cmpMark(it){const d=ITEMS[it.id];if(d.k!=='gear'||!d.slot)return '';const c=cmpRows(it);if(!c)return '';const t=c.op>0?1:c.op<0?-1:0;return `<span class="ar ${t>0?'up':t<0?'dn':'eq'}">${t>0?'▲':t<0?'▼':'▬'}</span>`}
 function cardHTML(x,opts){const d=ITEMS[x.id],t=itype(x.id),q=itemQ(x);let h=`<div class="ich"><img src="${icon(x.id)}" alt=""><div><b style="color:${RAR[q][1]}">${esc(gearName(x))}${x.n>1?' x'+x.n:''}</b><br>${t[1]}${x.q===3&&LEGN[x.id]?' ('+esc(d.n)+')':''} · <span style="color:${RAR[q][1]}">${RAR[q][0]}</span><br><span class="dim2">${d.w}x${d.h} cells · worth ${gearVal(x)}</span></div></div>`;
  if(d.k==='charm')h+=`<p class="idesc" style="color:#3ae05a">Luck now: ${luckNow()} / 100 (charm slot${state==='run'?' + charms in the truck bag':''})</p>`;
  h+=`<p class="idesc">${d.use?esc(d.use):d.k==='bp'?'':'Material. Used for garage upgrades and bench crafting.'}</p>${gearInfo(x)}`;
  if(d.slot){const c=cmpRows(x,opts.equipped);if(c){h+=`<div class="cmph">${opts.equipped?'WHAT IT GIVES THE TRUCK':'VS EQUIPPED · '+(save.equip[d.slot]?esc(gearName(eqSpec(d.slot))):'empty slot')}</div><table class="cmp">`+c.rows.map(r=>`<tr><td>${r.l}</td><td>${esc(r.a)}</td><td>→</td><td>${esc(r.b)}</td><td class="${r.t>0?'up':r.t<0?'dn':'eq'}">${r.t===2?'⇄':r.t>0?'▲':r.t<0?'▼':'▬'}</td></tr>`).join('')+'</table>';
-  if(!opts.equipped)h+=`<div class="verd">${c.up} better · ${c.dn} worse</div>`}}
+  if(!opts.equipped)h+=`<div class="verd" style="color:${c.op>0?'#5aff7a':c.op<0?'#ff5a5a':'inherit'}">OP ${c.oa} → ${c.ob} (${c.op>=0?'+':''}${c.op}) · ${c.up} stats better · ${c.dn} worse</div>`}}
  if(opts.shop)h+=workshopHTML(x,opts.inStash);
  if(opts.inStash&&d.k==='charm'){const t=+x.id.slice(2);h+=t<5?`<div class="cmph">FUSE</div><div class="wrow"><button class="gx" data-ca="fuse" ${stashCount(x.id)>=3?'':'disabled'}>Fuse 3 → ${ITEMS['ch'+(t+1)].n}</button><span class="parts">you have ${stashCount(x.id)}</span></div>`:'<div class="mods mkn">Top tier: 100 luck on its own</div>'}
  if(opts.inStash&&DISM[x.id])h+=`<div class="cmph">WORKSHOP</div><div class="wrow"><button class="gx" data-ca="dis">Dismantle</button><span class="parts">gives ${partsHTML(DISM[x.id])} (one at a time, instead of ${ITEMS[x.id].v} scrap each)</span></div>`;
@@ -941,7 +942,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.6.6';
+const VERSION='v0.6.7';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -2317,12 +2318,20 @@ const pv=$('pv'),pc=pv.getContext('2d');pc.imageSmoothingEnabled=false;
 let gtab='u',gsel=null;
 let bolt=0;
 function drawPreview(now){
- pc.setTransform(3,0,0,3,0,0);pc.fillStyle='#0d0b09';pc.fillRect(0,0,160,70);
- poly(pc,[[80,22],[140,50],[80,78],[20,50]],'#ff7a1a');poly(pc,[[80,28],[128,50],[80,72],[32,50]],'#221d17');pc.setTransform(1,0,0,1,0,0);
+ const g=pc.createLinearGradient(0,0,0,240);g.addColorStop(0,'#17130f');g.addColorStop(1,'#0b0907');pc.setTransform(1,0,0,1,0,0);pc.fillStyle=g;pc.fillRect(0,0,480,240);
+ pc.strokeStyle='rgba(255,122,26,.07)';pc.lineWidth=1;pc.beginPath();for(let k=-12;k<=12;k++){pc.moveTo(240+k*40-240,150+(-k*20)-120);pc.lineTo(240+k*40+240,150+(-k*20)+120);pc.moveTo(240+k*40+240,150+k*20-120);pc.lineTo(240+k*40-240,150+k*20+120)}pc.stroke();
+ pc.setTransform(3,0,0,3,0,0);poly(pc,[[80,30],[136,56],[80,82],[24,56]],'#ff7a1a');poly(pc,[[80,35],[125,56],[80,77],[35,56]],'#221d17');pc.setTransform(1,0,0,1,0,0);
  const E=save.equip,b=Math.max(0,bolt-now)/400,sh=b?Math.round(Math.sin(now/20)*4*b):0;
- const fl=fLv(eqSpec('front'));drawTruck(pc,240+sh,170-Math.round(b*10),now/1700,6,false,Math.sin(now/700)*1.4+now/1700,{halo:setHalo(),wmk:(save.eqx.weapon&&save.eqx.weapon.mk)||1,fmk:fl.mk||1,pmk:(save.eqx.power&&save.eqx.power.mk)||1,tmk:(save.eqx.tracks&&save.eqx.tracks.mk)||1,front:E.front,weapon:E.weapon,lv:{...save.lv,...fl},cards:{},bag:0,flameR:fl.flameR,flameA:fl.flameA,solar:save.lv.solar>0,nv:save.lv.nv>0,flame:E.front==='flamer',yeti:E.power==='yeti',treads:E.tracks==='treads',t:now/1000,turrets:1,yTrain:1});{const uf=upFrac(save.lv);pc.fillStyle='rgba(13,11,9,.78)';pc.fillRect(110,8,260,72);pc.font='bold 22px monospace';pc.textAlign='center';pc.fillStyle='#000';pc.fillText('XYBERTRUCK '+VERSION,242,30);pc.fillStyle='#ffd34d';pc.fillText('XYBERTRUCK '+VERSION,240,28);if(OPV==null)OPV=opScore();const [tn,tc]=opTier(OPV);pc.font='bold 16px monospace';pc.fillStyle='#000';pc.fillText('OP '+OPV+' · '+tn,241,51);pc.fillStyle=tc;pc.fillText('OP '+OPV+' · '+tn,240,50);
-  const bw=160,f=Math.min(1,Math.log(Math.max(1,OPV)/50)/Math.log(60));pc.fillStyle='#2a241c';pc.fillRect(240-bw/2,56,bw,5);pc.fillStyle=tc;pc.fillRect(240-bw/2,56,Math.round(bw*f),5);
-  pc.font='12px monospace';pc.fillStyle='#a89a80';pc.fillText(Math.round(uf*100)+'% UPGRADED',240,74)}
+ const fl=fLv(eqSpec('front'));drawTruck(pc,240+sh,176-Math.round(b*10),now/1700,5,false,Math.sin(now/700)*1.4+now/1700,{halo:setHalo(),wmk:(save.eqx.weapon&&save.eqx.weapon.mk)||1,fmk:fl.mk||1,pmk:(save.eqx.power&&save.eqx.power.mk)||1,tmk:(save.eqx.tracks&&save.eqx.tracks.mk)||1,front:E.front,weapon:E.weapon,lv:{...save.lv,...fl},cards:{},bag:0,flameR:fl.flameR,flameA:fl.flameA,solar:save.lv.solar>0,nv:save.lv.nv>0,flame:E.front==='flamer',yeti:E.power==='yeti',treads:E.tracks==='treads',t:now/1000,turrets:1,yTrain:1});
+ const uf=upFrac(save.lv);if(OPV==null)OPV=opScore();const [tn,tc]=opTier(OPV);
+ const T=(t,x,y,f,c,al)=>{pc.font=f;pc.textAlign=al||'left';pc.fillStyle='#000';pc.fillText(t,x+1,y+1);pc.fillStyle=c;pc.fillText(t,x,y)};
+ pc.fillStyle='rgba(10,8,6,.72)';pc.fillRect(6,6,170,40);pc.fillRect(304,6,170,48);pc.fillRect(6,212,168,22);pc.fillRect(306,212,168,22);
+ T('XYBERTRUCK',14,23,'bold 15px monospace','#ffd34d');T(VERSION,14,40,'12px monospace','#a89a80');
+ pc.fillStyle='#2a241c';pc.fillRect(90,33,78,5);pc.fillStyle='#ff7a1a';pc.fillRect(90,33,Math.round(78*uf),5);T(Math.round(uf*100)+'%',168,30,'10px monospace','#a89a80','right');
+ T('OP '+OPV,466,27,'bold 18px monospace',tc,'right');T(tn,466,42,'bold 11px monospace',tc,'right');
+ const f=Math.min(1,Math.log(Math.max(1,OPV)/50)/Math.log(60));pc.fillStyle='#2a241c';pc.fillRect(312,46,154,4);pc.fillStyle=tc;pc.fillRect(312,46,Math.round(154*f),4);
+ const lk=luckNow(),kt=save.kit&&save.kit.items?save.kit:null;T('LUCK '+lk+(setHalo()?' · SET ON':''),14,228,'bold 11px monospace',lk>=60?'#ffd34d':'#c8bca0');
+ T('TRUCK BAG '+(kt?usedCells(kt):0)+'/'+6*(4+(save.lv.cargo|0)),466,228,'bold 11px monospace','#c8bca0','right');
 }
 function renderGarage(){OPV=null;
  $('bank').textContent=save.bank;
@@ -2348,7 +2357,7 @@ function renderInvPanel(){
   const x=d&&eqSpec(k);return `<button class="slot${d?' full':''}${sel?' sel':''}${x&&x.q?' q'+x.q:''}" data-slot="${k}" style="${d?'--c:'+d.c:''}"><small>${lab}</small>${d?`<img src="${icon(id)}" alt="">`+esc(gearName(x)):'empty'}</button>`}).join('');
  $('sfil').innerHTML=FILS.map(([k,l])=>`<button data-f="${k}" class="${gfil===k?'on':''}">${l}</button>`).join('');
  $('stash').innerHTML=gridHTML(save.stash,gsel&&gsel.u,gfil);
- let h='Tap any item or a filled slot to see its details, its stats against what you have equipped, and Equip, Sell or Close. ▲ better than equipped · ▬ about the same · ▼ worse. Border colour = rarity: '+RAR.map(r=>`<span style="color:${r[1]}">${r[0]}</span>`).join(' · ');
+ let h='Tap any item or a filled slot to see its details, its stats against what you have equipped, and Equip, Sell or Close. ▲ raises your OP meter · ▬ no change · ▼ lowers it. Border colour = rarity: '+RAR.map(r=>`<span style="color:${r[1]}">${r[0]}</span>`).join(' · ');
  if(gsel){const id=gsel.slot?save.equip[gsel.slot]:(save.stash.items.find(i=>i.u===gsel.u)||{}).id;const d=id&&ITEMS[id];
   if(d){const x=gsel.slot?eqSpec(gsel.slot):specOf(save.stash.items.find(i=>i.u===gsel.u));h=`${itemHead(x)}${d.w}x${d.h} · worth ${gearVal(x)}${gearInfo(x)}<br>${d.use?esc(d.use):'Material. Used for garage upgrades and bench crafting.'}<div class="row">`;
    if(gsel.slot)h+=`<button data-act="uneq">Unequip</button>`;else if(d.k==='gear')h+=`<button data-act="equip">Equip</button>`;
