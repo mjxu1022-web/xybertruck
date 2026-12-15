@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.35</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.36</p>
 </header>
 
 <main>
@@ -1525,6 +1525,24 @@ function rdHurt(m,d){m.hp-=d;m.hit=.1;m.awake=true;if(Math.random()<.35)rdAddSpl
 function rdSprite(kind,shirt,skin,art){return (art&&RART[art])||tdSpr(kind,shirt,skin)}
 // draw a sprite centred at internal coords; art sprites go out at full resolution
 const RROT={};function rdRot(name,ang){const im=RART[name],n=16,i=((Math.round((ang+Math.PI/2)/(6.2832/n))%n)+n)%n,k=name+i;if(RROT[k])return RROT[k];const D=Math.ceil(im.width*1.42),[c,g]=gCan(D,D);g.translate(D/2,D/2);g.rotate(i*6.2832/n);g.drawImage(im,-im.width/2,-im.height/2);return RROT[k]=c}
+// top-down overlay of the driver's real kit: pack, plates, helmet or hat, and the gun with every mod, sized like the garage view
+function rdGearTD(X,Y,P){let K;try{K=KV(PK())}catch(e){return}const M=K.m||{},G=(P.w===P.pw&&K.gun&&K.gun.gm)||{},f=x=>x&&PMD[sid(x)]?Math.max(0,Math.min(1.3,pmF(x))):0,id=x=>x&&sid(x);
+ hi(()=>{ctx.save();ctx.translate(X*2,Y*2);ctx.rotate(P.ang);ctx.scale(2,2);ctx.globalAlpha=P.inv>0&&(RD.t*20|0)%2?.5:1;const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},o=(x,y,w,h,c)=>{r(x-.5,y-.5,w+1,h+1,'#0a0a0a');r(x,y,w,h,c)},circ=(x,y,rr,c)=>{ctx.fillStyle='#0a0a0a';ctx.beginPath();ctx.arc(x,y,rr+.5,0,6.283);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,rr,0,6.283);ctx.fill()};
+  // backpack behind the shoulders
+  if(M.back){const g=f(M.back),L=2.5+g*7,Wd=5+g*3;o(-4-L,-Wd/2,L,Wd,'#7a5a3a');r(-4-L,-Wd/2,L,.6,'#9a7a4a');for(let k=1;k<L;k+=2)r(-4-L+k,-Wd/2,.4,Wd,'#5a3e22');if(g>.5)o(-5-L,-1.5,1.5,3,'#3a8a4a');if(g>.85){o(-3-L,Wd/2-.5,2,2,'#a87040');o(-2-L,-Wd/2-1.5,2,2,'#3a3f47')}}
+  // chest plates on both shoulders
+  if(M.chest){const c=f(M.chest),th=1+c*2.8,col=c>.78?'#e8ece8':c<.3?'#6a7a4a':c<.55?'#4a5a3a':'#5a6068';o(-3,-4.2-th+1,6,th,col);o(-3,3.2,6,th,col);if(c>.78){r(-3,-4.2-th+1,6,.5,'#fff');r(-3,3.2,6,.5,'#fff')}}
+  // helmet or hat
+  if(M.head){const g=f(M.head);if(id(M.head)==='p_hat'){circ(0,0,3.2+g*4.5,'#8a5a2a');circ(0,0,2.4,'#a86a32');r(-1,-2.4,2,4.8,'#5a3a1a')}else{circ(.3,0,2.7+g*1.3,g>.7?'#8a9098':'#5a6068');r(1.6+g,-1.6,1,3.2,'#7fd0ff');if(g>.85)o(-1,-.4,3.5,.8,'#d83a2a')}}
+  // the gun, held forward, with its mods
+  const GL={pistol:6,smg:8,shotgun:10,rifle:12}[P.w]||7,gx=3,gy=1.2,tip=gx+GL;o(gx,gy-.8,GL,1.6,'#2a2c30');r(gx,gy-.8,GL,.4,'#4a4e56');
+  if(G.stock){const g=f(G.stock);o(gx-2-g*4,gy-.9,2+g*4,1.8,'#6a4a2a');if(g>.6)circ(gx-2-g*4,gy+1.6,1.2,'#d82a2a')}
+  if(G.mag){const g=f(G.mag);if(id(G.mag)==='g_drum')circ(gx+GL*.35,gy+2+g,1.4+g*2,'#3a3f47');else{o(gx+GL*.35,gy+.8,1.4,2+g*6,'#3a3f47');if(g>.6)o(gx+GL*.35+1.6,gy+.8,1.4,1.5+g*5,'#3a3f47')}}
+  if(G.top){const g=f(G.top),L=2+g*9;o(gx+GL*.2,gy-1.4,L,2.4,'#1e2228');r(gx+GL*.2+L-.6,gy-1.2,.6,2,'#7fd0ff');if(g>.75)o(gx+GL*.2+1,gy-2.8,L*.5,1.2,'#1e2228')}
+  if(G.side){const g=f(G.side);if(id(G.side)==='g_barrel'){const n=1+Math.round(g*2);for(let k=1;k<=n;k++)o(gx+1,gy-.6-k*1.8,GL+g*3,1.2,'#3a3e46')}else{o(gx+GL*.5,gy-2.4,2,1,'#3a3f47');ctx.globalAlpha=.55;r(gx+GL*.5+2,gy-2.1,10+g*24,.4+g*.8,'#ff2a1a');ctx.globalAlpha=1}}
+  if(G.under){const g=f(G.under),u=id(G.under);if(u==='g_bayo'){ctx.fillStyle='#0a0a0a';ctx.beginPath();ctx.moveTo(tip-1,gy+.4);ctx.lineTo(tip+3+g*8,gy+1.4);ctx.lineTo(tip-1,gy+2.4);ctx.fill();ctx.fillStyle='#d8dce4';ctx.beginPath();ctx.moveTo(tip-.5,gy+.9);ctx.lineTo(tip+2.5+g*8,gy+1.4);ctx.lineTo(tip-.5,gy+1.9);ctx.fill()}else if(u==='g_light'){o(gx+GL*.6,gy+.8,2,1.2,'#3a3f47');ctx.globalAlpha=.25;ctx.fillStyle='#fff6c0';ctx.beginPath();ctx.moveTo(tip,gy+1.4);ctx.lineTo(tip+12+g*18,gy+1.4-4-g*5);ctx.lineTo(tip+12+g*18,gy+1.4+4+g*5);ctx.fill();ctx.globalAlpha=1}else o(gx+GL*.55,gy+.8,1.2,1.5+g*2.5,'#3a3f47')}
+  if(G.muzzle){const g=f(G.muzzle);if(id(G.muzzle)==='g_supp')o(tip,gy-1.1-g*.6,3+g*9,2.2+g*1.2,'#3a3f47');else{const n=1+Math.round(g*4);ctx.strokeStyle='#5a5e66';ctx.lineWidth=.8;ctx.beginPath();for(let k=0;k<n;k++){const a=n>1?(k/(n-1)-.5)*1.4:0;ctx.moveTo(tip,gy);ctx.lineTo(tip+Math.cos(a)*(2+g*3),gy+Math.sin(a)*(2+g*3))}ctx.stroke();o(tip,gy-.9,1.2,1.8,'#2a2c30')}}
+  ctx.restore()})}
 function rdPut(kind,art,x,y,ang,sz,shirt,skin,alpha){const a=art&&RART[art];if(a&&GFX[art]){const rc=rdRot(art,ang);ctx.save();if(alpha!=null)ctx.globalAlpha=alpha;ctx.imageSmoothingEnabled=false;ctx.drawImage(rc,Math.round(x-rc.width/4),Math.round(y-rc.height/4),rc.width/2,rc.height/2);ctx.restore();return}ctx.save();ctx.translate(x,y);if(alpha!=null)ctx.globalAlpha=alpha;
  if(!a){const s=tdSpr(kind,shirt,skin);ctx.rotate(ang+Math.PI/2);ctx.drawImage(s,-s.width/2,-s.height/2);ctx.restore();return}
  const f='u';ctx.imageSmoothingEnabled=false;if(f==='u')ctx.rotate(ang+Math.PI/2);else if(f==='d')ctx.rotate(ang-Math.PI/2);else if(Math.cos(ang)<0)ctx.scale(-1,1);
@@ -1739,7 +1757,7 @@ function raidDraw(){const P=RD.P;if(!RD.img){for(const n of [RD.Zr.art,RD.Zr.war
  // mobs only show where the driver can actually see them
  for(const m of RD.mobs){if(m.hp<=0||m.under){m.seen=false;continue}m.seen=rdSee(m.x,m.y);if(!m.seen)continue;const c=MOBCOL[m.t]||MOBCOL.sh,bob=MOBART[m.t]&&!AFACE[MOBART[m.t]]&&m.awake?Math.round(Math.sin(RD.t*10+m.x)*1):0,X=Math.round(m.x+ox),Y=Math.round(m.y+oy);
   shad(X,Y,(ASZ[m.t]||22)*.35);rdPut(m.t,MOBART[m.t],X,Y+bob,m.ang,ASZ[m.t]||22,c[0],c[1],m.hit>0?.6:null)}
- {const C=CREW[driverId()],X=Math.round(P.x+ox),Y=Math.round(P.y+oy);shad(X,Y,8);if(P.roll)rdPut('player','crew_'+driverId(),Math.round(X-P.roll.vx*.04),Math.round(Y-P.roll.vy*.04),P.ang,ASZ.player,C.c,'#e0b090',.35);rdPut('player','crew_'+driverId(),X,Y,P.ang,ASZ.player,C.c,'#e0b090',P.inv>0&&(RD.t*20|0)%2?.5:null)}
+ {const C=CREW[driverId()],X=Math.round(P.x+ox),Y=Math.round(P.y+oy);shad(X,Y,8);if(P.roll)rdPut('player','crew_'+driverId(),Math.round(X-P.roll.vx*.04),Math.round(Y-P.roll.vy*.04),P.ang,ASZ.player,C.c,'#e0b090',.35);rdPut('player','crew_'+driverId(),X,Y,P.ang,ASZ.player,C.c,'#e0b090',P.inv>0&&(RD.t*20|0)%2?.5:null);rdGearTD(X,Y,P)}
  for(const b of RD.ebul){ctx.fillStyle=b.c;ctx.fillRect(Math.round(b.x+ox)-b.r/2,Math.round(b.y+oy)-b.r/2,b.r,b.r)}
  for(const w of RD.waves){ctx.strokeStyle=`rgba(220,210,255,${w.t})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(w.x+ox,w.y+oy,w.r,0,6.283);ctx.stroke()}
  if(RD.slash){const a=RD.slash.a,X=P.x+ox,Y=P.y+oy;ctx.strokeStyle=`rgba(240,240,255,${RD.slash.t*6})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y,16,a-.9+(.14-RD.slash.t)*8,a+.2+(.14-RD.slash.t)*8);ctx.stroke()}
@@ -1948,7 +1966,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.35';
+const VERSION='v0.9.36';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
