@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.18</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.19</p>
 </header>
 
 <main>
@@ -818,7 +818,7 @@ function pkStats(c){const K=PK(c),s={crit:0,acc:0,xb:0,xmag:0,split:0,stealth:0,
  const KMx=KM(K);s.gq=GQM[(K.gun&&K.gun.q)|0];for(const sl in KMx){const x=KMx[sl];if(!x||!PMD[x.id])continue;const o=PMD[x.id];if(o.k==='slots')s.slots=pmVal(x);else s[o.k]+=pmVal(x);if(x.id==='g_drum')s.drum=1}
  s.sets={};for(const sl in KMx){const x=KMx[sl];if(x&&x.set&&CSETS[x.set])s.sets[x.set]=(s.sets[x.set]|0)+1}const sn=c2=>s.sets[c2]|0;
  if(sn('greg')>=2)s.dr+=8;if(sn('greg')>=4)s.medx=2;if(sn('mingjie')>=2)s.xmag+=8;if(sn('mingjie')>=4)s.rlf=.4;if(sn('xay')>=2)s.luck+=10;if(sn('xay')>=4)s.crit+=15;if(sn('santy')>=2)s.melee+=20;if(sn('santy')>=4)s.kheal=4;
- s.crit=Math.min(75,s.crit);s.acc=Math.min(80,s.acc);s.stealth=Math.min(80,s.stealth);s.dr=Math.min(60,s.dr);s.roll=Math.min(70,s.roll);return s}
+ s.critx=2.5;if((c||driverId())==='santy'){s.slots*=2;s.crit+=15;s.critx=3.5}s.crit=Math.min(s.critx>2.5?90:75,s.crit);s.acc=Math.min(80,s.acc);s.stealth=Math.min(80,s.stealth);s.dr=Math.min(60,s.dr);s.roll=Math.min(70,s.roll);return s}
 const pkLuck=()=>{try{return save.pk?pkStats().luck:0}catch(e){return 0}};
 const tuneCost=x=>{const t=(x.tn|0)+1,q=(x.q|0);return Math.round((70+50*q)*t*t)};
 const TUNE_MAX=3;
@@ -1023,7 +1023,7 @@ const jobDone=(c,ext)=>c.k==='deliver'?(ext&&R.padZ===c.z&&R.z0!==c.z):jobProg(c
 function jobTick(){if(!save.jobs)return;R.jdone=R.jdone||{};save.jobs.list.forEach((c,i)=>{if(R.jdone[i]||c.k==='deliver'||c.k==='night'||c.k==='scrap'||c.k==='haul')return;if(jobDone(c,false)){R.jdone[i]=1;msg('CONTRACT DONE · '+CREW[c.g].n.toUpperCase()+' · EXTRACT TO GET PAID',2.6);R.texts.push({x:R.x,y:R.y,z:28,s:'JOB DONE!',t:1.4,c:CREW[c.g].c})}})}
 const rwTxt=c=>`${c.sc} scrap · ${c.it.map(([id,n])=>n+' '+ITEMS[id].a).join(' · ')} · rep +${c.rep}`;
 function jobsHTML(){const J=JOBS();let h='<p class="ud">Each crew member hands out jobs. Finish one in a single run and extract to get paid. Rep with a crew member gives a permanent perk.</p><div class="crew">';
- for(const g in CREW){const C=CREW[g],r=J.rep[g]||0,l=repLv(r),nx=REPT[l+1];h+=`<div class="cm"><b style="color:${C.c}">${C.n}</b> <span class="pips">${'■'.repeat(l)}${'□'.repeat(5-l)}</span><span>${C.perk} +${l*C.per}${C.u} <span class="dim2">(+${C.per}${C.u} per level)</span></span>${g==='greg'?'<span style="color:#7fc8ff">Tech guy: in raids he hotwires any electric door or powered vault, no keycard needed</span>':''}${g==='xay'?'<span style="color:#ffd34d">Beer guy: in raids his meds and grenades are all beer. Drink one to heal, fire faster but stumble and no rolling for 5 s. Throw one and the zombies it hits brawl each other for 5 s</span>':''}<span class="dim2">${nx!=null?`rep ${r}/${nx}`:'max rep'}</span></div>`}
+ for(const g in CREW){const C=CREW[g],r=J.rep[g]||0,l=repLv(r),nx=REPT[l+1];h+=`<div class="cm"><b style="color:${C.c}">${C.n}</b> <span class="pips">${'■'.repeat(l)}${'□'.repeat(5-l)}</span><span>${C.perk} +${l*C.per}${C.u} <span class="dim2">(+${C.per}${C.u} per level)</span></span>${g==='greg'?'<span style="color:#7fc8ff">Tech guy: in raids he hotwires any electric door or powered vault, no keycard needed</span>':''}${g==='santy'?'<span style="color:#9be04a">Hunter: his raid pack is always twice as big, +15% crit chance, crits hit for 3.5x instead of 2.5x</span>':''}${g==='xay'?'<span style="color:#ffd34d">Beer guy: in raids his meds and grenades are all beer. Drink one to heal, fire faster but stumble and no rolling for 5 s. Throw one and the zombies it hits brawl each other for 5 s</span>':''}<span class="dim2">${nx!=null?`rep ${r}/${nx}`:'max rep'}</span></div>`}
  h+='</div><div class="bh">CONTRACTS · '+J.done+' done</div>';
  h+=J.list.map((c,i)=>{const C=CREW[c.g];return `<div class="job" style="--jc:${C.c}"><div class="jh"><b style="color:${C.c}">${C.n}</b><span class="stars">${'★'.repeat(c.st)}</span></div><div class="jl">"${esc(c.line)}"</div><div class="jo">${esc(jobText(c))}</div><div class="jr">${esc(rwTxt(c))}</div><button class="alt" data-jr="${i}" ${save.bank>=40?'':'disabled'}>New job · 40 scrap</button></div>`}).join('');
  return h}
@@ -1390,7 +1390,7 @@ function raidUpdate(dt){const P=RD.P;if(P.lastHp!=null&&P.hp<P.lastHp&&P.hp>0&&P
 function rdFire(w){const P=RD.P,me=P.w===P.pw,ps=me?P.ps:{crit:0,acc:0,stab:0,xb:0,split:0,rof:0,gq:1},spr=w.spr*Math.max(.15,1-(ps.acc+ps.stab)/100),shots=w.pel*(1+ps.xb);
  P.cd=w.cd/(1+ps.rof/100)/(P.drunk>0?1.6:1);
  for(let i=0;i<shots;i++){const a0=P.ang+rnd(-spr,spr)+(i>=w.pel?(Math.floor(i/w.pel)%2?1:-1)*.05*Math.ceil(i/w.pel/2):0),dm=w.dmg*(i>=w.pel?.8:1)*(ps.gq||1),n=1+ps.split;
-  for(let k=0;k<n;k++){RD.crit=Math.random()*100<ps.crit;const a=n>1?a0+(k-(n-1)/2)*.09:a0;rdShoot(a,dm*(n>1?.7:1)*(RD.crit?2.5:1),w.rng,w.pierce||1)}}RD.crit=false}
+  for(let k=0;k<n;k++){RD.crit=Math.random()*100<ps.crit;const a=n>1?a0+(k-(n-1)/2)*.09:a0;rdShoot(a,dm*(n>1?.7:1)*(RD.crit?(ps.critx||2.5):1),w.rng,w.pierce||1)}}RD.crit=false}
 function rdShoot(a,dmg,rng=220,pierce=1){const P=RD.P,ca=Math.cos(a),sa=Math.sin(a);let x=P.x+ca*6,y=P.y+sa*6,hit=null,L=0;const done=new Set();
  for(L=0;L<rng;L+=3){x=P.x+ca*(6+L);y=P.y+sa*(6+L);if(rdSolid(x,y))break;const br=RD.barrels.find(b=>!b.gone&&(b.x-x)**2+(b.y-y)**2<49);if(br){rdBarrel(br);break}
   for(const m of RD.mobs){if(m.hp>0&&!m.under&&!done.has(m)&&(m.x-x)**2+(m.y-y)**2<(m.r+1)**2){hit=m;break}}if(hit){if(pierce>1){done.add(hit);hit.awake=true;rdHurt(hit,dmg);pierce--;hit=null;dmg*=.8;continue}break}}
@@ -1826,7 +1826,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.18';
+const VERSION='v0.9.19';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3223,7 +3223,7 @@ function pkEquip(cid,k){const it=save.stash.items[k],K=PK(cid);if(WGN[it.id]){co
 function pkUnequip(cid,sl){const K=PK(cid),B=slotBox(K,sl),x=B[sl];if(!x)return true;if(!addSpec(save.stash,x))return false;B[sl]=null;return true}
 let ksel=null;
 const setLine=s=>Object.entries(s.sets||{}).map(([c2,n])=>`${CSETS[c2].n} ${n}/4${n>=2?' ✓ '+CSETS[c2].b2:''}${n>=4?' ✓ '+CSETS[c2].b4:''}`).join(' · ');
-const statLine=s=>[s.crit&&`crit ${s.crit}%`,s.acc&&`spread -${s.acc}%`,s.xb&&`+${s.xb} barrel${s.xb>1?'s':''}`,s.xmag&&`+${s.xmag} rounds`,s.split&&`${s.split} split${s.split>1?'s':''}`,s.stealth&&`${s.stealth}% quieter`,s.light&&`light +${s.light}%`,s.stab&&`steady +${s.stab}%`,s.melee&&`knife +${s.melee}`,s.rof&&`fire rate +${s.rof}%`,s.dr&&`armor ${s.dr}%`,s.luck&&`luck +${s.luck}`,s.hp&&`+${s.hp} hp`,s.roll&&`roll -${s.roll}%`,s.spd&&`speed +${s.spd}%`,`pack ${packDims(s.slots).join('x')}`].filter(Boolean).join(' · ');
+const statLine=s=>[s.crit&&`crit ${s.crit}%`+(s.critx>2.5?` hits x${s.critx}`:''),s.acc&&`spread -${s.acc}%`,s.xb&&`+${s.xb} barrel${s.xb>1?'s':''}`,s.xmag&&`+${s.xmag} rounds`,s.split&&`${s.split} split${s.split>1?'s':''}`,s.stealth&&`${s.stealth}% quieter`,s.light&&`light +${s.light}%`,s.stab&&`steady +${s.stab}%`,s.melee&&`knife +${s.melee}`,s.rof&&`fire rate +${s.rof}%`,s.dr&&`armor ${s.dr}%`,s.luck&&`luck +${s.luck}`,s.hp&&`+${s.hp} hp`,s.roll&&`roll -${s.roll}%`,s.spd&&`speed +${s.spd}%`,`pack ${packDims(s.slots).join('x')}`].filter(Boolean).join(' · ');
 function crewHTML(){const cid=driverId(),K=PK(cid),s=pkStats(cid);
  let h=`<p class="ud">Your driver and their gun are on the big screen. Each crew member keeps their own kit, and every part grows on the drawing as its stat grows. Tap a slot to see, tune or swap it.</p>`;
  h+=`<div class="wrow crewp">${DRIVERS.map(c=>`<button data-kc="${c}" class="${c===cid?'on':''}" style="color:${CREW[c].c}">${CREW[c].n}${c===cid?' · DRIVER':''}</button>`).join('')}</div>`;
@@ -3588,7 +3588,7 @@ function openInv(){if(state!=='run')return;document.querySelector('#invm h2').te
 function closeInv(){if(state==='rinv'){closeCard();$('invm').hidden=true;state='raid';last=performance.now();return}if(state!=='inv')return;closeCard();$('invm').hidden=true;state='run';last=performance.now()}
 function renderRunInv(){
  const inv=BI(),rv=state==='rinv';$('cgrid').innerHTML=gridHTML(inv,csel);if(rv){const K=KM(PK());$('pst').textContent=statLine(RD.P.ps)+' · HP '+Math.ceil(RD.P.hp)+'/'+RD.P.mhp+(setLine(RD.P.ps)?' · '+setLine(RD.P.ps):'');
-  $('rslots').innerHTML=PSLOTS.concat(BSLOTS).map(([sl,lab])=>{const x=K[sl];if(slotLocked(PK(),sl))return `<button class="lock" disabled title="${lab} · needs a ${RAR[slotNeed(sl)][0]}+ gun">✕ ${lab}</button>`;return `<button data-rs="${sl}" class="${x?'full':''}${rsel===sl?' sel':''}" style="${x?'--rc:'+RAR[x.q|0][1]:''}" title="${lab}">${x?`<img src="${icon(x.id)}" alt="">`:''}${lab}</button>`}).join('');
+  $('rslots').innerHTML=PSLOTS.concat(BSLOTS).map(([sl,lab])=>{const x=K[sl];if(slotLocked(PK(),sl))return `<button class="lock" disabled title="${lab} · needs a ${RAR[slotNeed(sl)][0]}+ gun">✕</button>`;return `<button data-rs="${sl}" class="${x?'full':''}${rsel===sl?' sel':''}" style="${x?'--rc:'+RAR[x.q|0][1]:''}" title="${lab}">${x?`<img src="${icon(x.id)}" alt="">`:''}${lab}</button>`}).join('');
   if(rsel&&!csel){const x=K[rsel];$('csel').innerHTML=x?`${itemHead(x)}${gearInfo(x)}<br><span class="ud">Worn now. Tuning happens in the garage.</span><div class="row"><button data-act="unwear">Take off (into the pack)</button></div>`:`<span class="ud">${rsel.toUpperCase()} is empty. Tap crew kit in the pack that fits here to put it on.</span>`;return}}
  const it=inv.items.find(i=>i.u===csel),d=it&&ITEMS[it.id];
  $('csel').innerHTML=d?`${itemHead(it)}worth ${gearVal(it)}${gearInfo(it)}<br>${d.use?esc(d.use):'Material. Bank it by extracting.'}${rv&&WGN[it.id]?`<br><span class="ud">In hand: ${esc(gearName(PK().gun))}. Swapping puts it in the pack with its mods.</span>`:''}${rv&&PMD[it.id]?(()=>{const cur=KM(PK())[PMD[it.id].ps];return `<br><span class="ud">Wearing: ${cur?esc(pmName(cur))+' ('+pmStat(cur)+')':'nothing in '+PMD[it.id].ps}</span>`})():''}<div class="row">${rv&&(PMD[it.id]||WGN[it.id])?'<button data-act="wear">'+(WGN[it.id]?'Swap to this gun':ITEMS[it.id].k==='gmod'?'Bolt it on':'Put it on')+'</button>':''}${d.k==='use'&&!rv?'<button data-act="use">Use</button>':''}<button class="alt" data-act="drop">Drop</button></div>`
