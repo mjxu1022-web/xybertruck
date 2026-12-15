@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.6.2</p>
+<p>Zombie extraction roguelite · Idaho · v0.6.3</p>
 </header>
 
 <main>
@@ -937,7 +937,19 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.6.2';
+const VERSION='v0.6.3';
+// one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
+function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
+ const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
+  for(const [f,n] of [[[4,5,6,7],[0,0,1]],[[1,2,6,5],[ca,sa,0]],[[0,3,7,4],[-ca,-sa,0]],[[2,3,7,6],[-sa,ca,0]],[[0,1,5,4],[sa,-ca,0]]]){if(n[0]+n[1]+n[2]<=0)continue;poly(c,f.map(k=>P[k]),flash?'#ff8a7a':rgb(cc,.55+.5*Math.max(0,n[0]*LD[0]+n[1]*LD[1]+n[2]*LD[2])))}};
+ const g=at(0,0,0);c.fillStyle='rgba(63,184,255,.22)';c.beginPath();c.ellipse(g[0],g[1],5*s,2.4*s,0,0,6.283);c.fill();c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(g[0],g[1],3.4*s,1.5*s,0,0,6.283);c.fill();
+ const z0=hz,gl=(Date.now()/220|0)%2?'#9fe8ff':'#3fb8ff';
+ for(let k=0;k<3;k++){const p=at(rnd(-3,3),rnd(-3,3),z0-rnd(.3,hz*.8));c.fillStyle='#7fe0ff';c.fillRect(Math.round(p[0]),Math.round(p[1]),Math.max(1,px/2|0),Math.max(1,px/2|0))}
+ box(-3.6,3.6,-4.4,4.4,z0,z0+4.1,'#1f5fc8');box(-3,3,-3.8,3.8,z0+4.1,z0+4.8,'#16449a');
+ const seg=(p0,p1,col)=>{const A=at(...p0),B=at(...p1);line(c,A[0],A[1],B[0],B[1],col);if(s>=4)line(c,A[0]+1,A[1],B[0]+1,B[1],col)};
+ seg([-3.6,-4.45,z0+2.1],[3.6,-4.45,z0+2.1],gl);seg([-3.6,4.45,z0+2.1],[3.6,4.45,z0+2.1],gl);seg([3.65,-4.4,z0+2.1],[3.65,4.4,z0+2.1],gl);seg([-3.65,-4.4,z0+2.1],[-3.65,4.4,z0+2.1],gl);
+ const bolt=[[.4,.6,z0+4.9],[-.6,-.4,z0+4.9],[.2,-.4,z0+4.9],[-.8,-1.6,z0+4.9]];for(let k=0;k<3;k++)seg(bolt[k],bolt[k+1],'#ffe27a');
+ if(Math.random()<.15){const p=at(0,0,z0+5);line(c,p[0],p[1],p[0]+(Math.random()-.5)*8*s,p[1]-Math.random()*5*s,'#bff4ff')}}
 function upFrac(L){let a=0;for(const u of UPG)a+=Math.min(1,(L[u.id]|0)/u.max);return a/UPG.length}
 function drawTruck(c,ox,oy,a,s,flash,tAng,o){
  const ca=Math.cos(a),sa=Math.sin(a);
@@ -954,6 +966,9 @@ function drawTruck(c,ox,oy,a,s,flash,tAng,o){
   c.restore()}
  if(o.treads){}
  const L=o.lv||{},C=o.cards||{},UF=upFrac(L);
+ if(o.yTrain&&o.yeti){const n=Math.max(1,o.pmk|0),tt=performance.now()/1000,pts=[];for(let i=0;i<n;i++)pts.push([-19-i*12,0,4+Math.sin(tt*2.6+i*1.3)*1.1]);
+  if(ca+sa>0){for(let i=n-1;i>=0;i--){const P=at(...pts[i]);const pv=i?at(pts[i-1][0]-4,0,pts[i-1][2]+2):at(-11,0,3.5),me=at(pts[i][0]+4,0,pts[i][2]+2);line(c,pv[0],pv[1],me[0],me[1],'#3fb8ff');drawYetiPod(c,P[0],P[1]+pts[i][2]*s,a,s,pts[i][2],flash)}}
+  else o._yLate=pts}
  if(o.treads){}
  else{c.fillStyle='#0d0d0f';for(const [l,q] of [[7,-6],[7,6],[-7,6],[-7,-6]]){const p=at(l,q,1.6);c.fillRect(Math.round(p[0]-1.5*s),Math.round(p[1]-1.5*s),Math.max(2,Math.round(3*s)),Math.max(2,Math.round(3*s)))}}
  // oriented box in truck space, visible faces only, lit like the body
@@ -1011,16 +1026,6 @@ function drawTruck(c,ox,oy,a,s,flash,tAng,o){
   const tk=o.tmk|0;if(tk>=2){const sc=tk>=3?'#ffb020':'#c8ccd2';box(l-.5,l+.5,Math.min(qi,qo),Math.max(qi,qo),7*TK,7*TK+1.6,sc);for(const d of [-3.2,3.2])box(l+d*TK-.4,l+d*TK+.4,Math.min(qi,qo),Math.max(qi,qo),3.6*TK,3.6*TK+1.2,sc);
    if(tk>=3&&Math.random()<.3){const p=at(l-5.6*TK,qo,.6);c.fillStyle=Math.random()<.5?'#ff5a1a':'#ffd34d';c.fillRect(Math.round(p[0]-rnd(0,2)*s),Math.round(p[1]-rnd(0,2)*s),Math.max(1,s|0),Math.max(1,s|0))}}};
  const pods=nearSide=>{if(!o.treads)return;for(const sg of [-1,1]){if(((sg<0)===leftVis)!==nearSide)continue;const ls=frontVis?[-7,7]:[7,-7];for(const l of ls)pod(l,sg)}};
- const rearBat=()=>{const bt=L.battery|0;if(!bt)return;const bl=(performance.now()/300|0)%2,sp=(x,y,z,cl)=>{const p=at(x,y,z);c.fillStyle=cl;c.fillRect(Math.round(p[0]),Math.round(p[1]),Math.max(1,px),Math.max(1,px))};
-  box(-12.6,-11,-4,4,1,2,'#2b2f36');
-  box(-14.6,-12.6,-3.5,-.2,1,4.6,'#2f86b0');sp(-14.7,-2.6,4.8,'#c0302a');sp(-14.7,-1,4.8,'#1b1e23');
-  if(bt>=2){box(-14.6,-12.6,.2,3.5,1,4.6,'#2fb8e0');sp(-14.7,1.2,4.8,'#c0302a')}
-  if(bt>=3){box(-14.4,-12.8,-2.8,2.4,4.6,7.8,'#1d5f86');box(-14.5,-12.7,-2.9,2.5,6,6.5,'#ffd34d')}
-  if(bt>=4){box(-17.4,-14.6,-3.2,1.6,1,8.6,'#2f86b0');box(-17.6,-17.2,-3,1.4,8.6,9.4,'#c0302a');sp(-15.9,-.8,9.6,bl?'#7ff':'#2fb8e0')}
-  if(bt>=5){const wob=Math.sin(performance.now()/260)*.6;box(-26,-17.6,-1.6+wob,5.6+wob,2.2,9.6,'#1b1e23');box(-26,-23.6,-1.7+wob,5.7+wob,2.1,9.7,'#d8a020');box(-26.8,-26,.8+wob,3.2+wob,4.8,7,'#c8ccd2');
-   for(const l2 of [-20,-24.4])box(l2,l2+.6,-1.8+wob,5.8+wob,2,9.8,'#6a4a2a');box(-24,-22.4,-1,1,0,2.2,'#3a3f47');const wh=at(-23.2,0,1);c.fillStyle='#0d0d0f';c.fillRect(Math.round(wh[0]-s),Math.round(wh[1]-s*.6),Math.max(2,Math.round(2*s)),Math.max(2,Math.round(1.6*s)));
-   const t0=at(-17.6,2+wob,8),t1=at(-11,3,10.6);line(c,t0[0],t0[1],t1[0],t1[1],'#c0302a');const u0=at(-17.6,0+wob,8),u1=at(-11,-3,10.6);line(c,u0[0],u0[1],u1[0],u1[1],'#1b1e23');
-   if(Math.random()<.35){const p=at(-17.6,rnd(-1,5)+wob,rnd(6,9.6));c.fillStyle=Math.random()<.5?'#7ff':'#ffffff';c.fillRect(Math.round(p[0]+rnd(-2,2)*s),Math.round(p[1]+rnd(-2,2)*s),Math.max(1,px),Math.max(1,px))}}};
  const wings=near=>{const so=L.solar|0;if(so<2)return;
   for(const sg of [-1,1]){if(((sg<0)===leftVis)!==near)continue;
    const wing=(zi,zo,col)=>{const P=[at(2,sg*5.8,zi),at(-7,sg*5.8,zi),at(-5,sg*14,zo),at(.5,sg*14,zo)];poly(c,P,flash?'#ff8a7a':col);
@@ -1030,7 +1035,7 @@ function drawTruck(c,ox,oy,a,s,flash,tAng,o){
     if(so>=3){const g0=at(.5,sg*14,zo),g1=at(6,sg*14,zo);line(c,g0[0],g0[1],g1[0],g1[1],'#c8ccd2');if(s>=4)line(c,g0[0],g0[1]+1,g1[0],g1[1]+1,'#c8ccd2');c.fillStyle='#ff3b3b';c.fillRect(Math.round(g1[0]-px/2),Math.round(g1[1]-px/2),Math.max(2,px),Math.max(2,px))}};
    box(-5,1,Math.min(sg*5.4,sg*6.4),Math.max(sg*5.4,sg*6.4),6.4,8.6,'#3a3f47');
    if(so>=3){wing(7.2,2.8,'#1f3c6e');wing(8.2,13,'#2c4a86')}else wing(7.8,7.8,'#2c4a86')}};
- pods(false);if(frontVis)rearBat();wings(false);
+ pods(false);wings(false);
  if(!frontVis)front();
  const vis=[],base=flash?[255,110,100]:[196,202,212];
  for(let i=0;i<TF.length;i++){
@@ -1052,7 +1057,10 @@ function drawTruck(c,ox,oy,a,s,flash,tAng,o){
    if(ar>=2)box(-11,-2,Math.min(q0,q1),Math.max(q0,q1),1.2,ar>=4?6.6:5.6,stl);
    if(ar>=4)for(const l of [-9,-5,2,6]){const p=at(l,sg*(5.5+t+.05),3.4);c.fillStyle='#c8ccd2';c.fillRect(Math.round(p[0]),Math.round(p[1]),Math.max(1,s/2|0),Math.max(1,s/2|0))}}
   if(ar>=5&&vis[4])for(const f of [.6,.8])seg([11-10*f,-4.5,5+6.5*f],[11-10*f,4.5,5+6.5*f],'#3a3f47')}
- if(!frontVis)rearBat();wings(true);
+ // battery cells
+ const bt=L.battery|0;if(bt){for(const sg of [-1,1]){if((sg<0)!==leftVis)continue;box(-9,9,sg<0?-5.9:5.5,sg<0?-5.5:5.9,.2,bt>=2?1.4:1,bt>=2?'#2fb8e0':'#2f86b0')}
+  if(bt>=4){for(const q of [-3.2,1.2])box(-10.5,-7,q,q+2,6.5,9.2,'#1d5f86');c.fillStyle=(Date.now()/300|0)%2?'#7ff':'#2fb8e0';const p=at(-8.8,0,9.4);c.fillRect(Math.round(p[0]),Math.round(p[1]),Math.max(1,s/2|0),Math.max(1,s/2|0))}}
+ wings(true);
  // mine layer at the rear
  const mn=L.mines|0;if(mn&&!frontVis){box(-12.4,-11,-2,2,1,3,'#3a3a3a');if(mn>=2)box(-12.4,-11,-4.5,-2.5,1,3.5,'#555');if(mn>=3){box(-12.4,-11,2.5,4.5,1,3.5,'#555');for(let k=-4;k<4;k+=2){const p=at(-12.5,k,2.2);c.fillStyle='#ffd34d';c.fillRect(Math.round(p[0]),Math.round(p[1]),Math.max(1,s/2|0),Math.max(1,s/2|0))}}}
 
@@ -1061,14 +1069,6 @@ function drawTruck(c,ox,oy,a,s,flash,tAng,o){
  if(vis[5]||vis[1]){const a1=pr(lp(7,6,.05)),b1=pr(lp(7,6,.95));line(c,a1[0],a1[1],b1[0],b1[1],'#ff3b3b')}
  for(const [fi,tri] of [[6,[4,8,7]],[7,[5,6,9]]]){if(!vis[fi])continue;const cx=[0,1,2].map(d=>(w[tri[0]][d]+w[tri[1]][d]+w[tri[2]][d])/3);
   poly(c,tri.map(j=>pr([0,1,2].map(d=>cx[d]+(w[j][d]-cx[d])*.5))),glass)}
- if(o.yeti){box(-10.8,-3.6,-4.4,4.4,6.5,10.6,'#1f5fc8');box(-10.2,-4.2,-3.8,3.8,10.6,11.3,'#16449a');
-  const gl=(Date.now()/220|0)%2?'#9fe8ff':'#3fb8ff';seg([-10.8,-4.45,8.6],[-3.6,-4.45,8.6],gl);seg([-10.8,4.45,8.6],[-3.6,4.45,8.6],gl);seg([-3.55,-4.4,8.6],[-3.55,4.4,8.6],gl);
-  const bolt=[[-6.6,.6,11.4],[-7.6,-.4,11.4],[-6.8,-.4,11.4],[-7.8,-1.6,11.4]];for(let k=0;k<3;k++)seg(bolt[k],bolt[k+1],'#ffe27a');
-  seg([-3.6,2.5,9.5],[-1,2.5,11.5],'#111');seg([-3.6,-2.5,9.5],[-1,-2.5,11.5],'#111');
-  if(Math.random()<.25){const p=at(-7,0,11.6);line(c,p[0],p[1],p[0]+(Math.random()-.5)*10*s,p[1]-Math.random()*6*s,'#bff4ff')}
-  const yk=o.pmk|0;if(yk>=2){box(-9.8,-6.2,-3.2,3.2,11.3,13.2,'#1f5fc8');box(-9.4,-6.6,-2.8,2.8,13.2,13.6,'#16449a');seg([-9.8,-3.25,12.3],[-6.2,-3.25,12.3],gl);seg([-9.8,3.25,12.3],[-6.2,3.25,12.3],gl)}
-  if(yk>=3){for(const q of [-2,2]){seg([-8,q,13.6],[-8,q,17],'#c8ccd2');const p=at(-8,q,17.2);c.fillStyle=gl;c.fillRect(Math.round(p[0]-px/2),Math.round(p[1]-px/2),Math.max(2,px),Math.max(2,px))}
-   if(Math.random()<.5){const a1=at(-8,-2,17),b1=at(-8,2,17);const mx=(a1[0]+b1[0])/2+rnd(-2,2)*s,my=(a1[1]+b1[1])/2-rnd(0,3)*s;line(c,a1[0],a1[1],mx,my,'#bff4ff');line(c,mx,my,b1[0],b1[1],'#bff4ff')}}}
  if(false&&o.yeti){const p=at(-8,0,8.2);c.fillStyle='#1f6fd8';c.fillRect(Math.round(p[0]-2*s),Math.round(p[1]-2*s),Math.max(3,Math.round(4*s)),Math.max(2,Math.round(3*s)));c.fillStyle='#bfe0ff';c.fillRect(Math.round(p[0]),Math.round(p[1]-2*s),px,px)}
  if(false&&o.flame){const p=at(12.5,0,4);c.fillStyle='#2b2f36';c.fillRect(Math.round(p[0]-1.5*s),Math.round(p[1]-s),Math.max(3,Math.round(3*s)),Math.max(2,Math.round(2*s)));c.fillStyle='#ff7a1a';c.fillRect(Math.round(p[0]),Math.round(p[1]),px,px)}
  const ms=turretMounts(o.turrets||1,o.sway||0);
@@ -1132,6 +1132,7 @@ function drawTruck(c,ox,oy,a,s,flash,tAng,o){
  if(o.nv)for(const sg of [-1,1]){box(9,10.6,sg*3.6-.9,sg*3.6+.9,6,7.6,'#1b1e23');const p=at(10.7,sg*3.6,6.8);
   if(frontVis){c.fillStyle='#ff3ad8';c.fillRect(Math.round(p[0]-px),Math.round(p[1]-px),Math.max(2,px*2),Math.max(2,px*2));c.fillStyle='#ffd0f4';c.fillRect(Math.round(p[0]-px/2),Math.round(p[1]-px/2),Math.max(1,px),Math.max(1,px))}
   else{const q=at(9.8,sg*3.6,7.7);c.fillStyle='#ff3ad8';c.fillRect(Math.round(q[0]),Math.round(q[1]),px,px)}}
+ if(o._yLate){const pts=o._yLate;o._yLate=null;for(let i=0;i<pts.length;i++){const P=at(...pts[i]);const pv=i?at(pts[i-1][0]-4,0,pts[i-1][2]+2):at(-11,0,3.5),me=at(pts[i][0]+4,0,pts[i][2]+2);line(c,pv[0],pv[1],me[0],me[1],'#3fb8ff');drawYetiPod(c,P[0],P[1]+pts[i][2]*s,a,s,pts[i][2],flash)}}
  if(hc){c.save();c.globalCompositeOperation='lighter';const zh=18+Math.sin(hT*2.2)*.8;ringH(6.5,zh,.55,Math.max(2,2.2*s));ringH(6.5,zh,.9,Math.max(1,s*.7),'#ffffff');c.restore()}
 }
 
@@ -2191,6 +2192,11 @@ function draw(){
  for(const p of R.props){const x=PX(p.x,p.y);if(x<-20||x>W+20)continue;const y=PY(p.x,p.y,0);if(on(x,y,20))Ls.push([p.x+p.y,6,p,x,y])}
  for(const z of R.zs){const x=PX(z.x,z.y);if(x<-30||x>W+30){z.ex=null;continue}const y=PY(z.x,z.y,0);if(on(x,y,30))Ls.push([z.x+z.y,3,z,x,y]);else z.ex=null}
  Ls.push([R.x+R.y,4]);
+ if(S.sk>1){const tr=R.ytr||(R.ytr=[]),n=Math.max(1,S.pMk|0),hx=R.x-Math.cos(R.ang)*11,hy=R.y-Math.sin(R.ang)*11;
+  if(!tr.length||Math.hypot(tr[0][0]-hx,tr[0][1]-hy)>1.5){tr.unshift([hx,hy]);if(tr.length>160)tr.length=160}
+  let d=0,k=0,px0=hx,py0=hy;R.ypods=[];for(let i=0;i<n;i++){const want=9+i*13;while(k<tr.length&&d+Math.hypot(tr[k][0]-px0,tr[k][1]-py0)<want){d+=Math.hypot(tr[k][0]-px0,tr[k][1]-py0);px0=tr[k][0];py0=tr[k][1];k++}
+   let x,y,an;if(k<tr.length){const sx2=tr[k][0]-px0,sy2=tr[k][1]-py0,L2=Math.hypot(sx2,sy2)||1,f=(want-d)/L2;x=px0+sx2*f;y=py0+sy2*f;an=Math.atan2(-sy2,-sx2)}else{an=R.ang;x=hx-Math.cos(an)*(want-d);y=hy-Math.sin(an)*(want-d)}
+   const pd={x,y,an,hz:4+Math.sin(R.t*2.6+i*1.3)*1.1,i};R.ypods.push(pd);Ls.push([x+y,7,pd])}}
  Ls.sort((a,b)=>a[0]-b[0]);
  const tsx=PX(R.x,R.y),tsy=PY(R.x,R.y,6),tk=R.x+R.y;
  for(const e of Ls){
@@ -2199,6 +2205,7 @@ function draw(){
   else if(e[1]===5)drawTree(THL[m.thm[e[2].i]].tree,e[3],e[4],e[2].i);
   else if(e[1]===6)drawProp(e[2],e[3],e[4]);
   else if(e[1]===2){const c=e[2];boxAt(ctx,ox,oy-liftAt(c.x,c.y),c.x-3,c.y-3,c.x+3,c.y+3,0,5,c.night?'#5aa0c8':'#b07a40',c.night?'#3a7092':'#8a5a2b',c.night?'#2a5470':'#6a4220')}
+  else if(e[1]===7){const pd=e[2],pv=pd.i?R.ypods[pd.i-1]:null,X=PX(pd.x,pd.y)*ZM,Y=PY(pd.x,pd.y,0)*ZM;hi(()=>{const fx=pv?pv.x+Math.cos(pv.an)*-4:R.x-Math.cos(R.ang)*11,fy=pv?pv.y+Math.sin(pv.an)*-4:R.y-Math.sin(R.ang)*11,fz=pv?pv.hz+2:3.5,A=[PX(fx,fy)*ZM,PY(fx,fy,fz)*ZM],bx=pd.x+Math.cos(pd.an)*4,by=pd.y+Math.sin(pd.an)*4,B=[PX(bx,by)*ZM,PY(bx,by,pd.hz+2)*ZM];line(ctx,A[0],A[1],B[0],B[1],'#3fb8ff');drawYetiPod(ctx,X,Y,pd.an,ZM,pd.hz,false)})}
   else if(e[1]===3)hi(()=>{drawZ(e[2],e[3]*ZM,e[4]*ZM);if(e[2].t==='nboss')drawRaider(e[2],e[3]*ZM,e[4]*ZM)});
   else{const tx=PX(R.x,R.y)*ZM,ty=PY(R.x,R.y,R.liftZ||0)*ZM;if(S.saws)hi(()=>drawSaws(true));hi(()=>drawTruck(ctx,tx,ty,R.ang,ZM,R.hurt>0,R.tAng,{halo:R.halo,wmk:S.wMk,fmk:S.fl.mk||1,pmk:S.pMk,tmk:S.tMk,front:S.front,weapon:S.weapon,wAng:R.wAng,fsdOn:!!R.fsd,lv:{...save.lv,...S.fl},cards:R.cards,bag:R.inv.items.length,drones:R.droneT>0,boost:R.boostT>0,flameR:S.fl.flameR,flameA:S.fl.flameA,solar:save.lv.solar>0,nv:S.nv,flame:!!S.flame,yeti:S.sk>1,treads:S.treads,t:R.t*Math.hypot(R.vx,R.vy)/60,turrets:S.tShots,tAngs:R.tAngs,sway:R.sway}));
    if(S.saws)hi(()=>drawSaws(false))}
@@ -2282,7 +2289,7 @@ function drawPreview(now){
  pc.setTransform(3,0,0,3,0,0);pc.fillStyle='#0d0b09';pc.fillRect(0,0,160,70);
  poly(pc,[[80,22],[140,50],[80,78],[20,50]],'#ff7a1a');poly(pc,[[80,28],[128,50],[80,72],[32,50]],'#221d17');pc.setTransform(1,0,0,1,0,0);
  const E=save.equip,b=Math.max(0,bolt-now)/400,sh=b?Math.round(Math.sin(now/20)*4*b):0;
- const fl=fLv(eqSpec('front'));{const uf=upFrac(save.lv);pc.font='bold 22px monospace';pc.textAlign='center';pc.fillStyle='#000';pc.fillText('XYBERTRUCK '+VERSION,242,30);pc.fillStyle='#ffd34d';pc.fillText('XYBERTRUCK '+VERSION,240,28);pc.font='16px monospace';pc.fillStyle=uf>=.999?'#ff7a1a':'#a89a80';pc.fillText(uf>=.999?'FULLY UPGRADED · MAXIMUM SILLY':'GARAGE '+Math.round(uf*100)+'% UPGRADED',240,50)}drawTruck(pc,240+sh,170-Math.round(b*10),now/1700,6,false,Math.sin(now/700)*1.4+now/1700,{halo:setHalo(),wmk:(save.eqx.weapon&&save.eqx.weapon.mk)||1,fmk:fl.mk||1,pmk:(save.eqx.power&&save.eqx.power.mk)||1,tmk:(save.eqx.tracks&&save.eqx.tracks.mk)||1,front:E.front,weapon:E.weapon,lv:{...save.lv,...fl},cards:{},bag:0,flameR:fl.flameR,flameA:fl.flameA,solar:save.lv.solar>0,nv:save.lv.nv>0,flame:E.front==='flamer',yeti:E.power==='yeti',treads:E.tracks==='treads',t:now/1000,turrets:1});
+ const fl=fLv(eqSpec('front'));{const uf=upFrac(save.lv);pc.font='bold 22px monospace';pc.textAlign='center';pc.fillStyle='#000';pc.fillText('XYBERTRUCK '+VERSION,242,30);pc.fillStyle='#ffd34d';pc.fillText('XYBERTRUCK '+VERSION,240,28);pc.font='16px monospace';pc.fillStyle=uf>=.999?'#ff7a1a':'#a89a80';pc.fillText(uf>=.999?'FULLY UPGRADED · MAXIMUM SILLY':'GARAGE '+Math.round(uf*100)+'% UPGRADED',240,50)}drawTruck(pc,240+sh,170-Math.round(b*10),now/1700,6,false,Math.sin(now/700)*1.4+now/1700,{halo:setHalo(),wmk:(save.eqx.weapon&&save.eqx.weapon.mk)||1,fmk:fl.mk||1,pmk:(save.eqx.power&&save.eqx.power.mk)||1,tmk:(save.eqx.tracks&&save.eqx.tracks.mk)||1,front:E.front,weapon:E.weapon,lv:{...save.lv,...fl},cards:{},bag:0,flameR:fl.flameR,flameA:fl.flameA,solar:save.lv.solar>0,nv:save.lv.nv>0,flame:E.front==='flamer',yeti:E.power==='yeti',treads:E.tracks==='treads',t:now/1000,turrets:1,yTrain:1});
 }
 function renderGarage(){
  $('bank').textContent=save.bank;
