@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.54</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.55</p>
 </header>
 
 <main>
@@ -2269,7 +2269,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.54';
+const VERSION='v0.9.55';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3999,11 +3999,12 @@ function mapLabels(g,sc,ox,oy){ox=ox||0;oy=oy||0;const CW=g.canvas.width,vis=(x,
  if(MV.z>=2){const seen=new Set(),lim=MV.z>=16?30:MV.z>=8?16:MV.z>=4?7:0;let n3=0;for(const l of R.roadLab||[]){if(l.c<3&&n3>=lim)continue;if(MV.z<8&&seen.has(l.t))continue;const p=P(l.x+.5,l.y+.5);if(p[0]<-500)continue;seen.add(l.t);if(l.c<3)n3++;put(p[0],p[1],l.t,l.c===3?'#bfe6ff':'#fff2c8',l.c===3?11:10)}}
  if(MV.z>=8){const rset=R.roadSet||(R.roadSet=new Set(m.names||[]));let n4=0;const lim=MV.z>=16?24:10;for(const [x,y,t] of m.labels||[]){if(n4>=lim)break;if(ZONES.some(z=>t===z.home.toUpperCase())||rset.has(t))continue;const p=P(x,y);if(p[0]<-500)continue;n4++;put(p[0],p[1],t,'#d8f0ff',10)}}
  g.textAlign='left';g.textBaseline='alphabetic'}
-function mapImage(){if(R.mapImg)return R.mapImg;const m=R.m,cv2=document.createElement('canvas');cv2.width=cv2.height=N;const g=cv2.getContext('2d'),id=g.createImageData(N,N),d=id.data;
+// road detail by zoom: lv 0 highways only (1x-2x), lv 1 adds main roads (4x), lv 2 every road (8x+, minimap)
+function mapImage(lv){lv=lv==null?2:lv;if(!R.mapImg)R.mapImg={};if(R.mapImg[lv])return R.mapImg[lv];const m=R.m,cv2=document.createElement('canvas');cv2.width=cv2.height=N;const g=cv2.getContext('2d'),id=g.createImageData(N,N),d=id.data;
  for(let i=0;i<N*N;i++){const t=m.tiles[i],s=R.solid[i]===1?1:0,TH=THL[m.thm[i]];let c;
-  if(s===1)c=[78,70,66];else if(t===TT.ROAD){const k=m.rc?m.rc[i]:1;c=k===3?[120,190,240]:k===2?[255,236,170]:TH.frozen?[150,156,166]:[196,188,168]}else if(t===TT.PAD)c=[255,211,77];else{const b=TH.col[t]||TH.col[0];c=t===TT.WATER||t===TT.ICE||t===TT.LAVA?b:[b[0]*.62,b[1]*.62,b[2]*.62]}
+  const k0=t===TT.ROAD?(m.rc?m.rc[i]:1):0,hide=t===TT.ROAD&&(lv===0?k0<3:lv===1?k0<2:false);if(hide){const b=TH.col[0];c=s===1?[78,70,66]:[b[0]*.62,b[1]*.62,b[2]*.62]}else if(s===1)c=[78,70,66];else if(t===TT.ROAD){const k=k0;c=k===3?[120,190,240]:k===2?[255,236,170]:TH.frozen?[150,156,166]:[196,188,168]}else if(t===TT.PAD)c=[255,211,77];else{const b=TH.col[t]||TH.col[0];c=t===TT.WATER||t===TT.ICE||t===TT.LAVA?b:[b[0]*.62,b[1]*.62,b[2]*.62]}
   const f=1+m.sh[i]/70;d[i*4]=c[0]*f;d[i*4+1]=c[1]*f;d[i*4+2]=c[2]*f;d[i*4+3]=255}
- g.putImageData(id,0,0);return R.mapImg=cv2}
+ g.putImageData(id,0,0);return R.mapImg[lv]=cv2}
 function mapMarks(g,sc,ox,oy){const P=(x,y)=>[(x/T-ox)*sc,(y/T-oy)*sc],z=Math.max(2,sc*1.5|0);
  const big=g.canvas.id==='mapc';if(!big||MV.z>=4){g.fillStyle='#ffd34d';for(const c of R.crates){const p=P(c.x,c.y);g.fillRect(p[0]-z/2|0,p[1]-z/2|0,z,z)}}
  for(const st of R.sites||[]){if(st.q||st.done&&!st.farm)continue;const p=P(st.x,st.y),r=Math.max(big?5:3,sc*2.5);if(st.farm){g.fillStyle='#000';g.beginPath();g.arc(p[0],p[1]-r,r+2,0,6.283);g.fill();g.beginPath();g.moveTo(p[0]-r*.7,p[1]-r*.4);g.lineTo(p[0],p[1]+r+2);g.lineTo(p[0]+r*.7,p[1]-r*.4);g.fill();g.fillStyle=st.done?'#2a8a7a':'#4ae0c8';g.beginPath();g.arc(p[0],p[1]-r,r,0,6.283);g.fill();g.beginPath();g.moveTo(p[0]-r*.6,p[1]-r*.5);g.lineTo(p[0],p[1]+r);g.lineTo(p[0]+r*.6,p[1]-r*.5);g.fill();g.fillStyle='#0b3a34';g.fillRect(p[0]-r*.35,p[1]-r*1.35,r*.7,r*.7)}else{g.fillStyle='#000';g.fillRect(p[0]-r-1,p[1]-r-1,r*2+2,r*2+2);g.fillStyle='#f0e8d0';g.fillRect(p[0]-r,p[1]-r,r*2,r*2);g.fillStyle='#c02a2a';g.fillRect(p[0]-r*.6,p[1]-r*.4,r*.45,r*.45);g.fillRect(p[0]+r*.15,p[1]-r*.4,r*.45,r*.45)}}
@@ -4023,7 +4024,7 @@ const MV={z:2,cx:0,cy:0};
 function mvClamp(){const V=N/MV.z;MV.cx=clamp(MV.cx,V/2,N-V/2);MV.cy=clamp(MV.cy,V/2,N-V/2)}
 function mapZoom(f,ax,ay){const z0=MV.z,z=clamp(f>1?z0*2:z0/2,1,16);if(z===z0)return;if(ax!=null){const k=1-z0/z;MV.cx+=(ax-MV.cx)*k;MV.cy+=(ay-MV.cy)*k}MV.z=z;mvClamp();drawMap()}
 let mvRaf=0;const mapRedraw=()=>{if(!mvRaf)mvRaf=requestAnimationFrame(()=>{mvRaf=0;if(state==='map')drawMap()})};
-function drawMap(){const c=$('mapc'),g=c.getContext('2d');mvClamp();const V=N/MV.z,ox=MV.cx-V/2,oy=MV.cy-V/2,sc=c.width/V;g.imageSmoothingEnabled=false;g.fillStyle='#0c0a08';g.fillRect(0,0,c.width,c.height);g.drawImage(mapImage(),ox,oy,V,V,0,0,c.width,c.height);mapLabels(g,sc,ox,oy);mapMarks(g,sc,ox,oy);
+function drawMap(){const c=$('mapc'),g=c.getContext('2d');mvClamp();const V=N/MV.z,ox=MV.cx-V/2,oy=MV.cy-V/2,sc=c.width/V;g.imageSmoothingEnabled=false;g.fillStyle='#0c0a08';g.fillRect(0,0,c.width,c.height);g.drawImage(mapImage(MV.z<=2?0:MV.z<=4?1:2),ox,oy,V,V,0,0,c.width,c.height);mapLabels(g,sc,ox,oy);mapMarks(g,sc,ox,oy);
  $('mzl').textContent=MV.z+'x';
  const mpt=R.m.mpt||40,dist=R.fsd?R.fsd.len*mpt:0;
  $('mapi').innerHTML=`<b>N ↑</b> · <span style="color:#7fd0ff">■</span> highway · <span style="color:#ffecaa">■</span> main road<br><span style="color:#5aff7a">■</span> garages (extract at any) · <span style="color:#5aff7a">◯</span> safe from the dawn strike · <span style="color:#ff3a1a">■</span> SOS flare · <span style="color:#ffd34d">■</span> crates (4x+) · <span style="color:#ff3030">■</span> boss · <span style="color:#f0e8d0">■</span> raid · <span style="color:#c8a0ff">◆</span> quests (crew colour) · <span style="color:#4ae0c8">●</span> farm sites: places from finished quests, raid them again any run<br>Zoom in for more street names.<br>`+
