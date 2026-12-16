@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.44</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.45</p>
 </header>
 
 <main>
@@ -1999,7 +1999,7 @@ function raidDraw(){const P=RD.P;if(!RD.img){for(const n of [RD.Zr.art,RD.Zr.war
  if(P.hurt>0){ctx.fillStyle='rgba(255,30,30,.22)';ctx.fillRect(0,0,W,H)}
  if(RD.fade>0){ctx.fillStyle=`rgba(0,0,0,${RD.fade})`;ctx.fillRect(0,0,W,H);RD.fade-=.025}
  // markers that must read in the dark
- for(const b of RD.boxes){if(b.open||!vis(b.x,b.y))continue;const x=Math.round(b.x+ox),y=Math.round(b.y+oy);if(b.prize){ctx.fillStyle=b.locked?'#ff3a3a':'#ffd34d';ctx.fillRect(x-1,y-15,3,3)}else{ctx.fillStyle='rgba(255,211,77,'+(.35+.25*Math.sin(RD.t*4+b.x))+')';ctx.fillRect(x-1,y-12,2,2)}if(b.key&&RART.item_keycard)ctx.drawImage(RART.item_keycard,x+3,y-14,10,10);if(b.qi){const c=CREW[RD.st.qj.g].c,bob=Math.round(Math.sin(RD.t*5+b.x)*1.5);ctx.fillStyle='#000';ctx.fillRect(x-3,y-21+bob,7,9);ctx.fillStyle=c;ctx.fillRect(x-2,y-20+bob,5,7);ctx.fillStyle='#000';ctx.fillRect(x,y-19+bob,1,3);ctx.fillRect(x,y-15+bob,1,1)}}
+ for(const b of RD.boxes){if(b.open||!vis(b.x,b.y))continue;const x=Math.round(b.x+ox),y=Math.round(b.y+oy);if(b.prize){ctx.fillStyle=b.locked?'#ff3a3a':'#ffd34d';ctx.fillRect(x-1,y-15,3,3)}else{ctx.fillStyle='rgba(255,211,77,'+(.35+.25*Math.sin(RD.t*4+b.x))+')';ctx.fillRect(x-1,y-12,2,2)}if(b.key&&RART.item_keycard)ctx.drawImage(RART.item_keycard,x+3,y-14,10,10);if(b.note){const bob=Math.round(Math.sin(RD.t*5+b.x)*1.5);ctx.fillStyle='#000';ctx.fillRect(x-4,y-22+bob,9,10);ctx.fillStyle='#f4ecdc';ctx.fillRect(x-3,y-21+bob,7,8);ctx.fillStyle='#6a6458';ctx.fillRect(x-2,y-19+bob,5,1);ctx.fillRect(x-2,y-17+bob,5,1);ctx.fillRect(x-2,y-15+bob,3,1);ctx.fillStyle='#ffd34d';ctx.fillRect(x+2,y-24+bob,2,2)}if(b.qi){const c=CREW[RD.st.qj.g].c,bob=Math.round(Math.sin(RD.t*5+b.x)*1.5);ctx.fillStyle='#000';ctx.fillRect(x-3,y-21+bob,7,9);ctx.fillStyle=c;ctx.fillRect(x-2,y-20+bob,5,7);ctx.fillStyle='#000';ctx.fillRect(x,y-19+bob,1,3);ctx.fillRect(x,y-15+bob,1,1)}}
  if(RD.search){const b=RD.search.b,f=RD.search.t/RD.search.dur;hi(()=>{const x=(b.x+ox)*2,y=(b.y+oy)*2-34;ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.beginPath();ctx.arc(x,y,11,0,6.283);ctx.stroke();ctx.strokeStyle='#ffd34d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,11,-Math.PI/2,-Math.PI/2+6.283*f);ctx.stroke();
   ctx.font='7px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText('SEARCHING',x+1,y-17);ctx.fillStyle='#ffd34d';ctx.fillText('SEARCHING',x,y-18);for(let k=0;k<3;k++){ctx.fillStyle=(RD.t*4|0)%3===k?'#fff':'#8a7a40';ctx.fillRect(x-5+k*4,y-1,2,2)}})}
  {let tg=null;if(rin.nd){tg=rdNadeAim(rin.nd)}if(tg){const [ex,ey]=rdNadeEnd(...tg),sx=P.x+ox,sy=P.y+oy,X=ex+ox,Y=ey+oy;hi(()=>{for(let k=1;k<12;k++){const f=k/12,h=26*4*f*(1-f);ctx.fillStyle=k%2?'#ffd34d':'rgba(255,211,77,.5)';ctx.fillRect(Math.round((sx+(X-sx)*f)*2)-1,Math.round((sy+(Y-sy)*f-h)*2)-1,3,3)}
@@ -2197,7 +2197,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.44';
+const VERSION='v0.9.45';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
