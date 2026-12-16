@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.60</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.61</p>
 </header>
 
 <main>
@@ -147,7 +147,6 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .zone{text-align:left;background:#1a1612;border:2px solid #000;box-shadow:inset 0 0 0 2px #342b22;padding:.6em;cursor:pointer;display:grid;gap:.3em;min-height:44px}
 .zone.on{box-shadow:inset 0 0 0 2px var(--accent);background:#261d14}
 .zone span{color:var(--gold);font-size:.85em}
-.diff{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:.5em;align-items:stretch;margin:0 0 .6em}.diff>span{align-self:center;font-size:.8em;color:#a89a80}.diff button{text-align:left;background:#1a1612;border:2px solid #000;box-shadow:inset 0 0 0 2px #342b22;padding:.5em .6em;cursor:pointer;display:grid;gap:.2em;min-height:44px;color:#e8dcc0}.diff button small{color:#a89a80;font-size:.75em}.diff button.on{box-shadow:inset 0 0 0 2px var(--accent);background:#261d14}.diff button.hd.on{box-shadow:inset 0 0 0 2px #ff5a3a;background:#2a1410;color:#ffb0a0}
 #hardb{font-size:.62em;padding:.25em .7em;background:rgba(60,10,6,.75);color:#ffb0a0;white-space:nowrap;border:1px solid #ff5a3a}
 #zd{color:var(--dim);font-size:.8em;margin:0 0 .5em;line-height:1.7}
 .mapsrc{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin:0 0 .8em;font-size:.75em;color:var(--dim)}
@@ -250,6 +249,8 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .pzj{font-size:.8em;color:var(--dim);margin:.4em 0 1em;text-align:left}.pzj p{margin:.25em 0}
 .lvlx{display:flex;flex-wrap:wrap;gap:.6em;justify-content:center;margin-top:1em}.lvlx button{background:#14110d;color:var(--gold);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--edge);padding:.6em 1em;font:inherit;cursor:pointer}.lvlx button.on{box-shadow:inset 0 0 0 2px #ff4a4a;color:#ff8a8a}.lvlx button:disabled{opacity:.4;cursor:default}.lvlx small{color:var(--dim)}.lvlx p{width:100%;text-align:center;color:var(--dim);font-size:.8em;margin:0}
 .cards span{color:var(--dim);font-size:.85em;line-height:1.6}
+.cards button.hd b{color:#ff8a70}.cards button.hd{box-shadow:inset 0 0 0 2px #5a2a20}.cards button.hd:hover{box-shadow:inset 0 0 0 2px #ff5a3a}.cards button.last::after{content:"LAST PICK";font-size:.6em;color:var(--dim)}.cards button:disabled{opacity:.45;cursor:default}.cards em{font-style:normal;color:#ff8a70;font-size:.8em}
+.modsub{color:var(--dim);font-size:.8em;margin:-.4em 0 1em}
 #raidui{pointer-events:none}#raidui .rq{position:absolute;right:1.5cqw;top:14%;display:grid;grid-template-columns:1fr 1fr;gap:.6cqw;pointer-events:auto}
 #raidui .rq button{font:inherit;font-size:.8em;width:7.5cqw;height:7.5cqw;border-radius:50%;background:rgba(30,24,18,.72);color:var(--ink);border:2px solid #000;box-shadow:0 0 0 2px var(--edge);touch-action:none}
 #raidui .rq button[data-q="e"]{color:#ffd34d}#raidui .rq button{background-image:var(--i,none);background-repeat:no-repeat;background-position:50% 30%;background-size:55%;padding-top:3.4cqw;text-shadow:1px 1px 0 #000}#rexb{display:grid;gap:.6em;margin-top:1em}#rexb button{font:inherit;background:var(--accent);color:#1a0f05;border:2px solid #000;box-shadow:0 3px 0 #000;padding:.8em 1.2em;cursor:pointer}
@@ -269,7 +270,6 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
   <div class="ghead"><h2>GARAGE</h2><span class="bank">SCRAP <span id="bank">0</span></span></div>
   <canvas id="pv" width="480" height="240"></canvas>
   <div id="zones" class="zones"></div>
-  <div id="diff" class="diff"><span>MODE</span><button data-d="0"><b>NORMAL</b><small>The game as tuned</small></button><button data-d="1" class="hd"><b>HARD · TEST</b><small>Zombies scale to your truck OP and raid power</small></button></div>
   <div class="kitp"><div class="kith"><b>HOLEY MOLLY · TRUCK BAG</b><span id="kitn"></span></div><div id="kit"></div><p class="kitd">Pack run items for the next run, like repair kits, charge packs and flares: tap one in the stash, then <b>Load into truck bag</b>. Tap an item here to put it back. Luck comes from the CHARM slot, so charms stay home. Whatever rides along is lost if the truck is wrecked.</p></div>
   <p id="zd"></p>
   <div class="mapsrc"><span id="msrc"></span><label class="imp" style="display:none">Import .osm<input type="file" id="osmf" accept=".osm,.xml,application/xml,text/xml"></label><button id="osmx" class="mini" hidden>Use built-in</button></div>
@@ -300,6 +300,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 <div id="raidui" class="ov" hidden><div class="rq"><button data-q="r" >RELOAD</button><button data-q="e">USE</button><button data-q="q" >MED</button><button data-q="g" >NADE</button></div></div>
 <div id="rex" class="ov modal" hidden><div class="box"><h2 id="rexh">LEAVE THE RAID?</h2><p id="rexs"></p><div id="rexb"></div></div></div>
 <div id="load" class="ov modal" hidden><div class="box"><h2>ROLLING OUT</h2><p id="loadt">Generating zone…</p></div></div>
+<div id="modm" class="ov modal" hidden><div class="box"><h2 id="modh">CHOOSE YOUR ODDS</h2><p id="mods" class="modsub"></p><div id="modc" class="cards"></div></div></div>
 <div id="lvl" class="ov modal" hidden><div class="box"><h2>LEVEL UP</h2><div id="cards" class="cards"></div><div id="lvlx" class="lvlx" hidden></div></div></div>
 <div id="pz" class="ov modal" hidden><div class="box"><h2>PAUSED</h2><div id="pzj" class="pzj"></div><button id="resume" class="btn">RESUME</button><button id="quit" class="btn alt">ABANDON RUN</button></div></div>
 <div id="mapm" class="ov modal" hidden><div class="box"><div class="mapw"><canvas id="mapc" width="768" height="768"></canvas><div class="mzb"><button id="mzi" aria-label="Zoom in">+</button><span id="mzl">2x</span><button id="mzo" aria-label="Zoom out">−</button><button id="mzc" aria-label="Centre on truck">⌖</button></div></div><div><h2>STAIRLINK MAP</h2><div id="mapi"></div><div class="ibtns"><button id="mapx" class="alt">CANCEL ROUTE</button><button id="mapq">CLOSE (N)</button></div></div></div></div>
@@ -1533,10 +1534,11 @@ function farmZr(st){const f=st.farm,Q=QDEF[f.q],base=RAIDS[f.zi],pl=Q.places&&Q.
  return {...base,n:f.n,goal:g,gtxt:{gen:'Restart the generator, crack the vault',key:'Find the keycard, open the vault',boss:'Kill the beast nesting inside'}[g],sty:pl?pl[1]:Q.sty||g,mobs:Q.mobs||base.mobs,art:pl?pl[2]:Q.art||base.art,wart:pl?pl[3]:Q.wart||base.wart,decor:pl?pl[4]:Q.decor||base.decor,wdark:Q.wdark,water:Q.water,spores:Q.spores,blackout:Q.blackout,farm:f.q}}
 const siteZr=st=>st.q?questZr(st):st.farm?farmZr(st):RAIDS[st.zi];
 function questZr(st){const c=st.qj,Q=QDEF[c.q];let Z={...Q,goal:'quest',q:c.q};if(Q.places){const pl=Q.places[c.pv|0];Z={...Z,n:pl[0],sty:pl[1],art:pl[2],wart:pl[3],decor:pl[4]}}else Z.n=Q.place;if(Z.kind==='hunt'&&(Z.need|0)>1&&tl('k_apex'))Z.need--;return Z}
-function enterRaid(st,carry){const Zr=siteZr(st),seed=(Math.random()*1e9)|0,D=genDungeon(st.zi,seed,layOf(st,Zr)),P0={x:(D.ent.cx+.5)*RT,y:(D.ent.y+D.ent.h-1.5)*RT,ang:-Math.PI/2,hp:120+10*(save.lv.armor|0),mhp:120+10*(save.lv.armor|0),mag:12,ammo:48,rl:0,cd:0,med:2,gren:2,hurt:0,w:'pistol',guns:['pistol'],mags:{pistol:12}},P=carry?carry.P:P0;if(carry){P.x=P0.x;P.y=P0.y;P.ang=P0.ang;P.roll=null}
+function enterRaid(st,carry){if(carry)return enterRaid0(st,carry);if(state==='mode')return;openMode('raid',id=>{R.rdHard=id==='hard';enterRaid0(st)})}
+function enterRaid0(st,carry){const Zr=siteZr(st),seed=(Math.random()*1e9)|0,D=genDungeon(st.zi,seed,layOf(st,Zr)),P0={x:(D.ent.cx+.5)*RT,y:(D.ent.y+D.ent.h-1.5)*RT,ang:-Math.PI/2,hp:120+10*(save.lv.armor|0),mhp:120+10*(save.lv.armor|0),mag:12,ammo:48,rl:0,cd:0,med:2,gren:2,hurt:0,w:'pistol',guns:['pistol'],mags:{pistol:12}},P=carry?carry.P:P0;if(carry){P.x=P0.x;P.y=P0.y;P.ang=P0.ang;P.roll=null}
  if(!carry){const K=PK(),ps=pkStats(),gt=gunT(K);P.w=gt;P.guns=[gt];P.pw=gt;P.ps=ps;P.mag=RW[gt].mag+ps.xmag;P.mags={[gt]:P.mag};delete P.ammo;rdAmmoInit(P);P.sw=0;if(K.gun2){const g2=gunT({gun:K.gun2});P.guns.push(g2);P.mg2=RW[g2].mag;if(AT[g2]!==AT[gt])P.am[AT[g2]]+=AMMO[AT[g2]].start[g2]||RW[g2].mag*2}P.hp+=ps.hp;P.mhp+=ps.hp;P.lastHp=P.hp}
  RD={st,Zr,D,g:D.g,P,mobs:[],boxes:[],tr:[],parts:[],texts:[],nades:[],seen:new Uint8Array(RG*RG),bag:[],pack:(()=>{const [w,h,n]=packDims(P.ps.slots);if(!R.pack)R.pack={w,h,n,items:[]};if(R.pack.w!==w||R.pack.h!==h||R.pack.n!==n){const np={w,h,n,items:[]};for(const i2 of R.pack.items)addSpec(np,specOf(i2));R.pack=np}return R.pack})(),key:false,goal:false,t:0,img:null,exit:{x:P.x,y:P.y+RT*.5},msgT:0,msg:'',barrels:[],ebul:[],acid:[],waves:[],kills:0,qn:carry?carry.qn:0,floor:carry?carry.floor:1,floors:st.q&&st.qj.floors||1};
- const tier0=1+Math.floor((save.raidClr|0)/2)+(RD.floor-1);let tier=tier0;RD.hard=null;if(R&&R.hard){const H=hardRaid(P);H.n=tier0;tier=Math.max(tier0,H.T+(RD.floor-1));H.T=tier;RD.hard=H}RD.tier=tier;const MODS=[['blackout','BLACKOUT · LIGHTS OUT, BETTER LOOT'],['infested','INFESTED · MORE ZOMBIES, EXTRA CACHE'],['armory','ARMORY · A WEAPON RACK INSIDE'],['quiet','QUIET · THEY SLEEP DEEPER'],['volatile','VOLATILE · BARRELS EVERYWHERE'],['none','']];
+ const tier0=1+Math.floor((save.raidClr|0)/2)+(RD.floor-1);let tier=tier0;RD.hard=null;if(R&&R.rdHard){const H=hardRaid(P);H.n=tier0;tier=Math.max(tier0,H.T+(RD.floor-1));H.T=tier;RD.hard=H}RD.tier=tier;const MODS=[['blackout','BLACKOUT · LIGHTS OUT, BETTER LOOT'],['infested','INFESTED · MORE ZOMBIES, EXTRA CACHE'],['armory','ARMORY · A WEAPON RACK INSIDE'],['quiet','QUIET · THEY SLEEP DEEPER'],['volatile','VOLATILE · BARRELS EVERYWHERE'],['none','']];
  RD.mod=MODS[Math.floor(Math.random()*MODS.length)][0];if(Zr.blackout)RD.mod='blackout';RD.modT=MODS.find(m=>m[0]===RD.mod)[1];if(RD.mod==='blackout'&&tl('h_kill')){RD.mod='none';RD.modT='KILL SWITCH · GREG GOT THE LIGHTS ON'}if(tl('m_shop')&&(R.scrap|0)>=60){R.scrap-=60;P.med++;RD.modT=(RD.modT?RD.modT+' · ':'')+'FIELD WORKSHOP: +1 '+(driverId()==='xay'?'BEER':'MEDKIT')}
  const {rooms,ent,goal,ri,rn}=D,free=(r)=>{for(let k=0;k<30;k++){const x=ri(r.x+1,r.x+r.w-2),y=ri(r.y+1,r.y+r.h-2);if(!RD.boxes.some(b=>Math.abs(b.tx-x)<2&&Math.abs(b.ty-y)<2))return [x,y]}return [r.cx,r.cy]};
  const boxK=['crate','locker','cabinet','body'];
@@ -1605,6 +1607,16 @@ function raidRP(gt,ps){const w=RW[gt]||RW.pistol,mag=w.mag+(ps.xmag||0),cdd=w.cd
 function rdTierFor(PS,{W=1,mods=1,n=8,k=1,s=HARD_S,K=2.26}={}){const goal=s*K*PS/(W*mods*Math.pow(n,1.69)*Math.pow(k,.8));let T=1;while(T<200&&rdHpM(T+1)*rdAtkM(T+1)<=goal)T++;return T}
 function hardRaid(P){const c=driverId(),rp=raidRP(P.pw||P.w,P.ps||{}),cr=HCREW[c]||1,tf=talFrac(c),tal=1+((HTAL[c]||1.5)-1)*tf,PS=Math.pow(rp,.78)*Math.pow(P.mhp,.54)*cr*tal;return {rp:Math.round(rp),hp:P.mhp,cr,tal:+tal.toFixed(2),PS:Math.round(PS),T:rdTierFor(PS)}}
 function hardM(){if(!R)return 1;if(R.hMt==null||R.t-R.hMt>1||R.t<R.hMt){let op=100;try{op=opRaw(S)/27.4*100}catch(e){}R.hOP=Math.round(op);R.hM=HARD_S*.225*Math.pow(Math.max(1,op),1.33)/Math.pow(20,.76);R.hMt=R.t}return R.hM}
+// Run modifiers: picked like level-up cards when you enter the field or a raid. Normal and Hard for now; more slot in here later.
+const RUNMODS={field:[{id:'normal',n:'NORMAL',d:'The road as tuned. Zombies toughen with the clock and the days.'},{id:'hard',n:'HARD · TEST',hd:1,d:'Zombie HP scales to your live truck OP, run cards included.',x:()=>{const op=Math.round(opRaw(S)/27.4*100),M=HARD_S*.225*Math.pow(Math.max(1,op),1.33)/Math.pow(20,.76);return 'OP '+op+' · ZOMBIE HP x'+M.toFixed(1)}}],
+ raid:[{id:'normal',n:'NORMAL',d:'Threat follows how many raids you have cleared.'},{id:'hard',n:'HARD · TEST',hd:1,d:'Threat scales to your gun power, max HP, crew and talents.',x:()=>{const K=PK(),ps=pkStats(),gt=gunT(K),mhp=120+10*(save.lv.armor|0)+(ps.hp|0),H=hardRaid({pw:gt,ps,mhp}),n=1+Math.floor((save.raidClr|0)/2);return 'RP '+H.rp+' · THREAT '+Math.max(n,H.T)+' (NORMAL '+n+')'}}]};
+let modCb=null,modPrev=null,modKind=null;
+function openMode(kind,cb){modKind=kind;modCb=cb;modPrev=state;state='mode';keys.clear();const L=RUNMODS[kind],last=(save.rmod||{})[kind]||'normal';
+ $('modh').textContent=kind==='raid'?'RAID ODDS':'ROAD ODDS';$('mods').textContent=kind==='raid'?'Pick a modifier for this raid':'Pick a modifier for this run';
+ $('modc').innerHTML=L.map((m,i)=>{let x='';try{x=m.x?m.x():''}catch(e){}return `<button data-m="${i}" class="${m.hd?'hd':''}${m.id===last?' last':''}"><kbd>${i+1}</kbd><b>${m.n}</b><span>${m.d}</span>${x?`<em>${x}</em>`:''}</button>`}).join('')+'<button disabled><b>MORE MODIFIERS</b><span>Coming soon</span></button>';$('modm').hidden=false}
+function pickMode(i){if(state!=='mode')return;const m=RUNMODS[modKind][i];if(!m)return;save.rmod=save.rmod||{};save.rmod[modKind]=m.id;persist();$('modm').hidden=true;state=modPrev;last=performance.now();const cb=modCb;modCb=null;cb(m.id)}
+$('modc').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)pickMode(+b.dataset.m)});
+addEventListener('keydown',e=>{if(state==='mode'&&/^[1-9]$/.test(e.key)){pickMode(+e.key-1);e.preventDefault()}});
 function rdMob(t,x,y,ep=.08){const z=RZ[t]||RZ.sh,el=t!=='lodge'&&Math.random()<ep;RD.mobs.push({t,x,y,hp:z[0]*(el?2:1),mhp:z[0]*(el?2:1),sp:z[1],r:z[2],dmg:z[3]*rdAtkM(RD&&RD.tier),ang:Math.random()*6.28,awake:false,cd:0,hit:0,el,lx:x,ly:y})}
 function rdMsg(s,d){RD.msg=s;RD.msgT=d||2}
 function rdReveal(r){for(let y=r.y-1;y<=r.y+r.h;y++)for(let x=r.x-1;x<=r.x+r.w;x++)if(x>=0&&y>=0&&x<RG&&y<RG)RD.seen[y*RG+x]=1}
@@ -2326,7 +2338,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.60';
+const VERSION='v0.9.61';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3856,7 +3868,6 @@ function renderGarage(){OPV=null;JOBS();if((save.setv|0)<1){fixSets();save.setv=
  $('bank').textContent=save.bank;
  $('rec').textContent=save.runs?`Runs ${save.runs} · best haul ${save.best}`:'Progress saves in this browser';
  $('zones').innerHTML=ZONES.map((z,i)=>`<button class="zone${i===zoneSel?' on':''}" data-z="${i}"><b>${esc(z.home)}</b><span>${z.name} ${'★'.repeat(z.stars)}${'☆'.repeat(3-z.stars)} x${z.loot}${save.beaten[z.id]?' ✓':''}</span></button>`).join('');
- for(const b of $('diff').children)if(b.dataset.d)b.classList.toggle('on',(+b.dataset.d===1)===!!save.hard);
  const Z=ZONES[zoneSel],B=BOSSES[Z.boss];
  $('zd').textContent=`Leave from ${Z.home} in ${Z.name}. One open map: Kuna, Boise–Meridian and Warm Lake are joined by road (SH-69, then Highway 55 over the pass). Extract at any of the three garages. Danger and loot depend on the region you drive through. ${Z.name}: ${Z.desc} Boss drop: ${ITEMS[B.reward].n}. Boss level ${bossLv(Z.id)+1}: every kill makes it tougher next run, with more loot.`;
  $('msrc').textContent='Map: real OpenStreetMap data (© OpenStreetMap contributors) · elevation: Terrain Tiles on AWS (Mapzen)';
@@ -3893,7 +3904,6 @@ function grantCheat(){save.bank+=10000;
  for(const id of ['wire','chip','cell','film','gearbox','motor','obsidian','turf','icecore'])for(let k=0;k<100;k++)put(id);
  for(const k in save.bp)save.bp[k]=1;
  for(const c of ['ch1','ch2','ch3','ch4','ch5'])for(let k=0;k<3;k++)put(c);{const ids=Object.keys(ITEMS).filter(k=>ITEMS[k].k==='gear');for(let i=0;i<10;i++){const x=rollGear(pickA(ids),null,1+(Math.random()*3|0));let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2}}for(const id of Object.keys(ITEMS).filter(id=>ITEMS[id].k==='gear')){const x=rollGear(id,null,1);let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2}for(const id of Object.keys(PMD)){const x=rollPM(id);let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2}save.lv.stair=1;persist()}
-$('diff').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;save.hard=+b.dataset.d===1;persist();for(const x of $('diff').children)if(x.dataset.d)x.classList.toggle('on',x===b)});
 $('zones').addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(!b)return;zoneSel=+b.dataset.z;save.zone=zoneSel;
  const t=performance.now();if(t-zlast>3000)zseq=[];zlast=t;zseq.push(b.dataset.z);if(zseq.length>6)zseq.shift();
  let hit=false;if(zseq.join('')===ZCODE){zseq=[];grantCheat();hit=true;bolt=t+600}
@@ -4016,7 +4026,7 @@ function startRun(){
  const Z=ZONES[zoneSel];$('gar').hidden=true;$('load').hidden=false;$('loadt').textContent=WORLD?'Rolling out of '+Z.home+'…':'Building the open world…';state='loading';
  setTimeout(()=>{
   const m=composeWorld(),pd0=m.pads[zoneSel];m.pad=pd0;renderGround(m,THL[0]);ensureSprites(m,THL[0]);S=baseStats();
-  R={hard:!!save.hard,halo:setHalo(),get Z(){return ZONES[regAt(this.x,this.y)]},get TH(){return THL[this.m.thm[tIdx(clamp(this.x,0,WS-1),clamp(this.y,0,WS-1))]]},z0:zoneSel,padZ:zoneSel,bossK:new Set(),grade:0,m,t:0,x:pd0[0]*T,y:pd0[1]*T,padX:pd0[0]*T,padY:pd0[1]*T,vx:0,vy:0,ang:-Math.PI*.75,hp:S.maxHp,bat:S.maxBat,scrap:0,want:wantedParts(),kills:0,xp:0,lvl:1,need:6,pend:0,
+  R={hard:false,halo:setHalo(),get Z(){return ZONES[regAt(this.x,this.y)]},get TH(){return THL[this.m.thm[tIdx(clamp(this.x,0,WS-1),clamp(this.y,0,WS-1))]]},z0:zoneSel,padZ:zoneSel,bossK:new Set(),grade:0,m,t:0,x:pd0[0]*T,y:pd0[1]*T,padX:pd0[0]*T,padY:pd0[1]*T,vx:0,vy:0,ang:-Math.PI*.75,hp:S.maxHp,bat:S.maxBat,scrap:0,want:wantedParts(),kills:0,xp:0,lvl:1,need:6,pend:0,
    inv:{w:6,h:5+save.lv.cargo,items:takeKit()},bpOut:new Set(),scrapAcc:0,wk:null,wkT:0,sweep:null,stalker:0,flares:[],decoy:null,freeBoost:0,solid:m.sol.slice(),crushed:new Set(),wrecks:[],
    tCd:0,tAng:-Math.PI*.75,cards:{},newPart:0,tAngs:[],tCds:[],sway:0,ohp:new Map(),ocd:new Map(),props:[],stk:{t:0,x:0,y:0},unstick:null,puddles:[],waves:[],rockets:[],wAng:null,harps:[],fCd:0,heli:null,liftZ:0,blDead:new Set(),blAt:null,blHp:new Map(),raider:null,raidAt:0,frostT:0,acid:[],wCd:0,cds:[0,0,0,0],boostT:0,droneT:0,drones:[],mines:[],bolts:[],tracers:[],parts:[],texts:[],picks:[],crates:[],bags:[],shots:[],slams:[],zs:[],
    spawnAcc:0,nextHorde:50,extT:0,hurt:0,shake:0,sawA:0,wallCd:0,fullT:0,ev:{},left:false,warn:false,msgT:0,grip:1};
@@ -4033,6 +4043,7 @@ function startRun(){
   R.blAt=new Int32Array(N*N).fill(-1);m.bl.forEach((b,bi)=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)R.blAt[y*N+x]=bi});R.sites=placeSites(m);if(save.jobs)for(const c of JOBS().list)if(c.k==='quest'&&c.acc&&c.g!==driverId()){const st=questSite(m,c.z,R.sites);if(st){st.q=c.id;st.qj=c;R.sites.push(st)}}R.sites.push(...farmSites(R.sites));
   R.fsd=null;R.fcost=null;R.mapImg=null;R.roadLab=null;R.roadT=null;R.roadSet=null;$('mapb').hidden=$('mini').hidden=!save.lv.stair;$('helib').hidden=!save.lv.heli;$('helib').classList.remove('used');
   $('load').hidden=true;$('hud').hidden=false;state='run';last=performance.now();cv.focus();
+  openMode('field',id=>{R.hard=id==='hard';if(R.hard){const M=hardM();for(const z of R.zs)if(!z.dead&&z.t!=='boss'&&z.t!=='nboss'&&ZT[z.t]){const v=ZT[z.t].hp*M*(z.elite?2.2:1);if(v>z.mhp){z.mhp=v;z.hp=v}}}cv.focus()});
   if(save.night){R.t=R.t0=300;R.ev[240]=R.ev[300]=1;placeCrates(70,true);msg(Z.home.toUpperCase()+' · NIGHT RUN · LOOT x2',3)}else msg(Z.home.toUpperCase()+' · OPEN ROAD · EXTRACT AT ANY GARAGE',3);
  },40);
 }
@@ -4273,7 +4284,7 @@ function frame(now){
  requestAnimationFrame(frame);// schedule first so one bad frame can't freeze the game
  const dt=Math.min(.1,(now-last)/1000);last=now;const w0=performance.now();try{bgmPick()}catch(e){}
  if(state==='run'){const k=SPEEDS[save.speed|0]||1,tot=dt*k,n=Math.min(Math.ceil(k)+2,Math.max(Math.ceil(k),Math.ceil(tot/.04)));for(let i=0;i<n&&state==='run';i++)update(tot/n)}
- if(R&&gm&&['run','levelup','paused','results','inv','map'].includes(state)){draw();if(state!=='results')hud()}
+ if(R&&gm&&['run','levelup','paused','results','inv','map','mode'].includes(state)){draw();if(state!=='results')hud()}
  if(state==='run'){const w=performance.now()-w0;FT=FT*.95+w*.05;// auto quality: thin out cosmetic particles when a frame gets heavy
   if(FT>16){PQ=.35;PCAP=300}else if(FT>11){PQ=.6;PCAP=550}else if(FT<7){PQ=1;PCAP=900}}
  if(state==='cut'){cutUpdate(dt);if(state==='cut'){draw();drawCut()}}
