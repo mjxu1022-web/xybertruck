@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.49</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.50</p>
 </header>
 
 <main>
@@ -1642,10 +1642,10 @@ function rdVaultUse(b){const L=VLOCK[b.lock],P=RD.P;
  if(gregOpens(b.lock)){RD.texts.push({x:P.x,y:P.y-16,s:pickA(['GREG HOTWIRES IT','BYPASSED','TWO WIRES, ONE SPARK']),t:1.8,c:'#7fc8ff'});rdVaultOpen('GREG CRACKED THE '+L.n+' · VAULT OPEN');return}
  if(b.lock==='fuse'){if((RD.fuses|0)>=2){rdVaultOpen('FUSES IN · VAULT POWERED UP')}else rdMsg(L.need+' ('+(RD.fuses|0)+'/2)',2);return}
  if(b.lock==='code'){if(b.known)rdVaultOpen('BEEP BOOP · CODE '+b.code+' ACCEPTED');else rdMsg(L.need,2);return}
- if(b.lock==='timer'){if(b.tl==null){b.tl=20;b.wv=3;rdMsg('TIME LOCK STARTED · HOLD THE ROOM FOR 20s',2.5);RD.mobs.forEach(m=>{if(Math.hypot(m.x-b.x,m.y-b.y)<260)m.awake=true})}else rdMsg('TIME LOCK · '+Math.ceil(b.tl)+'s LEFT',1);return}
+ if(b.lock==='timer'){if(b.tl==null){b.tl=20;b.wv=1.2;b.wn=0;rdMsg('TIME LOCK STARTED · HOLD THE ROOM FOR 20s',2.5);RD.mobs.forEach(m=>{if(Math.hypot(m.x-b.x,m.y-b.y)<260)m.awake=true})}else rdMsg('TIME LOCK · '+Math.ceil(b.tl)+'s LEFT',1);return}
  if(b.lock==='rust'){if(!RD.pry)RD.pry={b,t:0,dur:5,nz:1.2};return}
  rdMsg(L.need,2)}
-function rdVaultTick(dt){const P=RD.P;for(const b of RD.boxes){if(!b.lock||!b.locked||b.tl==null)continue;b.tl-=dt;b.wv-=dt;if(b.wv<=0){b.wv=5;for(let i=0;i<3;i++){const a=Math.random()*6.28,x=b.x+Math.cos(a)*rnd(60,110),y=b.y+Math.sin(a)*rnd(60,110);if(rdSolid(x,y))continue;rdMob(pickA(RD.Zr.mobs||['sh','run']),x,y,.05);const m=RD.mobs[RD.mobs.length-1];m.awake=true;m.hp*=rdHpM(RD.tier);m.mhp=m.hp}RD.texts.push({x:b.x,y:b.y-30,s:'*ALARM*',t:1,c:'#ff5a3a'})}if(b.tl<=0)rdVaultOpen('TIME LOCK RELEASED · VAULT OPEN')}
+function rdVaultTick(dt){const P=RD.P;for(const b of RD.boxes){if(!b.lock||!b.locked||b.tl==null)continue;b.tl-=dt;b.wv-=dt;if(b.wv<=0&&(b.wn|0)<4){const wn=b.wn=(b.wn|0)+1;b.wv=5;const ks=RD.Zr.mobs||['sh','run'],n=3+wn+Math.min(3,Math.floor((RD.tier||1)/3));let k=rdSpawnNear(b.x,b.y,n,70,150,ks);if(k<n)k+=rdSpawnNear(P.x,P.y,n-k,90,170,ks);if(wn===4)k+=rdSpawnNear(b.x,b.y,1,80,150,[(RD.tier||1)>=3?'brute':'run']);RD.texts.push({x:b.x,y:b.y-30,s:'*ALARM*',t:1,c:'#ff5a3a'});rdMsg(wn===4?'FINAL WAVE · '+k+' INCOMING · HOLD ON':'WAVE '+wn+'/4 · '+k+' INCOMING',1.8);R.shake=3}if(b.tl<=0)rdVaultOpen('TIME LOCK RELEASED · VAULT OPEN')}
  const pr=RD.pry;if(pr){if(Math.hypot(P.x-pr.b.x,P.y-pr.b.y)>26||P.roll){RD.pry=null;rdMsg('PRYING STOPPED · STAY AT THE VAULT',1.2)}else{pr.t+=dt;pr.nz-=dt;if(Math.random()<.4)RD.parts.push({x:pr.b.x+rnd(-5,5),y:pr.b.y-4,vx:rnd(-30,30),vy:rnd(-40,-10),t:.3,c:'#c8a070'});if(pr.nz<=0){pr.nz=1.5;RD.texts.push({x:pr.b.x,y:pr.b.y-24,s:pickA(['SCREEEECH','CREAK','*GRIND*']),t:.8,c:'#e8c890'});const a=Math.random()*6.28,x=P.x+Math.cos(a)*90,y=P.y+Math.sin(a)*90;if(!rdSolid(x,y)){rdMob(pickA(['sh','run']),x,y,0);RD.mobs[RD.mobs.length-1].awake=true}}if(pr.t>=pr.dur)rdVaultOpen('PRIED OPEN · VAULT OPEN')}}}
 function rdVaultDraw(ox,oy){const R2=Math.round;for(const b of RD.boxes){if(!b.lock||!rdSee(b.x,b.y))continue;const X=R2(b.x+ox),Y=R2(b.y+oy);if(b.locked){ctx.fillStyle='#000';ctx.fillRect(X-2,Y-16,5,5);ctx.fillStyle=(RD.t*2|0)%2?'#ffd34d':'#a88a30';ctx.fillRect(X-1,Y-15,3,3)}
   if(b.locked&&b.tl!=null){ctx.fillStyle='rgba(0,0,0,.8)';ctx.fillRect(X-13,Y-22,26,4);ctx.fillStyle='#ff5a3a';ctx.fillRect(X-12,Y-21,R2(24*(1-b.tl/20)),2)}
@@ -2200,7 +2200,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.49';
+const VERSION='v0.9.50';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
