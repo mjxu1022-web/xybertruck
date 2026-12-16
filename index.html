@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.57</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.58</p>
 </header>
 
 <main>
@@ -1514,8 +1514,13 @@ function enterRaid(st,carry){const Zr=siteZr(st),seed=(Math.random()*1e9)|0,D=ge
  if(st.farm&&!carry){st.farm.runs=(st.farm.runs|0)+1;persist();{const r=rooms.filter(r=>r!==ent).sort((a,b)=>b.d-a.d)[0]||goal,[x,y]=free(r);RD.boxes.push({tx:x,ty:y,x:(x+.5)*RT,y:(y+.5)*RT,k:'crate',deep:1.3,open:false,cache:1})}RD.modT=(RD.modT?RD.modT+' · ':'')+'FARM VISIT '+st.farm.runs+' · BONUS CACHE'}
  // goals
  if(Zr.goal==='gen'){RD.gen={x:(goal.cx+.5)*RT,y:(goal.cy+.5)*RT,on:false};for(let i=0;i<3;i++){const [x,y]=free(goal);rdMob('sh',(x+.5)*RT,(y+.5)*RT)}}
- if(Zr.goal==='key'){const mid=rooms.filter(r=>r!==ent&&r!==goal).sort((a,b)=>b.d-a.d)[1]||rooms.find(r=>r!==ent&&r!==goal);const [x,y]=free(mid);RD.boxes.push({tx:x,ty:y,x:(x+.5)*RT,y:(y+.5)*RT,k:'locker',deep:.8,open:false,key:true});
+ if(Zr.goal==='key'){
   for(let y=goal.y-1;y<=goal.y+goal.h;y++)for(let x=goal.x-1;x<=goal.x+goal.w;x++){const ring=x===goal.x-1||y===goal.y-1||x===goal.x+goal.w||y===goal.y+goal.h;if(ring&&RD.g[y*RG+x]===1)RD.g[y*RG+x]=3}
+  // the keycard must sit in a room you can walk to without passing the locked door
+  const reach=new Uint8Array(RG*RG),q=[];for(let y=ent.y;y<ent.y+ent.h;y++)for(let x=ent.x;x<ent.x+ent.w;x++){const i=y*RG+x;if(RD.g[i]===1&&!reach[i]){reach[i]=1;q.push(i)}}
+  for(let qi=0;qi<q.length;qi++){const c=q[qi];for(const d of [1,-1,RG,-RG]){const n=c+d;if(n>=0&&n<RG*RG&&!reach[n]&&RD.g[n]===1){reach[n]=1;q.push(n)}}}
+  const ok=r=>{for(let y=r.y+1;y<r.y+r.h-1;y++)for(let x=r.x+1;x<r.x+r.w-1;x++)if(!reach[y*RG+x])return false;return true};
+  const cand=rooms.filter(r=>r!==ent&&r!==goal&&ok(r)).sort((a,b)=>b.d-a.d),mid=cand[1]||cand[0]||ent;const [x,y]=free(mid);RD.boxes.push({tx:x,ty:y,x:(x+.5)*RT,y:(y+.5)*RT,k:'locker',deep:.8,open:false,key:true});
   for(let i=0;i<2;i++){const [x,y]=free(goal);rdMob('brute',(x+.5)*RT,(y+.5)*RT)}}
  if(Zr.goal==='boss')rdMob('lodge',(goal.cx+.5)*RT,(goal.cy+.5)*RT);
  // quest objectives
@@ -1996,7 +2001,7 @@ let RMM=null,RMMt=0;function rdMini(force){if(RD.mapBig&&!force)return;const big
  for(const r of RD.D.rooms)if(r.seen&&r.kind&&r.kind!=='dark'){const [X,Y]=M((r.cx+.5)*RT,(r.cy+.5)*RT);ctx.fillStyle=r.kind==='nest'?'rgba(200,58,42,.35)':r.kind==='armory'?'rgba(255,154,58,.3)':'rgba(155,224,74,.25)';ctx.fillRect(X-r.w*S*zs/2,Y-r.h*S*zs/2,r.w*S*zs,r.h*S*zs)}
  const g2=RD.D.goal;if(g2.seen){const [X,Y]=M(g2.x*RT,g2.y*RT);ctx.strokeStyle=RD.goal?'#9be04a':'#ffd34d';ctx.setLineDash([3,2]);ctx.strokeRect(X+.5,Y+.5,g2.w*S*zs,g2.h*S*zs);ctx.setLineDash([])}
  const qc=RD.st&&RD.st.qj?CREW[RD.st.qj.g].c:'#ffd34d';
- for(const b of RD.boxes){if(b.open||!sn(b.x,b.y))continue;if(b.prize)box(b.x,b.y,b.locked?'#ff9a3a':'#ffd34d',6);else if(b.qi)box(b.x,b.y,b.sz&&RD.Zr.listS&&!RD.Zr.listS.includes(b.sz)?'#6a6458':qc,4);else if(b.fuse||b.note)box(b.x,b.y,'#ffd34d',3);else dot(b.x,b.y,'rgba(200,190,160,.7)',2)}
+ for(const b of RD.boxes){if(b.open||!sn(b.x,b.y))continue;if(b.prize)box(b.x,b.y,b.locked?'#ff9a3a':'#ffd34d',6);else if(b.qi)box(b.x,b.y,b.sz&&RD.Zr.listS&&!RD.Zr.listS.includes(b.sz)?'#6a6458':qc,4);else if(b.key)box(b.x,b.y,'#ff5a3a',5);else if(b.fuse||b.note)box(b.x,b.y,'#ffd34d',3);else dot(b.x,b.y,'rgba(200,190,160,.7)',2)}
  for(const v of RD.valves||[])if(sn(v.x,v.y))box(v.x,v.y,v.on?'#9be04a':'#ff5a3a',4);
  if(RD.keg&&!RD.keg.got&&sn(RD.keg.x,RD.keg.y))box(RD.keg.x,RD.keg.y,'#c8ccd0',5);if(RD.juke&&sn(RD.juke.x,RD.juke.y))box(RD.juke.x,RD.juke.y,'#ff8ac8',5);if(RD.gen&&sn(RD.gen.x,RD.gen.y))box(RD.gen.x,RD.gen.y,RD.gen.on?'#9be04a':'#ff3a3a',5);
  if(RD.stairs&&sn(RD.stairs.x,RD.stairs.y))tri(RD.stairs.x,RD.stairs.y,'#ffd34d',4);if(RD.node&&sn(RD.node.x,RD.node.y))tri(RD.node.x,RD.node.y,'#7fd0ff',4);
@@ -2273,7 +2278,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.57';
+const VERSION='v0.9.58';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
