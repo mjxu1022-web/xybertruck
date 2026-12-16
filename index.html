@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.50</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.51</p>
 </header>
 
 <main>
@@ -762,7 +762,7 @@ function addSpec(inv,x){if(x&&typeof x==='object'&&x.n>1&&STK(x.id)){let first=n
 const modTxt=([k,v])=>{const M=MODS[k];if(!M)return '';return `${M[1]} ${k==='regen'?'+'+v+' charge/10 s':(v>0?'+':'')+v+(M[4]==='s'?' s':'%')}`};
 const gearVal=x=>{const d=ITEMS[sid(x)];if(WGN[sid(x)])return Math.round(d.v*(1+.6*((x.q)|0)))+Object.values(x.gm||{}).filter(Boolean).reduce((a,m)=>a+gearVal(m),0);if(PMD[sid(x)])return Math.round(d.v*(1+.6*((x.q)|0))*(1+.25*((x.tn)|0)));return Math.round(d.v*(1+.5*((x.m||[]).length)))*((x&&x.n)||1)};
 const LEGN={shock:"Greg's Taser Grid",yeti:"Greg's Field Command Battery",minigun:"Greg's Tactical Gatling",buzz:"Mingjie's Shop Saw",flamer:"Mingjie's Plasma Cutter",treads:"Mingjie's Welded Stompers",snow:"Xay's Brew Chiller",cryo:"Xay's Ice-Cold Tallboy",rpg:"Xay's Keg Launcher",prc:"Santy's Elk Stopper",harpoon:"Santy's Trophy Harpoon",boom:"Santy's Buckshot Special"};
-const gearName=x=>{const d=ITEMS[sid(x)];if(PMD[sid(x)])return pmName(x);if(WGN[sid(x)]){const n=Object.values((x&&x.gm)||{}).filter(Boolean).length;return d.n+(n?' +'+n+' mod'+(n>1?'s':''):'')}return (x.set&&SETS[setK(x.set)]?SETS[setK(x.set)].n+' · ':'')+(x.mk&&x.mk>1?MKN[x.mk]+' ':'')+(x.q===3&&LEGN[sid(x)]?LEGN[sid(x)]:d.n)};
+const gearName=x=>{const d=ITEMS[sid(x)];if(PMD[sid(x)])return pmName(x);if(WGN[sid(x)]){const n=Object.values((x&&x.gm)||{}).filter(Boolean).length;return (x.set&&SETGUN[x.set]?SETGUN[x.set].n:d.n)+(n?' +'+n+' mod'+(n>1?'s':''):'')}return (x.set&&SETS[setK(x.set)]?SETS[setK(x.set)].n+' · ':'')+(x.mk&&x.mk>1?MKN[x.mk]+' ':'')+(x.q===3&&LEGN[sid(x)]?LEGN[sid(x)]:d.n)};
 /* ================= personal kit: the driver's own gun mods and body gear, each one grows as its stat grows ================= */
 // k: stat key · M: value where it reaches full size · r: base roll per rarity [min,max] · st: per tune · nm: names by size · u: unit
 const PMD={
@@ -799,7 +799,7 @@ const gunOP=g=>{const p=gunOPp(g);return p.base+p.mods.reduce((a,o)=>a+o.v,0)};
 const gopTier=v=>{let r=OPT[0];for(const o of OPT)if(v>=o[0])r=o;return r};
 const opHTML=g=>{const p=gunOPp(g),v=gunOP(g),T=gopTier(v),w=x=>Math.min(100,x/OPMAX*100).toFixed(1);let acc=0;const seg=[`<i style="width:${w(p.base)}%;background:#6a6050"></i>`].concat(p.mods.map(o=>{const r=`<i style="width:${Math.max(0,Math.min(w(o.v),100-w(p.base+acc)))}%;background:${RAR[o.m.q|0][1]}"></i>`;acc+=o.v;return r}));const cap=Math.max(gunCap(g),v);seg.push(`<i class="cap" style="width:${Math.max(0,w(cap)-w(v))}%"></i>`);return `<span class="opm"><span class="opb">${seg.join('')}</span> <b style="color:${T[2]}">OP ${v} · ${T[1]}</b> <span style="color:#a89a80;flex-basis:100%">max ${cap} when fully modded · ${RAR[g.q|0][0]} frame, ${gunSlots(g).length} of 6 slots</span></span>`};
 const vsHTML=g=>{const a=gunOP(g)-gunOP(PK().gun),c=gunCap(g)-gunCap(PK().gun),f=(n,l)=>`<b style="color:${n>=0?'#5aff7a':'#ff5a4a'}">${n>=0?'+':''}${n} ${l}</b>`;return f(a,'now')+' · '+f(c,'max')+' vs yours'};
-const pmName=x=>{const o=PMD[sid(x)];return (x&&x.set&&CSETS[x.set]?CREW[x.set].n+"'s ":'')+o.nm[Math.max(0,Math.min(4,Math.floor(pmF(x)*5-.001)))]};
+const pmName=x=>{const o=PMD[sid(x)];if(x&&x.set&&SETNM[x.set]&&SETNM[x.set][sid(x)])return SETNM[x.set][sid(x)];return o.nm[Math.max(0,Math.min(4,Math.floor(pmF(x)*5-.001)))]};
 const pmStat=x=>{const o=PMD[sid(x)];return (o.k==='slots'?'':'+')+pmVal(x)+o.u};
 const PACK0=12;
 const packDims=n=>{n=Math.max(PACK0,n|0);const w=n<=12?4:n<=40?6:8;return [w,Math.ceil(n/w),n]};
@@ -811,6 +811,53 @@ const GUNS=['pistol','smg','shotgun','rifle'];
 const WGN={w_pistol:['pistol',2,1,150],w_smg:['smg',2,2,300],w_shotgun:['shotgun',3,2,320],w_rifle:['rifle',3,2,360]};
 for(const [id,[t,w,h,v]] of Object.entries(WGN))ITEMS[id]={n:t==='smg'?'SMG':t[0].toUpperCase()+t.slice(1),a:t.slice(0,4).toUpperCase(),w,h,v,c:'#3a3f47',k:'pgun',ps:'gun',use:'Personal gun. Its mods stay on it: swap guns and each keeps its own scope, mag, muzzle and the rest. Higher rarity hits harder and comes with more mods.'};
 const GSL=new Set(['top','side','muzzle','under','mag','stock']),GQM=[1,1.1,1.2,1.35,1.35];
+// ---- crew sets: every set piece has its own name, trim and glow, so mixed sets stay readable; each set also has one signature gun ----
+const SETNM={
+ greg:{g_scope:'Uplink Optic',g_laser:'Grid Designator',g_barrel:'Twin Conduits',g_mag:'Capacitor Mag',g_drum:'Cable Spool Drum',g_brake:'Arc Brake',g_supp:'Faraday Can',g_light:'Signal Lamp',g_grip:'Breaker Grip',g_bayo:'Live-Wire Spike',g_stock:'Relay Stock',p_helm:'Comms Helmet',p_hat:'Antenna Cap',p_chest:'Command Rig',p_shin:'Insulated Guards',p_boots:'Lineman Boots',p_pack:'Field Radio Pack'},
+ mingjie:{g_scope:'Machinist Loupe',g_laser:'Welding Pointer',g_barrel:'Bent-Pipe Barrels',g_mag:'Swarf Mag',g_drum:'Lathe Chuck Drum',g_brake:'Hacksaw Brake',g_supp:'Muffler Can',g_light:'Shop Lamp',g_grip:'Vise Grip',g_bayo:'Chisel Bayonet',g_stock:'Toolbox Stock',p_helm:'Welding Mask',p_hat:'Grease Cap',p_chest:'Shop Apron',p_shin:'Sheet-Metal Shins',p_boots:'Steel-Toe Stompers',p_pack:'Rolling Toolbox'},
+ xay:{g_scope:'Pint-Glass Scope',g_laser:'Neon Bar Sign',g_barrel:'Tap Handles',g_mag:'Tall-Boy Mag',g_drum:'Pony Keg Drum',g_brake:'Bottle-Opener Brake',g_supp:'Koozie Can',g_light:'Disco Ball',g_grip:'Bar-Rail Grip',g_bayo:'Corkscrew',g_stock:'Barstool Stock',p_helm:'Beer Helmet',p_hat:'Party Hat',p_chest:'Bartender Vest',p_shin:'Coaster Shins',p_boots:'Dancing Shoes',p_pack:'Cooler Pack'},
+ santy:{g_scope:'Trophy Optic',g_laser:'Tracker Beam',g_barrel:'Double-Tag Barrels',g_mag:'Elk-Load Mag',g_drum:'Bandolier Drum',g_brake:'Antler Brake',g_supp:'Duck-Call Can',g_light:'Spotlight',g_grip:'Antler Grip',g_bayo:'Skinning Blade',g_stock:'Lodge Stock',p_helm:'Bone Helm',p_hat:'Blaze-Orange Cap',p_chest:'Ghillie Vest',p_shin:'Brush Chaps',p_boots:'Muck Boots',p_pack:'Pack Frame'}};
+const SETFX={greg:{c:'#7fd0ff',c2:'#e8f8ff'},mingjie:{c:'#ff8a1a',c2:'#ffe08a'},xay:{c:'#ffd34d',c2:'#fff6e0'},santy:{c:'#ff3a3a',c2:'#ffb0a0'}};
+const SETGUN={greg:{b:'pistol',n:'Arc Caster',d:'Every hit arcs to 2 more zombies for half damage and jolts them'},
+ mingjie:{b:'smg',n:'Rivet Driver',d:'Rivets pierce 1 extra zombie, and every 5th hit pins its target in place'},
+ xay:{b:'shotgun',n:'Tap Blaster',d:'Every 4th blast sprays beer where it lands and starts a bar fight'},
+ santy:{b:'rifle',n:'Lodge Longshot',d:'Pierces 3 extra, +50% to brutes, bosses and hunt targets, and the first hit on an unhurt zombie deals double'}};
+function rollSetGun(){const c=pickA(Object.keys(SETGUN)),G=SETGUN[c],g={id:'w_'+G.b,q:4,set:c,gm:{}};for(const k of gunSlots({q:4}).sort(()=>Math.random()-.5).slice(0,3)){const ids=Object.keys(PMD).filter(i=>PMD[i].ps===k);g.gm[k]=rollPM(pickA(ids),3)}return g}
+// one glowing effect per set piece; S is pixels per unit
+function setFX(c,x,y,S,set,t,k){const F=SETFX[set];if(!F)return;c.save();c.globalCompositeOperation='lighter';const R0=S*5;
+ const gl=c.createRadialGradient(x,y,0,x,y,R0);gl.addColorStop(0,F.c+'50');gl.addColorStop(1,F.c+'00');c.fillStyle=gl;c.fillRect(x-R0,y-R0,R0*2,R0*2);const ph=t+k*.37,w=Math.max(1,S*.4);
+ if(set==='greg'){const sd=Math.floor(ph*14);c.strokeStyle=F.c2;c.lineWidth=w;c.beginPath();const a=(sd*2.399+k)%6.283;c.moveTo(x+Math.cos(a)*S,y+Math.sin(a)*S);for(let i=1;i<4;i++){const j=(((sd*7+i*13+k*5)%10)/10-.5)*1.3,r=S*(1+i*1.2);c.lineTo(x+Math.cos(a+j)*r,y+Math.sin(a+j)*r)}c.stroke()}
+ else if(set==='mingjie'){for(let i=0;i<4;i++){const p=(ph*1.6+i/4)%1,a=-1.3-i*.55+Math.sin(i*9+k)*.4,r=S*(1+p*5);c.fillStyle=p<.5?F.c2:F.c;c.fillRect(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r+p*p*S*5),w,w)}}
+ else if(set==='xay'){c.strokeStyle=F.c2;c.lineWidth=Math.max(1,S*.25);for(let i=0;i<3;i++){const p=(ph*.7+i/3)%1;c.globalAlpha=1-p;c.beginPath();c.arc(x+Math.sin(p*9+i*2+k)*S*1.5,y-p*S*7,S*(.45+p*.6),0,6.283);c.stroke()}}
+ else{const p=(ph*.8)%1;c.strokeStyle=F.c;c.lineWidth=w;c.globalAlpha=1-p;c.beginPath();c.ellipse(x,y,S*(1+p*5),S*(.6+p*3),0,0,6.283);c.stroke();c.globalAlpha=1;for(let i=0;i<2;i++){const q=(ph*.5+i*.5)%1;c.fillStyle=i?'#ff7a2a':F.c;c.fillRect(Math.round(x+Math.sin(q*8+i*3+k)*S*3),Math.round(y-S*4+q*S*8),Math.max(1,S*.7),Math.max(1,S*.4))}}
+ c.restore()}
+let SETL=null;function setLayer(c){const w=c.canvas.width,h=c.canvas.height;if(!SETL||SETL.width!==w||SETL.height!==h){SETL=document.createElement('canvas');SETL.width=w;SETL.height=h}const g=SETL.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(c.getTransform());g.imageSmoothingEnabled=false;return g}
+function setFlush(c,g){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(g.canvas,0,0);c.restore()}
+function drawPerson(c,ox,oy,S,cid,K,t,walk){const m=(K&&K.m)||{};const L=Object.keys(m).filter(sl=>!GSL.has(sl)&&m[sl]&&m[sl].set&&SETFX[m[sl].set]);if(!L.length)return drawPerson0(c,ox,oy,S,cid,K,t,walk);const lay=setLayer(c),hp=drawPerson0(lay,ox,oy,S,cid,K,t,walk);
+ const f=sl=>m[sl]&&PMD[m[sl].id]?(m[sl].set?Math.min(.55,pmF(m[sl])):pmF(m[sl])):0,boot=m.feet?f('feet'):0,lift=m.feet?(boot<.6?2+boot*4+Math.abs(Math.sin(t*5))*boot*3:3+Math.sin(t*9)*.5):0,by=-lift,th=(m.chest?f('chest'):0)*7;
+ // set pieces take on their set's colour (hue only, so the shading stays)
+ {const G={head:[-5,by-33,10,7.5],chest:[-4.5-th/2,by-21.5,9+th,14],legs:[-4,by-9,7,6],feet:[-4.5,by-2,7,4],back:(()=>{const g=f('back'),Wd=5+g*3,Hh=7+g*20;return [-4-th/2-Wd-3.5,by-19-Hh+10,Wd+4,Hh+2]})()};lay.save();lay.globalCompositeOperation='source-atop';lay.globalAlpha=.5;for(const sl of L){const q=G[sl];if(!q)continue;lay.fillStyle=SETFX[m[sl].set].c;lay.fillRect(Math.round(ox+q[0]*S),Math.round(oy+q[1]*S),Math.round(q[2]*S),Math.round(q[3]*S))}lay.restore();setFlush(c,lay)}
+ const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(ox+x*S),Math.round(oy+y*S),Math.max(1,Math.round(w*S)),Math.max(1,Math.round(h*S)))};
+ const A={head:[0,by-25],chest:[0,by-14],legs:[-.5,by-6],feet:[-1.5,by],back:[-8,by-16]};let k=0;
+ for(const sl of L){const st=m[sl].set,F=SETFX[st],[ax,ay]=A[sl]||[0,by-12];
+  // trim that says which set it is
+  if(sl==='head'){if(st==='greg'){r(1.5,by-31,.5,5,'#c8ccd0');r(1.2,by-32,1.1,1.1,F.c)}else if(st==='mingjie'){r(-3.5,by-24.6,7,1.4,'#141414');r(-3.5,by-24,7,.4,F.c)}else if(st==='xay'){r(-3,by-29,6,1.6,'#fff6e0');r(-2,by-30,2,1.2,'#fff6e0');r(1,by-30.2,1.6,1.4,'#fff6e0')}else{r(-3,by-30,.6,4,'#e8dcc0');r(-4,by-30,1.6,.6,'#e8dcc0');r(2.4,by-30,.6,4,'#e8dcc0');r(2.4,by-30,1.6,.6,'#e8dcc0')}}
+  else if(sl==='chest'){r(-3,by-16.5,2.4,2.4,'#0a0a0a');r(-2.6,by-16.1,1.6,1.6,F.c)}
+  else r(ax-2,ay-.5,4,.6,F.c);
+  setFX(c,ox+ax*S,oy+ay*S,S*1.2,st,t,k++)}
+ return hp}
+function drawGun(c,ox,oy,S,gun,K,t,opt){const G0=K&&K.gun,sg=G0&&G0.set&&SETGUN[G0.set],lay=sg?setLayer(c):null,res=drawGun0(lay||c,ox,oy,S,gun,K,t,opt),m=(K&&K.m)||{},G=K&&K.gun,B=GBASE[gun]||GBASE.pistol,[l,rr,tp,bt]=gunExt(gun,K),my=(tp+bt)/2;
+ const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(ox+x*S),Math.round(oy+y*S),Math.max(1,Math.round(w*S)),Math.max(1,Math.round(h*S)))};
+ if(G&&G.set&&SETGUN[G.set]){const st=G.set,F=SETFX[st],mx=B.muz[0],mY=B.muz[1];lay.save();lay.globalCompositeOperation='source-atop';lay.globalAlpha=.42;lay.fillStyle=F.c;lay.fillRect(Math.round(ox+(l-6)*S),Math.round(oy+(tp-6)*S),Math.round((rr-l+12)*S),Math.round((bt-tp+12)*S));lay.restore();setFlush(c,lay);
+  if(st==='greg'){r(mx,mY-2,3,.7,'#c8ccd0');r(mx,mY+1.3,3,.7,'#c8ccd0');for(let i=0;i<4;i++)r(l+(rr-l)*.35+i*1.4,mY-1.5,.7,3,'#c87a3a');r(mx+2.5,mY-.4,.8,.8,F.c2)}
+  else if(st==='mingjie'){r(l+(rr-l)*.4,tp+1,5,3,'#0a0a0a');r(l+(rr-l)*.4+.4,tp+1.4,4.2,2.2,F.c);for(let i=0;i<3;i++)r(l+(rr-l)*.4+.6+i*1.4,tp+1.4,.6,2.2,'#1a1a1a');r(mx-1,mY-.5,1.6,1,'#c8ccd0')}
+  else if(st==='xay'){const hx=l+(rr-l)*.45;r(hx,tp-3,1,4,'#0a0a0a');r(hx-.6,tp-4.2,2.2,1.6,F.c);r(hx-2,bt-5,3,4,'#0a0a0a');r(hx-1.6,bt-4.6,2.2,3.2,F.c);r(hx-1.6,bt-4.6,2.2,.6,'#fff6e0')}
+  else{r(l+(rr-l)*.5,my-1.6,2,3.2,'#ff6a1a');const sx=l+2,sy=tp+2;for(const [x,y,w,h] of [[0,-3,.6,3],[-1.5,-3,1.5,.6],[-1.5,-4.5,.6,1.5],[1.2,-4,.6,1.5]])r(sx+x,sy+y,w,h,'#e8dcc0')}
+  setFX(c,ox+mx*S,oy+mY*S,S*.9,st,t,7)}
+ const A={top:[(l+rr)/2,tp+1],muzzle:[B.muz[0],B.muz[1]],stock:[l+1,my],under:[(l+rr)/2,bt-1],mag:[(l+rr)/2-2,bt-2],side:[(l+rr)/2+2,my]};let k=0;
+ for(const sl in A){const x=m[sl];if(x&&x.set&&SETFX[x.set])setFX(c,ox+A[sl][0]*S,oy+A[sl][1]*S,S*.8,x.set,t,k++)}
+ return res}
+
 const gunT=K=>K&&K.gun&&K.gun.id?WGN[K.gun.id][0]:'pistol';
 const KM=K=>Object.assign({},K.m,(K.gun&&K.gun.gm)||{});
 const KV=K=>({m:KM(K),gun:K.gun});
@@ -821,7 +868,7 @@ const slotNeed=sl=>{const i=GORD.indexOf(sl);return GSN.findIndex(n=>n>i)};
 const slotLocked=(K,sl)=>GSL.has(sl)&&!gunSlots(K.gun).includes(sl)&&!(K.gun.gm||{})[sl];
 let lockMsg='';
 // a fresh gun: rarity from luck, and that many mods already bolted on
-function rollGun(t,minQ){const f=luckNow()/100;let q=rollQ([45*(1-f*.7),30,15+12*f,7+12*f,0]);q=Math.max(q,minQ|0);const g={id:'w_'+t,q,gm:{}},sl=gunSlots({q}).sort(()=>Math.random()-.5).slice(0,[0,1,2,3,3][q]);
+function rollGun(t,minQ){const f=luckNow()/100;if(Math.random()<.02+.04*f)return rollSetGun();let q=rollQ([45*(1-f*.7),30,15+12*f,7+12*f,0]);q=Math.max(q,minQ|0);const g={id:'w_'+t,q,gm:{}},sl=gunSlots({q}).sort(()=>Math.random()-.5).slice(0,[0,1,2,3,3][q]);
  for(const k of sl){const ids=Object.keys(PMD).filter(i=>PMD[i].ps===k),x=rollPM(pickA(ids),Math.max(0,q-1));g.gm[k]=x}return g}
 function PK(c){c=c||driverId();if(!save.pk)save.pk={};if(!save.pk[c])save.pk[c]={gun:'pistol',m:{}};const K=save.pk[c];if(!K.m)K.m={};
  if(!save.gmig){save.gmig=1;for(const g of save.guns||[])if(g!=='pistol'&&!Object.values(save.pk).some(k2=>k2&&k2.gun===g))addSpec(save.stash,{id:'w_'+g,q:0,gm:{}})}
@@ -829,7 +876,7 @@ function PK(c){c=c||driverId();if(!save.pk)save.pk={};if(!save.pk[c])save.pk[c]=
  if(!K.gun.gm)K.gun.gm={};return K}
 function pkStats(c){const K=PK(c),s={crit:0,acc:0,xb:0,xmag:0,split:0,stealth:0,light:0,stab:0,melee:0,rof:0,dr:0,luck:0,hp:0,roll:0,spd:0,slots:PACK0,drum:0};
  const KMx=KM(K);s.gq=GQM[(K.gun&&K.gun.q)|0];for(const sl in KMx){const x=KMx[sl];if(!x||!PMD[x.id])continue;const o=PMD[x.id];if(o.k==='slots')s.slots=PACK0+pmVal(x);else s[o.k]+=pmVal(x);if(x.id==='g_drum')s.drum=1}
- s.sets={};for(const sl in KMx){const x=KMx[sl];if(x&&x.set&&CSETS[x.set])s.sets[x.set]=(s.sets[x.set]|0)+1}const sn=c2=>s.sets[c2]|0;
+ s.sets={};for(const sl in KMx){const x=KMx[sl];if(x&&x.set&&CSETS[x.set])s.sets[x.set]=(s.sets[x.set]|0)+1}if(K.gun&&K.gun.set&&CSETS[K.gun.set])s.sets[K.gun.set]=(s.sets[K.gun.set]|0)+1;const sn=c2=>s.sets[c2]|0;
  if(sn('greg')>=2)s.dr+=8;if(sn('greg')>=4)s.medx=2;if(sn('mingjie')>=2)s.xmag+=8;if(sn('mingjie')>=4)s.rlf=.4;if(sn('xay')>=2)s.luck+=10;if(sn('xay')>=4)s.crit+=15;if(sn('santy')>=2)s.melee+=20;if(sn('santy')>=4)s.kheal=4;
  s.critx=2.5;{const cc=c||driverId(),T=id=>tl(id,cc);s.stealth+=10*T('k_quiet');s.spd+=4*T('k_trail');s.roll+=10*T('v_wind');s.hp+=10*T('v_hide');s.melee+=10*T('v_knife')+8*T('x_swing');s.luck+=3*T('x_luck');s.slots+=4*T('b_inv')+4*T('m_tight');const gm=(K.gun&&K.gun.gm)||{},gx=Object.values(gm).filter(x=>x&&PMD[x.id]);if(T('s_built'))s.gq*=1+.04*T('s_built')*gx.length;if(T('s_frank')&&gx.length){const b=gx.slice().sort((p,q)=>((q.q|0)-(p.q|0))||pmVal(q)-pmVal(p))[0],o=PMD[b.id];if(o.k!=='slots')s[o.k]+=pmVal(b)}if(cc==='santy'){s.slots=Math.round(s.slots*(1.5+.17*T('k_mule')));s.crit+=5+4*T('n_clean');s.critx=3+.15*T('n_heavy')}}s.crit=Math.min(s.critx>2.5?90:75,s.crit);s.acc=Math.min(80,s.acc);s.stealth=Math.min(80,s.stealth);s.dr=Math.min(60,s.dr);s.roll=Math.min(70,s.roll);return s}
 const pkLuck=()=>{try{return save.pk?pkStats().luck:0}catch(e){return 0}};
@@ -843,7 +890,7 @@ const GBASE={
  smg:{muz:[18,-2],top:[-8,7,-6],mag:[4,1,4],und:[11,0],side:[1,-3],stk:[-11,-3],h:9},
  shotgun:{muz:[25,-4],top:[-6,4,-6],mag:[-2,1,4],und:[15,-1],side:[6,-4],stk:[-9,-3],h:8},
  rifle:{muz:[29,-2.5],top:[-6,9,-6],mag:[3,1,5],und:[15,-1],side:[3,-3],stk:[-11,-3],h:9}};
-function drawGun(c,ox,oy,S,gun,K,t,opt){opt=opt||{};const B=GBASE[gun]||GBASE.pistol,m=(K&&K.m)||{},f=sl=>m[sl]&&PMD[m[sl].id]?pmF(m[sl]):0,id=sl=>m[sl]&&m[sl].id;
+function drawGun0(c,ox,oy,S,gun,K,t,opt){opt=opt||{};const B=GBASE[gun]||GBASE.pistol,m=(K&&K.m)||{},f=sl=>m[sl]&&PMD[m[sl].id]?pmF(m[sl]):0,id=sl=>m[sl]&&m[sl].id;
  const X=[...GSL].reduce((a,sl)=>a+(id(sl)?.4+f(sl):0),0);if(X>=5.5&&!opt.still){ox+=Math.round(Math.sin(t*37)*S*.35);oy+=Math.round(Math.cos(t*29)*S*.25)}
  const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(ox+x*S),Math.round(oy+y*S),Math.max(1,Math.round(w*S)),Math.max(1,Math.round(h*S)))};
  const ol=(x,y,w,h,col)=>{r(x-.5,y-.5,w+1,h+1,'#0a0a0a');r(x,y,w,h,col)};
@@ -896,7 +943,7 @@ function gunExt(gun,K){const B=GBASE[gun]||GBASE.pistol,m=(K&&K.m)||{},f=sl=>m[s
  if(id('mag')==='g_drum'){const g=f('mag'),n=1+Math.floor(g*5.5),rr=2.4+g*2.2;b=Math.max(b,B.mag[1]+n*rr*1.7+rr+2)}else if(id('mag'))b=Math.max(b,B.mag[1]+5+f('mag')*38+1);
  if(id('under')==='g_light')b=Math.max(b,B.und[1]+2+f('under')*4);if(id('under')==='g_grip')b=Math.max(b,B.und[1]+6);return [l,r,t,b]}
 /* ---- the crew member, side view, facing right, with their personal gear ---- */
-function drawPerson(c,ox,oy,S,cid,K,t,walk){const m=(K&&K.m)||{},f=sl=>m[sl]&&PMD[m[sl].id]?pmF(m[sl]):0,id=sl=>m[sl]&&m[sl].id;
+function drawPerson0(c,ox,oy,S,cid,K,t,walk){const m=(K&&K.m)||{},f=sl=>m[sl]&&PMD[m[sl].id]?(m[sl].set?Math.min(.55,pmF(m[sl])):pmF(m[sl])):0,id=sl=>m[sl]&&m[sl].id;
  const O={mingjie:{sh:'#e8761a',hd:'#2a1a12',gog:1},greg:{sh:'#2c3a5a',hd:'#1c2230',cap:1},xay:{sh:'#f0c030',hd:'#140e0a',sun:1},santy:{sh:'#5a6a3a',hd:'#c02a22',cap:1}}[cid]||{sh:'#888',hd:'#222'};
  const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(ox+x*S),Math.round(oy+y*S),Math.max(1,Math.round(w*S)),Math.max(1,Math.round(h*S)))};
  const ol=(x,y,w,h,col)=>{r(x-.5,y-.5,w+1,h+1,'#0a0a0a');r(x,y,w,h,col)};
@@ -1564,7 +1611,7 @@ function rdLoot(b){if(b.qi){b.qi=0;if(b.sz&&RD.Zr.listS&&!RD.Zr.listS.includes(b
  if(b.key){RD.key=true;RD.texts.push({x:b.x,y:b.y-8,s:'KEYCARD!',t:1.6,c:'#7fc8ff'});rdMsg('KEYCARD FOUND · OPEN THE PHARMACY',2.5)}
  R.boxN=(R.boxN|0)+1;if(tl('x_tip')){const tp=Math.round(3*RD.tier*tl('x_tip'));R.scrap=(R.scrap|0)+tp;RD.texts.push({x:b.x,y:b.y-50,s:'+'+tp+' TIP',t:1.2,c:'#9be04a'})}if(tl('x_jack')&&R.boxN%10===0){out.push(rollPM(null,2),rollPM(null,2));RD.texts.push({x:b.x,y:b.y-58,s:'JACKPOT!',t:1.8,c:'#ffd34d'})}
  if(b.prize&&RD.Zr.kind==='hunt'&&tl('k_apex'))out.push(rollPM(null,4));
- if(b.prize){out.push(rollPM(null,2),rollPM(null,2),rollPM(null,1),pickA(RUN));if(Math.random()<.6)out.push(rollGun(pickA(['smg','shotgun','rifle']),2))}
+ if(b.prize){out.push(rollPM(null,2),rollPM(null,2),rollPM(null,1),pickA(RUN));if(Math.random()<.6)out.push(Math.random()<.12?rollSetGun():rollGun(pickA(['smg','shotgun','rifle']),2))}
  else{if(Math.random()<(.22+deep*.14)*lm)out.push(rollPM());if(Math.random()<deep*.05*lm)out.push(rollGun(pickA(['smg','shotgun','rifle'])));if(Math.random()<.18)out.push(pickA(RUN))}
  if(Math.random()<.65)rdAmmoGive(P,b.x,b.y-14,'box');
  if(Math.random()<.24+.05*tl('x_reg')){P.med++;RD.texts.push({x:b.x,y:b.y-20,s:P.beer?'+BEER':'+MEDKIT',t:1.2,c:P.beer?'#ffd34d':'#9be04a'})}if(Math.random()<.16){P.gren++;RD.texts.push({x:b.x,y:b.y-26,s:P.beer?'+BEER':'+GRENADE',t:1.2,c:P.beer?'#ffd34d':'#ff9a3a'})}
@@ -1704,7 +1751,7 @@ function raidUpdate(dt){const P=RD.P;{const dr=(P.ps.dr||0)+(P.drunk>0?5*tl('x_c
  rdEnemyShots(dt);if(!RD)return;
  // keep mobs apart
  for(let i=0;i<RD.mobs.length;i++){const a=RD.mobs[i];if(a.hp<=0)continue;for(let j=i+1;j<RD.mobs.length;j++){const b=RD.mobs[j];if(b.hp<=0)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),mn=a.r+b.r;if(d>0&&d<mn){const k=(mn-d)/2/d;rdMove(a,-dx*k,-dy*k,a.r*.8);rdMove(b,dx*k,dy*k,b.r*.8)}}}
- rdTurrets(dt);rdCoils(dt);rdDrone(dt);rdPet(dt);for(const n of RD.nades){n.t-=dt;if(n.T){n.x+=n.vx*dt;n.y+=n.vy*dt}else{rdMove(n,n.vx*dt,n.vy*dt,2);n.vx*=.96;n.vy*=.96}if(n.t<=0){if(n.T){n.x=n.ex;n.y=n.ey}if(n.beer){if(tl('x_round')&&!RD.lround){RD.lround=1;rdBeerSplash(n.x,n.y,260)}else rdBeerSplash(n.x,n.y);if((n.hops|0)<tl('x_crawl')){const a=Math.random()*6.28;RD.nades.push({x:n.x,y:n.y,vx:Math.cos(a)*140,vy:Math.sin(a)*140,t:.45,beer:true,hops:(n.hops|0)+1})}continue}if(n.zap){const tw=tl('g_tower')&&!RD.tower;if(tw)RD.tower=1;(RD.coils||(RD.coils=[])).push({x:n.x,y:n.y,t:tw?1e6:3+1.5*tl('g_fuse'),cd:.1,tw});RD.texts.push({x:n.x,y:n.y-20,s:tw?'TESLA TOWER UP':'ZAP TRAP ARMED',t:1.2,c:'#7fd0ff'});continue}rdBlast(n.x,n.y,36,65,0);for(const b of RD.barrels)if(!b.gone&&Math.hypot(b.x-n.x,b.y-n.y)<40)rdBarrel(b)}}
+ rdTurrets(dt);rdCoils(dt);if(RD.arcs&&!(RD.coils&&RD.coils.length)){for(const a of RD.arcs)a.t-=dt;RD.arcs=RD.arcs.filter(a=>a.t>0)}rdDrone(dt);rdPet(dt);if(P.ps&&P.ps.sets)for(const k in P.ps.sets){const F=SETFX[k];if(!F||Math.random()>dt*2.5*P.ps.sets[k])continue;const a=Math.random()*6.28;RD.parts.push(k==='greg'?{x:P.x+Math.cos(a)*7,y:P.y+Math.sin(a)*7,vx:rnd(-60,60),vy:rnd(-60,60),t:.12,c:F.c2}:k==='mingjie'?{x:P.x+rnd(-5,5),y:P.y-4,vx:rnd(-40,40),vy:rnd(-50,-10),t:.35,c:F.c}:k==='xay'?{x:P.x+rnd(-6,6),y:P.y+rnd(-4,4),vx:rnd(-6,6),vy:-22,t:.8,c:F.c2}:{x:P.x+Math.cos(a)*9,y:P.y+Math.sin(a)*9,vx:Math.cos(a)*18,vy:Math.sin(a)*18,t:.5,c:F.c})}for(const n of RD.nades){n.t-=dt;if(n.T){n.x+=n.vx*dt;n.y+=n.vy*dt}else{rdMove(n,n.vx*dt,n.vy*dt,2);n.vx*=.96;n.vy*=.96}if(n.t<=0){if(n.T){n.x=n.ex;n.y=n.ey}if(n.beer){if(tl('x_round')&&!RD.lround){RD.lround=1;rdBeerSplash(n.x,n.y,260)}else rdBeerSplash(n.x,n.y);if((n.hops|0)<tl('x_crawl')){const a=Math.random()*6.28;RD.nades.push({x:n.x,y:n.y,vx:Math.cos(a)*140,vy:Math.sin(a)*140,t:.45,beer:true,hops:(n.hops|0)+1})}continue}if(n.zap){const tw=tl('g_tower')&&!RD.tower;if(tw)RD.tower=1;(RD.coils||(RD.coils=[])).push({x:n.x,y:n.y,t:tw?1e6:3+1.5*tl('g_fuse'),cd:.1,tw});RD.texts.push({x:n.x,y:n.y-20,s:tw?'TESLA TOWER UP':'ZAP TRAP ARMED',t:1.2,c:'#7fd0ff'});continue}rdBlast(n.x,n.y,36,65,0);for(const b of RD.barrels)if(!b.gone&&Math.hypot(b.x-n.x,b.y-n.y)<40)rdBarrel(b)}}
  RD.nades=RD.nades.filter(n=>n.t>0);
  for(const p of RD.parts){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9}RD.parts=RD.parts.filter(p=>p.t>0);
  for(const t of RD.tr)t.t-=dt;RD.tr=RD.tr.filter(t=>t.t>0);for(const t of RD.texts){t.t-=dt;t.y-=dt*12}RD.texts=RD.texts.filter(t=>t.t>0);
@@ -1712,15 +1759,16 @@ function raidUpdate(dt){const P=RD.P;{const dr=(P.ps.dr||0)+(P.drunk>0?5*tl('x_c
  if(RD.Zr.goal==='boss'&&!RD.goal&&!RD.mobs.some(m=>m.t==='lodge'&&m.hp>0))rdGoal('THE LODGE BEAST IS DOWN · LOOT THE TROPHY ROOM')}
 // the personal gun gets its mods; picked-up guns fire stock
 function rdFire(w){const P=RD.P,me=P.w===P.pw,ps=me?P.ps:{crit:0,acc:0,stab:0,xb:0,split:0,rof:0,gq:1},spr=w.spr*Math.max(.15,1-(ps.acc+ps.stab+(me&&(P.stillT||0)>1?10*tl('n_breath'):0))/100),shots=w.pel*(1+ps.xb);
- P.cd=w.cd/(1+ps.rof/100)/(P.drunk>0?1.3+.15*tl('x_brew'):1)/(P.happy>0?2:1);const FM=me?(1+.05*tl('s_loads'))*(P.hp<P.mhp*.25?1+.15*tl('v_last'):1):1,TAG=me&&P.tag;if(TAG)P.tag=0;
+ P.cd=w.cd/(1+ps.rof/100)/(P.drunk>0?1.3+.15*tl('x_brew'):1)/(P.happy>0?2:1);RD.sg=me?((PK().gun||{}).set||null):null;if(RD.sg==='xay'){RD.tapN=(RD.tapN|0)+1;RD.tapSp=RD.tapN%4===0}if(RD.sg)for(let i=0;i<3;i++)RD.parts.push({x:P.x+Math.cos(P.ang)*10,y:P.y+Math.sin(P.ang)*10,vx:Math.cos(P.ang)*rnd(20,60)+rnd(-20,20),vy:Math.sin(P.ang)*rnd(20,60)+rnd(-20,20),t:.25,c:SETFX[RD.sg].c});const FM=me?(1+.05*tl('s_loads'))*(P.hp<P.mhp*.25?1+.15*tl('v_last'):1):1,TAG=me&&P.tag;if(TAG)P.tag=0;
  for(let i=0;i<shots;i++){const a0=P.ang+rnd(-spr,spr)+(i>=w.pel?(Math.floor(i/w.pel)%2?1:-1)*.05*Math.ceil(i/w.pel/2):0),dm=w.dmg*(i>=w.pel?.8:1)*(ps.gq||1)*FM,n=1+ps.split;
-  for(let k=0;k<n;k++){RD.crit=TAG||Math.random()*100<ps.crit;const a=n>1?a0+(k-(n-1)/2)*Math.min(.1,.36/(n-1)):a0;rdShoot(a,dm*(n>1?(1+.3*(n-1))/n:1)*(RD.crit?(TAG?5:(ps.critx||2.5)):1),w.rng*(me&&tl('n_range')?1.15:1),(w.pierce||1)+(me&&RD.crit?tl('n_weak'):0),null,w.decay||0)}}RD.crit=false}
-const rdTM=m=>(m.drunk>0?1+.15*tl('x_rowdy'):1)*(m.t==='brute'||m.t==='lodge'||m.q?1+.08*tl('n_big'):1);
+  for(let k=0;k<n;k++){RD.crit=TAG||Math.random()*100<ps.crit;const a=n>1?a0+(k-(n-1)/2)*Math.min(.1,.36/(n-1)):a0;rdShoot(a,dm*(n>1?(1+.3*(n-1))/n:1)*(RD.crit?(TAG?5:(ps.critx||2.5)):1),w.rng*(me&&tl('n_range')?1.15:1),(w.pierce||1)+(me&&RD.crit?tl('n_weak'):0)+(RD.sg==='mingjie'?1:RD.sg==='santy'?3:0),null,w.decay||0)}}RD.crit=false;RD.sg=null;RD.tapSp=false}
+const rdTM=m=>(m.drunk>0?1+.15*tl('x_rowdy'):1)*(m.t==='brute'||m.t==='lodge'||m.q?(1+.08*tl('n_big'))*(RD.sg==='santy'?1.5:1):1)*(RD.sg==='santy'&&m.hp>=m.mhp*.999?2:1);
+function rdSigHit(m,dmg){const sg=RD.sg;if(!sg||!m)return;if(sg==='greg'){let n=0;for(const q of RD.mobs){if(n>=2)break;if(q===m||q.hp<=0||q.under||Math.hypot(q.x-m.x,q.y-m.y)>60)continue;rdHurt(q,dmg*.5);q.stun=Math.max(q.stun||0,.2);(RD.arcs||(RD.arcs=[])).push({pts:[[m.x,m.y-4],[q.x,q.y-4]],t:.12});n++}}else if(sg==='mingjie'){RD.rvN=(RD.rvN|0)+1;if(RD.rvN%5===0&&m.hp>0){m.stun=Math.max(m.stun||0,.45);RD.texts.push({x:m.x,y:m.y-m.r-8,s:'PINNED!',t:.7,c:'#ff8a1a'})}}else if(sg==='xay'&&RD.tapSp){RD.tapSp=false;rdBeerSplash(m.x,m.y,36)}else if(sg==='santy'&&Math.random()<.15)RD.texts.push({x:m.x,y:m.y-m.r-8,s:'TROPHY SHOT',t:.7,c:'#ff6a3a'})}
 function rdShoot(a,dmg,rng=220,pierce=1,src,decay=0){const P=src||RD.P,ca=Math.cos(a),sa=Math.sin(a);let x=P.x+ca*6,y=P.y+sa*6,hit=null,L=0;const done=new Set();
  for(L=0;L<rng;L+=3){x=P.x+ca*(6+L);y=P.y+sa*(6+L);if(rdSolid(x,y))break;const br=RD.barrels.find(b=>!b.gone&&(b.x-x)**2+(b.y-y)**2<49);if(br){rdBarrel(br);break}
-  for(const m of RD.mobs){if(m.hp>0&&!m.under&&!done.has(m)&&(m.x-x)**2+(m.y-y)**2<(m.r+1)**2){hit=m;break}}if(hit){if(pierce>1){done.add(hit);hit.awake=true;rdHurt(hit,dmg*(src?1:rdTM(hit)));pierce--;hit=null;dmg*=.8;continue}break}}
+  for(const m of RD.mobs){if(m.hp>0&&!m.under&&!done.has(m)&&(m.x-x)**2+(m.y-y)**2<(m.r+1)**2){hit=m;break}}if(hit){if(pierce>1){done.add(hit);hit.awake=true;rdHurt(hit,dmg*(src?1:rdTM(hit)));if(!src)rdSigHit(hit,dmg);pierce--;hit=null;dmg*=.8;continue}break}}
  RD.tr.push({x0:P.x+ca*6,y0:P.y+sa*6,x1:x,y1:y,t:.06});RD.flash=.07;RD.parts.push({x:P.x+ca*8,y:P.y+sa*8,vx:ca*30,vy:sa*30,t:.06,c:'#fff3b0'});
- if(hit&&decay)dmg*=Math.max(1-decay,1-decay*Math.max(0,L-20)/(rng-20));if(hit){hit.awake=true;if(RD.crit)RD.texts.push({x:hit.x,y:hit.y-12,s:'CRIT!',t:.6,c:'#ffd34d'});rdHurt(hit,dmg*(src?1:rdTM(hit)));if(!src&&RD.crit&&hit.hp<=0&&Math.random()<.25*tl('n_follow'))P.mag++;const k=hit.t==='brute'||hit.t==='lodge'?.5:3;rdMove(hit,ca*k,sa*k,hit.r*.8)}else for(let i=0;i<3;i++)RD.parts.push({x,y,vx:rnd(-40,40),vy:rnd(-40,40),t:.2,c:'#c8c0b0'})}
+ if(hit&&decay)dmg*=Math.max(1-decay,1-decay*Math.max(0,L-20)/(rng-20));if(hit){hit.awake=true;if(RD.crit)RD.texts.push({x:hit.x,y:hit.y-12,s:'CRIT!',t:.6,c:'#ffd34d'});rdHurt(hit,dmg*(src?1:rdTM(hit)));if(!src)rdSigHit(hit,dmg);if(!src&&RD.crit&&hit.hp<=0&&Math.random()<.25*tl('n_follow'))P.mag++;const k=hit.t==='brute'||hit.t==='lodge'?.5:3;rdMove(hit,ca*k,sa*k,hit.r*.8)}else for(let i=0;i<3;i++)RD.parts.push({x,y,vx:rnd(-40,40),vy:rnd(-40,40),t:.2,c:'#c8c0b0'})}
 function fxPulse(x,y){RD.waves.push({x,y,r:6,t:.6})}
 function rdEnemyShots(dt){const P=RD.P;for(const b of RD.ebul){b.t-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(rdSolid(b.x,b.y)){b.t=0;if(b.acid)RD.acid.push({x:b.x-b.vx*.02,y:b.y-b.vy*.02,r:12,t:2.5});continue}
   if(Math.hypot(b.x-P.x,b.y-P.y)<b.r+5&&!(P.inv>0)){b.t=0;P.hp-=b.dmg;P.hurt=.15;R.shake=2;RD.hits.push({a:Math.atan2(-b.vy,-b.vx),t:.7});if(b.acid)RD.acid.push({x:P.x,y:P.y,r:12,t:2.5});if(navigator.vibrate)navigator.vibrate(25);if(P.hp<=0){rdDie();return}}}
@@ -2200,7 +2248,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.50';
+const VERSION='v0.9.51';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3778,7 +3826,7 @@ function invAct(a){if(!gsel)return false;
  persist();renderGarage();return true}
 function equipIt(k){const it=save.stash.items[k],d=ITEMS[it.id],sl=d.slot,old=eqSpec(sl);save.stash.items.splice(k,1);save.equip[sl]=it.id;save.eqx[sl]=specOf(it);
  if(old&&!addSpec(save.stash,old)){save.equip[sl]=old.id;save.eqx[sl]=old;save.stash.items.push(it);return false}return true}
-function gearInfo(x){if(x&&WGN[sid(x)]){const ms=Object.entries(x.gm||{}).filter(([k,m])=>m);return `${opHTML(x)}${x!==PK().gun?'<br>'+vsHTML(x):''}<br><span class="mods">Damage x${GQM[x.q|0]} · ${RW[WGN[x.id][0]].mag} round mag${ms.length?'':' · no mods yet'}</span>`+ms.map(([k,m])=>`<br><span class="mods" style="color:${RAR[m.q|0][1]}">${k.toUpperCase()} · ${esc(pmName(m))}${tnB(m)} · ${pmStat(m)} · +${modOP(m)} OP</span>`).join('')}if(x&&PMD[sid(x)]){const o=PMD[sid(x)];return `${x.set&&CSETS[x.set]?`<span class="mods">${setHTML(x.set,setCnt(x.set))}</span><br>`:''}<span class="mods">${pmStat(x)}${x.tn?' · tuned x'+x.tn:''}${o.k==='slots'?' (adds to the 6 base cells)':''} · size ${Math.round(pmF(x)*100)}%${GSL.has(o.ps)?` · <b style="color:#ffb020">+${modOP(x)} OP</b> to the gun it rides on`:''}</span>`}if(!x||!ITEMS[x.id]||ITEMS[x.id].k!=='gear'||!ITEMS[x.id].slot)return '';let h='';if(x.id==='yeti'){const b=yetiBase(x);h+=`<span class="mods">Base · ${(x.mk||1)} hover pack${(x.mk||1)>1?'s':''} · battery +${b.bat}s, trickle +${(b.regen*10).toFixed(1)}/10s, drone, Tesla and mine power x${b.sk}</span>`}if(x.id==='treads'){const b=treadBase(x);h+=`<span class="mods">Base · no terrain penalty, ram x${b.ram}, top speed +${b.spd}%</span>`}{const mk=x.mk||1;h+=`<span class="mods">${MKN[mk]} of 3${mk>1?' · '+esc(mkFx(x,mk)):''}</span>`}const mf=ITEMS[x.id].slot==='front'||ITEMS[x.id].slot==='weapon'?1:mkF(x);for(const m of x.m||[])h+=`<span class="mods">• ${modTxt([m[0],Math.round(m[1]*mf*10)/10])}</span>`;if(x.sig)h+=`<span class="mods sig">★ ${esc(SIGS[x.id]||'')}</span>`;if(x.set&&SETS[setK(x.set)]){const S2=SETS[setK(x.set)],c=setCount(setK(x.set));h+=`<span class="mods setn">SET · ${S2.n} (${c}/3 equipped${c>=3?' · halo on':''})</span><span class="mods ${c>=2?'seton':'setoff'}">(2) ${S2.b2}</span><span class="mods ${c>=3?'seton':'setoff'}">(3) ${S2.b3}</span>`}return h}
+function gearInfo(x){if(x&&WGN[sid(x)]){const ms=Object.entries(x.gm||{}).filter(([k,m])=>m);return `${x.set&&SETGUN[x.set]?`<span class="mods" style="color:${SETFX[x.set].c}">★ ${CSETS[x.set].n} signature gun: ${SETGUN[x.set].d}. Counts as a ${CSETS[x.set].n} set piece.</span><br>`:''}${opHTML(x)}${x!==PK().gun?'<br>'+vsHTML(x):''}<br><span class="mods">Damage x${GQM[x.q|0]} · ${RW[WGN[x.id][0]].mag} round mag${ms.length?'':' · no mods yet'}</span>`+ms.map(([k,m])=>`<br><span class="mods" style="color:${RAR[m.q|0][1]}">${k.toUpperCase()} · ${esc(pmName(m))}${tnB(m)} · ${pmStat(m)} · +${modOP(m)} OP</span>`).join('')}if(x&&PMD[sid(x)]){const o=PMD[sid(x)];return `${x.set&&CSETS[x.set]?`<span class="mods">${setHTML(x.set,setCnt(x.set))}</span><br>`:''}<span class="mods">${pmStat(x)}${x.tn?' · tuned x'+x.tn:''}${o.k==='slots'?' (adds to the 6 base cells)':''} · size ${Math.round(pmF(x)*100)}%${GSL.has(o.ps)?` · <b style="color:#ffb020">+${modOP(x)} OP</b> to the gun it rides on`:''}</span>`}if(!x||!ITEMS[x.id]||ITEMS[x.id].k!=='gear'||!ITEMS[x.id].slot)return '';let h='';if(x.id==='yeti'){const b=yetiBase(x);h+=`<span class="mods">Base · ${(x.mk||1)} hover pack${(x.mk||1)>1?'s':''} · battery +${b.bat}s, trickle +${(b.regen*10).toFixed(1)}/10s, drone, Tesla and mine power x${b.sk}</span>`}if(x.id==='treads'){const b=treadBase(x);h+=`<span class="mods">Base · no terrain penalty, ram x${b.ram}, top speed +${b.spd}%</span>`}{const mk=x.mk||1;h+=`<span class="mods">${MKN[mk]} of 3${mk>1?' · '+esc(mkFx(x,mk)):''}</span>`}const mf=ITEMS[x.id].slot==='front'||ITEMS[x.id].slot==='weapon'?1:mkF(x);for(const m of x.m||[])h+=`<span class="mods">• ${modTxt([m[0],Math.round(m[1]*mf*10)/10])}</span>`;if(x.sig)h+=`<span class="mods sig">★ ${esc(SIGS[x.id]||'')}</span>`;if(x.set&&SETS[setK(x.set)]){const S2=SETS[setK(x.set)],c=setCount(setK(x.set));h+=`<span class="mods setn">SET · ${S2.n} (${c}/3 equipped${c>=3?' · halo on':''})</span><span class="mods ${c>=2?'seton':'setoff'}">(2) ${S2.b2}</span><span class="mods ${c>=3?'seton':'setoff'}">(3) ${S2.b3}</span>`}return h}
 // ---- bench: front weapon crafting, tiers, rerolls, salvage ----
 const regionOf=id=>({yeti:'kuna',treads:'warm'})[id]||(BP[id]&&BP[id].z)||'boise';
 const craftCost=id=>({sc:150,ps:[['gearbox',2],['chip',2],[ZSPEC[regionOf(id)],1]]});
