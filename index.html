@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.63</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.64</p>
 </header>
 
 <main>
@@ -1168,8 +1168,12 @@ function rdBoomba(Q,dt,P,M){const lv=Q.lv;
  if(Q.cmd>0){Q.cmd-=dt;Q.acc+=dt;const R0=lv>=4?110:80,hit=Q.acc>=.25;if(hit)Q.acc-=.25;for(const m of RD.mobs){if(m.hp<=0||m.under||m.node)continue;const dx=Q.x-m.x,dy=Q.y-m.y,d=Math.hypot(dx,dy)||1;if(d<R0&&rdLOS(Q.x,Q.y,m.x,m.y)){m.awake=true;m.stuff=0;const v=m.t==='brute'||m.t==='lodge'?18:55;if(d>m.r+6)rdMove(m,dx/d*v*dt,dy/d*v*dt,m.r*.8);if(hit)rdHurt(m,10*M*(lv>=4?1.5:1)*.25)}}
   if(Math.random()<dt*30){const a=Math.random()*6.28,r=rnd(24,R0);RD.parts.push({x:Q.x+Math.cos(a)*r,y:Q.y+Math.sin(a)*r,vx:-Math.cos(a)*r*2.2,vy:-Math.sin(a)*r*2.2,t:.4,c:pickA(['#9aa3ad','#c8c0b0','#6a6f78'])})}
   if(Q.cmd<=0){if(lv>=5){rdBlast(Q.x,Q.y,60,30*M,0);RD.texts.push({x:Q.x,y:Q.y-16,s:'BIN BLOWOUT!',t:1.2,c:'#c8c0b0'})}else RD.texts.push({x:Q.x,y:Q.y-16,s:'BIN FULL',t:1,c:'#9aa3ad'})}return}
- const dP=Math.hypot(P.x-Q.x,P.y-Q.y);if(dP>140)Q.va=Math.atan2(P.y-Q.y,P.x-Q.x)+rnd(-.3,.3);
- const sp=62,ox=Q.x,oy=Q.y;rdMove(Q,Math.cos(Q.va)*sp*dt,Math.sin(Q.va)*sp*dt,6);Q.a=Q.va;
+ // follow the player's breadcrumbs through doors; only roam when the player is close and in sight
+ Q.cr=Q.cr||[];Q.crT=(Q.crT||0)-dt;if(Q.crT<=0){Q.crT=.2;const l=Q.cr[Q.cr.length-1];if(!l||Math.hypot(l.x-P.x,l.y-P.y)>10){Q.cr.push({x:P.x,y:P.y});if(Q.cr.length>90)Q.cr.shift()}}
+ const dP=Math.hypot(P.x-Q.x,P.y-Q.y),see=rdLOS(Q.x,Q.y,P.x,P.y);
+ if(dP>110||!see){let tg=see?P:null;if(!tg)for(let i=Q.cr.length-1;i>=0;i--){const c=Q.cr[i];if(Math.hypot(c.x-Q.x,c.y-Q.y)<200&&rdLOS(Q.x,Q.y,c.x,c.y)){tg=c;break}}
+  if(tg){Q.lost=0;Q.va=Math.atan2(tg.y-Q.y,tg.x-Q.x)+rnd(-.12,.12)}else{Q.lost=(Q.lost||0)+dt;if(Q.lost>2.5){Q.x=P.x;Q.y=P.y;Q.lost=0;Q.cr.length=0;RD.texts.push({x:Q.x,y:Q.y-12,s:'*RECALCULATING ROUTE*',t:1,c:'#bfe8ff'})}}}
+ const sp=dP>110||!see?125:62,ox=Q.x,oy=Q.y;rdMove(Q,Math.cos(Q.va)*sp*dt,Math.sin(Q.va)*sp*dt,6);Q.a=Q.va;
  if(Math.hypot(Q.x-ox,Q.y-oy)<sp*dt*.3){Q.va+=Math.PI*.5+Math.random()*Math.PI;Q.bonk=(Q.bonk||0)+1;if(Math.random()<.25)RD.texts.push({x:Q.x,y:Q.y-12,s:'*BONK*',t:.6,c:'#9aa3ad'})}
  if(Math.random()<dt/25)RD.texts.push({x:Q.x,y:Q.y-12,s:pickA(['CLEANING IN PROGRESS','PLEASE EMPTY BIN','*HAPPY CHIRP*','ERROR 7: ZOMBIE']),t:1.4,c:'#bfe8ff'});
  Q.lid-=dt;if(Q.lid<=0){Q.lid=.3;const cx=Q.x/RT|0,cy=Q.y/RT|0;for(let y=cy-3;y<=cy+3;y++)for(let x=cx-3;x<=cx+3;x++)if(x>=0&&y>=0&&x<RG&&y<RG&&(x-cx)**2+(y-cy)**2<=10)RD.seen[y*RG+x]=1}
@@ -2349,7 +2353,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.63';
+const VERSION='v0.9.64';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
