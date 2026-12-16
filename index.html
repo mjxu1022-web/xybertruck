@@ -3986,7 +3986,7 @@ function mapLabels(g,sc,ox,oy){ox=ox||0;oy=oy||0;const CW=g.canvas.width,vis=(x,
   g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
  const P=(x,y)=>{const a=(x-ox)*sc,b=(y-oy)*sc;return vis(a,b)?[clamp(a,60,CW-60),clamp(b,10,CW-10)]:[-999,-999]};
  // places that matter first: home base, boss, then roads by class, then landmarks
- if(MV.z>=2)for(const q of m.pads){const hp=P(q[0]+.5,q[1]-5);put(hp[0],hp[1],'★ '+ZONES[q[2]].home,'#5aff7a',15,true)}
+ for(const q of m.pads){const hp=P(q[0]+.5,q[1]-5);put(hp[0],hp[1],'★ '+ZONES[q[2]].home,'#5aff7a',15,true)}
  for(const bz of R.zs)if(bz.t==='boss'&&!bz.dead){const p=P(bz.x/T,bz.y/T-6);put(p[0],p[1],'☠ '+BOSSES[bz.bk].name+bossTag(bz),'#ff6a5a',13,true)}
  if(m.off&&MV.z<=2)WREG.forEach((id,zi)=>{const o=m.off[id],Z=ZONES[zi],p=P(o[0]+192,o[1]+150);put(p[0],p[1],Z.name.toUpperCase()+' '+'★'.repeat(Z.stars),'#ffd34d',16,true)});
  if(!R.roadLab&&m.rc&&m.rn){const per=new Map();for(let i=0;i<N*N;i++){const n=m.rn[i];if(!n||m.rc[i]<2)continue;const x=i%N,y=i/N|0;let a=per.get(n);if(!a)per.set(n,a={c:m.rc[i],pts:[]});a.c=Math.max(a.c,m.rc[i]);if((x+y*7)%5===0)a.pts.push([x,y])}
@@ -3999,10 +3999,12 @@ function mapLabels(g,sc,ox,oy){ox=ox||0;oy=oy||0;const CW=g.canvas.width,vis=(x,
  if(MV.z>=2){const seen=new Set(),lim=MV.z>=16?30:MV.z>=8?16:MV.z>=4?7:0;let n3=0;for(const l of R.roadLab||[]){if(l.c<3&&n3>=lim)continue;if(MV.z<8&&seen.has(l.t))continue;const p=P(l.x+.5,l.y+.5);if(p[0]<-500)continue;seen.add(l.t);if(l.c<3)n3++;put(p[0],p[1],l.t,l.c===3?'#bfe6ff':'#fff2c8',l.c===3?11:10)}}
  if(MV.z>=8){const rset=R.roadSet||(R.roadSet=new Set(m.names||[]));let n4=0;const lim=MV.z>=16?24:10;for(const [x,y,t] of m.labels||[]){if(n4>=lim)break;if(ZONES.some(z=>t===z.home.toUpperCase())||rset.has(t))continue;const p=P(x,y);if(p[0]<-500)continue;n4++;put(p[0],p[1],t,'#d8f0ff',10)}}
  g.textAlign='left';g.textBaseline='alphabetic'}
-// road detail by zoom: lv 0 highways only (1x-2x), lv 1 adds main roads (4x), lv 2 every road (8x+, minimap)
+// road detail by zoom: lv 0 highways only (1x-2x), lv 1 adds main roads (4x), lv 2 every road, sidewalk and trail (8x+, minimap)
 function mapImage(lv){lv=lv==null?2:lv;if(!R.mapImg)R.mapImg={};if(R.mapImg[lv])return R.mapImg[lv];const m=R.m,cv2=document.createElement('canvas');cv2.width=cv2.height=N;const g=cv2.getContext('2d'),id=g.createImageData(N,N),d=id.data;
+ // sidewalks and trails only show beside a road drawn at this zoom, so hidden streets don't leave a grid of kerbs behind
+ const thr=lv===0?3:2,nearShown=i=>{const x=i%N,y=i/N|0;for(let dy=-2;dy<=2;dy++){const yy=y+dy;if(yy<0||yy>=N)continue;for(let dx=-2;dx<=2;dx++){const xx=x+dx;if(xx<0||xx>=N)continue;const j=yy*N+xx;if(m.tiles[j]===TT.ROAD&&(m.rc?m.rc[j]:1)>=thr)return true}}return false};
  for(let i=0;i<N*N;i++){const t=m.tiles[i],s=R.solid[i]===1?1:0,TH=THL[m.thm[i]];let c;
-  const k0=t===TT.ROAD?(m.rc?m.rc[i]:1):0,hide=t===TT.ROAD&&(lv===0?k0<3:lv===1?k0<2:false);if(hide){const b=TH.col[0];c=s===1?[78,70,66]:[b[0]*.62,b[1]*.62,b[2]*.62]}else if(s===1)c=[78,70,66];else if(t===TT.ROAD){const k=k0;c=k===3?[120,190,240]:k===2?[255,236,170]:TH.frozen?[150,156,166]:[196,188,168]}else if(t===TT.PAD)c=[255,211,77];else{const b=TH.col[t]||TH.col[0];c=t===TT.WATER||t===TT.ICE||t===TT.LAVA?b:[b[0]*.62,b[1]*.62,b[2]*.62]}
+  const k0=t===TT.ROAD?(m.rc?m.rc[i]:1):0,hide=t===TT.ROAD&&(lv===0?k0<3:lv===1?k0<2:false)||lv<2&&(t===TT.SIDE||t===TT.PATH)&&!nearShown(i);if(hide){const b=TH.col[0];c=s===1?[78,70,66]:[b[0]*.62,b[1]*.62,b[2]*.62]}else if(s===1)c=[78,70,66];else if(t===TT.ROAD){const k=k0;c=k===3?[120,190,240]:k===2?[255,236,170]:TH.frozen?[150,156,166]:[196,188,168]}else if(t===TT.PAD)c=[255,211,77];else{const b=TH.col[t]||TH.col[0];c=t===TT.WATER||t===TT.ICE||t===TT.LAVA?b:[b[0]*.62,b[1]*.62,b[2]*.62]}
   const f=1+m.sh[i]/70;d[i*4]=c[0]*f;d[i*4+1]=c[1]*f;d[i*4+2]=c[2]*f;d[i*4+3]=255}
  g.putImageData(id,0,0);return R.mapImg[lv]=cv2}
 function mapMarks(g,sc,ox,oy){const P=(x,y)=>[(x/T-ox)*sc,(y/T-oy)*sc],z=Math.max(2,sc*1.5|0);
@@ -4014,7 +4016,7 @@ function mapMarks(g,sc,ox,oy){const P=(x,y)=>[(x/T-ox)*sc,(y/T-oy)*sc],z=Math.ma
   if(!z.g){const q=Math.max(2,sc*1.2);g.fillStyle=(performance.now()/250|0)%2?'#ff3a1a':'#ffd34d';g.fillRect(c[0]-q,c[1]-q,q*2,q*2)}}}
  for(const q of R.m.pads){const pd=P(q[0]*T+8,q[1]*T+8),pr2=Math.max(4,sc*2.5);g.strokeStyle='#5aff7a';g.lineWidth=Math.max(1,sc/2);g.strokeRect(pd[0]-pr2,pd[1]-pr2,pr2*2,pr2*2)}
  {for(const st of R.sites||[]){if(!st.q||st.done&&!(R.qd&&R.qd[st.q]))continue;const ok=R.qd&&R.qd[st.q],C=CREW[st.qj.g].c,p=P(st.x,st.y),r=Math.max(big?6:4,sc*3);g.fillStyle='#000';g.beginPath();g.moveTo(p[0],p[1]-r-2);g.lineTo(p[0]+r+2,p[1]);g.lineTo(p[0],p[1]+r+2);g.lineTo(p[0]-r-2,p[1]);g.closePath();g.fill();g.fillStyle=ok?'#9be04a':C;g.beginPath();g.moveTo(p[0],p[1]-r);g.lineTo(p[0]+r,p[1]);g.lineTo(p[0],p[1]+r);g.lineTo(p[0]-r,p[1]);g.closePath();g.fill();
-  if(big&&MV.z>=2){const lab=(ok?'✔ ':'')+QDEF[st.qj.q].n;g.font='bold 11px "Press Start 2P",monospace';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(lab,p[0],p[1]-r-6);g.fillStyle=ok?'#9be04a':C;g.fillText(lab,p[0],p[1]-r-6);g.textAlign='left'}}}
+  if(big){const lab=(ok?'✔ ':'')+QDEF[st.qj.q].n;g.font='bold 11px "Press Start 2P",monospace';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(lab,p[0],p[1]-r-6);g.fillStyle=ok?'#9be04a':C;g.fillText(lab,p[0],p[1]-r-6);g.textAlign='left'}}}
  if(R.fsd){const Q=R.fsd.pts;g.strokeStyle='#57d8ff';g.lineWidth=Math.max(1.5,sc*.9);g.beginPath();g.moveTo(...P(R.x,R.y));for(let k=R.fsd.i;k<Q.length;k++)g.lineTo(...P(Q[k][0],Q[k][1]));g.stroke();const e=P(...Q[Q.length-1]);g.fillStyle='#fff';g.fillRect(e[0]-1,e[1]-sc*5,2,sc*5);g.fillStyle='#57d8ff';g.fillRect(e[0]+1,e[1]-sc*5,sc*3,sc*2)}
  const t=P(R.x,R.y),a=R.ang,r=Math.max(5,sc*3.5);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1;g.beginPath();g.moveTo(t[0]+Math.cos(a)*r,t[1]+Math.sin(a)*r);g.lineTo(t[0]+Math.cos(a+2.5)*r*.8,t[1]+Math.sin(a+2.5)*r*.8);g.lineTo(t[0]+Math.cos(a-2.5)*r*.8,t[1]+Math.sin(a-2.5)*r*.8);g.closePath();g.fill();g.stroke()}
 function drawMini(){const c=$('mini'),g=c.getContext('2d'),V=48,ox=R.x/T-V/2,oy=R.y/T-V/2,sc=c.width/V;g.imageSmoothingEnabled=false;g.fillStyle='#0c0a08';g.fillRect(0,0,c.width,c.height);
