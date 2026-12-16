@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.51</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.52</p>
 </header>
 
 <main>
@@ -2115,7 +2115,13 @@ const STK=id=>ITEMS[id]&&(ITEMS[id].k==='mat'||ITEMS[id].k==='charm'),stCap=(inv
 function placeIt(inv,it){const d=ITEMS[it.id],o=occInv(inv);for(const r of [false,true]){if(r&&d.w===d.h)break;const w=r?d.h:d.w,h=r?d.w:d.h;for(let y=0;y+h<=inv.h;y++)for(let x=0;x+w<=inv.w;x++){let ok=true;for(let yy=0;yy<h&&ok;yy++)for(let xx=0;xx<w;xx++)if(o[(y+yy)*inv.w+x+xx]>=0){ok=false;break}if(ok){it.x=x;it.y=y;it.r=r;inv.items.push(it);return true}}}return false}
 function repackInv(inv,grow){const ar=i=>ITEMS[i.id].w*ITEMS[i.id].h,old=inv.items.slice().sort((a,b)=>ar(b)-ar(a)),lost=[];inv.items=[];for(const it of old){let ok=placeIt(inv,it),g=0;while(!ok&&grow&&g++<30){inv.h+=2;ok=placeIt(inv,it)}if(!ok)lost.push(it)}return lost}
 function stashFit(){const st=save.stash;let m=0;for(const it of st.items){const [w,h]=dims(it);m=Math.max(m,it.y+h)}st.h=Math.max(7,m+2)}
-function addItem(inv,id){if(inv===save.stash){let r=addItem0(inv,id),g=0;while(!r&&g++<20){inv.h+=2;r=addItem0(inv,id)}if(r)stashFit();return r}return addItem0(inv,id)}
+function addItem(inv,id){if(inv===save.stash){let r=addItem0(inv,id),g=0;while(!r&&g++<20){inv.h+=2;r=addItem0(inv,id)}if(r)stashFit();return r}return addItem0(inv,id)||repackFor(inv,id)}
+// no single gap is big enough: if the free cells add up, shuffle everything round to make room (keeps the old layout if nothing works)
+function repackFor(inv,id){const d=ITEMS[id];if(!d)return null;const cap=inv.n||inv.w*inv.h,ar=i=>ITEMS[i.id].w*ITEMS[i.id].h;if(cap-usedCells(inv)<d.w*d.h)return null;
+ const keep=inv.items.map(i=>[i,i.x,i.y,i.r]),it={id,x:0,y:0,r:false,u:++uid},all=inv.items.concat([it]),mx=i=>Math.max(ITEMS[i.id].w,ITEMS[i.id].h);
+ const orders=[(a,b)=>ar(b)-ar(a)||mx(b)-mx(a),(a,b)=>mx(b)-mx(a)||ar(b)-ar(a),(a,b)=>ITEMS[b.id].h-ITEMS[a.id].h||ar(b)-ar(a),(a,b)=>ITEMS[b.id].w-ITEMS[a.id].w||ar(b)-ar(a)];
+ for(let k=0;k<40;k++){const L=k<orders.length?all.slice().sort(orders[k]):all.slice().sort((a,b)=>ar(b)-ar(a)+Math.random()*3-1.5);inv.items=[];let ok=true;for(const x of L){if(!placeIt(inv,x)){ok=false;break}}if(ok)return it}
+ inv.items=keep.map(([i,x,y,r])=>{i.x=x;i.y=y;i.r=r;return i});return null}
 function addItem0(inv,id){const d=ITEMS[id];if(STK(id)){const ex=inv.items.find(i=>i.id===id&&(i.n||1)<stCap(inv,id));if(ex){ex.n=(ex.n||1)+1;return ex}}const o=occInv(inv);
  for(const r of [false,true]){if(r&&d.w===d.h)break;const w=r?d.h:d.w,h=r?d.w:d.h;
   for(let y=0;y+h<=inv.h;y++)for(let x=0;x+w<=inv.w;x++){let ok=true;for(let yy=0;yy<h&&ok;yy++)for(let xx=0;xx<w;xx++)if(o[(y+yy)*inv.w+x+xx]>=0){ok=false;break}
@@ -2248,7 +2254,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.51';
+const VERSION='v0.9.52';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
