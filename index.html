@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.46</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.47</p>
 </header>
 
 <main>
@@ -2197,7 +2197,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.46';
+const VERSION='v0.9.47';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3632,9 +3632,9 @@ function crewHTML(){const cid=driverId(),K=PK(cid),s=pkStats(cid);
 function drawKit(g,W2,H2,now,cid,opt){opt=opt||{};const t=now/1000,K0=PK(cid),K=KV(K0),GT=gunT(K0),gy=H2-20;g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
  const bg=g.createLinearGradient(0,0,0,H2);bg.addColorStop(0,'#1a1612');bg.addColorStop(1,'#0b0907');g.fillStyle=bg;g.fillRect(0,0,W2,H2);g.fillStyle='#221d17';g.fillRect(0,gy,W2,H2-gy);g.fillStyle='rgba(255,122,26,.25)';g.fillRect(0,gy,W2,1);
  for(let x=10;x<W2;x+=24){g.fillStyle='rgba(255,255,255,.03)';g.fillRect(x,0,1,gy)}
- const fire=opt.fire!=null?opt.fire:(t*1.3%1)<.12,split=opt.solo?W2:W2*.42,ps=opt.solo?Math.min(3.6,(H2*.62-20)/34):Math.min(4,(gy-30)/40);
- const hp=drawPerson(g,Math.round(split*.5),opt.solo?Math.round(H2*.62):gy,ps,cid,K,t,!!opt.walk);if(PETS[save.pet]){const pk=save.pet,s2=ps*(pk==='lacy'?.75:.85);petSide(g,pk,Math.round(split*(pk==='lacy'?.21:.25)),opt.solo?Math.round(H2*.62):gy,s2,t+(pk==='lacy'?0:3),{span:pk==='lacy'?6:8,fire})}
- if(!opt.solo){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(split,40,1,gy-50);const [l,r,tp,bt]=gunExt(GT,K),aw=W2-split-20,S2=Math.min(5,aw/(r-l),(gy-50)/(bt-tp));drawGun(g,Math.round(split+10+aw/2-(l+r)/2*S2),Math.round(28+(gy-40)/2-(tp+bt)/2*S2),S2,GT,K,t,{beamL:24,fire})}
+ const fire=opt.fire!=null?opt.fire:(t*1.3%1)<.12,split=opt.solo?W2:W2*.5,ps=opt.solo?Math.min(3.6,(H2*.62-20)/34):Math.min(5.5,(gy-52)/28),px=Math.round(split*(opt.solo?.5:.64));if(!opt.solo){const lg=g.createRadialGradient(px,gy,4,px,gy,split*.62);lg.addColorStop(0,'rgba(255,190,110,.16)');lg.addColorStop(1,'rgba(255,190,110,0)');g.fillStyle=lg;g.fillRect(0,40,split,gy-40);g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(px,gy+1,ps*5,ps*1.1,0,0,6.283);g.fill();g.fillStyle='#2b241c';g.fillRect(0,gy+4,W2,2)}
+ const hp=drawPerson(g,px,opt.solo?Math.round(H2*.62):gy,ps,cid,K,t,!!opt.walk);if(PETS[save.pet]){const pk=save.pet,s2=ps*(pk==='lacy'?.75:.85);petSide(g,pk,Math.round(split*(opt.solo?(pk==='lacy'?.21:.25):(pk==='lacy'?.24:.27))),opt.solo?Math.round(H2*.62):gy,s2,t+(pk==='lacy'?0:3),{span:pk==='lacy'?6:8,fire})}
+ if(!opt.solo){const bx=split+6,by=44,bw2=W2-split-14,bh=gy-by-8,rq=(K0.gun&&K0.gun.q)|0,rc=(RAR[rq]||RAR[0])[1];g.fillStyle='rgba(0,0,0,.32)';g.fillRect(bx,by,bw2,bh);g.strokeStyle='#342b22';g.lineWidth=2;g.strokeRect(bx+1,by+1,bw2-2,bh-2);g.fillStyle=rc;g.fillRect(bx+2,by+bh-4,bw2-4,2);{const gl=g.createRadialGradient(bx+bw2/2,by+bh/2,4,bx+bw2/2,by+bh/2,bw2*.55);gl.addColorStop(0,'rgba(255,255,255,.07)');gl.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gl;g.fillRect(bx,by,bw2,bh)}const [l,r,tp,bt]=gunExt(GT,K),aw=bw2-36,S2=Math.min(4.5,aw/(r-l),(bh-34)/(bt-tp));drawGun(g,Math.round(bx+bw2/2-(l+r)/2*S2),Math.round(by+bh/2-3-(tp+bt)/2*S2),S2,GT,K,t,{beamL:18,fire});g.font='bold 10px monospace';g.textAlign='center';g.fillStyle=rc;g.fillText((RAR[rq]||RAR[0])[0].toUpperCase()+' FRAME',bx+bw2/2,by+bh-10);g.textAlign='left';if(PETS[save.pet]){const P2=PETS[save.pet];g.font='bold 9px monospace';g.fillStyle=P2.c;g.fillText(P2.s.toUpperCase()+' · BOND '+petLv(save.pet),8,gy+16)}}
  else{const y0=H2*.66,hh=H2-y0-6,[l,r,tp,bt]=gunExt(GT,K),S2=Math.min(4,(W2-16)/(r-l),hh/(bt-tp));g.fillStyle='#0b0907';g.fillRect(0,y0,W2,H2-y0);drawGun(g,Math.round(W2/2-(l+r)/2*S2),Math.round(y0+hh/2+3-(tp+bt)/2*S2),S2,GT,K,t,{beamL:16,fire})}
  g.font='bold 12px monospace';g.fillStyle='#ffd34d';g.textAlign='left';g.fillText(CREW[cid].n.toUpperCase()+' · '+gearName(K0.gun).toUpperCase(),10,18);{const p=gunOPp(K0.gun),v=gunOP(K0.gun),T=gopTier(v),bw=opt.solo?110:150,sc=bw/OPMAX;let x=10;g.fillStyle='#000';g.fillRect(9,24,bw+2,8);g.fillStyle='#0c0a08';g.fillRect(10,25,bw,6);const sg=[[p.base,'#6a6050']].concat(p.mods.map(o=>[o.v,RAR[o.m.q|0][1]]));for(const [a,c] of sg){const ww=Math.min(a*sc,10+bw-x);if(ww<=0)break;g.fillStyle=c;g.fillRect(x,25,ww-1,6);x+=ww}{const cx=10+Math.min(bw,Math.max(gunCap(K0.gun),v)*sc);g.strokeStyle='#8a7a60';g.setLineDash([2,2]);g.strokeRect(x+.5,25.5,Math.max(0,cx-x-1),5);g.setLineDash([]);g.fillStyle='#e8e0d0';g.fillRect(cx-1,23,2,10)}g.font='bold 10px monospace';g.fillStyle=T[2];g.fillText('OP '+v+'/'+Math.max(gunCap(K0.gun),v)+' '+T[1],bw+16,32);if(v>=125&&Math.sin(t*8)>0){g.fillStyle='rgba(255,176,32,.35)';g.fillRect(9,24,bw+2,8)}g.font='bold 12px monospace'}
  if(!opt.solo){g.textAlign='right';g.fillStyle='#a89a80';const s2=pkStats(cid);g.fillText('MAG '+(RW[GT].mag+s2.xmag)+' · HP +'+s2.hp+' · PACK '+packDims(s2.slots)[2],W2-10,18)}}
