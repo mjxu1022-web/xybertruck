@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.40</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.41</p>
 </header>
 
 <main>
@@ -771,7 +771,7 @@ const PMD={
  p_chest:{ps:'chest',n:'Chest plate',k:'hp',M:100,r:[[15,25],[25,40],[40,55],[55,75],[70,90]],st:10,u:' max health',nm:['Padded vest','Plate carrier','Riot plates','Water heater','Fridge'],w:3,h:2,c:'#4a5a3a',v:300,d:'More health in raids. Thicker plates as it goes, until you waddle like a fridge.'},
  p_shin:{ps:'legs',n:'Shin guards',k:'roll',M:50,r:[[8,14],[14,20],[20,28],[28,38],[36,46]],st:5,u:'% faster roll cooldown',nm:['Yield signs','Caution signs','Speed-limit signs','Stop signs','Billboards'],w:1,h:2,c:'#e0c020',v:200,d:'Road signs strapped to your shins. Roll again sooner.'},
  p_boots:{ps:'feet',n:'Boots',k:'spd',M:40,r:[[5,9],[9,14],[14,20],[20,28],[26,34]],st:4,u:'% move speed',nm:['Sneakers','Spring boots','Pogo boots','Rocket heels','Jet boots'],w:2,h:1,c:'#5a3a2a',v:240,d:'Move faster in raids. Springs first, then rocket heels.'},
- p_pack:{ps:'back',n:'Backpack',k:'slots',M:30,r:[[9,9],[12,12],[16,16],[20,20],[25,25]],st:3,u:' backpack cells',nm:['Daypack','Hiking pack','Expedition pack','Junk tower','Moving-day pack'],w:1,h:1,c:'#7a5a3a',v:260,d:'How much loot you can carry out of a raid. Taller with more cells, with junk hanging off it.'}};
+ p_pack:{ps:'back',n:'Backpack',k:'slots',M:50,r:[[10,14],[16,22],[24,30],[32,40],[42,50]],st:4,u:' backpack cells',nm:['Daypack','Hiking pack','Expedition pack','Junk tower','Moving-day pack'],w:1,h:1,c:'#7a5a3a',v:260,d:'How much loot you can carry out of a raid. Taller with more cells, with junk hanging off it.'}};
 const PSLOTS=[['top','TOP'],['side','SIDE'],['muzzle','MUZZLE'],['under','UNDER'],['mag','MAG'],['stock','STOCK']],BSLOTS=[['head','HEAD'],['chest','CHEST'],['legs','LEGS'],['feet','FEET'],['back','BACK']];
 for(const [id,o] of Object.entries(PMD))ITEMS[id]={n:o.n,a:o.n.slice(0,4).toUpperCase(),w:o.w,h:o.h,v:o.v,c:o.c,k:id[0]==='g'?'gmod':'pgear',ps:o.ps,use:(id[0]==='g'?'Gun mod. ':'Personal gear. ')+o.d};
 const isPM=id=>!!PMD[sid(id)];
@@ -790,7 +790,8 @@ const opHTML=g=>{const p=gunOPp(g),v=gunOP(g),T=gopTier(v),w=x=>Math.min(100,x/O
 const vsHTML=g=>{const a=gunOP(g)-gunOP(PK().gun),c=gunCap(g)-gunCap(PK().gun),f=(n,l)=>`<b style="color:${n>=0?'#5aff7a':'#ff5a4a'}">${n>=0?'+':''}${n} ${l}</b>`;return f(a,'now')+' · '+f(c,'max')+' vs yours'};
 const pmName=x=>{const o=PMD[sid(x)];return (x&&x.set&&CSETS[x.set]?CREW[x.set].n+"'s ":'')+o.nm[Math.max(0,Math.min(4,Math.floor(pmF(x)*5-.001)))]};
 const pmStat=x=>{const o=PMD[sid(x)];return (o.k==='slots'?'':'+')+pmVal(x)+o.u};
-const packDims=n=>{n=Math.max(6,n|0);const w=n<=6?3:6;return [w,Math.ceil(n/w),n]};
+const PACK0=12;
+const packDims=n=>{n=Math.max(PACK0,n|0);const w=n<=12?4:n<=40?6:8;return [w,Math.ceil(n/w),n]};
 // rarity follows luck: at 0 luck most drops are Common, at 100 luck Epic, Legendary and Set pieces are common
 const CSETS={greg:{n:'Field Command',b2:'+8% armor',b4:'Medkits heal double'},mingjie:{n:'Shop Rat',b2:'+8 rounds per mag',b4:'Reloads 40% faster'},xay:{n:'Happy Hour',b2:'+10 luck',b4:'+15% crit chance'},santy:{n:'Big Game',b2:'+20 knife damage',b4:'Every kill heals 4 hp'}};
 function rollPM(id,minQ){const ids=Object.keys(PMD);id=id||pickA(ids);const f=luckNow()/100,q=Math.max(minQ|0,rollQ([55*(1-f*.75),30*(1-f*.3),10+14*f,4+14*f,1+10*f])),o=PMD[id],[a,b]=o.r[q],x={id,q,v:a+Math.floor(Math.random()*(b-a+1))};if(q===4)x.set=pickA(DRIVERS);return x}
@@ -815,8 +816,8 @@ function PK(c){c=c||driverId();if(!save.pk)save.pk={};if(!save.pk[c])save.pk[c]=
  if(!save.gmig){save.gmig=1;for(const g of save.guns||[])if(g!=='pistol'&&!Object.values(save.pk).some(k2=>k2&&k2.gun===g))addSpec(save.stash,{id:'w_'+g,q:0,gm:{}})}
  if(typeof K.gun==='string'||!K.gun){const g={id:'w_'+(K.gun||'pistol'),q:0,gm:{}};for(const sl of GSL)if(K.m[sl]){g.gm[sl]=K.m[sl];delete K.m[sl]}K.gun=g}
  if(!K.gun.gm)K.gun.gm={};return K}
-function pkStats(c){const K=PK(c),s={crit:0,acc:0,xb:0,xmag:0,split:0,stealth:0,light:0,stab:0,melee:0,rof:0,dr:0,luck:0,hp:0,roll:0,spd:0,slots:6,drum:0};
- const KMx=KM(K);s.gq=GQM[(K.gun&&K.gun.q)|0];for(const sl in KMx){const x=KMx[sl];if(!x||!PMD[x.id])continue;const o=PMD[x.id];if(o.k==='slots')s.slots=6+pmVal(x);else s[o.k]+=pmVal(x);if(x.id==='g_drum')s.drum=1}
+function pkStats(c){const K=PK(c),s={crit:0,acc:0,xb:0,xmag:0,split:0,stealth:0,light:0,stab:0,melee:0,rof:0,dr:0,luck:0,hp:0,roll:0,spd:0,slots:PACK0,drum:0};
+ const KMx=KM(K);s.gq=GQM[(K.gun&&K.gun.q)|0];for(const sl in KMx){const x=KMx[sl];if(!x||!PMD[x.id])continue;const o=PMD[x.id];if(o.k==='slots')s.slots=PACK0+pmVal(x);else s[o.k]+=pmVal(x);if(x.id==='g_drum')s.drum=1}
  s.sets={};for(const sl in KMx){const x=KMx[sl];if(x&&x.set&&CSETS[x.set])s.sets[x.set]=(s.sets[x.set]|0)+1}const sn=c2=>s.sets[c2]|0;
  if(sn('greg')>=2)s.dr+=8;if(sn('greg')>=4)s.medx=2;if(sn('mingjie')>=2)s.xmag+=8;if(sn('mingjie')>=4)s.rlf=.4;if(sn('xay')>=2)s.luck+=10;if(sn('xay')>=4)s.crit+=15;if(sn('santy')>=2)s.melee+=20;if(sn('santy')>=4)s.kheal=4;
  s.critx=2.5;if((c||driverId())==='santy'){s.slots*=2;s.crit+=15;s.critx=3.5}s.crit=Math.min(s.critx>2.5?90:75,s.crit);s.acc=Math.min(80,s.acc);s.stealth=Math.min(80,s.stealth);s.dr=Math.min(60,s.dr);s.roll=Math.min(70,s.roll);return s}
@@ -1273,22 +1274,33 @@ const MOBCOL={sh:['#5a6a48','#7a9a60'],run:['#a02a2a','#a8b0a0'],brute:['#3b3b40
 
 /* ---- dungeon generator ---- */
 let RD=null;const RG=56,RT=16;
-function genDungeon(zi,seed){let s=seed>>>0||1;const rn=()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296},ri=(a,b)=>a+Math.floor(rn()*(b-a+1));
- const g=new Uint8Array(RG*RG),rooms=[],want=ri(9,12);
- for(let tries=0;tries<400&&rooms.length<want;tries++){const w=ri(6,11),h=ri(5,9),x=ri(2,RG-w-3),y=ri(2,RG-h-3);if(rooms.some(r=>x<r.x+r.w+2&&x+w+2>r.x&&y<r.y+r.h+2&&y+h+2>r.y))continue;rooms.push({x,y,w,h,cx:x+(w>>1),cy:y+(h>>1)})}
+// layouts follow the place: open halls for waves, aisles for stores, cramped rooms for tech, blobby clearings outdoors
+const LAYS={std:{n:[9,12],w:[6,11],h:[5,9],cw:2,loops:1},
+ hall:{n:[4,6],w:[12,17],h:[9,13],cw:3,loops:1,bigGoal:1},
+ aisle:{n:[6,9],w:[13,22],h:[4,6],cw:3,loops:2,rot:.3},
+ cramped:{n:[13,17],w:[4,7],h:[4,6],cw:1,loops:3},
+ manor:{n:[10,14],w:[5,8],h:[4,7],cw:2,loops:2},
+ wild:{n:[8,11],w:[6,10],h:[5,9],cw:3,loops:3,blob:2},
+ yard:{n:[5,7],w:[10,16],h:[8,13],cw:3,loops:3,blob:1,bigGoal:1}};
+const QLAY={karaoke:'hall',keg:'hall',fila:'hall',sixpack:'aisle',bud:'aisle',despot:'aisle',server:'cramped',breaker:'cramped',print:'cramped',ppm:'cramped',trophy:'manor',elk:'wild',duck:'wild',squatch:'wild',junk:'yard',mesh:'std'},ZLAY=['aisle','manor','std'];
+const layOf=(st,Zr)=>LAYS[(st&&st.q&&Zr&&QLAY[Zr.q])||ZLAY[st?st.zi:0]||'std']||LAYS.std;
+function genDungeon(zi,seed,L){L=L||LAYS.std;let s=seed>>>0||1;const rn=()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296},ri=(a,b)=>a+Math.floor(rn()*(b-a+1));
+ const g=new Uint8Array(RG*RG),rooms=[],want=ri(L.n[0],L.n[1]);
+ for(let tries=0;tries<600&&rooms.length<want;tries++){let w=ri(L.w[0],L.w[1]),h=ri(L.h[0],L.h[1]);if(L.rot&&rn()<L.rot){const t=w;w=h;h=t}const x=ri(2,RG-w-3),y=ri(2,RG-h-3);if(rooms.some(r=>x<r.x+r.w+2&&x+w+2>r.x&&y<r.y+r.h+2&&y+h+2>r.y))continue;rooms.push({x,y,w,h,cx:x+(w>>1),cy:y+(h>>1)})}
  for(const r of rooms)for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)g[y*RG+x]=1;
- const carve=(x,y)=>{for(let a=0;a<2;a++)for(let b=0;b<2;b++){const X=x+a,Y=y+b;if(X>0&&Y>0&&X<RG-1&&Y<RG-1)g[Y*RG+X]=1}};
+ if(L.blob)for(const r of rooms)for(let k=0;k<L.blob;k++){const bw=ri(3,Math.max(3,r.w-2)),bh=ri(3,Math.max(3,r.h-2)),bx=Math.max(2,Math.min(RG-bw-3,r.x+ri(-2,r.w-bw+2))),by=Math.max(2,Math.min(RG-bh-3,r.y+ri(-2,r.h-bh+2)));for(let y=by;y<by+bh;y++)for(let x=bx;x<bx+bw;x++)g[y*RG+x]=1}
+ const CW=L.cw||2,carve=(x,y)=>{for(let a=0;a<CW;a++)for(let b=0;b<CW;b++){const X=x+a,Y=y+b;if(X>0&&Y>0&&X<RG-1&&Y<RG-1)g[Y*RG+X]=1}};
  for(let i=1;i<rooms.length;i++){let j=0,bd=1e9;for(let k=0;k<i;k++){const d=Math.hypot(rooms[i].cx-rooms[k].cx,rooms[i].cy-rooms[k].cy);if(d<bd){bd=d;j=k}}const a=rooms[i],b=rooms[j];
   if(rn()<.5){for(let x=Math.min(a.cx,b.cx);x<=Math.max(a.cx,b.cx);x++)carve(x,a.cy);for(let y=Math.min(a.cy,b.cy);y<=Math.max(a.cy,b.cy);y++)carve(b.cx,y)}else{for(let y=Math.min(a.cy,b.cy);y<=Math.max(a.cy,b.cy);y++)carve(a.cx,y);for(let x=Math.min(a.cx,b.cx);x<=Math.max(a.cx,b.cx);x++)carve(x,b.cy)}}
- // one extra loop so it is not a pure tree
- if(rooms.length>4){const a=rooms[ri(0,rooms.length-1)],b=rooms[ri(0,rooms.length-1)];if(a!==b){for(let x=Math.min(a.cx,b.cx);x<=Math.max(a.cx,b.cx);x++)carve(x,a.cy);for(let y=Math.min(a.cy,b.cy);y<=Math.max(a.cy,b.cy);y++)carve(b.cx,y)}}
+ // extra loops so it is not a pure tree
+ for(let k=0;k<(L.loops||1);k++)if(rooms.length>3){const a=rooms[ri(0,rooms.length-1)],b=rooms[ri(0,rooms.length-1)];if(a!==b){for(let x=Math.min(a.cx,b.cx);x<=Math.max(a.cx,b.cx);x++)carve(x,a.cy);for(let y=Math.min(a.cy,b.cy);y<=Math.max(a.cy,b.cy);y++)carve(b.cx,y)}}
  for(let y=0;y<RG;y++)for(let x=0;x<RG;x++)if(!g[y*RG+x]){let n=false;for(let b=-1;b<=1&&!n;b++)for(let a=-1;a<=1;a++){const X=x+a,Y=y+b;if(X>=0&&Y>=0&&X<RG&&Y<RG&&g[Y*RG+X]===1){n=true;break}}if(n)g[y*RG+x]=2}
  // entrance = lowest room, goal = farthest from it
- let ent=rooms.reduce((a,b)=>b.cy>a.cy?b:a,rooms[0]);let goal=rooms.reduce((a,b)=>Math.hypot(b.cx-ent.cx,b.cy-ent.cy)>Math.hypot(a.cx-ent.cx,a.cy-ent.cy)?b:a,rooms[0]);
+ let ent=rooms.reduce((a,b)=>b.cy>a.cy?b:a,rooms[0]);let goal=rooms.reduce((a,b)=>Math.hypot(b.cx-ent.cx,b.cy-ent.cy)>Math.hypot(a.cx-ent.cx,a.cy-ent.cy)?b:a,rooms[0]);if(L.bigGoal){const c=rooms.filter(r=>r!==ent);if(c.length)goal=c.reduce((a,b)=>b.w*b.h>a.w*a.h?b:a)}
  rooms.forEach(r=>r.d=Math.hypot(r.cx-ent.cx,r.cy-ent.cy));const maxd=Math.max(1,...rooms.map(r=>r.d));
  return {g,rooms,ent,goal,maxd,rn,ri}}
 function questZr(st){const c=st.qj,Q=QDEF[c.q];let Z={...Q,goal:'quest',q:c.q};if(Q.places){const pl=Q.places[c.pv|0];Z={...Z,n:pl[0],sty:pl[1],art:pl[2],wart:pl[3],decor:pl[4]}}else Z.n=Q.place;return Z}
-function enterRaid(st,carry){const Zr=st.q?questZr(st):RAIDS[st.zi],seed=(Math.random()*1e9)|0,D=genDungeon(st.zi,seed),P0={x:(D.ent.cx+.5)*RT,y:(D.ent.y+D.ent.h-1.5)*RT,ang:-Math.PI/2,hp:120+10*(save.lv.armor|0),mhp:120+10*(save.lv.armor|0),mag:12,ammo:48,rl:0,cd:0,med:2,gren:2,hurt:0,w:'pistol',guns:['pistol'],mags:{pistol:12}},P=carry?carry.P:P0;if(carry){P.x=P0.x;P.y=P0.y;P.ang=P0.ang;P.roll=null}
+function enterRaid(st,carry){const Zr=st.q?questZr(st):RAIDS[st.zi],seed=(Math.random()*1e9)|0,D=genDungeon(st.zi,seed,layOf(st,Zr)),P0={x:(D.ent.cx+.5)*RT,y:(D.ent.y+D.ent.h-1.5)*RT,ang:-Math.PI/2,hp:120+10*(save.lv.armor|0),mhp:120+10*(save.lv.armor|0),mag:12,ammo:48,rl:0,cd:0,med:2,gren:2,hurt:0,w:'pistol',guns:['pistol'],mags:{pistol:12}},P=carry?carry.P:P0;if(carry){P.x=P0.x;P.y=P0.y;P.ang=P0.ang;P.roll=null}
  if(!carry){const K=PK(),ps=pkStats(),gt=gunT(K);P.w=gt;P.guns=[gt];P.pw=gt;P.ps=ps;P.mag=RW[gt].mag+ps.xmag;P.mags={[gt]:P.mag};delete P.ammo;rdAmmoInit(P);P.hp+=ps.hp;P.mhp+=ps.hp;P.lastHp=P.hp}
  RD={st,Zr,D,g:D.g,P,mobs:[],boxes:[],tr:[],parts:[],texts:[],nades:[],seen:new Uint8Array(RG*RG),bag:[],pack:(()=>{const [w,h,n]=packDims(P.ps.slots);if(!R.pack)R.pack={w,h,n,items:[]};if(R.pack.w!==w||R.pack.h!==h||R.pack.n!==n){const np={w,h,n,items:[]};for(const i2 of R.pack.items)addSpec(np,specOf(i2));R.pack=np}return R.pack})(),key:false,goal:false,t:0,img:null,exit:{x:P.x,y:P.y+RT*.5},msgT:0,msg:'',barrels:[],ebul:[],acid:[],waves:[],kills:0,qn:carry?carry.qn:0,floor:carry?carry.floor:1,floors:st.q&&st.qj.floors||1};
  const tier=1+Math.floor((save.raidClr|0)/2)+(RD.floor-1);RD.tier=tier;const MODS=[['blackout','BLACKOUT · LIGHTS OUT, BETTER LOOT'],['infested','INFESTED · MORE ZOMBIES, EXTRA CACHE'],['armory','ARMORY · A WEAPON RACK INSIDE'],['quiet','QUIET · THEY SLEEP DEEPER'],['volatile','VOLATILE · BARRELS EVERYWHERE'],['none','']];
@@ -1298,9 +1310,9 @@ function enterRaid(st,carry){const Zr=st.q?questZr(st):RAIDS[st.zi],seed=(Math.r
  // special rooms
  const mids=rooms.filter(r=>r!==ent&&r!==goal);for(const r of mids)r.kind='';const pick=()=>{const c=mids.filter(r=>!r.kind);return c.length?c[ri(0,c.length-1)]:null};
  {const r=pick();if(r)r.kind='nest'}if(RD.mod==='infested'){const r=pick();if(r)r.kind='nest'}{const r=pick();if(r&&(rn()<.55||RD.mod==='armory'))r.kind='armory'}{const r=pick();if(r)r.kind='supply'}{const r=pick();if(r&&rn()<.5)r.kind='dark'}
- const mobMul=(1+.12*(tier-1))*(RD.mod==='infested'?1.4:RD.mod==='quiet'?.8:1);
- for(const r of rooms){if(r===ent)continue;const deep=r.d/D.maxd,nb=r===goal?0:ri(1,r.w*r.h>50?3:2);for(let i=0;i<nb;i++){const [x,y]=free(r);RD.boxes.push({tx:x,ty:y,x:(x+.5)*RT,y:(y+.5)*RT,k:boxK[ri(0,3)],deep,open:false})}
-  if(r!==goal){const nm=Math.round(r.w*r.h/22*(0.7+deep)*mobMul*(r.kind==='nest'?2:r.kind==='dark'?1.3:1));for(let i=0;i<nm;i++){const [x,y]=free(r);rdMob(Zr.mobs[ri(0,Zr.mobs.length-1)],(x+.5)*RT,(y+.5)*RT,r.kind==='nest'?.3:.08)}}
+ const areaN=Math.max(.55,Math.min(1.25,560/Math.max(1,rooms.reduce((a,r)=>a+(r===ent||r===goal?0:r.w*r.h),0)))),mobMul=(1+.12*(tier-1))*(RD.mod==='infested'?1.4:RD.mod==='quiet'?.8:1)*areaN;
+ for(const r of rooms){if(r===ent)continue;const deep=r.d/D.maxd,nb=r===goal?0:ri(1,Math.max(2,Math.min(6,Math.round(r.w*r.h/20))));for(let i=0;i<nb;i++){const [x,y]=free(r);RD.boxes.push({tx:x,ty:y,x:(x+.5)*RT,y:(y+.5)*RT,k:boxK[ri(0,3)],deep,open:false})}
+  if(r!==goal){const nm=Math.min(r.kind==='nest'?20:14,Math.round(r.w*r.h/22*(0.7+deep)*mobMul*(r.kind==='nest'?2:r.kind==='dark'?1.3:1)));for(let i=0;i<nm;i++){const [x,y]=free(r);rdMob(Zr.mobs[ri(0,Zr.mobs.length-1)],(x+.5)*RT,(y+.5)*RT,r.kind==='nest'?.3:.08)}}
   if(r.kind==='nest'){const [x,y]=free(r);RD.boxes.push({tx:x,ty:y,x:(x+.5)*RT,y:(y+.5)*RT,k:'crate',deep:1.3,open:false,cache:1})}
   if(r.kind==='armory'){const [x,y]=free(r);RD.boxes.push({tx:x,ty:y,x:(x+.5)*RT,y:(y+.5)*RT,k:'rack',deep:1,open:false})}
   if(r.kind==='supply'){const [x,y]=free(r);RD.boxes.push({tx:x,ty:y,x:(x+.5)*RT,y:(y+.5)*RT,k:'cabinet',deep:.8,open:false,supply:1})}
@@ -1424,7 +1436,7 @@ function rdLoot(b){if(b.qi){b.qi=0;if(b.sz&&RD.Zr.listS&&!RD.Zr.listS.includes(b
  if(Math.random()<.24){P.med++;RD.texts.push({x:b.x,y:b.y-20,s:P.beer?'+BEER':'+MEDKIT',t:1.2,c:P.beer?'#ffd34d':'#9be04a'})}if(Math.random()<.16){P.gren++;RD.texts.push({x:b.x,y:b.y-26,s:P.beer?'+BEER':'+GRENADE',t:1.2,c:P.beer?'#ffd34d':'#ff9a3a'})}
  rdStow(b,out)}
 const toPack=id=>id!=='p_pack'&&(!!PMD[id]||!!WGN[id]||ITEMS[id].k==='mat');
-function rdStow(b,out){const left=[];let n=0,nm=0,fm=0;out.forEach(x=>{const id=sid(x);if(id==='p_pack'&&typeof x==='object'){const K=PK(),cur=K.m.back;if(!cur||pmVal(x)>pmVal(cur)){K.m.back=specOf(x);rdRefresh();if(cur&&!addSpec(R.inv,cur))left.push(cur);RD.texts.push({x:b.x,y:b.y-34-n*7,s:'STRAPPED ON · PACK '+RD.pack.w+'x'+RD.pack.h+'!',t:2,c:RAR[x.q|0][1]});rdMsg('BIGGER BACKPACK · WORN RIGHT AWAY'+(cur?' · OLD ONE TO MOLLY':''),2.2);n++;return}if(!addSpec(R.inv,{...x})){left.push(x);fm++;return}nm++;RD.texts.push({x:b.x,y:b.y-34-n*7,s:'+'+pmName(x).toUpperCase()+' → MOLLY',t:1.6,c:RAR[x.q|0][1]});n++;return}const pk=toPack(id);if(!addSpec(pk?RD.pack:R.inv,typeof x==='object'?{...x}:x)){left.push(x);if(!pk)fm++;return}if(!pk)nm++;if(n<4)RD.texts.push({x:b.x,y:b.y-34-n*7,s:'+'+(PMD[id]?pmName(x).toUpperCase():WGN[id]?gearName(x).toUpperCase()+(typeof x==='object'?(d=>' · OP '+gunOP(x)+' ('+(d>=0?'+':'')+d+')')(gunOP(x)-gunOP(PK().gun)):''):ITEMS[id].a)+(pk?'':' → MOLLY'),t:1.6,c:PMD[id]||WGN[id]?RAR[x.q|0][1]:ITEMS[id].k==='gear'?'#ffd34d':pk?'#e8e0d0':'#9fd8ff'});n++});
+function rdStow(b,out){const left=[];let n=0,nm=0,fm=0;out.forEach(x=>{const id=sid(x);if(id==='p_pack'&&typeof x==='object'){const K=PK(),cur=K.m.back;if(!cur||pmVal(x)>pmVal(cur)){K.m.back=specOf(x);rdRefresh();if(cur&&!addSpec(R.inv,cur))left.push(cur);RD.texts.push({x:b.x,y:b.y-34-n*7,s:'STRAPPED ON · PACK '+RD.pack.w+'x'+RD.pack.h+'!',t:2,c:RAR[x.q|0][1]});rdMsg('BIGGER BACKPACK · WORN RIGHT AWAY'+(cur?' · OLD ONE TO MOLLY':''),2.2);n++;return}if(!addSpec(R.inv,{...x})){left.push(x);fm++;return}nm++;RD.texts.push({x:b.x,y:b.y-34-n*7,s:'+'+pmName(x).toUpperCase()+' → MOLLY',t:1.6,c:RAR[x.q|0][1]});n++;return}const pk=toPack(id);if(!addSpec(pk?RD.pack:R.inv,typeof x==='object'?{...x}:x)){if(pk&&typeof x==='object'&&!(x.q|0)&&(PMD[id]||WGN[id])){const sv=WGN[id]?gunScrap(x):Math.round(ITEMS[id].v/6);R.scrap=(R.scrap|0)+sv;RD.salv=(RD.salv|0)+1;if(n<4)RD.texts.push({x:b.x,y:b.y-34-n*7,s:'PACK FULL · COMMON '+(PMD[id]?PMD[id].n:ITEMS[id].n).toUpperCase()+' SCRAPPED +'+sv,t:1.8,c:'#a89a80'});n++;return}left.push(x);if(!pk)fm++;return}if(!pk)nm++;if(n<4)RD.texts.push({x:b.x,y:b.y-34-n*7,s:'+'+(PMD[id]?pmName(x).toUpperCase():WGN[id]?gearName(x).toUpperCase()+(typeof x==='object'?(d=>' · OP '+gunOP(x)+' ('+(d>=0?'+':'')+d+')')(gunOP(x)-gunOP(PK().gun)):''):ITEMS[id].a)+(pk?'':' → MOLLY'),t:1.6,c:PMD[id]||WGN[id]?RAR[x.q|0][1]:ITEMS[id].k==='gear'?'#ffd34d':pk?'#e8e0d0':'#9fd8ff'});n++});
  if(n>4)RD.texts.push({x:b.x,y:b.y-34-4*7,s:'+'+(n-4)+' MORE',t:1.6,c:'#8a8070'});if(left.length){b.left=left;b.open=false;if(left.some(x=>toPack(sid(x)))&&state==='raid'){openPack(b);return}rdMsg((fm?'MOLLY':'BACKPACK')+' FULL · '+left.length+' LEFT IN THERE'+(fm?'':' (TAP THE PACK TO DROP JUNK)'),2.6)}}
 function rdUse(){const t=rdNear();if(!t)return;if(t.tur){rdTurretGrab(t.tur);return}if(t.keg){RD.keg.got=1;RD.carry=1;if(RD.fix)RD.fix=null;RD.texts.push({x:RD.P.x,y:RD.P.y-30,s:pickA(['HUP!','OOF. HEAVY.','KEG ACQUIRED']),t:1.5,c:'#ffd34d'});rdMsg('CARRY THE KEG TO THE EXIT · SLOW, NO ROLLING',2.5);return}if(t.valve){if(t.valve.st==='breaker'){rdBreaker(t.valve);return}if(!RD.fix)RD.fix={v:t.valve,t:0,dur:t.valve.st==='printer'?1.5:2.2};return}if(t.juke){RD.juke.on=true;RD.juke.t=0;RD.juke.w=0;rdMsg('♪ THE SONG STARTS · SURVIVE UNTIL IT ENDS ♪',2.5);return}if(t.stairs){const st=RD.st,c={P:RD.P,qn:RD.qn,floor:RD.floor+1};enterRaid(st,c);return}if(t.node){RD.node.on=true;rdQuestDone();RD.exit={x:RD.node.x,y:RD.node.y+RT};RD.texts.push({x:RD.node.x,y:RD.node.y-20,s:'NODE ONLINE · MESH UP!',t:2.5,c:'#7fc8ff'});return}
  if(t.exit){rdExitMenu();return}
@@ -2047,7 +2059,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.40';
+const VERSION='v0.9.41';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
