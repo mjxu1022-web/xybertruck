@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.47</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.48</p>
 </header>
 
 <main>
@@ -2197,7 +2197,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.47';
+const VERSION='v0.9.48';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -4089,11 +4089,18 @@ function endRun(ok,why){
 }
 $('back').addEventListener('click',()=>{gtab=R&&R.inv.items.length?'i':gtab;showGarage()});
 
+/* ---- music: pick the track for what's happening (bgm.js holds the songs) ---- */
+let bgmCur='';function bgmPick(){const B=window.XyberBGM;if(!B||!B.use)return;if(!B.claimM)B.claimM=()=>state==='raid';let id=null;
+ if(state==='garage'||state==='loading')id='lawn';
+ else if(state==='results')id='results';
+ else if((state==='raid'||state==='rexit'||state==='rinv')&&RD){const P=RD.P;id=RD.mobs.some(m=>m.hp>0&&m.awake&&(m.t==='lodge'||m.warden||m.q)&&Math.hypot(m.x-P.x,m.y-P.y)<280)?'boss':'raid'}
+ else if((state==='run'||state==='levelup'||state==='inv'||state==='map')&&R){id=(R.sweep&&R.t<R.sweep.end)||(R.sweepWarn&&!R.sweep)?'dawn':(R.zs&&R.zs.some(z=>z.t==='boss'&&!z.dead&&z.mode&&z.mode!=='sleep'))?'boss':'road'}
+ if(id&&id!==bgmCur){bgmCur=id;B.use(id)}}
 /* ================= loop ================= */
 let last=performance.now();
 function frame(now){
  requestAnimationFrame(frame);// schedule first so one bad frame can't freeze the game
- const dt=Math.min(.1,(now-last)/1000);last=now;const w0=performance.now();
+ const dt=Math.min(.1,(now-last)/1000);last=now;const w0=performance.now();try{bgmPick()}catch(e){}
  if(state==='run'){const k=SPEEDS[save.speed|0]||1,tot=dt*k,n=Math.min(Math.ceil(k)+2,Math.max(Math.ceil(k),Math.ceil(tot/.04)));for(let i=0;i<n&&state==='run';i++)update(tot/n)}
  if(R&&gm&&['run','levelup','paused','results','inv','map'].includes(state)){draw();if(state!=='results')hud()}
  if(state==='run'){const w=performance.now()-w0;FT=FT*.95+w*.05;// auto quality: thin out cosmetic particles when a frame gets heavy
@@ -4113,6 +4120,6 @@ addEventListener('pointerdown',()=>{if(!matchMedia('(pointer:coarse)').matches||
 if((save.mig|0)<5){sortInv(save.stash);save.mig=5;persist()}if((save.mig|0)<6){const MP={clover:'ch1',shoe:'ch2',die:'ch3'};for(const it of save.stash.items)if(MP[it.id])it.id=MP[it.id];save.stash.items=save.stash.items.filter(i=>ITEMS[i.id]);sortInv(save.stash);save.equip.charm=save.equip.charm||null;save.mig=6;persist()}if((save.mig|0)<7){const up=x=>{if(!x||!ITEMS[x.id]||!ITEMS[x.id].slot||(x.q|0)<3)return;x.m=x.m||[];while(x.m.length<4){const r=rollMod(ITEMS[x.id].slot,x.q,x.m.map(m=>m[0]));if(x.m.some(m=>m[0]===r[0]))break;x.m.push(r)}};save.stash.items.forEach(up);for(const k in save.eqx)if(save.eqx[k]&&save.equip[k])up({...save.eqx[k],id:save.equip[k]})||(save.eqx[k].id=save.eqx[k].id||save.equip[k],up(save.eqx[k]));if(save.kit&&save.kit.items)save.kit.items.forEach(up);if(save.wreck&&save.wreck.items)save.wreck.items.forEach(x=>typeof x==='object'&&up(x));save.mig=7;persist()}showGarage();requestAnimationFrame(frame);
 }
 </script>
-<script src="bgm.js?v=3"></script>
+<script src="bgm.js?v=4"></script>
 </body>
 </html>
