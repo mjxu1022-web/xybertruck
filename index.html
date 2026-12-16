@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.64</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.65</p>
 </header>
 
 <main>
@@ -739,7 +739,7 @@ const T_ALL=[0,30,30,20,20],T_NOSET=[0,40,40,20,0];
 const luckOf=inv=>(inv&&inv.items||[]).reduce((a,i)=>a+(ITEMS[i.id].luck||0)*(i.n||1),0);
 const KIT=()=>{if(!save.kit||!save.kit.items)save.kit={w:6,h:5,items:[]};save.kit.w=6;save.kit.h=5+(save.lv.cargo|0);return save.kit};
 const takeKit=()=>{const k=KIT(),it=k.items.map(i=>({...i}));k.items=[];persist();return it};
-const luckNow=()=>Math.min(100,pkLuck()+3*crewLv('xay')+(save.equip.charm&&ITEMS[save.equip.charm]?ITEMS[save.equip.charm].luck:0)+(state==='run'&&R&&R.inv?luckOf(R.inv):state!=='run'&&save.kit&&save.kit.items?luckOf(save.kit):0));
+const luckNow=()=>Math.min(100,(typeof RD!=='undefined'&&RD&&RD.hard?Math.round(25*(RD.hard.rew-1)):0)+pkLuck()+3*crewLv('xay')+(save.equip.charm&&ITEMS[save.equip.charm]?ITEMS[save.equip.charm].luck:0)+(state==='run'&&R&&R.inv?luckOf(R.inv):state!=='run'&&save.kit&&save.kit.items?luckOf(save.kit):0));
 const rollCharm=()=>{const f=luckNow()/100;return pickW([['ch1',40],['ch2',30*(1+f)],['ch3',18*(1+2*f)],['ch4',9*(1+3*f)],['ch5',3*(1+4*f)]],Math.random())};
 const T_CRATE=[62,28,8,1.5,.5],T_NIGHT=[34,36,18,7,5],T_BOSS=[0,0,55,30,15],T_DAYBOSS=[0,40,38,12,10],T_CRAFT=[60,40,0,0,0];
 // set items (green): one per region, a piece fits each of the front, power and tracks slots; 2 and 3 equipped pieces unlock bonuses
@@ -1547,7 +1547,7 @@ function enterRaid(st,carry){if(carry)return enterRaid0(st,carry);if(state==='mo
 function enterRaid0(st,carry){const Zr=siteZr(st),seed=(Math.random()*1e9)|0,D=genDungeon(st.zi,seed,layOf(st,Zr)),P0={x:(D.ent.cx+.5)*RT,y:(D.ent.y+D.ent.h-1.5)*RT,ang:-Math.PI/2,hp:120+10*(save.lv.armor|0),mhp:120+10*(save.lv.armor|0),mag:12,ammo:48,rl:0,cd:0,med:2,gren:2,hurt:0,w:'pistol',guns:['pistol'],mags:{pistol:12}},P=carry?carry.P:P0;if(carry){P.x=P0.x;P.y=P0.y;P.ang=P0.ang;P.roll=null}
  if(!carry){const K=PK(),ps=pkStats(),gt=gunT(K);P.w=gt;P.guns=[gt];P.pw=gt;P.ps=ps;P.mag=RW[gt].mag+ps.xmag;P.mags={[gt]:P.mag};delete P.ammo;rdAmmoInit(P);P.sw=0;if(K.gun2){const g2=gunT({gun:K.gun2});P.guns.push(g2);P.mg2=RW[g2].mag;if(AT[g2]!==AT[gt])P.am[AT[g2]]+=AMMO[AT[g2]].start[g2]||RW[g2].mag*2}P.hp+=ps.hp;P.mhp+=ps.hp;P.lastHp=P.hp}
  RD={st,Zr,D,g:D.g,P,mobs:[],boxes:[],tr:[],parts:[],texts:[],nades:[],seen:new Uint8Array(RG*RG),bag:[],pack:(()=>{const [w,h,n]=packDims(P.ps.slots);if(!R.pack)R.pack={w,h,n,items:[]};if(R.pack.w!==w||R.pack.h!==h||R.pack.n!==n){const np={w,h,n,items:[]};for(const i2 of R.pack.items)addSpec(np,specOf(i2));R.pack=np}return R.pack})(),key:false,goal:false,t:0,img:null,exit:{x:P.x,y:P.y+RT*.5},msgT:0,msg:'',barrels:[],ebul:[],acid:[],waves:[],kills:0,qn:carry?carry.qn:0,floor:carry?carry.floor:1,floors:st.q&&st.qj.floors||1};
- const tier0=1+Math.floor((save.raidClr|0)/2)+(RD.floor-1);let tier=tier0;RD.hard=null;if(R&&R.rdHard){const H=hardRaid(P),fl=Math.pow(1.1,RD.floor-1);H.n=tier0;H.hm=+Math.max(rdHpM(tier0),H.hm*fl).toFixed(2);H.am=+Math.max(rdAtkM(tier0),H.am*fl).toFixed(2);let T=1;while(T<200&&rdHpM(T+1)*rdAtkM(T+1)<=H.hm*H.am)T++;H.T=tier=Math.max(tier0,T);RD.hard=H}RD.tier=tier;const MODS=[['blackout','BLACKOUT · LIGHTS OUT, BETTER LOOT'],['infested','INFESTED · MORE ZOMBIES, EXTRA CACHE'],['armory','ARMORY · A WEAPON RACK INSIDE'],['quiet','QUIET · THEY SLEEP DEEPER'],['volatile','VOLATILE · BARRELS EVERYWHERE'],['none','']];
+ const tier0=1+Math.floor((save.raidClr|0)/2)+(RD.floor-1);let tier=tier0;RD.hard=null;if(R&&R.rdHard){const H=hardRaid(P),fl=Math.pow(1.1,RD.floor-1);H.n=tier0;H.hm=+Math.max(rdHpM(tier0),H.hm*fl).toFixed(2);H.am=+Math.max(rdAtkM(tier0),H.am*fl).toFixed(2);let T=1;while(T<200&&rdHpM(T+1)*rdAtkM(T+1)<=H.hm*H.am)T++;H.T=tier=Math.max(tier0,T);H.rew=+hardRew(H.hm*H.am/(rdHpM(tier0)*rdAtkM(tier0))).toFixed(2);RD.hard=H}RD.tier=tier;const MODS=[['blackout','BLACKOUT · LIGHTS OUT, BETTER LOOT'],['infested','INFESTED · MORE ZOMBIES, EXTRA CACHE'],['armory','ARMORY · A WEAPON RACK INSIDE'],['quiet','QUIET · THEY SLEEP DEEPER'],['volatile','VOLATILE · BARRELS EVERYWHERE'],['none','']];
  RD.mod=MODS[Math.floor(Math.random()*MODS.length)][0];if(Zr.blackout)RD.mod='blackout';RD.modT=MODS.find(m=>m[0]===RD.mod)[1];if(RD.mod==='blackout'&&tl('h_kill')){RD.mod='none';RD.modT='KILL SWITCH · GREG GOT THE LIGHTS ON'}if(tl('m_shop')&&(R.scrap|0)>=60){R.scrap-=60;P.med++;RD.modT=(RD.modT?RD.modT+' · ':'')+'FIELD WORKSHOP: +1 '+(driverId()==='xay'?'BEER':'MEDKIT')}
  const {rooms,ent,goal,ri,rn}=D,free=(r)=>{for(let k=0;k<30;k++){const x=ri(r.x+1,r.x+r.w-2),y=ri(r.y+1,r.y+r.h-2);if(!RD.boxes.some(b=>Math.abs(b.tx-x)<2&&Math.abs(b.ty-y)<2))return [x,y]}return [r.cx,r.cy]};
  const boxK=['crate','locker','cabinet','body'];
@@ -1620,11 +1620,13 @@ const HARD_RA=2,HARD_RB=.75,HARD_AA=1.3;
 function hardRaid(P){const c=driverId(),rp=raidRP(P.pw||P.w,P.ps||{}),cr=HCREW[c]||1,tf=talFrac(c),tal=1+((HTAL[c]||1.5)-1)*tf,sv=Math.pow(P.mhp/120,.54)*cr*tal,hm=Math.max(1,HARD_RA*Math.pow(rp/63,HARD_RB)),am=Math.max(1,HARD_AA*Math.sqrt(sv));let T=1;while(T<200&&rdHpM(T+1)*rdAtkM(T+1)<=hm*am)T++;return {rp:Math.round(rp),hp:P.mhp,cr,tal:+tal.toFixed(2),hm:+hm.toFixed(2),am:+am.toFixed(2),T}}
 // Hard truck: zombie HP is locked when the run starts, from the garage OP (no run cards), so level-ups during the run still feel like power.
 // M = HARD_TA*(OP/100)^HARD_TB grows slower than OP, so a stronger garage still kills faster. The study's OP^1.33 survival fit made zombies sponges at high OP.
+// Hard rewards: +60% per doubling of difficulty over Normal (x2 harder -> x1.6, x4 -> x2.2, x8 -> x2.8).
+const hardRew=ratio=>Math.max(1,1+.6*Math.log2(Math.max(1,ratio)));
 const HARD_TA=2,HARD_TB=.75,hardMOf=op=>Math.max(1,HARD_TA*Math.pow(Math.max(1,op)/100,HARD_TB));
-function hardM(){if(!R)return 1;if(R.hM==null){let op=100;try{op=opScore()}catch(e){}R.hOP=op;R.hM=hardMOf(op)}return R.hM}
+function hardM(){if(!R)return 1;if(R.hM==null){let op=100;try{op=opScore()}catch(e){}R.hOP=op;R.hM=hardMOf(op);R.hRew=hardRew(R.hM)}return R.hM}
 // Run modifiers: picked like level-up cards when you enter the field or a raid. Normal and Hard for now; more slot in here later.
-const RUNMODS={field:[{id:'normal',n:'NORMAL',d:'The road as tuned. Zombies toughen with the clock and the days.'},{id:'hard',n:'HARD · TEST',hd:1,d:'Zombie HP scales to your garage truck OP. Level-ups this run are all yours.',x:()=>{const op=opScore();return 'OP '+op+' · ZOMBIE HP x'+hardMOf(op).toFixed(1)+', LOCKED FOR THE RUN'}}],
- raid:[{id:'normal',n:'NORMAL',d:'Threat follows how many raids you have cleared.'},{id:'hard',n:'HARD · TEST',hd:1,d:'Threat scales to your gun power, max HP, crew and talents.',x:()=>{const K=PK(),ps=pkStats(),gt=gunT(K),mhp=120+10*(save.lv.armor|0)+(ps.hp|0),H=hardRaid({pw:gt,ps,mhp}),n=1+Math.floor((save.raidClr|0)/2);return 'RP '+H.rp+' · MOB HP x'+Math.max(rdHpM(n),H.hm).toFixed(1)+' · DMG x'+Math.max(rdAtkM(n),H.am).toFixed(1)}}]};
+const RUNMODS={field:[{id:'normal',n:'NORMAL',d:'The road as tuned. Zombies toughen with the clock and the days.'},{id:'hard',n:'HARD · TEST',hd:1,d:'Zombie HP scales to your garage truck OP. Pays more scrap and XP. Level-ups this run are all yours.',x:()=>{const op=opScore();const M=hardMOf(op);return 'OP '+op+' · ZOMBIE HP x'+M.toFixed(1)+' · SCRAP x'+hardRew(M).toFixed(1)+' · XP x'+Math.sqrt(hardRew(M)).toFixed(1)}}],
+ raid:[{id:'normal',n:'NORMAL',d:'Threat follows how many raids you have cleared.'},{id:'hard',n:'HARD · TEST',hd:1,d:'Threat scales to your gun power, max HP, crew and talents. More drops, better rarity.',x:()=>{const K=PK(),ps=pkStats(),gt=gunT(K),mhp=120+10*(save.lv.armor|0)+(ps.hp|0),H=hardRaid({pw:gt,ps,mhp}),n=1+Math.floor((save.raidClr|0)/2);const hm=Math.max(rdHpM(n),H.hm),am=Math.max(rdAtkM(n),H.am),rw=hardRew(hm*am/(rdHpM(n)*rdAtkM(n)));return 'RP '+H.rp+' · MOB HP x'+hm.toFixed(1)+' · DMG x'+am.toFixed(1)+' · LOOT x'+rw.toFixed(1)+' · LUCK +'+Math.round(25*(rw-1))}}]};
 let modCb=null,modPrev=null,modKind=null;
 function openMode(kind,cb){modKind=kind;modCb=cb;modPrev=state;state='mode';keys.clear();const L=RUNMODS[kind],last=(save.rmod||{})[kind]||'normal';
  $('modh').textContent=kind==='raid'?'RAID ODDS':'ROAD ODDS';$('mods').textContent=kind==='raid'?'Pick a modifier for this raid':'Pick a modifier for this run';
@@ -1703,7 +1705,7 @@ function rdNear(){const P=RD.P;if(RD.stairs&&Math.hypot(RD.stairs.x-P.x,RD.stair
  if(Math.hypot(RD.exit.x-P.x,RD.exit.y-P.y)<18)return {exit:1};
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const tx=(P.x/RT|0)+a,ty=(P.y/RT|0)+b;if(tx>=0&&ty>=0&&tx<RG&&ty<RG&&RD.g[ty*RG+tx]===3)return {door:[tx,ty]}}
  return best?{box:best}:null}
-function rdLoot(b){if(b.qi){b.qi=0;if(b.sz&&RD.Zr.listS&&!RD.Zr.listS.includes(b.sz))RD.texts.push({x:b.x,y:b.y-22,s:'WRONG SIZE: '+b.sz,t:1.8,c:'#ff9a6a'});else rdQItem(b.x,b.y)}if(b.fuse){b.fuse=0;RD.fuses=(RD.fuses|0)+1;RD.texts.push({x:b.x,y:b.y-22,s:'+FUSE ('+RD.fuses+'/2)',t:2,c:'#ffd34d'})}if(b.note){b.note=0;const v=RD.boxes.find(x=>x.lock==='code');if(v){v.known=1;RD.texts.push({x:b.x,y:b.y-22,s:'A NOTE: VAULT CODE '+v.code,t:3,c:'#ffd34d'});rdMsg('VAULT CODE '+v.code+' · GO PUNCH IT IN',3)}}if(b.left){const l=b.left;b.left=null;rdStow(b,l);return}const deep=b.deep+(RD.tier-1)*.1,lm=(1+luckNow()/50)*(RD.mod==='blackout'?1.3:1),out=[],P=RD.P,RUN=['kit','pack','flare','decoy'];
+function rdLoot(b){if(b.qi){b.qi=0;if(b.sz&&RD.Zr.listS&&!RD.Zr.listS.includes(b.sz))RD.texts.push({x:b.x,y:b.y-22,s:'WRONG SIZE: '+b.sz,t:1.8,c:'#ff9a6a'});else rdQItem(b.x,b.y)}if(b.fuse){b.fuse=0;RD.fuses=(RD.fuses|0)+1;RD.texts.push({x:b.x,y:b.y-22,s:'+FUSE ('+RD.fuses+'/2)',t:2,c:'#ffd34d'})}if(b.note){b.note=0;const v=RD.boxes.find(x=>x.lock==='code');if(v){v.known=1;RD.texts.push({x:b.x,y:b.y-22,s:'A NOTE: VAULT CODE '+v.code,t:3,c:'#ffd34d'});rdMsg('VAULT CODE '+v.code+' · GO PUNCH IT IN',3)}}if(b.left){const l=b.left;b.left=null;rdStow(b,l);return}const deep=b.deep+(RD.tier-1)*.1,lm=(1+luckNow()/50)*(RD.mod==='blackout'?1.3:1)*(RD.hard?RD.hard.rew:1),out=[],P=RD.P,RUN=['kit','pack','flare','decoy'];
  if(b.k==='rack')out.push(rollGun(pickA(['smg','shotgun','rifle','pistol'])));
  if(b.supply){P.med+=2+(P.beer?tl('x_tab'):0);P.gren+=1;RD.texts.push({x:b.x,y:b.y-44,s:P.beer?'+3 BEER':'+2 MED +1 NADE',t:1.6,c:'#9be04a'})}
  if(b.cache){out.push(rollPM(null,1),pickA(RUN));if(Math.random()<.35*lm)out.push(rollGun(pickA(['smg','shotgun','rifle']),1))}
@@ -1881,7 +1883,7 @@ function rdBeerSplash(x,y,r0,d0){let k=0;const R0=r0||44*(1+.2*tl('x_splash')),D
 function rdHurt(m,d){m.hp-=d;m.hit=.1;m.awake=true;if(Math.random()<.35)rdAddSplat({x:m.x+rnd(-4,4),y:m.y+rnd(-4,4),a:Math.random()*6});if(m.hp<=0)rdAddSplat({x:m.x,y:m.y,a:Math.random()*6.28,big:1,k:m.t});for(let i=0;i<4;i++)RD.parts.push({x:m.x,y:m.y,vx:rnd(-50,50),vy:rnd(-50,50),t:rnd(.2,.4),c:i%2?'#7a1c1c':'#a82020'});
  if(m.hp<=0&&m.t==='bloat'&&!m.popped){m.popped=1;RD.acid.push({x:m.x,y:m.y,r:26,t:4});for(let i=0;i<18;i++)RD.parts.push({x:m.x,y:m.y,vx:rnd(-80,80),vy:rnd(-80,80),t:rnd(.3,.6),c:i%2?'#9fe04a':'#c8ff60'});const P=RD.P;if(Math.hypot(P.x-m.x,P.y-m.y)<30&&!(P.inv>0)){P.hp-=12;P.hurt=.2}}
  if(m.hp<=0&&m.q){m.q=0;rdQItem(m.x,m.y);if(tl('k_dress'))rdStow({x:m.x,y:m.y},Array.from({length:tl('k_dress')},()=>pickA(['wire','chip','cell','gearbox'])))}if(m.hp<=0&&m.spore){m.spore=0;for(let i=0;i<24;i++){const a=Math.random()*6.28,v2=rnd(10,60);RD.parts.push({x:m.x,y:m.y,vx:Math.cos(a)*v2,vy:Math.sin(a)*v2,t:rnd(.6,1.2),c:pickA(['#9be04a','#c8f080','#6a9a3a'])})}if(Math.hypot(m.x-RD.P.x,m.y-RD.P.y)<70){RD.spore=4;RD.texts.push({x:RD.P.x,y:RD.P.y-22,s:pickA(['*COUGH*','WHOA…','EVERYTHING IS GREEN']),t:1.5,c:'#9be04a'})}}if(m.hp<=0&&m.warden){m.warden=0;rdVaultOpen('WARDEN DOWN · THE VAULT IS OPEN')}if(m.hp<=0&&m.node){m.node=0;const left=RD.mobs.filter(q=>q.node&&q.hp>0).length;RD.texts.push({x:m.x,y:m.y-14,s:left?'MAGNET NODE DOWN ('+(3-left)+'/3)':'ALL NODES DOWN',t:1.6,c:'#7fd0ff'});if(!left)rdVaultOpen('MAGLOCK OFF · THE VAULT IS OPEN')}
- if(m.hp<=0){R.kills++;R.xp+=2;RD.kills=(RD.kills|0)+1;if(RD.P.ps.kheal)RD.P.hp=Math.min(RD.P.mhp,RD.P.hp+RD.P.ps.kheal);if(tl('v_jerky'))RD.P.hp=Math.min(RD.P.mhp,RD.P.hp+tl('v_jerky'));if(RD.P.happy>0&&tl('x_open'))rdBeerSplash(m.x,m.y,30,2);if(Math.random()<.25)rdAmmoGive(RD.P,m.x,m.y-6,'kill');if(m.t==='lodge'){RD.boxes.push({tx:m.x/RT|0,ty:m.y/RT|0,x:m.x,y:m.y,k:'body',deep:1.2,open:false,prize:false})}}}
+ if(m.hp<=0){R.kills++;R.xp+=2*(RD.hard?Math.sqrt(RD.hard.rew):1);RD.kills=(RD.kills|0)+1;if(RD.P.ps.kheal)RD.P.hp=Math.min(RD.P.mhp,RD.P.hp+RD.P.ps.kheal);if(tl('v_jerky'))RD.P.hp=Math.min(RD.P.mhp,RD.P.hp+tl('v_jerky'));if(RD.P.happy>0&&tl('x_open'))rdBeerSplash(m.x,m.y,30,2);if(Math.random()<.25)rdAmmoGive(RD.P,m.x,m.y-6,'kill');if(m.t==='lodge'){RD.boxes.push({tx:m.x/RT|0,ty:m.y/RT|0,x:m.x,y:m.y,k:'body',deep:1.2,open:false,prize:false})}}}
 
 /* ---- drawing ---- */
 function rdSprite(kind,shirt,skin,art){return (art&&RART[art])||tdSpr(kind,shirt,skin)}
@@ -2178,7 +2180,7 @@ function raidDraw(){const P=RD.P;if(!RD.img){for(const n of [RD.Zr.art,RD.Zr.war
   ctx.font='10px "Press Start 2P",monospace';ctx.fillStyle=P.rl>0?'#ff9a3a':'#ffd34d';ctx.fillText(P.mag<=0&&P.ammo<=0?'KNIFE':P.rl>0?'RELOADING':P.mag+' / '+P.ammo,40,60);ctx.fillStyle='#6a7a80';ctx.font='7px "Press Start 2P",monospace';ctx.fillText(RW[P.w].n+(P.guns.length>1?' · SWAP':''),150,60);{const t0=AT[P.w];ctx.fillStyle=AMMO[t0].c;ctx.fillText(AMMO[t0].n,150,70);const oth=[...new Set(P.guns.map(g=>AT[g]))].filter(t=>t!==t0);if(oth.length){ctx.fillStyle='#8a8070';ctx.fillText(oth.map(t=>AMMO[t].n+' '+P.am[t]).join(' · '),150+ctx.measureText(AMMO[t0].n+' ').width,70)}}ctx.font='10px "Press Start 2P",monospace';
   if(P.beer){ctx.fillStyle='rgba(6,8,10,.9)';ctx.fillRect(14,70,112,20);drawBeer(ctx,26,80,1.6,0);ctx.fillStyle='#ffd34d';ctx.fillText(P.med+' BEER',38,84)}else{ctx.fillStyle='#9be04a';ctx.fillText(''+P.med,38,84);ctx.fillStyle='#ff9a3a';ctx.fillText(''+P.gren,106,84)}{const u=usedCells(RD.pack),tot=RD.pack.n||RD.pack.w*RD.pack.h;ctx.fillStyle=u>=tot?'#ff5a3a':'#e8e0d0';ctx.font='8px "Press Start 2P",monospace';ctx.fillText(u+'/'+tot,172,84)}
   ctx.textAlign='center';ctx.font='9px "Press Start 2P",monospace';const gt=RD.goal?(RD.node?'NODE MOUNTED · RAPPEL DOWN AT THE NODE':'GOAL DONE · HEAD TO THE EXIT'):'GOAL · '+RD.Zr.gtxt.toUpperCase()+(RD.Zr.need?' ('+RD.qn+'/'+RD.Zr.need+')':'')+(RD.Zr.kind==='climb'?' · FLOOR '+RD.floor+'/'+RD.floors:''),gw=ctx.measureText(gt).width+24;ctx.fillStyle='rgba(6,8,10,.78)';ctx.fillRect(W-gw/2,12,gw,22);ctx.strokeStyle=RD.goal?'#9be04a':'#ffd34d';ctx.strokeRect(W-gw/2+.5,12.5,gw-1,21);ctx.fillStyle=RD.goal?'#9be04a':'#ffd34d';ctx.fillText(gt,W,27);
-  ctx.fillStyle='#6a7a80';ctx.font='7px "Press Start 2P",monospace';ctx.fillText(RD.Zr.n+' · THREAT '+RD.tier+(RD.modT?' · '+RD.modT.split(' · ')[0]:''),W,46);if(RD.hard){const H=RD.hard;ctx.fillStyle='#ff8a70';ctx.fillText('HARD · RP '+H.rp+' · MOB HP x'+H.hm+' · MOB DMG x'+H.am+' · NORMAL '+H.n,W,58)}
+  ctx.fillStyle='#6a7a80';ctx.font='7px "Press Start 2P",monospace';ctx.fillText(RD.Zr.n+' · THREAT '+RD.tier+(RD.modT?' · '+RD.modT.split(' · ')[0]:''),W,46);if(RD.hard){const H=RD.hard;ctx.fillStyle='#ff8a70';ctx.fillText('HARD · RP '+H.rp+' · MOB HP x'+H.hm+' · DMG x'+H.am+' · LOOT x'+H.rew+' · NORMAL '+H.n,W,58)}
   if(RD.msgT>0){ctx.font='11px "Press Start 2P",monospace';ctx.fillStyle='#000';ctx.fillText(RD.msg,W+1,H+61);ctx.fillStyle='#fff3d0';ctx.fillText(RD.msg,W,H+60)}if(RD.mapBig)rdMini(true)})}
 
 /* ================= save ================= */
@@ -2353,7 +2355,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.64';
+const VERSION='v0.9.65';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -2727,14 +2729,14 @@ function spawnZ(mode,a,b,ft){
   return;
  }
 }
-function addScrap(v){R.scrapAcc+=v*(S.scrapMul||1);const n=Math.floor(R.scrapAcc);R.scrap+=n;R.scrapAcc-=n}
+function addScrap(v){R.scrapAcc+=v*(S.scrapMul||1)*(R.hard&&R.hRew||1);const n=Math.floor(R.scrapAcc);R.scrap+=n;R.scrapAcc-=n}
 function msg(t,d=2.2){const m=$('msg');m.textContent=t;m.classList.add('on');R.msgT=d}
 function hurtZ(z,d,kx,ky,nf){if(z.dead||z.sub)return;const boss=z.t==='boss';if(z.t==='nboss'){kx*=.15;ky*=.15}if(boss){if(z.mode==='stun')d*=2;kx*=.05;ky*=.05;if(z.mode==='sleep')z.wake=1}
  z.hp-=d;if(!nf)z.hit=.08;z.kx+=kx;z.ky+=ky;if(z.hp<=0)killZ(z)}
 let PCAP=900,PQ=1,FT=8;function parts(x,y,z,col,n,sp=60){if(PQ<1)n=Math.max(1,Math.round(n*PQ));for(let i=0;i<n;i++)R.parts.push({x,y,z,vx:rnd(-sp,sp),vy:rnd(-sp,sp),vz:rnd(20,90),t:rnd(.3,.7),c:col})}
 function decal(x,y,col,n,r=5){const sx=Math.round(x-y+OX),sy=Math.round((x+y)/2-liftAt(x,y)),c=groundChunk(Math.floor(sx/GCH),Math.floor(sy/GCH)),gctx=c.getContext('2d'),ox=Math.floor(sx/GCH)*GCH,oy=Math.floor(sy/GCH)*GCH;gctx.fillStyle=col;for(let i=0;i<n;i++)gctx.fillRect(sx-ox+rnd(-r,r)|0,sy-oy+rnd(-r/2,r/2)|0,rnd(1,3)|0,1)}
 function killZ(z){
- z.dead=true;const zt=ZT[z.t],night=R.t>=300;R.kills++;R.xp+=zt.xp;
+ z.dead=true;const zt=ZT[z.t],night=R.t>=300;R.kills++;R.xp+=zt.xp*(R.hard&&R.hRew?Math.sqrt(R.hRew):1);
  if(z.t!=='boss'){R.jk=R.jk||{};let zi=0;try{zi=regAt(z.x,z.y)|0}catch(e){}R.jk[z.t+'|'+zi]=(R.jk[z.t+'|'+zi]||0)+1;R.jk['*|'+zi]=(R.jk['*|'+zi]||0)+1;jobTick()}
  parts(z.x,z.y,6,'#7a1c1c',5);parts(z.x,z.y,6,'#4e6a22',3);decal(z.x,z.y,'rgba(90,18,18,.75)',5);
  if(z.t==='boss'){
@@ -3749,7 +3751,7 @@ function hud(){
  if(save.lv.stair&&state==='run'&&!((R.hf=(R.hf|0)+1)%3))drawMini();
  set('hpB','w',clamp(R.hp/S.maxHp*100,0,100)+'%');set('hpT','t',Math.max(0,Math.ceil(R.hp))+'');
  set('batB','w',clamp(R.bat/S.maxBat*100,0,100)+'%');set('batT','t',Math.ceil(R.bat)+'s');
- set('clock','t',(R.sweep?(!safeAt(R.x,R.y,0)?`OUTSIDE A SAFE ZONE · SHELLING! · PASSES IN ${fmt(R.sweep.end-R.t)}`:`DAWN STRIKE · SAFE ZONE · PASSES IN ${fmt(R.sweep.end-R.t)}`):night?`NIGHT ${fmt(600-R.t)} TO DAWN STRIKE${R.heat>=2?' · HEAT '+(R.t>=480?3:2):''}`:`DAY ${fmt(300-R.t)} TO DUSK`)+((R.day||1)>1?' · D'+R.day:''));set('clock','c',night?'night':'');set('hardb','h',!R.hard);if(R.hard){hardM();set('hardb','t','HARD · OP '+R.hOP+' · ZOMBIE HP x'+R.hM.toFixed(1))}
+ set('clock','t',(R.sweep?(!safeAt(R.x,R.y,0)?`OUTSIDE A SAFE ZONE · SHELLING! · PASSES IN ${fmt(R.sweep.end-R.t)}`:`DAWN STRIKE · SAFE ZONE · PASSES IN ${fmt(R.sweep.end-R.t)}`):night?`NIGHT ${fmt(600-R.t)} TO DAWN STRIKE${R.heat>=2?' · HEAT '+(R.t>=480?3:2):''}`:`DAY ${fmt(300-R.t)} TO DUSK`)+((R.day||1)>1?' · D'+R.day:''));set('clock','c',night?'night':'');set('hardb','h',!R.hard);if(R.hard){hardM();set('hardb','t','HARD · OP '+R.hOP+' · ZOMBIE HP x'+R.hM.toFixed(1)+' · SCRAP x'+R.hRew.toFixed(1))}
  {const g=Math.round(R.grade*100),show=Math.abs(g)>=3;set('grade','h',!show);if(show){set('grade','t',(g>0?'▲ ':'▼ ')+Math.abs(g)+'%');set('grade','c',g<0?'dn':'')}}
  set('scrap','t',R.scrap+'');{const qs=(R.sites||[]).filter(st=>st.q);const hq=qs.map(st=>{const ok=R.qd&&R.qd[st.q];return `<div class="${ok?'ok':''}" style="--jc:${CREW[st.qj.g].c}">${ok?'✔ ':'◆ '}${QDEF[st.qj.q].n}${ok?' · EXTRACT TO GET PAID':st.done?' · LEFT':''}</div>`}).join('');if(hq!==R.qhudS){R.qhudS=hq;$('qhud').innerHTML=qs.length?'<div style="--jc:#ffd34d">QUEST JOURNAL</div>'+hq:''}}set('bagn','t',usedCells(R.inv)+'/'+R.inv.w*R.inv.h);set('lvn','t',R.lvl+'');set('xpB','w',clamp(R.xp/R.need*100,0,100)+'%');
  set('warn','h',!R.warn);set('ext','h',!(R.extT>0));set('extB','w',clamp(R.extT/3*100,0,100)+'%');
