@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.56</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.57</p>
 </header>
 
 <main>
@@ -179,6 +179,8 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .ud{color:var(--dim);font-size:.8em;line-height:1.5}
 .opm{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.15em .5em;font-size:.8em;letter-spacing:.05em}.opb{display:inline-flex;width:120px;height:9px;background:#0c0a08;box-shadow:inset 0 0 0 1px #342b22,0 0 0 1px #000;overflow:hidden}.opb i{display:block;height:100%;box-shadow:inset -1px 0 0 #000}
 .up.eq1{grid-template-columns:minmax(0,1fr)}
+.wpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em;margin-bottom:.3em}.up.wc{grid-template-columns:minmax(0,1fr);align-content:start;cursor:pointer}.up.wc .ubs{grid-row:auto;grid-column:1;flex-direction:row;flex-wrap:wrap}.up.wc .ubs button{grid-row:auto;grid-column:auto;flex:1 1 auto;min-height:30px;padding:.45em .5em;font-size:.75em}.up.wc.msel{box-shadow:inset 0 0 0 2px var(--accent),0 0 10px -3px var(--accent)}.up.wc .wtag{font-size:.7em;letter-spacing:.08em;color:var(--dim)}.up.wc.msel .wtag{color:var(--accent)}.up.wc.empty{cursor:default;color:var(--dim);font-size:.8em}
+@media (max-width:820px){.wpair{grid-template-columns:minmax(0,1fr)}}
 .bio{border-left:4px solid var(--cc);background:#17130f;padding:.5em .7em;margin:.3em 0 .6em;box-shadow:inset 0 0 0 1px #342b22}.bio b{color:var(--cc);font-size:.85em;letter-spacing:.05em}.bio p{margin:.35em 0 0;font-size:.8em;line-height:1.55;color:#d8ccb4}.bio .perk{color:#ffd34d}.up[data-kin]{cursor:pointer}.up[data-kin]:hover{box-shadow:inset 0 0 0 1px #ffd34d}
 .slot.lock,#rslots .lock{opacity:.45;background:repeating-linear-gradient(45deg,#14110d 0 6px,#1d1814 6px 12px);cursor:default}.opb i.cap{background:none;box-shadow:inset 0 0 0 1px #8a7a60;border-style:none;opacity:.8;background-image:repeating-linear-gradient(90deg,#3a3228 0 3px,transparent 3px 6px)}
 .up .ubs{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;gap:.3em}.up .ubs button{min-height:30px}.up .ubs .b2{background:#2c251e;color:#e8d8b0;font-size:.75em;padding:.4em .6em}
@@ -860,6 +862,8 @@ function drawGun(c,ox,oy,S,gun,K,t,opt){const G0=K&&K.gun,sg=G0&&G0.set&&SETGUN[
 
 const gunT=K=>K&&K.gun&&K.gun.id?WGN[K.gun.id][0]:'pistol';
 const KM=K=>Object.assign({},K.m,(K.gun&&K.gun.gm)||{});
+// garage: which gun the GUN MODS slots work on (1 = W1, 2 = W2); a view of the kit with that gun in hand, sharing the same mod and gear objects
+let kgw=1;const KW=K=>kgw===2&&K.gun2?{m:K.m,gun:K.gun2}:K;
 const KV=K=>({m:KM(K),gun:K.gun});
 const slotBox=(K,sl)=>GSL.has(sl)?K.gun.gm:K.m;
 const GORD=['top','mag','muzzle','stock','side','under'],GSN=[6,6,6,6,6];// every frame gets all 6 slots for now (was 3,4,5,6,6 by rarity)
@@ -2209,7 +2213,7 @@ function cardHTML(x,opts){const d=ITEMS[x.id],t=itype(x.id),q=itemQ(x);let h=`<d
  return h+`<div class="row">${opts.btns}</div><div class="cmsg" id="cmsg"></div>`}
 let cardMode=null;
 function openCard(mode){cardMode=mode;let x,b='';
- if(mode==='k'){const cid=driverId(),K=PK(cid);if(!kcard)return;if(kcard.gun){x=K.gun;b=''}
+ if(mode==='k'){const cid=driverId(),K=KW(PK(cid));if(!kcard)return;if(kcard.gun){x=kcard.gun===2?PK(cid).gun2:PK(cid).gun;if(!x)return;b=''}
   else if(kcard.slot){x=KM(K)[kcard.slot];if(!x)return;const c=tuneCost(x),mx=(x.tn|0)>=tuneMax();b=`<button data-ca="ktune" ${!mx&&save.bank>=c?'':'disabled'}>${mx?'★ FULLY TUNED':'Tune +'+PMD[x.id].st+' · '+c+' scrap (you have '+save.bank+')'}</button><button class="alt" data-ca="koff">Take off</button>`}
   else{const it=save.stash.items.find(i=>i.u===kcard.u);if(!it)return;x=it;if(WGN[it.id])b=`<button data-ca="kequip">Swap in</button>${Object.values(it.gm||{}).some(Boolean)?'<button class="alt" data-ca="kstrip">Strip mods</button>':''}<button class="alt" data-ca="kscrap">Scrap +${gunScrap(it)}</button>`;else{const cur=KM(K)[PMD[it.id].ps];b=`<button data-ca="kequip" ${slotLocked(K,PMD[it.id].ps)?'disabled':''}>${slotLocked(K,PMD[it.id].ps)?'No '+PMD[it.id].ps.toUpperCase()+' slot on this gun':ITEMS[it.id].k==='gmod'?'Bolt it on':'Put it on'}${cur?' (swap out '+esc(pmName(cur))+')':''}</button>`}}
   $('icb').innerHTML=cardHTML(x,{btns:b+'<button class="alt" data-ca="close">Close</button>'})+'<p class="ud" id="cmsg"></p>';$('icard').hidden=false;return}
@@ -2269,7 +2273,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.56';
+const VERSION='v0.9.57';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3682,10 +3686,10 @@ function pmIcon(id){const o=PMD[id],c=document.createElement('canvas');c.width=c
  if(id[0]==='g'){const B=GBASE.pistol,an={top:[(B.top[0]+B.top[1])/2,B.top[2]-3],side:[B.side[0]+3,B.side[1]],muzzle:[B.muz[0]+5,B.muz[1]],under:[B.und[0]+3,B.und[1]+2],mag:[B.mag[0]+2,B.mag[1]+6],stock:[B.stk[0]-5,B.stk[1]+3]}[o.ps],S3=o.ps==='mag'||o.ps==='stock'?1.8:2.2;drawGun(g,Math.round(24-an[0]*S3),Math.round(24-an[1]*S3),S3,'pistol',K,0,{beam:false})}
  else{const sc=o.ps==='back'||o.ps==='head'?1.15:1.35;drawPerson(g,24,46,sc,'mingjie',K,0,false)}
  return c.toDataURL()}
-function pkEquip(cid,k){const it=save.stash.items[k],K=PK(cid);if(WGN[it.id]){const old=K.gun;save.stash.items.splice(k,1);K.gun=specOf(it);if(!K.gun.gm)K.gun.gm={};if(!addSpec(save.stash,old)){K.gun=old;save.stash.items.push(it);return false}return true}
- const o=PMD[it.id];if(!o)return false;lockMsg='';if(slotLocked(K,o.ps)){lockMsg=`This ${RAR[K.gun.q|0][0]} gun has no ${o.ps.toUpperCase()} slot. ${RAR[slotNeed(o.ps)][0]} or better guns do.`;return false}const B=slotBox(K,o.ps),old=B[o.ps];save.stash.items.splice(k,1);B[o.ps]=specOf(it);
+function pkEquip(cid,k){const it=save.stash.items[k],K0=PK(cid);if(WGN[it.id]){const old=K0.gun;save.stash.items.splice(k,1);K0.gun=specOf(it);if(!K0.gun.gm)K0.gun.gm={};if(!addSpec(save.stash,old)){K0.gun=old;save.stash.items.push(it);return false}return true}
+ const K=KW(K0),o=PMD[it.id];if(!o)return false;lockMsg='';if(slotLocked(K,o.ps)){lockMsg=`This ${RAR[K.gun.q|0][0]} gun has no ${o.ps.toUpperCase()} slot. ${RAR[slotNeed(o.ps)][0]} or better guns do.`;return false}const B=slotBox(K,o.ps),old=B[o.ps];save.stash.items.splice(k,1);B[o.ps]=specOf(it);
  if(old&&!addSpec(save.stash,old)){B[o.ps]=old;save.stash.items.push(it);return false}return true}
-function pkUnequip(cid,sl){const K=PK(cid),B=slotBox(K,sl),x=B[sl];if(!x)return true;if(!addSpec(save.stash,x))return false;B[sl]=null;return true}
+function pkUnequip(cid,sl){const K=KW(PK(cid)),B=slotBox(K,sl),x=B[sl];if(!x)return true;if(!addSpec(save.stash,x))return false;B[sl]=null;return true}
 let ksel=null;
 const setCnt=(c2,cid)=>{const M=KM(PK(cid));let n=0;for(const sl in M){const x=M[sl];if(x&&x.set===c2)n++}return n};
 const setHTML=(c2,n)=>{const S2=CSETS[c2],on=k=>n>=k?'color:#3ae05a':'color:#6a6458';return `<span style="color:${n>=2?'#3ae05a':'#a8a090'}">${CREW[c2].n.toUpperCase()} SET · ${S2.n} · ${n}/4 worn</span><br><span style="${on(2)}">${n>=2?'✔':'○'} 2 pieces: ${S2.b2}</span><br><span style="${on(4)}">${n>=4?'✔':'○'} 4 pieces: ${S2.b4}</span>`};
@@ -3693,16 +3697,21 @@ const setsHTML=s=>Object.entries(s.sets||{}).map(([c2,n])=>setHTML(c2,n)).join('
 const setLine=s=>Object.entries(s.sets||{}).map(([c2,n])=>`${CSETS[c2].n} ${n}/4${n>=2?' ✓ '+CSETS[c2].b2:''}${n>=4?' ✓ '+CSETS[c2].b4:''}`).join(' · ');
 const statLine=s=>[s.crit&&`crit ${s.crit}%`+(s.critx>2.5?` hits x${s.critx}`:''),s.acc&&`spread -${s.acc}%`,s.xb&&`+${s.xb} barrel${s.xb>1?'s':''}`,s.xmag&&`+${s.xmag} rounds`,s.split&&`${s.split} split${s.split>1?'s':''}`,s.stealth&&`${s.stealth}% quieter`,s.light&&`light +${s.light}%`,s.stab&&`steady +${s.stab}%`,s.melee&&`knife +${s.melee}`,s.rof&&`fire rate +${s.rof}%`,s.dr&&`armor ${s.dr}%`,s.luck&&`luck +${s.luck}`,s.hp&&`+${s.hp} hp`,s.roll&&`roll -${s.roll}%`,s.spd&&`speed +${s.spd}%`,`pack ${packDims(s.slots)[2]} cells`].filter(Boolean).join(' · ');
 function crewHTML(){const cid=driverId(),K=PK(cid),s=pkStats(cid);
- let h=`<p class="ud">Your driver and their gun are on the big screen. Each crew member keeps their own kit, and every part grows on the drawing as its stat grows. Tap a slot, gun or part to open it: inspect, tune, swap or take it off.</p>`;
+ let h=`<p class="ud">Each crew member keeps their own kit, and every part grows on the drawing as it gets stronger. Tap a gun, slot or part to inspect, tune, swap or take it off.</p>`;
  h+=`<div class="wrow crewp">${DRIVERS.map(c=>`<button data-kc="${c}" class="${c===cid?'on':''}" style="color:${CREW[c].c}">${CREW[c].n}${c===cid?' · DRIVER':''}</button>`).join('')}</div>`;if(LORE[cid])h+=`<div class="bio" style="--cc:${CREW[cid].c}"><b>${CREW[cid].n.toUpperCase()} · ${LORE[cid][0]}</b><p>${esc(LORE[cid][1])}</p><p class="perk">${esc(LORE[cid][2])}</p></div>`;
  h+=`<p class="ud" style="color:#ffd34d">${statLine(s)}</p>`+(setLine(s)?`<p class="ud">${setsHTML(s)}</p>`:'')+`<p class="ud">Rarity follows luck (now ${luckNow()}): more luck means more Epic, Legendary and green Set pieces. Each crew member has a 4-piece set with bonuses at 2 and 4 pieces.</p>`;
- const gq=K.gun.q|0,guns=save.stash.items.filter(i=>WGN[i.id]);h+=`<div class="bh">WEAPON 1 · mods stay on each gun · OP = gun plus its mods</div>${gmsg?`<div class="ud" style="color:#ffd34d;margin-bottom:.3em">${esc(gmsg)}</div>`:''}`;gmsg='';h+=`<div class="up eq1" data-kin="gun"><div class="un"><img src="${icon(K.gun.id)}" alt="" style="width:56px;height:28px;vertical-align:middle;image-rendering:pixelated"> <span style="color:${RAR[gq][1]}">${esc(gearName(K.gun))}</span> <span class="pips">${RAR[gq][0]} · dmg x${GQM[gq]}</span></div><div>${opHTML(K.gun)}</div><div class="ud">Equipped${Object.values(K.gun.gm||{}).filter(Boolean).length?' · '+gunOPp(K.gun).mods.map(o=>esc(pmName(o.m))+' +'+o.v).join(', '):' · no mods yet, bolt some on below'}. Swap below: this gun goes to the stash with its mods still on it.</div></div>`+(()=>{const g2=K.gun2,q2=g2?g2.q|0:0;return `<div class="bh">WEAPON 2 · SWAP (X) in a raid trades W1 and W2 · the gun in hand uses its own mods</div>`+(g2?`<div class="up"><div class="un"><img src="${icon(g2.id)}" alt="" style="width:56px;height:28px;vertical-align:middle;image-rendering:pixelated"> <span style="color:${RAR[q2][1]}">${esc(gearName(g2))}</span> <span class="pips">${RAR[q2][0]} · dmg x${GQM[q2]}</span></div><div>${opHTML(g2)}</div><div class="ud">${gunOPp(g2).mods.map(o=>esc(pmName(o.m))+' +'+o.v).join(', ')||'no mods'}</div><div class="ubs"><button data-kw1="1">MAKE W1</button><button class="b2" data-kw2off="1">UNEQUIP</button></div></div>`:`<p class="ud">Empty. Pick a gun below and tap SET AS W2. A gun you wear in a raid also fills this slot when it is empty.</p>`)})()+`<div class="bh">GUNS IN YOUR STASH</div>`+guns.map(i=>`<div class="up" data-kin="${i.u}"><div class="un"><img src="${icon(i.id)}" alt="" style="width:56px;height:28px;vertical-align:middle;image-rendering:pixelated"> <span style="color:${RAR[i.q|0][1]}">${esc(gearName(i))}</span> <span class="pips">${RAR[i.q|0][0]} · dmg x${GQM[i.q|0]}</span></div><div class="ud">${opHTML(i)}<br>${vsHTML(i)}<br>${gunOPp(i).mods.map(o=>esc(pmName(o.m))+' +'+o.v).join(', ')||'no mods'}</div><div class="ubs"><button data-ke="${i.u}">SET AS W1</button><button class="b2" data-kw2="${i.u}">SET AS W2</button>${Object.values(i.gm||{}).some(Boolean)?`<button class="b2" data-kstrip="${i.u}">STRIP MODS</button>`:''}<button class="b2" data-kscrap="${i.u}">SCRAP +${gunScrap(i)}</button></div></div>`).join('');
- const KMx=KM(K),slotBtn=([sl,lab])=>{const x=KMx[sl];if(slotLocked(K,sl))return `<button class="slot lock" disabled><small>${lab}</small>LOCKED<br><span style="color:${RAR[slotNeed(sl)][1]}">${RAR[slotNeed(sl)][0]}+ gun</span></button>`;return `<button class="slot${x?' full q'+(x.q|0):''}${ksel===sl?' sel':''}" data-ks="${sl}"><small>${lab}</small>${x?`<img src="${icon(x.id)}" alt="">${esc(pmName(x))}${tnB(x)}<br><span style="color:${RAR[x.q|0][1]}">${pmStat(x)}</span>`:'empty'}</button>`};
- const [pw,ph,pn]=packDims(s.slots);h+=`<div class="bh">GUN MODS · ${gunSlots(K.gun).length} of 6 slots on this ${RAR[K.gun.q|0][0]} gun</div><div class="eq ks">${PSLOTS.map(slotBtn).join('')}</div><div class="bh">GEAR</div><div class="eq ks">${BSLOTS.map(slotBtn).join('')}<div class="slot pkg"><small>RAID PACK · ${pn} CELLS</small><div class="grid" style="grid-template-columns:repeat(${pw},1fr)">${'<i></i>'.repeat(pn)}</div></div></div>`;
+ const guns=save.stash.items.filter(i=>WGN[i.id]),KK=KW(K);
+ // loadout: W1 and W2 side by side; the highlighted one is the gun the GUN MODS slots below work on
+ const wcard=(g,w)=>{const q=g.q|0,on=kgw===w,ms=gunOPp(g).mods;return `<div class="up wc${on?' msel':''}" data-kin="${w===2?'gun2':'gun'}"><div class="wtag">W${w} · ${w===1?'IN HAND AT START':'SWAP WITH X'}${on?' · MODDING':''}</div><div class="un"><img src="${icon(g.id)}" alt="" style="width:56px;height:28px;vertical-align:middle;image-rendering:pixelated"> <span style="color:${RAR[q][1]}">${esc(gearName(g))}</span> <span class="pips">${RAR[q][0]} · dmg x${GQM[q]}</span></div><div>${opHTML(g)}</div><div class="ud">${ms.length?ms.map(o=>esc(pmName(o.m))+' +'+o.v).join(', '):'no mods yet'}</div>${on&&w===1?'':`<div class="ubs">${on?'':`<button data-kgw="${w}">MOD W${w}</button>`}${w===2?'<button class="b2" data-kw1="1">MAKE W1</button><button class="b2" data-kw2off="1">UNEQUIP</button>':''}</div>`}</div>`};
+ h+=`<div class="bh">WEAPONS · each gun keeps its own mods · tap one to mod it</div>${gmsg?`<div class="ud" style="color:#ffd34d;margin-bottom:.3em">${esc(gmsg)}</div>`:''}`;gmsg='';
+ h+=`<div class="wpair">${wcard(K.gun,1)}${K.gun2?wcard(K.gun2,2):'<div class="up wc empty"><div class="wtag">W2 · EMPTY</div>Pick a gun in your stash below and tap SET AS W2. A gun you pick up in a raid also fills this slot when it is empty.</div>'}</div>`;
+ const KMx=KM(KK),slotBtn=([sl,lab])=>{const x=KMx[sl];if(slotLocked(KK,sl))return `<button class="slot lock" disabled><small>${lab}</small>LOCKED<br><span style="color:${RAR[slotNeed(sl)][1]}">${RAR[slotNeed(sl)][0]}+ gun</span></button>`;return `<button class="slot${x?' full q'+(x.q|0):''}${ksel===sl?' sel':''}" data-ks="${sl}"><small>${lab}</small>${x?`<img src="${icon(x.id)}" alt="">${esc(pmName(x))}${tnB(x)}<br><span style="color:${RAR[x.q|0][1]}">${pmStat(x)}</span>`:'empty'}</button>`};
+ const [pw,ph,pn]=packDims(s.slots);h+=`<div class="bh">GUN MODS · W${KK===K?1:2} ${esc(gearName(KK.gun)).toUpperCase()} · ${gunSlots(KK.gun).length} of 6 slots on this ${RAR[KK.gun.q|0][0]} gun</div><div class="eq ks">${PSLOTS.map(slotBtn).join('')}</div><div class="bh">GEAR</div><div class="eq ks">${BSLOTS.map(slotBtn).join('')}<div class="slot pkg"><small>RAID PACK · ${pn} CELLS</small><div class="grid" style="grid-template-columns:repeat(${pw},1fr)">${'<i></i>'.repeat(pn)}</div></div></div>`;
+ h+=''+`<div class="bh">GUNS IN YOUR STASH · ${guns.length}</div>`+(guns.length?'':'<p class="ud">No spare guns yet. Raids and boxes drop them.</p>')+guns.map(i=>`<div class="up" data-kin="${i.u}"><div class="un"><img src="${icon(i.id)}" alt="" style="width:56px;height:28px;vertical-align:middle;image-rendering:pixelated"> <span style="color:${RAR[i.q|0][1]}">${esc(gearName(i))}</span> <span class="pips">${RAR[i.q|0][0]} · dmg x${GQM[i.q|0]}</span></div><div class="ud">${opHTML(i)}<br>${vsHTML(i)}<br>${gunOPp(i).mods.map(o=>esc(pmName(o.m))+' +'+o.v).join(', ')||'no mods'}</div><div class="ubs"><button data-ke="${i.u}">SET AS W1</button><button class="b2" data-kw2="${i.u}">SET AS W2</button>${Object.values(i.gm||{}).some(Boolean)?`<button class="b2" data-kstrip="${i.u}">STRIP MODS</button>`:''}<button class="b2" data-kscrap="${i.u}">SCRAP +${gunScrap(i)}</button></div></div>`).join('');
  const its=save.stash.items.filter(i=>PMD[i.id]&&(!ksel||PMD[i.id].ps===ksel));const K_=KMx;
  h+=`<div class="bh">${ksel?'FITS '+ksel.toUpperCase():'CREW KIT IN YOUR STASH'} · ${its.length}</div>`+(its.length?its.map(i=>`<div class="up" data-kin="${i.u}"><div class="un"><img src="${icon(i.id)}" alt="" style="width:28px;height:28px;vertical-align:middle;image-rendering:pixelated"> <span style="color:${RAR[i.q|0][1]}">${esc(pmName(i))}</span> <span class="pips">${PMD[i.id].ps.toUpperCase()}</span></div><div class="ud">${pmStat(i)}${K_[PMD[i.id].ps]?' · replaces '+esc(pmName(K_[PMD[i.id].ps]))+' ('+pmStat(K_[PMD[i.id].ps])+')':''}</div><button data-ke="${i.u}">EQUIP</button></div>`).join(''):'<p class="ud">Nothing here yet. Raid containers drop crew kit, and the BENCH crafts a few basic pieces.</p>');
  return h}
-function drawKit(g,W2,H2,now,cid,opt){opt=opt||{};const t=now/1000,K0=PK(cid),K=KV(K0),GT=gunT(K0),gy=H2-20;g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
+function drawKit(g,W2,H2,now,cid,opt){opt=opt||{};const t=now/1000,K0=opt.gw===2?KW(PK(cid)):PK(cid),K=KV(K0),GT=gunT(K0),gy=H2-20;g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
  const bg=g.createLinearGradient(0,0,0,H2);bg.addColorStop(0,'#1a1612');bg.addColorStop(1,'#0b0907');g.fillStyle=bg;g.fillRect(0,0,W2,H2);g.fillStyle='#221d17';g.fillRect(0,gy,W2,H2-gy);g.fillStyle='rgba(255,122,26,.25)';g.fillRect(0,gy,W2,1);
  for(let x=10;x<W2;x+=24){g.fillStyle='rgba(255,255,255,.03)';g.fillRect(x,0,1,gy)}
  const fire=opt.fire!=null?opt.fire:(t*1.3%1)<.12,split=opt.solo?W2:W2*.5,ps=opt.solo?Math.min(3.6,(H2*.62-20)/34):Math.min(5.5,(gy-52)/28),px=Math.round(split*(opt.solo?.5:.64));if(!opt.solo){const lg=g.createRadialGradient(px,gy,4,px,gy,split*.62);lg.addColorStop(0,'rgba(255,190,110,.16)');lg.addColorStop(1,'rgba(255,190,110,0)');g.fillStyle=lg;g.fillRect(0,40,split,gy-40);g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(px,gy+1,ps*5,ps*1.1,0,0,6.283);g.fill();g.fillStyle='#2b241c';g.fillRect(0,gy+4,W2,2)}
@@ -3820,15 +3829,16 @@ $('tabJ').addEventListener('click',()=>{gtab='j';renderGarage()});
 $('tabK').addEventListener('click',()=>{gtab='k';renderGarage()});
 $('tabT').addEventListener('click',()=>{gtab='t';renderGarage()});
 $('tal').addEventListener('click',e=>{const b=e.target.closest('[data-tc],[data-tt],[data-tl],[data-tu],[data-trs]');if(!b||b.disabled)return;const d=b.dataset;if(d.tc){talC=d.tc;talSel=null}else if(d.tt){const id=d.tt;if(e.shiftKey)talUn(id);else if(talSel===id)talLearn(id);talSel=id}else if(d.tl)talLearn(d.tl);else if(d.tu)talUn(d.tu);else if(d.trs!=null){const c=talC||driverId(),S=TALS()[c],cost=RESPEC[Math.min(S.rs|0,3)];if(save.bank<cost||!talSpent(c))return;save.bank-=cost;S.rs=(S.rs|0)+1;S.sp={};S.fresh={};gmsg=CREW[c].n+' TALENTS RESET'}persist();renderGarage()});
-$('crew').addEventListener('click',e=>{const pb=e.target.closest('[data-pet]');if(pb){save.pet=pb.dataset.pet==='none'?null:pb.dataset.pet;persist();renderGarage();return}const b=e.target.closest('button');if(!b){const r=e.target.closest('[data-kin]');if(r){kcard=r.dataset.kin==='gun'?{gun:1}:{u:+r.dataset.kin};openCard('k')}return}if(b.disabled)return;const cid=driverId(),K=PK(cid);
- if(b.dataset.kc){save.driver=b.dataset.kc;ksel=null}
- else if(b.dataset.ks){const sl=b.dataset.ks;ksel=sl;if(KM(K)[sl]){kcard={slot:sl};renderGarage();openCard('k');return}}
+$('crew').addEventListener('click',e=>{const pb=e.target.closest('[data-pet]');if(pb){save.pet=pb.dataset.pet==='none'?null:pb.dataset.pet;persist();renderGarage();return}const b=e.target.closest('button');if(!b){const r=e.target.closest('[data-kin]');if(r){const v=r.dataset.kin;if(v==='gun'||v==='gun2'){const w=v==='gun2'?2:1;if(kgw!==w){kgw=w;ksel=null;renderGarage();return}kcard={gun:w}}else kcard={u:+v};openCard('k')}return}if(b.disabled)return;const cid=driverId(),K=PK(cid);
+ if(b.dataset.kc){save.driver=b.dataset.kc;ksel=null;kgw=1}
+ else if(b.dataset.kgw){kgw=+b.dataset.kgw===2&&K.gun2?2:1;ksel=null}
+ else if(b.dataset.ks){const sl=b.dataset.ks;ksel=sl;if(KM(KW(K))[sl]){kcard={slot:sl};renderGarage();openCard('k');return}}
  else if(b.dataset.kw2){const k=save.stash.items.findIndex(i=>i.u===+b.dataset.kw2);if(k>=0){const it=save.stash.items[k],old=K.gun2;save.stash.items.splice(k,1);K.gun2=specOf(it);if(!K.gun2.gm)K.gun2.gm={};if(old&&!addSpec(save.stash,old)){K.gun2=old;save.stash.items.splice(k,0,it);gmsg='Stash is full'}else bolt=performance.now()+400}}
- else if(b.dataset.kw1){if(K.gun2){const t=K.gun;K.gun=K.gun2;K.gun2=t;ksel=null;bolt=performance.now()+400}}
- else if(b.dataset.kw2off){if(K.gun2){if(addSpec(save.stash,K.gun2))K.gun2=null;else gmsg='Stash is full'}}
+ else if(b.dataset.kw1){if(K.gun2){const t=K.gun;K.gun=K.gun2;K.gun2=t;kgw=kgw===2?1:2;ksel=null;bolt=performance.now()+400}}
+ else if(b.dataset.kw2off){if(K.gun2){if(addSpec(save.stash,K.gun2)){K.gun2=null;kgw=1;ksel=null}else gmsg='Stash is full'}}
  else if(b.dataset.ke){const k=save.stash.items.findIndex(i=>i.u===+b.dataset.ke);if(k>=0){if(pkEquip(cid,k))bolt=performance.now()+400;else gmsg=lockMsg||'Stash is full'}}
  else if(b.dataset.kstrip||b.dataset.kscrap){const u=+(b.dataset.kstrip||b.dataset.kscrap),k=save.stash.items.findIndex(i=>i.u===u);if(k<0)return;const g=save.stash.items[k];if(!gunStrip(g)){gmsg='Stash is full: no room for the mods';renderGarage();return}if(b.dataset.kscrap){const j=save.stash.items.findIndex(i=>i.u===u);save.stash.items.splice(j,1);save.bank+=gunScrap(g);gmsg=gearName(g)+' scrapped for '+gunScrap(g)+' scrap, mods went to the stash'}else gmsg='Mods moved to the stash'}
- else if(b.dataset.kt){const x=KM(K)[ksel];if(!x)return;const c=tuneCost(x);if(save.bank<c||(x.tn|0)>=tuneMax())return;save.bank-=c;x.tn=(x.tn|0)+1}
+ else if(b.dataset.kt){const x=KM(KW(K))[ksel];if(!x)return;const c=tuneCost(x);if(save.bank<c||(x.tn|0)>=tuneMax())return;save.bank-=c;x.tn=(x.tn|0)+1}
  else if(b.dataset.kx){if(!pkUnequip(cid,ksel))return}
  persist();renderGarage()});
 $('jobs').addEventListener('click',e=>{const ba=e.target.closest('button[data-ja]');if(ba){const c=JOBS().list[+ba.dataset.ja];if(c){c.acc=!c.acc;persist();renderGarage()}return}const b=e.target.closest('button[data-jr]');if(!b||b.disabled||save.bank<40)return;const J=JOBS(),i=+b.dataset.jr;save.bank-=40;J.list[i]=genJob(J.list[i].g);persist();renderGarage()});
@@ -4133,7 +4143,7 @@ $('icard').addEventListener('click',e=>{if(e.target.id==='icard'){closeCard();re
  if(cardMode==='g'&&a==='kit'){const k=gsel&&!gsel.slot?save.stash.items.findIndex(i=>i.u===gsel.u):-1;if(k<0)return;const it=save.stash.items[k],x=specOf(it),n0=x.n||1,take=STK(it.id)?Math.min(n0,stCap(KIT(),it.id)):1;x.n=take;const r=addSpec(KIT(),x),put=r?take:take-(x.n||0);
   if(put<=0){$('cmsg').textContent='The truck bag is full. Tap an item in the bag to take it out first.';return}if(put>=n0){save.stash.items.splice(k,1);gsel=null}else it.n=n0-put
   persist();renderGarage();if(gsel)openCard('g');else closeCard();return}
- if(cardMode==='k'){const cid=driverId(),K=PK(cid);
+ if(cardMode==='k'){const cid=driverId(),K=KW(PK(cid));
   if(a==='ktune'){const x=KM(K)[kcard.slot];if(!x)return;const c=tuneCost(x);if(save.bank<c||(x.tn|0)>=tuneMax())return;save.bank-=c;x.tn=(x.tn|0)+1;bolt=performance.now()+400;persist();renderGarage();openCard('k');return}
   if(a==='koff'){if(!pkUnequip(cid,kcard.slot)){$('cmsg').textContent='Stash is full. Sell or move something first.';return}persist();renderGarage();closeCard();return}
   if(a==='kequip'){const k=save.stash.items.findIndex(i=>i.u===kcard.u);if(k<0)return;if(!pkEquip(cid,k)){$('cmsg').textContent=lockMsg||'Stash is full: no room for the part it replaces.';return}bolt=performance.now()+400;persist();renderGarage();closeCard();return}
@@ -4191,7 +4201,7 @@ function frame(now){
   if(FT>16){PQ=.35;PCAP=300}else if(FT>11){PQ=.6;PCAP=550}else if(FT<7){PQ=1;PCAP=900}}
  if(state==='cut'){cutUpdate(dt);if(state==='cut'){draw();drawCut()}}
  if(state==='raid'){raidUpdate(dt);if(state==='raid')raidDraw()}else if(state==='rexit'&&RD)raidDraw();
- if(state==='garage'){if(gtab==='k')drawKit(pc,480,240,now,driverId());else drawPreview(now)}if(state==='rinv'){const c2=$('rpv');if(c2)drawKit(c2.getContext('2d'),c2.width,c2.height,now,driverId(),{fire:false,solo:true})}
+ if(state==='garage'){if(gtab==='k')drawKit(pc,480,240,now,driverId(),{gw:kgw});else drawPreview(now)}if(state==='rinv'){const c2=$('rpv');if(c2)drawKit(c2.getContext('2d'),c2.width,c2.height,now,driverId(),{fire:false,solo:true})}
 }
 setSpeed(save.speed|0);
 $('rot').hidden=false;
