@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.58</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.59</p>
 </header>
 
 <main>
@@ -1103,22 +1103,28 @@ const PETS={
   tr:[['Bite','Chases and bites the zombies near you'],['Fetch','Her kills drop ammo for you 35% of the time'],['Sniff','Every 15 s she sniffs out the nearest unopened box'],['Guard Dog','Below 35% HP she sticks close and bites 50% harder'],['Crazy Mode','ZOOMIES lasts 7 s instead of 4, and every bite stuns']]},
  boomba:{n:'Boomba the Roomba',s:'Boomba',k:'Robot vacuum',c:'#9aa3ad',cmd:'SUCK MODE',key:'SUCK',cd:18,hp:90,
   d:'A robot vacuum with no fear and no off switch. It maps every room it bumps into and slurps scrap off the dead.',
-  tr:[['Lidar','Maps the rooms it rolls through, slurps 1 scrap per corpse, and trips zombies it bumps'],['Mop Mode','Cleans up acid puddles it rolls over'],['Dust Bin','Each corpse pays 2 scrap instead of 1, and sometimes ammo'],['Turbo Brush','SUCK MODE pulls from farther and hits 50% harder'],['Bin Blowout','SUCK MODE ends with a dust blast that hurts everything nearby']]}};
+  tr:[['Lidar','Maps the rooms it rolls through, slurps 1 scrap per corpse, and trips zombies it bumps'],['Mop Mode','Cleans up acid puddles it rolls over'],['Dust Bin','Each corpse pays 2 scrap instead of 1, and sometimes ammo'],['Turbo Brush','SUCK MODE pulls from farther and hits 50% harder'],['Bin Blowout','SUCK MODE ends with a dust blast that hurts everything nearby']]},
+ kat:{n:'Katniss the Madness',s:'Katniss',k:'Calico cat',c:'#d08a4a',cmd:'THE MADNESS',key:'MAD',cd:20,hp:60,
+  d:"Half her face is ginger, the other half is pure night, and nobody knows which half is in charge. She hunts zombies for sport, knocks your loot off shelves for fun, and at 3 AM she becomes a weapon.",
+  tr:[['Pounce','Stalks zombies near you and pounces from range. Her scratches make them bleed'],['Knock It Off','Bats loot off the shelves of boxes she walks past, so ammo falls out 35% of the time'],['Nine Lives','When she goes down she is back in 3 s instead of 12, eight times a raid'],['Hairball','Every 10 s she hacks a hairball at a zombie, slowing it by half for 3 s'],['3 AM Madness','THE MADNESS lasts 6 s instead of 3, the hiss reaches farther, and every scratch stuns']]}};
+const PSC=k=>k==='boomba'?.85:k==='kat'?.7:.75;
 const PETLV=[0,2,5,9,14];
 function petSave(){if(!save.pets)save.pets={};for(const k in PETS)if(!save.pets[k])save.pets[k]={xp:0};return save.pets}
 const petLv=k=>{const x=petSave()[k].xp|0;let l=1;for(let i=1;i<PETLV.length;i++)if(x>=PETLV[i])l=i+1;return l};
-function rdPetNew(P){const k=save.pet;if(!k||!PETS[k])return null;const S=PETS[k],lv=petLv(k),mhp=S.hp+10*(lv-1);return {k,x:P.x-10,y:P.y+10,a:0,hp:mhp,mhp,cd:0,cmd:0,bite:0,ko:0,lv,va:Math.random()*6.28,sq:0,sqT:rnd(14,24),sn:6,acc:0,lid:0,t:0}}
-function rdPetCmd(){const Q=RD.pet;if(!Q)return;const S=PETS[Q.k];if(Q.ko>0){rdMsg(Q.k==='lacy'?'LACY IS PLAYING DEAD':'BOOMBA IS REBOOTING',1);return}if(Q.cd>0||Q.cmd>0)return;
+function rdPetNew(P){const k=save.pet;if(!k||!PETS[k])return null;const S=PETS[k],lv=petLv(k),mhp=S.hp+10*(lv-1);return {k,x:P.x-10,y:P.y+10,a:0,hp:mhp,mhp,cd:0,cmd:0,bite:0,ko:0,lv,va:Math.random()*6.28,sq:0,sqT:rnd(14,24),sn:6,acc:0,lid:0,t:0,lives:9,pcd:1,hb:6,grm:0,grT:rnd(16,26)}}
+function rdPetCmd(){const Q=RD.pet;if(!Q)return;const S=PETS[Q.k];if(Q.ko>0){rdMsg(Q.k==='lacy'?'LACY IS PLAYING DEAD':Q.k==='kat'?'KATNISS IS SULKING UNDER A DESK':'BOOMBA IS REBOOTING',1);return}if(Q.cd>0||Q.cmd>0)return;
  if(Q.k==='lacy'){Q.cmd=Q.lv>=5?7:4;Q.sq=0;RD.texts.push({x:Q.x,y:Q.y-16,s:pickA(['ZOOMIES!!','*CRAZY EYES*','BORK BORK BORK']),t:1.4,c:'#ffd34d'})}
+ else if(Q.k==='kat'){Q.cmd=Q.lv>=5?6:3;Q.grm=0;Q.pcd=0;const R0=Q.lv>=5?140:90;let n=0;for(const m of RD.mobs){if(m.hp<=0||m.under||m.node)continue;if(Math.hypot(m.x-Q.x,m.y-Q.y)<R0){m.fear=2.5;m.fx=Q.x;m.fy=Q.y;m.awake=true;n++}}
+  RD.texts.push({x:Q.x,y:Q.y-18,s:pickA(['HSSSSSSSS!','THE MADNESS!!','*FLOOFS TO 2X SIZE*','IT IS 3 AM SOMEWHERE']),t:1.6,c:'#ff7a3a'});if(n)RD.texts.push({x:Q.x,y:Q.y-30,s:n+' ZOMBIE'+(n>1?'S':'')+' SPOOKED',t:1.4,c:'#ffd34d'});fxPulse(Q.x,Q.y)}
  else{Q.cmd=3;Q.acc=0;RD.texts.push({x:Q.x,y:Q.y-16,s:pickA(['SUCK MODE ENGAGED','MAX POWER','*WHIRRRR*']),t:1.4,c:'#bfe8ff'})}Q.cd=S.cd}
 function rdPet(dt){const Q=RD.pet;if(!Q)return;const P=RD.P,M=rdHpM(RD.tier);Q.t+=dt;Q.cd=Math.max(0,Q.cd-dt);if(Q.hurt>0)Q.hurt-=dt;
  for(const b of RD.boxes)if(b.sniff>0)b.sniff-=dt;
- if(Q.ko>0){Q.ko-=dt;if(Q.ko<=0){Q.hp=Q.mhp*.6;Q.x=P.x;Q.y=P.y;RD.texts.push({x:Q.x,y:Q.y-14,s:Q.k==='lacy'?"SHE'S BACK!":'REBOOTED',t:1.2,c:PETS[Q.k].c})}return}
+ if(Q.ko>0){Q.ko-=dt;if(Q.ko<=0){Q.hp=Q.mhp*.6;Q.x=P.x;Q.y=P.y;RD.texts.push({x:Q.x,y:Q.y-14,s:Q.k==='lacy'?"SHE'S BACK!":Q.k==='kat'?pickA(['AS IF NOTHING HAPPENED','*SHAKES IT OFF*']):'REBOOTED',t:1.2,c:PETS[Q.k].c})}return}
  if(Math.hypot(Q.x-P.x,Q.y-P.y)>260&&!(Q.sq>0)){Q.x=P.x;Q.y=P.y}
  // zombies chew on a companion that gets in their face
  for(const m of RD.mobs){if(m.hp<=0||m.under||!m.awake||m.stuff||m.node)continue;if(Math.hypot(m.x-Q.x,m.y-Q.y)<m.r+6){m.pcd=(m.pcd||0)-dt;if(m.pcd<=0){m.pcd=1.1;Q.hp-=m.dmg*.5;Q.hurt=.15;
-  if(Q.hp<=0){Q.ko=Q.k==='lacy'?12:10;Q.cmd=0;RD.texts.push({x:Q.x,y:Q.y-14,s:Q.k==='lacy'?pickA(['*PLAYS DEAD*','YELP!']):pickA(['BATTERY LOW','*SAD BEEP*']),t:1.6,c:'#ff9a7a'});return}}}}
- Q.hp=Math.min(Q.mhp,Q.hp+2*dt);if(Q.k==='lacy')rdLacy(Q,dt,P,M);else rdBoomba(Q,dt,P,M)}
+  if(Q.hp<=0){Q.cmd=0;if(Q.k==='kat'){const nl=Q.lv>=3&&Q.lives>1;if(nl)Q.lives--;Q.ko=nl?3:12;RD.texts.push({x:Q.x,y:Q.y-14,s:nl?'LIFE '+Q.lives+'/9':pickA(['*HISSES AT THE AFTERLIFE*','MROWWW!']),t:1.6,c:'#ff9a7a'});return}Q.ko=Q.k==='lacy'?12:10;RD.texts.push({x:Q.x,y:Q.y-14,s:Q.k==='lacy'?pickA(['*PLAYS DEAD*','YELP!']):pickA(['BATTERY LOW','*SAD BEEP*']),t:1.6,c:'#ff9a7a'});return}}}}
+ Q.hp=Math.min(Q.mhp,Q.hp+2*dt);if(Q.k==='lacy')rdLacy(Q,dt,P,M);else if(Q.k==='kat')rdKat(Q,dt,P,M);else rdBoomba(Q,dt,P,M)}
 function rdLacy(Q,dt,P,M){const lv=Q.lv,zm=Q.cmd>0,guard=lv>=4&&P.hp<P.mhp*.35;if(zm)Q.cmd-=dt;Q.bite-=dt;Q.mv=0;
  if(Q.sq>0){Q.sq-=dt;Q.mv=1;rdMove(Q,Math.cos(Q.sqa)*170*dt,Math.sin(Q.sqa)*170*dt,4);Q.a=Q.sqa;return}
  Q.sqT-=dt;if(Q.sqT<=0){Q.sqT=rnd(16,28);if(!zm&&!guard&&Math.random()<.45){Q.sq=1.4;Q.sqa=Math.random()*6.28;RD.texts.push({x:Q.x,y:Q.y-14,s:'SQUIRREL!',t:1.2,c:'#ffd34d'});return}}
@@ -1128,6 +1134,27 @@ function rdLacy(Q,dt,P,M){const lv=Q.lv,zm=Q.cmd>0,guard=lv>=4&&P.hp<P.mhp*.35;i
  if(T){const dx=T.x-Q.x,dy=T.y-Q.y,d=Math.hypot(dx,dy)||1;Q.a=Math.atan2(dy,dx);if(d>T.r+5){Q.mv=1;rdMove(Q,dx/d*sp*dt,dy/d*sp*dt,4)}else if(Q.bite<=0){Q.bite=zm?.22:.6;rdHurt(T,8*M*(1+.1*(lv-1))*(guard?1.5:1)*(zm?1.2:1));T.awake=true;const k=T.t==='brute'||T.t==='lodge'?.5:4;rdMove(T,dx/d*k,dy/d*k,T.r*.8);if(zm&&lv>=5)T.stun=Math.max(T.stun||0,.35);
   if(Math.random()<.25)RD.texts.push({x:T.x,y:T.y-T.r-6,s:pickA(['CHOMP','GRR!','RIP!','*BITE*']),t:.6,c:'#ffd0a0'});if(T.hp<=0&&lv>=2&&Math.random()<.35){rdAmmoGive(P,T.x,T.y-6,'kill');RD.texts.push({x:Q.x,y:Q.y-16,s:'FETCH!',t:.9,c:'#ffd34d'})}}}
  else{const fx=P.x-Math.cos(P.ang)*16,fy=P.y-Math.sin(P.ang)*16+6,dx=fx-Q.x,dy=fy-Q.y,d=Math.hypot(dx,dy);if(d>8){Q.mv=1;Q.a=Math.atan2(dy,dx);const v=Math.min(sp,d*4);rdMove(Q,dx/d*v*dt,dy/d*v*dt,4)}}}
+function rdKat(Q,dt,P,M){const lv=Q.lv,mad=Q.cmd>0;if(mad)Q.cmd-=dt;Q.mv=0;Q.pcd-=dt;Q.hb-=dt;
+ // spooked zombies freeze up and back away from her
+ for(const m of RD.mobs){if(!(m.fear>0)||m.hp<=0)continue;m.fear-=dt;m.stun=Math.max(m.stun||0,dt*1.5);const dx=m.x-m.fx,dy=m.y-m.fy,d=Math.hypot(dx,dy)||1;rdMove(m,dx/d*40*dt,dy/d*40*dt,m.r*.8)}
+ // scratches bleed
+ for(const m of RD.mobs){if(!(m.kbl>0)||m.hp<=0)continue;m.kbl-=dt;m.kbT=(m.kbT||0)+dt;if(m.kbT>=.5){m.kbT-=.5;rdHurt(m,1.5*M)}}
+ if(Q.pj){const J=Q.pj;J.t-=dt;Q.mv=1;Q.a=J.a;rdMove(Q,Math.cos(J.a)*280*dt,Math.sin(J.a)*280*dt,4);const T=J.m;
+  if(T.hp>0&&Math.hypot(T.x-Q.x,T.y-Q.y)<T.r+6||J.t<=0){Q.pj=null;if(T.hp>0&&Math.hypot(T.x-Q.x,T.y-Q.y)<T.r+10)katScratch(Q,T,M,1.6,mad)}return}
+ // she grooms, stares at walls and ignores you, unless things get serious
+ if(Q.grm>0){Q.grm-=dt;if(!mad&&P.hp>P.mhp*.35)return;Q.grm=0}
+ Q.grT-=dt;if(Q.grT<=0){Q.grT=rnd(18,30);if(!mad&&Math.random()<.4){Q.grm=1.6;RD.texts.push({x:Q.x,y:Q.y-14,s:pickA(['*LICKS PAW*','*IGNORES YOU*','*STARES AT NOTHING*','IF I FITS I SITS']),t:1.4,c:'#e8c9a0'});return}}
+ if(Math.random()<dt/28)RD.texts.push({x:Q.x,y:Q.y-12,s:pickA(['MEOW.','FEED ME, HUMAN','*KNOCKS OVER A MUG*','MRRP?','THE MADNESS CALLS']),t:1.4,c:'#e8c9a0'});
+ if(lv>=2)for(const b of RD.boxes){if(b.open||b.locked||b.kk)continue;if(Math.hypot(b.x-Q.x,b.y-Q.y)<16){b.kk=1;if(Math.random()<.35){rdAmmoGive(P,b.x,b.y+8,'kill');RD.texts.push({x:Q.x,y:Q.y-16,s:pickA(['*KNOCKS IT OFF THE SHELF*','OOPS. NOT SORRY']),t:1.2,c:'#ffd34d'})}}}
+ let T=null,td=mad?220:150;for(const m of RD.mobs){if(m.hp<=0||m.under||m.stuff||m.node||!m.awake&&!mad)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<td&&rdLOS(Q.x,Q.y,m.x,m.y)){td=d;T=m}}
+ if(lv>=4&&Q.hb<=0&&T&&Math.hypot(T.x-Q.x,T.y-Q.y)<160){Q.hb=10;T.slowT=3;T.slowV=.5;rdHurt(T,4*M);const n=8;for(let i=0;i<n;i++){const f=i/n;RD.parts.push({x:Q.x+(T.x-Q.x)*f,y:Q.y+(T.y-Q.y)*f,vx:rnd(-8,8),vy:rnd(-8,8),t:.35,c:i%2?'#6a4a2a':'#d08a4a'})}RD.texts.push({x:T.x,y:T.y-T.r-8,s:pickA(['HAIRBALL!','*HACK HACK HURK*','GROSS']),t:1,c:'#d08a4a'})}
+ const sp=mad?260:150;
+ if(T){const dx=T.x-Q.x,dy=T.y-Q.y,d=Math.hypot(dx,dy)||1;Q.a=Math.atan2(dy,dx);
+  if(d>T.r+6&&d<75&&Q.pcd<=0){Q.pcd=mad?.6:2.4;Q.pj={t:.35,a:Q.a,m:T};if(Math.random()<.4)RD.texts.push({x:Q.x,y:Q.y-14,s:pickA(['*WIGGLES BUTT*','POUNCE!','NYAAA!']),t:.8,c:'#ffd34d'});return}
+  if(d>T.r+5){Q.mv=1;rdMove(Q,dx/d*sp*dt,dy/d*sp*dt,4)}else if(Q.bite<=0){Q.bite=mad?.25:.55;katScratch(Q,T,M,1,mad)}Q.bite-=dt}
+ else{const fx=P.x+Math.cos(P.ang+2.4)*18,fy=P.y+Math.sin(P.ang+2.4)*18,dx=fx-Q.x,dy=fy-Q.y,d=Math.hypot(dx,dy);if(d>10){Q.mv=1;Q.a=Math.atan2(dy,dx);const v=Math.min(sp,d*4);rdMove(Q,dx/d*v*dt,dy/d*v*dt,4)}}}
+function katScratch(Q,T,M,k,mad){const lv=Q.lv;rdHurt(T,6*M*(1+.1*(lv-1))*k*(mad?1.5:1));T.awake=true;T.kbl=3;if(mad&&lv>=5)T.stun=Math.max(T.stun||0,.3);
+ if(Math.random()<.3)RD.texts.push({x:T.x,y:T.y-T.r-6,s:pickA(['SWIPE','*SCRATCH*','HISS!','MRAOW!']),t:.6,c:'#ffb070'});for(let i=0;i<3;i++)RD.parts.push({x:T.x+rnd(-4,4),y:T.y+rnd(-4,4),vx:rnd(-30,30),vy:rnd(-30,30),t:.2,c:'#fff'})}
 function rdBoomba(Q,dt,P,M){const lv=Q.lv;
  if(Q.cmd>0){Q.cmd-=dt;Q.acc+=dt;const R0=lv>=4?110:80,hit=Q.acc>=.25;if(hit)Q.acc-=.25;for(const m of RD.mobs){if(m.hp<=0||m.under||m.node)continue;const dx=Q.x-m.x,dy=Q.y-m.y,d=Math.hypot(dx,dy)||1;if(d<R0&&rdLOS(Q.x,Q.y,m.x,m.y)){m.awake=true;m.stuff=0;const v=m.t==='brute'||m.t==='lodge'?18:55;if(d>m.r+6)rdMove(m,dx/d*v*dt,dy/d*v*dt,m.r*.8);if(hit)rdHurt(m,10*M*(lv>=4?1.5:1)*.25)}}
   if(Math.random()<dt*30){const a=Math.random()*6.28,r=rnd(24,R0);RD.parts.push({x:Q.x+Math.cos(a)*r,y:Q.y+Math.sin(a)*r,vx:-Math.cos(a)*r*2.2,vy:-Math.sin(a)*r*2.2,t:.4,c:pickA(['#9aa3ad','#c8c0b0','#6a6f78'])})}
@@ -1141,7 +1168,17 @@ function rdBoomba(Q,dt,P,M){const lv=Q.lv;
  if(lv>=2&&RD.acid)RD.acid=RD.acid.filter(a=>{if(Math.hypot(a.x-Q.x,a.y-Q.y)<a.r+4){RD.texts.push({x:Q.x,y:Q.y-12,s:'MOPPED',t:.6,c:'#9be04a'});return false}return true});
  for(const m of RD.mobs){if(m.hp<=0||m.under||m.node||!m.awake)continue;if(Math.hypot(m.x-Q.x,m.y-Q.y)<m.r+7&&!(m.trip>RD.t)){m.trip=RD.t+2.5;m.stun=Math.max(m.stun||0,.5);rdHurt(m,3*M);RD.texts.push({x:m.x,y:m.y-m.r-6,s:'TRIPPED!',t:.7,c:'#bfe8ff'})}}}
 // companion sprites (also used for the garage cards)
-function petSprite(g,k,X,Y,a,t,o){o=o||{};g.save();g.translate(X,Y);{const z=o.sc||(k==='lacy'?.75:.85);g.scale(z,z)}
+function petSprite(g,k,X,Y,a,t,o){o=o||{};g.save();g.translate(X,Y);{const z=o.sc||PSC(k);g.scale(z,z)}
+ if(k==='kat'){const BK='#1a1614',OR='#d08a4a',CR='#e8c9a0',WH='#f4ecdc';
+  if(o.ko){g.fillStyle='#000';g.fillRect(-6,-3,12,6);g.fillStyle=BK;g.fillRect(-5,-2,10,4);g.fillStyle=OR;g.fillRect(1,-2,3,2);g.fillStyle='#fff';g.font='6px monospace';g.fillText('z',4,-4-(t*2%3));g.restore();return}
+  g.rotate(a);if(o.zm)g.scale(1.35,1.35);const st=o.mv?Math.sin(t*22)*1.5:0,sw=Math.sin(t*(o.zm?26:4))*(o.zm?2.5:3);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(-6,3,12,2);
+  g.fillStyle=WH;g.fillRect(-4+st,-4,2,2);g.fillRect(-4-st,2,2,2);g.fillRect(2-st,-4,2,2);g.fillRect(2+st,2,2,2);
+  g.fillStyle='#000';g.fillRect(-13,-2+sw,8,4);g.fillRect(-6,-3,11,6);g.fillRect(4,-3.5,5,7);
+  g.fillStyle=BK;g.fillRect(-12,-1.5+sw,7,3);g.fillRect(-5,-2,9,4);g.fillStyle=OR;g.fillRect(-4,-2,3,2);g.fillRect(-11,-1+sw,2,1);g.fillStyle=WH;g.fillRect(1,-1,3,2);
+  g.fillStyle=BK;g.fillRect(5,-3,3,6);g.fillStyle=OR;g.fillRect(5,-3,3,3);g.fillStyle=CR;g.fillRect(7,-1,2,2);
+  g.fillStyle='#000';g.fillRect(5,-4.5,2,1.5);g.fillRect(5,3,2,1.5);g.fillStyle=o.zm?'#ff3a2a':'#c8e070';g.fillRect(7.5,-2.5,1,1);g.fillRect(7.5,1.5,1,1);
+  if(o.zm){g.strokeStyle='rgba(255,122,58,.55)';g.beginPath();for(let i=0;i<10;i++){const b=i/10*6.283,r2=9+((i+(t*20|0))%2)*3;i?g.lineTo(Math.cos(b)*r2,Math.sin(b)*r2):g.moveTo(Math.cos(b)*r2,Math.sin(b)*r2)}g.closePath();g.stroke()}
+  g.restore();return}
  if(k==='lacy'){if(o.ko){g.fillStyle='#000';g.fillRect(-6,-2,12,5);g.fillStyle='#d9a066';g.fillRect(-5,-1,10,3);g.fillStyle='#fff';g.font='6px monospace';g.fillText('z',4,-4-(t*2%3));g.restore();return}
   g.rotate(a);const st=o.mv?Math.sin(t*22)*1.5:0,wag=Math.sin(t*(o.zm?30:14))*2;g.fillStyle='rgba(0,0,0,.35)';g.fillRect(-6,3,12,2);
   g.fillStyle='#3a2414';g.fillRect(-4+st,-4,2,2);g.fillRect(-4-st,2,2,2);g.fillRect(2-st,-4,2,2);g.fillRect(2+st,2,2,2);
@@ -1154,7 +1191,7 @@ function petSprite(g,k,X,Y,a,t,o){o=o||{};g.save();g.translate(X,Y);{const z=o.s
   g.fillStyle=o.ko?((t*4|0)%2?'#ff3a3a':'#400'):o.zm?'#7fd0ff':((t*2|0)%2?'#4ad06a':'#1a6a2a');g.fillRect(-1,-1,2,2);
   if(o.zm){g.strokeStyle='rgba(191,232,255,.5)';g.beginPath();g.arc(0,0,10+(t*30%8),0,6.283);g.stroke()}}
  g.restore()}
-function rdPetDraw(ox,oy){const Q=RD.pet;if(Q){const X=Math.round(Q.x+ox),Y=Math.round(Q.y+oy);if(Q.cmd>0&&Q.k==='lacy'){ctx.globalAlpha=.3;petSprite(ctx,'lacy',X-Math.cos(Q.a)*6,Y-Math.sin(Q.a)*6,Q.a,Q.t,{mv:1});ctx.globalAlpha=1}
+function rdPetDraw(ox,oy){const Q=RD.pet;if(Q){const X=Math.round(Q.x+ox),Y=Math.round(Q.y+oy);if(Q.cmd>0&&(Q.k==='lacy'||Q.k==='kat')){ctx.globalAlpha=.3;petSprite(ctx,Q.k,X-Math.cos(Q.a)*6,Y-Math.sin(Q.a)*6,Q.a,Q.t,{mv:1});ctx.globalAlpha=1}
   if(Q.hurt>0)ctx.globalAlpha=.6;petSprite(ctx,Q.k,X,Y,Q.a,Q.t,{mv:Q.mv,zm:Q.cmd>0,ko:Q.ko>0});ctx.globalAlpha=1;
   if(Q.hp<Q.mhp&&!(Q.ko>0)){ctx.fillStyle='#000';ctx.fillRect(X-7,Y-11,14,3);ctx.fillStyle=PETS[Q.k].c;ctx.fillRect(X-6,Y-10,Math.max(0,12*Q.hp/Q.mhp),1)}}
  for(const b of RD.boxes){if(!(b.sniff>0)||b.open||!rdSee(b.x,b.y))continue;const X=Math.round(b.x+ox),Y=Math.round(b.y+oy-16+Math.sin(RD.t*6)*2);ctx.fillStyle='#000';ctx.fillRect(X-5,Y-3,10,6);ctx.fillStyle='#f4ecdc';ctx.fillRect(X-4,Y-1,8,2);ctx.fillRect(X-5,Y-2,2,4);ctx.fillRect(X+3,Y-2,2,4)}}
@@ -1423,7 +1460,7 @@ function cutScene(t){const C=R.cut,st=C.st,Zr=siteZr(st),zid=ZONES[st.zi].id,nig
  if(t>3.2&&t<6.75){const into=t>6.3?Math.max(0,1-(t-6.3)/.45):1,py=G+(t>6.3?-(t-6.3)*4:0);hi(()=>{ctx.globalAlpha=into;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(px*2,py*2,16,4,0,0,6.283);ctx.fill();{const K0=PK(),K=KV(K0),ps=2.8,hp=drawPerson(ctx,Math.round(px*2),Math.round(py*2),ps,driverId(),K,wk<1?t:0,wk<1);if(hp)drawGun(ctx,hp[0]-2*ps/2,hp[1]-1.2*ps/2,ps*.55,gunT(K0),K,t,{beamL:24})}ctx.globalAlpha=1})}
  // the companion trots along behind and follows them in
  if(PETS[save.pet]&&t>3.2&&t<7){const pk=save.pet,wp=Math.max(0,Math.min(1,(t-3.55)/2.8)),qx=128+ox-16+(dx+dw/2-128-ox+16)*wp,into=t>6.6?Math.max(0,1-(t-6.6)/.4):1,qy=G+(t>6.6?-(t-6.6)*4:0);
-  hi(()=>{ctx.globalAlpha=into;petSide(ctx,pk,Math.round(qx*2),Math.round(qy*2),2.8*(pk==='lacy'?.75:.85),wp<1?t:0,{walk:wp<1,span:0,bub:t>4&&t<5.4?(pk==='lacy'?'WALKIES!':'FOLLOWING OWNER'):t>5.9&&t<6.6?(pk==='lacy'?'BORK!':'*BONK*'):null});ctx.globalAlpha=1})}
+  hi(()=>{ctx.globalAlpha=into;petSide(ctx,pk,Math.round(qx*2),Math.round(qy*2),2.8*PSC(pk),wp<1?t:0,{walk:wp<1,span:0,bub:t>4&&t<5.4?(pk==='lacy'?'WALKIES!':pk==='kat'?'I WALK MYSELF':'FOLLOWING OWNER'):t>5.9&&t<6.6?(pk==='lacy'?'BORK!':pk==='kat'?'MRRP!':'*BONK*'):null});ctx.globalAlpha=1})}
  // dust and embers
  if(Math.random()<.5)C.dust.push({x:Math.random()*W,y:H0+Math.random()*(H1-H0),vx:rnd(6,18),vy:rnd(-4,2),t:rnd(1,3)});for(const d of C.dust){d.t-=1/60;d.x+=d.vx/60;d.y+=d.vy/60;ctx.fillStyle=night?'rgba(255,160,80,.5)':'rgba(255,240,210,.35)';ctx.fillRect(d.x|0,d.y|0,1,1)}C.dust=C.dust.filter(d=>d.t>0);
  if(t>6.95&&t<7.15){R.shake=2}}
@@ -2278,7 +2315,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.58';
+const VERSION='v0.9.59';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3720,7 +3757,7 @@ function drawKit(g,W2,H2,now,cid,opt){opt=opt||{};const t=now/1000,K0=opt.gw===2
  const bg=g.createLinearGradient(0,0,0,H2);bg.addColorStop(0,'#1a1612');bg.addColorStop(1,'#0b0907');g.fillStyle=bg;g.fillRect(0,0,W2,H2);g.fillStyle='#221d17';g.fillRect(0,gy,W2,H2-gy);g.fillStyle='rgba(255,122,26,.25)';g.fillRect(0,gy,W2,1);
  for(let x=10;x<W2;x+=24){g.fillStyle='rgba(255,255,255,.03)';g.fillRect(x,0,1,gy)}
  const fire=opt.fire!=null?opt.fire:(t*1.3%1)<.12,split=opt.solo?W2:W2*.5,ps=opt.solo?Math.min(3.6,(H2*.62-20)/34):Math.min(5.5,(gy-52)/28),px=Math.round(split*(opt.solo?.5:.64));if(!opt.solo){const lg=g.createRadialGradient(px,gy,4,px,gy,split*.62);lg.addColorStop(0,'rgba(255,190,110,.16)');lg.addColorStop(1,'rgba(255,190,110,0)');g.fillStyle=lg;g.fillRect(0,40,split,gy-40);g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(px,gy+1,ps*5,ps*1.1,0,0,6.283);g.fill();g.fillStyle='#2b241c';g.fillRect(0,gy+4,W2,2)}
- const hp=drawPerson(g,px,opt.solo?Math.round(H2*.62):gy,ps,cid,K,t,!!opt.walk);if(PETS[save.pet]){const pk=save.pet,s2=ps*(pk==='lacy'?.75:.85);petSide(g,pk,Math.round(split*(opt.solo?(pk==='lacy'?.21:.25):(pk==='lacy'?.24:.27))),opt.solo?Math.round(H2*.62):gy,s2,t+(pk==='lacy'?0:3),{span:pk==='lacy'?6:8,fire})}
+ const hp=drawPerson(g,px,opt.solo?Math.round(H2*.62):gy,ps,cid,K,t,!!opt.walk);if(PETS[save.pet]){const pk=save.pet,s2=ps*PSC(pk),bm=pk==='boomba';petSide(g,pk,Math.round(split*(opt.solo?(bm?.25:.21):(bm?.27:.24))),opt.solo?Math.round(H2*.62):gy,s2,t+(pk==='lacy'?0:3),{span:bm?8:6,fire})}
  if(!opt.solo){const bx=split+6,by=44,bw2=W2-split-14,bh=gy-by-8,rq=(K0.gun&&K0.gun.q)|0,rc=(RAR[rq]||RAR[0])[1];g.fillStyle='rgba(0,0,0,.32)';g.fillRect(bx,by,bw2,bh);g.strokeStyle='#342b22';g.lineWidth=2;g.strokeRect(bx+1,by+1,bw2-2,bh-2);g.fillStyle=rc;g.fillRect(bx+2,by+bh-4,bw2-4,2);{const gl=g.createRadialGradient(bx+bw2/2,by+bh/2,4,bx+bw2/2,by+bh/2,bw2*.55);gl.addColorStop(0,'rgba(255,255,255,.07)');gl.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gl;g.fillRect(bx,by,bw2,bh)}const [l,r,tp,bt]=gunExt(GT,K),aw=bw2-36,S2=Math.min(4.5,aw/(r-l),(bh-34)/(bt-tp));drawGun(g,Math.round(bx+bw2/2-(l+r)/2*S2),Math.round(by+bh/2-3-(tp+bt)/2*S2),S2,GT,K,t,{beamL:18,fire});g.font='bold 10px monospace';g.textAlign='center';g.fillStyle=rc;g.fillText((RAR[rq]||RAR[0])[0].toUpperCase()+' FRAME',bx+bw2/2,by+bh-10);g.textAlign='left';if(PETS[save.pet]){const P2=PETS[save.pet];g.font='bold 9px monospace';g.fillStyle=P2.c;g.fillText(P2.s.toUpperCase()+' · BOND '+petLv(save.pet),8,gy+16)}}
  else{const y0=H2*.66,hh=H2-y0-6,[l,r,tp,bt]=gunExt(GT,K),S2=Math.min(4,(W2-16)/(r-l),hh/(bt-tp));g.fillStyle='#0b0907';g.fillRect(0,y0,W2,H2-y0);drawGun(g,Math.round(W2/2-(l+r)/2*S2),Math.round(y0+hh/2+3-(tp+bt)/2*S2),S2,GT,K,t,{beamL:16,fire})}
  g.font='bold 12px monospace';g.fillStyle='#ffd34d';g.textAlign='left';g.fillText(CREW[cid].n.toUpperCase()+' · '+gearName(K0.gun).toUpperCase(),10,18);{const p=gunOPp(K0.gun),v=gunOP(K0.gun),T=gopTier(v),bw=opt.solo?110:150,sc=bw/OPMAX;let x=10;g.fillStyle='#000';g.fillRect(9,24,bw+2,8);g.fillStyle='#0c0a08';g.fillRect(10,25,bw,6);const sg=[[p.base,'#6a6050']].concat(p.mods.map(o=>[o.v,RAR[o.m.q|0][1]]));for(const [a,c] of sg){const ww=Math.min(a*sc,10+bw-x);if(ww<=0)break;g.fillStyle=c;g.fillRect(x,25,ww-1,6);x+=ww}{const cx=10+Math.min(bw,Math.max(gunCap(K0.gun),v)*sc);g.strokeStyle='#8a7a60';g.setLineDash([2,2]);g.strokeRect(x+.5,25.5,Math.max(0,cx-x-1),5);g.setLineDash([]);g.fillStyle='#e8e0d0';g.fillRect(cx-1,23,2,10)}g.font='bold 10px monospace';g.fillStyle=T[2];g.fillText('OP '+v+'/'+Math.max(gunCap(K0.gun),v)+' '+T[1],bw+16,32);if(v>=125&&Math.sin(t*8)>0){g.fillStyle='rgba(255,176,32,.35)';g.fillRect(9,24,bw+2,8)}g.font='bold 12px monospace'}
@@ -3747,6 +3784,28 @@ function petSide(c,k,ox,oy,S,t,o){o=o||{};const r=(x,y,w,h,col,fl)=>{c.fillStyle
   r(6.5,-11+y,2,2,'#fff',fl);const look=Math.sin(t*1.7)>0?.8:0;r(6.6+look,-10.6+y+(Math.sin(t*2.3)>.5?.6:0),1,1,'#000',fl);
   if(!run||T>=8.2)r(9.5,-8+y,1.2,1.5+Math.abs(Math.sin(t*9))*.8,'#e86a8a',fl);
   if(bub)petBubble(c,ox+(fl?-6:6)*S,oy+(-14+y)*S,bub);return}
+ if(k==='kat'){const T=o.walk?0:t%18,BK='#1a1614',OR='#d08a4a',CR='#e8c9a0',WH='#f4ecdc';let fl=false,dx=0,bub=null,run=0,loaf=false,puff=0,lick=false,paw=0,hop=0;
+  if(o.walk){run=1;bub=o.bub||null}else if(T<3){if(T>1.5)bub='...'}
+  else if(T<5.5){lick=true;bub=T<4.6?'*LICKS PAW*':null}
+  else if(T<8){bub=T<7?'*STARES AT NOTHING*':"SOMETHING'S THERE"}
+  else if(T<10.5){paw=Math.max(0,Math.sin((T-8)*5));if(T>9.2)bub='OOPS. NOT SORRY'}
+  else if(T<13){run=1;dx=Math.sin((T-10.5)*4.8)*o.span;fl=Math.cos((T-10.5)*4.8)<0;hop=Math.abs(Math.sin(T*24))*.8;puff=1;if(T<11.4)bub='3 AM MADNESS!!'}
+  else if(T<16){loaf=true;if(T>14)bub='*LOAF MODE*'}
+  else{bub=o.gunRef?'FEED ME, HUMAN':'MRRP?'}
+  ox+=dx*S;const y=-hop,sw=run?Math.sin(t*26)*1.2:Math.sin(t*3)*1.4;
+  if(loaf){sh(12);r(-6,-5,11,5,'#000');r(-5.5,-4.5,10,4,BK);r(-3,-4.5,3,2,OR);r(-1,-2,4,2,WH);r(3,-9,6,5,'#000');r(3.5,-8.5,5,4,BK);r(3.5,-8.5,2.5,4,OR);r(5.5,-6.5,1,1,'#c8e070');r(7.5,-6.5,1,1,'#c8e070');r(3.5,-10,1.5,1.5,BK);r(7,-10,1.5,1.5,BK);r(-8,-3,3,2,BK);
+   if(bub)petBubble(c,ox+S*2,oy-12*S,bub);return}
+  sh(12);const pf=puff?1:0,legY=run?Math.sin(t*30)*1.1:0;
+  r(-8-pf,-13+y+sw*.3,3+pf*2,8+pf-sw*.3,BK,fl);r(-7.5,-15+y+sw*.5,2.5+pf,3,BK,fl);r(-6.5,-6+y,1.5,3,BK,fl);
+  r(-6-pf*.5,-7-pf+y,11+pf,5+pf,'#000',fl);r(-5.5-pf*.5,-6.5-pf+y,10+pf,4+pf,BK,fl);r(-4,-6.5-pf+y,3,2,OR,fl);r(0,-5.5+y,4,2.5,WH,fl);
+  r(-5,-3+y,1.5,3-legY,BK,fl);r(-2.5,-3+y,1.5,3+legY,BK,fl);r(1.5,-3+y,1.5,3-legY-paw*2,BK,fl);r(3.5,-3+y,1.5,3+legY,BK,fl);r(-5,-.5,1.5,.5,WH,fl);r(-2.5,-.5,1.5,.5,WH,fl);r(1.5,-.5-paw*2,1.5,.5,WH,fl);r(3.5,-.5,1.5,.5,OR,fl);
+  r(2.5,-12+y-pf,6.5,5.5,'#000',fl);r(3,-11.5+y-pf,5.5,4.5,BK,fl);r(5.5,-11.5+y-pf,3,4.5,OR,fl);r(7.5,-9+y-pf,1.5,1.5,CR,fl);r(8.5,-9.5+y-pf,.8,.8,'#e8908a',fl);
+  r(3,-13.5+y-pf,1.5,2,BK,fl);r(6.5,-13.5+y-pf,1.5,2,BK,fl);r(3.4,-13+y-pf,.7,1,'#e8908a',fl);
+  const blink=(t*.7%4)<.12;r(6,-10.5+y-pf,1.2,blink?.3:1.2,puff?'#ff3a2a':'#c8e070',fl);if(!blink)r(6.35,-10.5+y-pf,.5,1.2,'#000',fl);
+  r(9,-8.5+y-pf,2.5,.25,'#fff',fl);r(9,-7.8+y-pf,2.2,.25,'#fff',fl);
+  if(lick){r(7.5,-7+y,1.5,1,'#e8908a',fl);r(6,-8+y+Math.sin(t*14)*.5,1.5,2,WH,fl)}
+  if(paw>0){r(10+(1-paw)*2,-6-y,2,2.2,'#c8ccd0',fl);r(10.3+(1-paw)*2,-6.3-y,1.4,.4,'#8a929c',fl)}
+  if(bub)petBubble(c,ox+(fl?-6:6)*S,oy+(-15+y)*S,bub);return}
  // Boomba: a disc with a kitchen knife duct-taped on top and googly eyes
  const T=t%16,spd=o.span;let x=0,flip=false,bub=null,spin=0;
  if(o.walk){bub=o.bub||null}else if(T<6){const p=T/6;x=(p<.5?p*2:2-p*2)*spd-spd/2;flip=p>=.5;if(Math.abs(p-.5)<.04)bub='*BONK*'}
