@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.59</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.60</p>
 </header>
 
 <main>
@@ -124,7 +124,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
   <div class="bar"><span>ARMOR</span><i><b id="hpB"></b></i><em id="hpT"></em></div>
   <div class="bar bat"><span>BATT</span><i><b id="batB"></b></i><em id="batT"></em></div>
  </div>
- <div class="tc"><div id="clock">DAY 5:00</div><div id="road"></div><div id="grade" hidden></div><div id="bossb" hidden><span id="bossn"></span><i><b id="bossB"></b></i></div></div>
+ <div class="tc"><div id="clock">DAY 5:00</div><div id="hardb" hidden></div><div id="road"></div><div id="grade" hidden></div><div id="bossb" hidden><span id="bossn"></span><i><b id="bossB"></b></i></div></div>
  <div id="qhud" class="qhud"></div><div class="tr"><div>SCRAP <b id="scrap">0</b></div><div>BAG <b id="bagn">0/24</b></div><div>LV <b id="lvn">1</b> · N↗</div><i class="xp"><b id="xpB"></b></i></div>
  <canvas id="mini" width="96" height="96" hidden></canvas>
  <div id="warn" hidden>RETURN TO GARAGE</div>
@@ -147,6 +147,8 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .zone{text-align:left;background:#1a1612;border:2px solid #000;box-shadow:inset 0 0 0 2px #342b22;padding:.6em;cursor:pointer;display:grid;gap:.3em;min-height:44px}
 .zone.on{box-shadow:inset 0 0 0 2px var(--accent);background:#261d14}
 .zone span{color:var(--gold);font-size:.85em}
+.diff{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:.5em;align-items:stretch;margin:0 0 .6em}.diff>span{align-self:center;font-size:.8em;color:#a89a80}.diff button{text-align:left;background:#1a1612;border:2px solid #000;box-shadow:inset 0 0 0 2px #342b22;padding:.5em .6em;cursor:pointer;display:grid;gap:.2em;min-height:44px;color:#e8dcc0}.diff button small{color:#a89a80;font-size:.75em}.diff button.on{box-shadow:inset 0 0 0 2px var(--accent);background:#261d14}.diff button.hd.on{box-shadow:inset 0 0 0 2px #ff5a3a;background:#2a1410;color:#ffb0a0}
+#hardb{font-size:.62em;padding:.25em .7em;background:rgba(60,10,6,.75);color:#ffb0a0;white-space:nowrap;border:1px solid #ff5a3a}
 #zd{color:var(--dim);font-size:.8em;margin:0 0 .5em;line-height:1.7}
 .mapsrc{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin:0 0 .8em;font-size:.75em;color:var(--dim)}
 .imp,.mini{background:#2c251e;border:2px solid #000;padding:.5em .7em;cursor:pointer;color:var(--ink);min-height:32px;display:inline-flex;align-items:center}
@@ -267,6 +269,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
   <div class="ghead"><h2>GARAGE</h2><span class="bank">SCRAP <span id="bank">0</span></span></div>
   <canvas id="pv" width="480" height="240"></canvas>
   <div id="zones" class="zones"></div>
+  <div id="diff" class="diff"><span>MODE</span><button data-d="0"><b>NORMAL</b><small>The game as tuned</small></button><button data-d="1" class="hd"><b>HARD · TEST</b><small>Zombies scale to your truck OP and raid power</small></button></div>
   <div class="kitp"><div class="kith"><b>HOLEY MOLLY · TRUCK BAG</b><span id="kitn"></span></div><div id="kit"></div><p class="kitd">Pack run items for the next run, like repair kits, charge packs and flares: tap one in the stash, then <b>Load into truck bag</b>. Tap an item here to put it back. Luck comes from the CHARM slot, so charms stay home. Whatever rides along is lost if the truck is wrecked.</p></div>
   <p id="zd"></p>
   <div class="mapsrc"><span id="msrc"></span><label class="imp" style="display:none">Import .osm<input type="file" id="osmf" accept=".osm,.xml,application/xml,text/xml"></label><button id="osmx" class="mini" hidden>Use built-in</button></div>
@@ -1533,7 +1536,7 @@ function questZr(st){const c=st.qj,Q=QDEF[c.q];let Z={...Q,goal:'quest',q:c.q};i
 function enterRaid(st,carry){const Zr=siteZr(st),seed=(Math.random()*1e9)|0,D=genDungeon(st.zi,seed,layOf(st,Zr)),P0={x:(D.ent.cx+.5)*RT,y:(D.ent.y+D.ent.h-1.5)*RT,ang:-Math.PI/2,hp:120+10*(save.lv.armor|0),mhp:120+10*(save.lv.armor|0),mag:12,ammo:48,rl:0,cd:0,med:2,gren:2,hurt:0,w:'pistol',guns:['pistol'],mags:{pistol:12}},P=carry?carry.P:P0;if(carry){P.x=P0.x;P.y=P0.y;P.ang=P0.ang;P.roll=null}
  if(!carry){const K=PK(),ps=pkStats(),gt=gunT(K);P.w=gt;P.guns=[gt];P.pw=gt;P.ps=ps;P.mag=RW[gt].mag+ps.xmag;P.mags={[gt]:P.mag};delete P.ammo;rdAmmoInit(P);P.sw=0;if(K.gun2){const g2=gunT({gun:K.gun2});P.guns.push(g2);P.mg2=RW[g2].mag;if(AT[g2]!==AT[gt])P.am[AT[g2]]+=AMMO[AT[g2]].start[g2]||RW[g2].mag*2}P.hp+=ps.hp;P.mhp+=ps.hp;P.lastHp=P.hp}
  RD={st,Zr,D,g:D.g,P,mobs:[],boxes:[],tr:[],parts:[],texts:[],nades:[],seen:new Uint8Array(RG*RG),bag:[],pack:(()=>{const [w,h,n]=packDims(P.ps.slots);if(!R.pack)R.pack={w,h,n,items:[]};if(R.pack.w!==w||R.pack.h!==h||R.pack.n!==n){const np={w,h,n,items:[]};for(const i2 of R.pack.items)addSpec(np,specOf(i2));R.pack=np}return R.pack})(),key:false,goal:false,t:0,img:null,exit:{x:P.x,y:P.y+RT*.5},msgT:0,msg:'',barrels:[],ebul:[],acid:[],waves:[],kills:0,qn:carry?carry.qn:0,floor:carry?carry.floor:1,floors:st.q&&st.qj.floors||1};
- const tier=1+Math.floor((save.raidClr|0)/2)+(RD.floor-1);RD.tier=tier;const MODS=[['blackout','BLACKOUT · LIGHTS OUT, BETTER LOOT'],['infested','INFESTED · MORE ZOMBIES, EXTRA CACHE'],['armory','ARMORY · A WEAPON RACK INSIDE'],['quiet','QUIET · THEY SLEEP DEEPER'],['volatile','VOLATILE · BARRELS EVERYWHERE'],['none','']];
+ const tier0=1+Math.floor((save.raidClr|0)/2)+(RD.floor-1);let tier=tier0;RD.hard=null;if(R&&R.hard){const H=hardRaid(P);H.n=tier0;tier=Math.max(tier0,H.T+(RD.floor-1));H.T=tier;RD.hard=H}RD.tier=tier;const MODS=[['blackout','BLACKOUT · LIGHTS OUT, BETTER LOOT'],['infested','INFESTED · MORE ZOMBIES, EXTRA CACHE'],['armory','ARMORY · A WEAPON RACK INSIDE'],['quiet','QUIET · THEY SLEEP DEEPER'],['volatile','VOLATILE · BARRELS EVERYWHERE'],['none','']];
  RD.mod=MODS[Math.floor(Math.random()*MODS.length)][0];if(Zr.blackout)RD.mod='blackout';RD.modT=MODS.find(m=>m[0]===RD.mod)[1];if(RD.mod==='blackout'&&tl('h_kill')){RD.mod='none';RD.modT='KILL SWITCH · GREG GOT THE LIGHTS ON'}if(tl('m_shop')&&(R.scrap|0)>=60){R.scrap-=60;P.med++;RD.modT=(RD.modT?RD.modT+' · ':'')+'FIELD WORKSHOP: +1 '+(driverId()==='xay'?'BEER':'MEDKIT')}
  const {rooms,ent,goal,ri,rn}=D,free=(r)=>{for(let k=0;k<30;k++){const x=ri(r.x+1,r.x+r.w-2),y=ri(r.y+1,r.y+r.h-2);if(!RD.boxes.some(b=>Math.abs(b.tx-x)<2&&Math.abs(b.ty-y)<2))return [x,y]}return [r.cx,r.cy]};
  const boxK=['crate','locker','cabinet','body'];
@@ -1594,6 +1597,14 @@ function enterRaid(st,carry){const Zr=siteZr(st),seed=(Math.random()*1e9)|0,D=ge
  rdMakeArt()}
 // threat scaling: hp grows faster than linear, hits get harder too
 const rdHpM=t=>{t=Math.max(1,t||1);return (1+.12*(t-1))*Math.pow(1.06,t-1)},rdAtkM=t=>1+.07*(Math.max(1,t||1)-1);
+// HARD MODE (test): difficulty follows the OP/RP study. Threat <= s*K*PS in raids, truck zombie HP x M(OP).
+const HARD_S=.5,HCREW={greg:1,mingjie:1.5,santy:1.7,xay:2.3},HTAL={greg:1.5,mingjie:1.8,santy:2.8,xay:4},HRPB={pistol:83.8,smg:73.4,shotgun:38.5,rifle:196.9};
+function talFrac(c){const C=TAL[c],T=save.tal&&save.tal[c];if(!C)return 0;let mx=0,sp=0;for(const tr of C.trees)for(const row of tr[2])for(const t of row){mx+=t[2];sp+=Math.min(t[2],T&&T.sp?T.sp[t[0]]|0:0)}return mx?sp/mx:0}
+function raidRP(gt,ps){const w=RW[gt]||RW.pistol,mag=w.mag+(ps.xmag||0),cdd=w.cd/(1+(ps.rof||0)/100),rll=w.rl*(ps.drum?1.4:1)*(1-(ps.rlf||0)),up=mag*cdd/(mag*cdd+rll);
+ return (HRPB[gt]||HRPB.pistol)*Math.pow(ps.gq||1,.904)*Math.pow(1+(ps.xb||0),.71)*Math.pow(1+(ps.split||0),.295)*Math.pow(1+(ps.rof||0)/100,.846)*Math.exp(1.256*(ps.crit||0)/100)*Math.pow(up,.773)}
+function rdTierFor(PS,{W=1,mods=1,n=8,k=1,s=HARD_S,K=2.26}={}){const goal=s*K*PS/(W*mods*Math.pow(n,1.69)*Math.pow(k,.8));let T=1;while(T<200&&rdHpM(T+1)*rdAtkM(T+1)<=goal)T++;return T}
+function hardRaid(P){const c=driverId(),rp=raidRP(P.pw||P.w,P.ps||{}),cr=HCREW[c]||1,tf=talFrac(c),tal=1+((HTAL[c]||1.5)-1)*tf,PS=Math.pow(rp,.78)*Math.pow(P.mhp,.54)*cr*tal;return {rp:Math.round(rp),hp:P.mhp,cr,tal:+tal.toFixed(2),PS:Math.round(PS),T:rdTierFor(PS)}}
+function hardM(){if(!R)return 1;if(R.hMt==null||R.t-R.hMt>1||R.t<R.hMt){let op=100;try{op=opRaw(S)/27.4*100}catch(e){}R.hOP=Math.round(op);R.hM=HARD_S*.225*Math.pow(Math.max(1,op),1.33)/Math.pow(20,.76);R.hMt=R.t}return R.hM}
 function rdMob(t,x,y,ep=.08){const z=RZ[t]||RZ.sh,el=t!=='lodge'&&Math.random()<ep;RD.mobs.push({t,x,y,hp:z[0]*(el?2:1),mhp:z[0]*(el?2:1),sp:z[1],r:z[2],dmg:z[3]*rdAtkM(RD&&RD.tier),ang:Math.random()*6.28,awake:false,cd:0,hit:0,el,lx:x,ly:y})}
 function rdMsg(s,d){RD.msg=s;RD.msgT=d||2}
 function rdReveal(r){for(let y=r.y-1;y<=r.y+r.h;y++)for(let x=r.x-1;x<=r.x+r.w;x++)if(x>=0&&y>=0&&x<RG&&y<RG)RD.seen[y*RG+x]=1}
@@ -2140,7 +2151,7 @@ function raidDraw(){const P=RD.P;if(!RD.img){for(const n of [RD.Zr.art,RD.Zr.war
   ctx.font='10px "Press Start 2P",monospace';ctx.fillStyle=P.rl>0?'#ff9a3a':'#ffd34d';ctx.fillText(P.mag<=0&&P.ammo<=0?'KNIFE':P.rl>0?'RELOADING':P.mag+' / '+P.ammo,40,60);ctx.fillStyle='#6a7a80';ctx.font='7px "Press Start 2P",monospace';ctx.fillText(RW[P.w].n+(P.guns.length>1?' · SWAP':''),150,60);{const t0=AT[P.w];ctx.fillStyle=AMMO[t0].c;ctx.fillText(AMMO[t0].n,150,70);const oth=[...new Set(P.guns.map(g=>AT[g]))].filter(t=>t!==t0);if(oth.length){ctx.fillStyle='#8a8070';ctx.fillText(oth.map(t=>AMMO[t].n+' '+P.am[t]).join(' · '),150+ctx.measureText(AMMO[t0].n+' ').width,70)}}ctx.font='10px "Press Start 2P",monospace';
   if(P.beer){ctx.fillStyle='rgba(6,8,10,.9)';ctx.fillRect(14,70,112,20);drawBeer(ctx,26,80,1.6,0);ctx.fillStyle='#ffd34d';ctx.fillText(P.med+' BEER',38,84)}else{ctx.fillStyle='#9be04a';ctx.fillText(''+P.med,38,84);ctx.fillStyle='#ff9a3a';ctx.fillText(''+P.gren,106,84)}{const u=usedCells(RD.pack),tot=RD.pack.n||RD.pack.w*RD.pack.h;ctx.fillStyle=u>=tot?'#ff5a3a':'#e8e0d0';ctx.font='8px "Press Start 2P",monospace';ctx.fillText(u+'/'+tot,172,84)}
   ctx.textAlign='center';ctx.font='9px "Press Start 2P",monospace';const gt=RD.goal?(RD.node?'NODE MOUNTED · RAPPEL DOWN AT THE NODE':'GOAL DONE · HEAD TO THE EXIT'):'GOAL · '+RD.Zr.gtxt.toUpperCase()+(RD.Zr.need?' ('+RD.qn+'/'+RD.Zr.need+')':'')+(RD.Zr.kind==='climb'?' · FLOOR '+RD.floor+'/'+RD.floors:''),gw=ctx.measureText(gt).width+24;ctx.fillStyle='rgba(6,8,10,.78)';ctx.fillRect(W-gw/2,12,gw,22);ctx.strokeStyle=RD.goal?'#9be04a':'#ffd34d';ctx.strokeRect(W-gw/2+.5,12.5,gw-1,21);ctx.fillStyle=RD.goal?'#9be04a':'#ffd34d';ctx.fillText(gt,W,27);
-  ctx.fillStyle='#6a7a80';ctx.font='7px "Press Start 2P",monospace';ctx.fillText(RD.Zr.n+' · THREAT '+RD.tier+(RD.modT?' · '+RD.modT.split(' · ')[0]:''),W,46);
+  ctx.fillStyle='#6a7a80';ctx.font='7px "Press Start 2P",monospace';ctx.fillText(RD.Zr.n+' · THREAT '+RD.tier+(RD.modT?' · '+RD.modT.split(' · ')[0]:''),W,46);if(RD.hard){const H=RD.hard;ctx.fillStyle='#ff8a70';ctx.fillText('HARD · RP '+H.rp+' · HP '+H.hp+' · CREW '+H.cr+' · TAL '+H.tal+' · NORMAL '+H.n,W,58)}
   if(RD.msgT>0){ctx.font='11px "Press Start 2P",monospace';ctx.fillStyle='#000';ctx.fillText(RD.msg,W+1,H+61);ctx.fillStyle='#fff3d0';ctx.fillText(RD.msg,W,H+60)}if(RD.mapBig)rdMini(true)})}
 
 /* ================= save ================= */
@@ -2315,7 +2326,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.59';
+const VERSION='v0.9.60';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -2682,7 +2693,7 @@ function spawnZ(mode,a,b,ft){
   else if(mode==='at'){x=a+rnd(-30,30);y=b+rnd(-30,30)}
   else{x=rnd(0,WS);y=rnd(0,WS);if(Math.hypot(x-R.padX,y-R.padY)<240)continue}
   if(x<8||y<8||x>WS-8||y>WS-8||zBlocked(x,y)||(mode!=='at'&&!R.m.reach[tIdx(x,y)]))continue;
-  const zt=ZT[type],m=ZONES[regAt(x,y)].hp*(R.t>=300?1.3:1)*(1+R.t/400)*(1+.25*((R.day||1)-1));
+  const zt=ZT[type],m0=ZONES[regAt(x,y)].hp*(R.t>=300?1.3:1)*(1+R.t/400)*(1+.25*((R.day||1)-1)),m=R.hard?Math.max(m0,hardM()):m0;
   const el=R.heat>=2&&type!=='calf'&&Math.random()<.22?2.2:1;
   R.zs.push({elite:el>1?1:0,x,y,t:type,hp:zt.hp*m*el,mhp:zt.hp*m*el,kx:0,ky:0,hit:0,ram:0,saw:0,burn:0,an:rnd(0,6),fx:1,shirt:type==='bloat'?'#9aa848':type==='brute'?'#3b3b40':({burrow:'#7a5a30',spitter:'#4a5a2a',leaper:'#2a2a30',screamer:'#e8e0d0',hurler:'#4a6a80'})[type]||pickA(SHIRTS),dead:false});
   if(type==='wolf'&&!ft){spawnZ('at',x,y,'wolf');spawnZ('at',x,y,'wolf')}
@@ -3711,7 +3722,7 @@ function hud(){
  if(save.lv.stair&&state==='run'&&!((R.hf=(R.hf|0)+1)%3))drawMini();
  set('hpB','w',clamp(R.hp/S.maxHp*100,0,100)+'%');set('hpT','t',Math.max(0,Math.ceil(R.hp))+'');
  set('batB','w',clamp(R.bat/S.maxBat*100,0,100)+'%');set('batT','t',Math.ceil(R.bat)+'s');
- set('clock','t',(R.sweep?(!safeAt(R.x,R.y,0)?`OUTSIDE A SAFE ZONE · SHELLING! · PASSES IN ${fmt(R.sweep.end-R.t)}`:`DAWN STRIKE · SAFE ZONE · PASSES IN ${fmt(R.sweep.end-R.t)}`):night?`NIGHT ${fmt(600-R.t)} TO DAWN STRIKE${R.heat>=2?' · HEAT '+(R.t>=480?3:2):''}`:`DAY ${fmt(300-R.t)} TO DUSK`)+((R.day||1)>1?' · D'+R.day:''));set('clock','c',night?'night':'');
+ set('clock','t',(R.sweep?(!safeAt(R.x,R.y,0)?`OUTSIDE A SAFE ZONE · SHELLING! · PASSES IN ${fmt(R.sweep.end-R.t)}`:`DAWN STRIKE · SAFE ZONE · PASSES IN ${fmt(R.sweep.end-R.t)}`):night?`NIGHT ${fmt(600-R.t)} TO DAWN STRIKE${R.heat>=2?' · HEAT '+(R.t>=480?3:2):''}`:`DAY ${fmt(300-R.t)} TO DUSK`)+((R.day||1)>1?' · D'+R.day:''));set('clock','c',night?'night':'');set('hardb','h',!R.hard);if(R.hard){hardM();set('hardb','t','HARD · OP '+R.hOP+' · ZOMBIE HP x'+R.hM.toFixed(1))}
  {const g=Math.round(R.grade*100),show=Math.abs(g)>=3;set('grade','h',!show);if(show){set('grade','t',(g>0?'▲ ':'▼ ')+Math.abs(g)+'%');set('grade','c',g<0?'dn':'')}}
  set('scrap','t',R.scrap+'');{const qs=(R.sites||[]).filter(st=>st.q);const hq=qs.map(st=>{const ok=R.qd&&R.qd[st.q];return `<div class="${ok?'ok':''}" style="--jc:${CREW[st.qj.g].c}">${ok?'✔ ':'◆ '}${QDEF[st.qj.q].n}${ok?' · EXTRACT TO GET PAID':st.done?' · LEFT':''}</div>`}).join('');if(hq!==R.qhudS){R.qhudS=hq;$('qhud').innerHTML=qs.length?'<div style="--jc:#ffd34d">QUEST JOURNAL</div>'+hq:''}}set('bagn','t',usedCells(R.inv)+'/'+R.inv.w*R.inv.h);set('lvn','t',R.lvl+'');set('xpB','w',clamp(R.xp/R.need*100,0,100)+'%');
  set('warn','h',!R.warn);set('ext','h',!(R.extT>0));set('extB','w',clamp(R.extT/3*100,0,100)+'%');
@@ -3845,6 +3856,7 @@ function renderGarage(){OPV=null;JOBS();if((save.setv|0)<1){fixSets();save.setv=
  $('bank').textContent=save.bank;
  $('rec').textContent=save.runs?`Runs ${save.runs} · best haul ${save.best}`:'Progress saves in this browser';
  $('zones').innerHTML=ZONES.map((z,i)=>`<button class="zone${i===zoneSel?' on':''}" data-z="${i}"><b>${esc(z.home)}</b><span>${z.name} ${'★'.repeat(z.stars)}${'☆'.repeat(3-z.stars)} x${z.loot}${save.beaten[z.id]?' ✓':''}</span></button>`).join('');
+ for(const b of $('diff').children)if(b.dataset.d)b.classList.toggle('on',(+b.dataset.d===1)===!!save.hard);
  const Z=ZONES[zoneSel],B=BOSSES[Z.boss];
  $('zd').textContent=`Leave from ${Z.home} in ${Z.name}. One open map: Kuna, Boise–Meridian and Warm Lake are joined by road (SH-69, then Highway 55 over the pass). Extract at any of the three garages. Danger and loot depend on the region you drive through. ${Z.name}: ${Z.desc} Boss drop: ${ITEMS[B.reward].n}. Boss level ${bossLv(Z.id)+1}: every kill makes it tougher next run, with more loot.`;
  $('msrc').textContent='Map: real OpenStreetMap data (© OpenStreetMap contributors) · elevation: Terrain Tiles on AWS (Mapzen)';
@@ -3881,6 +3893,7 @@ function grantCheat(){save.bank+=10000;
  for(const id of ['wire','chip','cell','film','gearbox','motor','obsidian','turf','icecore'])for(let k=0;k<100;k++)put(id);
  for(const k in save.bp)save.bp[k]=1;
  for(const c of ['ch1','ch2','ch3','ch4','ch5'])for(let k=0;k<3;k++)put(c);{const ids=Object.keys(ITEMS).filter(k=>ITEMS[k].k==='gear');for(let i=0;i<10;i++){const x=rollGear(pickA(ids),null,1+(Math.random()*3|0));let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2}}for(const id of Object.keys(ITEMS).filter(id=>ITEMS[id].k==='gear')){const x=rollGear(id,null,1);let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2}for(const id of Object.keys(PMD)){const x=rollPM(id);let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2}save.lv.stair=1;persist()}
+$('diff').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;save.hard=+b.dataset.d===1;persist();for(const x of $('diff').children)if(x.dataset.d)x.classList.toggle('on',x===b)});
 $('zones').addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(!b)return;zoneSel=+b.dataset.z;save.zone=zoneSel;
  const t=performance.now();if(t-zlast>3000)zseq=[];zlast=t;zseq.push(b.dataset.z);if(zseq.length>6)zseq.shift();
  let hit=false;if(zseq.join('')===ZCODE){zseq=[];grantCheat();hit=true;bolt=t+600}
@@ -4003,7 +4016,7 @@ function startRun(){
  const Z=ZONES[zoneSel];$('gar').hidden=true;$('load').hidden=false;$('loadt').textContent=WORLD?'Rolling out of '+Z.home+'…':'Building the open world…';state='loading';
  setTimeout(()=>{
   const m=composeWorld(),pd0=m.pads[zoneSel];m.pad=pd0;renderGround(m,THL[0]);ensureSprites(m,THL[0]);S=baseStats();
-  R={halo:setHalo(),get Z(){return ZONES[regAt(this.x,this.y)]},get TH(){return THL[this.m.thm[tIdx(clamp(this.x,0,WS-1),clamp(this.y,0,WS-1))]]},z0:zoneSel,padZ:zoneSel,bossK:new Set(),grade:0,m,t:0,x:pd0[0]*T,y:pd0[1]*T,padX:pd0[0]*T,padY:pd0[1]*T,vx:0,vy:0,ang:-Math.PI*.75,hp:S.maxHp,bat:S.maxBat,scrap:0,want:wantedParts(),kills:0,xp:0,lvl:1,need:6,pend:0,
+  R={hard:!!save.hard,halo:setHalo(),get Z(){return ZONES[regAt(this.x,this.y)]},get TH(){return THL[this.m.thm[tIdx(clamp(this.x,0,WS-1),clamp(this.y,0,WS-1))]]},z0:zoneSel,padZ:zoneSel,bossK:new Set(),grade:0,m,t:0,x:pd0[0]*T,y:pd0[1]*T,padX:pd0[0]*T,padY:pd0[1]*T,vx:0,vy:0,ang:-Math.PI*.75,hp:S.maxHp,bat:S.maxBat,scrap:0,want:wantedParts(),kills:0,xp:0,lvl:1,need:6,pend:0,
    inv:{w:6,h:5+save.lv.cargo,items:takeKit()},bpOut:new Set(),scrapAcc:0,wk:null,wkT:0,sweep:null,stalker:0,flares:[],decoy:null,freeBoost:0,solid:m.sol.slice(),crushed:new Set(),wrecks:[],
    tCd:0,tAng:-Math.PI*.75,cards:{},newPart:0,tAngs:[],tCds:[],sway:0,ohp:new Map(),ocd:new Map(),props:[],stk:{t:0,x:0,y:0},unstick:null,puddles:[],waves:[],rockets:[],wAng:null,harps:[],fCd:0,heli:null,liftZ:0,blDead:new Set(),blAt:null,blHp:new Map(),raider:null,raidAt:0,frostT:0,acid:[],wCd:0,cds:[0,0,0,0],boostT:0,droneT:0,drones:[],mines:[],bolts:[],tracers:[],parts:[],texts:[],picks:[],crates:[],bags:[],shots:[],slams:[],zs:[],
    spawnAcc:0,nextHorde:50,extT:0,hurt:0,shake:0,sawA:0,wallCd:0,fullT:0,ev:{},left:false,warn:false,msgT:0,grip:1};
