@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.45</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.46</p>
 </header>
 
 <main>
@@ -2197,7 +2197,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.45';
+const VERSION='v0.9.46';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3633,11 +3633,48 @@ function drawKit(g,W2,H2,now,cid,opt){opt=opt||{};const t=now/1000,K0=PK(cid),K=
  const bg=g.createLinearGradient(0,0,0,H2);bg.addColorStop(0,'#1a1612');bg.addColorStop(1,'#0b0907');g.fillStyle=bg;g.fillRect(0,0,W2,H2);g.fillStyle='#221d17';g.fillRect(0,gy,W2,H2-gy);g.fillStyle='rgba(255,122,26,.25)';g.fillRect(0,gy,W2,1);
  for(let x=10;x<W2;x+=24){g.fillStyle='rgba(255,255,255,.03)';g.fillRect(x,0,1,gy)}
  const fire=opt.fire!=null?opt.fire:(t*1.3%1)<.12,split=opt.solo?W2:W2*.42,ps=opt.solo?Math.min(3.6,(H2*.62-20)/34):Math.min(4,(gy-30)/40);
- const hp=drawPerson(g,Math.round(split*.5),opt.solo?Math.round(H2*.62):gy,ps,cid,K,t,!!opt.walk);drawGun(g,hp[0]-2*ps/2,hp[1]-1.2*ps/2,ps/2,GT,K,t,{beamL:30,fire});
+ const hp=drawPerson(g,Math.round(split*.5),opt.solo?Math.round(H2*.62):gy,ps,cid,K,t,!!opt.walk);if(PETS[save.pet]){const pk=save.pet,s2=ps*(pk==='lacy'?.75:.85);petSide(g,pk,Math.round(split*(pk==='lacy'?.21:.25)),opt.solo?Math.round(H2*.62):gy,s2,t+(pk==='lacy'?0:3),{span:pk==='lacy'?6:8,fire})}
  if(!opt.solo){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(split,40,1,gy-50);const [l,r,tp,bt]=gunExt(GT,K),aw=W2-split-20,S2=Math.min(5,aw/(r-l),(gy-50)/(bt-tp));drawGun(g,Math.round(split+10+aw/2-(l+r)/2*S2),Math.round(28+(gy-40)/2-(tp+bt)/2*S2),S2,GT,K,t,{beamL:24,fire})}
  else{const y0=H2*.66,hh=H2-y0-6,[l,r,tp,bt]=gunExt(GT,K),S2=Math.min(4,(W2-16)/(r-l),hh/(bt-tp));g.fillStyle='#0b0907';g.fillRect(0,y0,W2,H2-y0);drawGun(g,Math.round(W2/2-(l+r)/2*S2),Math.round(y0+hh/2+3-(tp+bt)/2*S2),S2,GT,K,t,{beamL:16,fire})}
  g.font='bold 12px monospace';g.fillStyle='#ffd34d';g.textAlign='left';g.fillText(CREW[cid].n.toUpperCase()+' · '+gearName(K0.gun).toUpperCase(),10,18);{const p=gunOPp(K0.gun),v=gunOP(K0.gun),T=gopTier(v),bw=opt.solo?110:150,sc=bw/OPMAX;let x=10;g.fillStyle='#000';g.fillRect(9,24,bw+2,8);g.fillStyle='#0c0a08';g.fillRect(10,25,bw,6);const sg=[[p.base,'#6a6050']].concat(p.mods.map(o=>[o.v,RAR[o.m.q|0][1]]));for(const [a,c] of sg){const ww=Math.min(a*sc,10+bw-x);if(ww<=0)break;g.fillStyle=c;g.fillRect(x,25,ww-1,6);x+=ww}{const cx=10+Math.min(bw,Math.max(gunCap(K0.gun),v)*sc);g.strokeStyle='#8a7a60';g.setLineDash([2,2]);g.strokeRect(x+.5,25.5,Math.max(0,cx-x-1),5);g.setLineDash([]);g.fillStyle='#e8e0d0';g.fillRect(cx-1,23,2,10)}g.font='bold 10px monospace';g.fillStyle=T[2];g.fillText('OP '+v+'/'+Math.max(gunCap(K0.gun),v)+' '+T[1],bw+16,32);if(v>=125&&Math.sin(t*8)>0){g.fillStyle='rgba(255,176,32,.35)';g.fillRect(9,24,bw+2,8)}g.font='bold 12px monospace'}
  if(!opt.solo){g.textAlign='right';g.fillStyle='#a89a80';const s2=pkStats(cid);g.fillText('MAG '+(RW[GT].mag+s2.xmag)+' · HP +'+s2.hp+' · PACK '+packDims(s2.slots)[2],W2-10,18)}}
+// companions in the character window: side view, with a little routine each
+function petBubble(c,x,y,txt){c.font='bold 10px monospace';const w=c.measureText(txt).width+8,x0=x;x=Math.max(w/2+3,x);c.fillStyle='#f4ecdc';c.fillRect(Math.round(x0)-2,y+1,4,3);c.fillStyle='#000';c.fillRect(Math.round(x-w/2)-1,y-13,w+2,15);c.fillStyle='#f4ecdc';c.fillRect(Math.round(x-w/2),y-12,w,13);c.fillRect(Math.round(x)-2,y+1,4,3);c.fillStyle='#000';c.textAlign='center';c.fillText(txt,Math.round(x),y-2);c.textAlign='left'}
+function petSide(c,k,ox,oy,S,t,o){o=o||{};const r=(x,y,w,h,col,fl)=>{c.fillStyle=col;const X=fl?-x-w:x;c.fillRect(Math.round(ox+X*S),Math.round(oy+y*S),Math.max(1,Math.round(w*S)),Math.max(1,Math.round(h*S)))};
+ const sh=(w)=>{c.fillStyle='rgba(0,0,0,.35)';c.fillRect(Math.round(ox-w*S/2),Math.round(oy-S*.5),Math.round(w*S),Math.round(S))};
+ if(k==='lacy'){const T=t%14,TAN='#d9a066',WH='#f4ecdc',DK='#7a4a2a';let fl=false,hop=0,dx=0,belly=false,bub=null,run=0;
+  if(T<4){/* sit and pant */}else if(T<6.2){fl=((T*7)|0)%2===1;hop=Math.abs(Math.sin(T*22))*1.5;if(T<4.6)bub='WAIT. A TAIL?'}
+  else if(T<8.2){hop=Math.max(0,Math.sin(T*12))*1.2;if(((T*2)|0)%2===0)bub=['BORK!','BORK BORK','AWOO!','BORK!'][(T*2|0)%4]}
+  else if(T<10.4){run=1;dx=Math.sin((T-8.2)*4.3)*o.span;fl=Math.cos((T-8.2)*4.3)<0;hop=Math.abs(Math.sin(T*25))*1;if(T<9)bub='ZOOMIES!!'}
+  else if(T<13){belly=true;if(T>11)bub='*SNORE*'}
+  else{bub=o.gunRef?'IS THAT A SQUIRREL?':'SQUIRREL?!'}
+  ox+=dx*S;const y=-hop;
+  if(belly){sh(16);r(-7,-5,13,4,TAN);r(-5,-4,8,2,WH);r(-6,-8,2,3,TAN);r(-3,-9,2,4,TAN);r(1,-9,2,4,TAN);r(4,-8,2,3,TAN);r(-6,-9,2,1,WH);r(-3,-10,2,1,WH);r(1,-10,2,1,WH);r(4,-9,2,1,WH);r(6,-6,4,4,TAN);r(7,-3,2,2,'#e86a8a');r(9,-5,1,1,'#000');r(-10,-4+Math.sin(t*10)*.6,3,1,TAN);
+   if(bub)petBubble(c,ox+S*2,oy-12*S,bub);return}
+  sh(14);const legY=run?Math.sin(t*30)*1.2:0;
+  r(-10,-9+y+(run?0:Math.sin(t*14)*1.2),4,1.2,TAN,fl);r(-11,-10+y+(run?0:Math.sin(t*14)*1.2),1.5,1.5,TAN,fl);
+  r(-6,-8+y,11,5,'#0a0a0a',fl);r(-5.5,-7.5+y,10,4,TAN,fl);r(-2,-5+y,5,1.5,WH,fl);
+  r(-5,-4+y,1.5,4-legY,DK,fl);r(-2.5,-4+y,1.5,4+legY,TAN,fl);r(1.5,-4+y,1.5,4-legY,DK,fl);r(3.5,-4+y,1.5,4+legY,TAN,fl);r(-5,-.5,1.5,.5,WH,fl);r(3.5,-.5,1.5,.5,WH,fl);
+  r(3.5,-12+y,6,5,'#0a0a0a',fl);r(4,-11.5+y,5,4,TAN,fl);r(8.5,-9.5+y,3,2,WH,fl);r(11,-9.5+y,1,1,'#000',fl);
+  r(3.5,-12+y,1.5,4+(run?-1:Math.sin(t*3)*.5),DK,fl);r(4.5,-7.5+y,1,3,'#d23a2a',fl);r(5.5,-7.5+y,4,1,'#d23a2a',fl);
+  r(6.5,-11+y,2,2,'#fff',fl);const look=Math.sin(t*1.7)>0?.8:0;r(6.6+look,-10.6+y+(Math.sin(t*2.3)>.5?.6:0),1,1,'#000',fl);
+  if(!run||T>=8.2)r(9.5,-8+y,1.2,1.5+Math.abs(Math.sin(t*9))*.8,'#e86a8a',fl);
+  if(bub)petBubble(c,ox+(fl?-6:6)*S,oy+(-14+y)*S,bub);return}
+ // Boomba: a disc with a kitchen knife duct-taped on top and googly eyes
+ const T=t%16,spd=o.span;let x=0,flip=false,bub=null,spin=0;
+ if(T<6){const p=T/6;x=(p<.5?p*2:2-p*2)*spd-spd/2;flip=p>=.5;if(Math.abs(p-.5)<.04)bub='*BONK*'}
+ else if(T<8){x=-spd/2;bub='PLEASE EMPTY BIN'}
+ else if(T<10.5){x=-spd/2;spin=1;bub=T<9.3?'ERROR 7: ZOMBIE':'*SAD BEEP*'}
+ else if(T<14){const p=(T-10.5)/3.5;x=-spd/2+Math.sin(p*Math.PI)*spd*.7;if(o.fire)bub='SLURP!'}
+ else{x=-spd/2;bub='CLEANING COMPLETE'}
+ ox+=x*S;const fl=spin?((t*8|0)%2===1):flip,j=spin?Math.sin(t*40)*.3:0;
+ sh(15);r(-7,-3.5+j,14,3.5,'#0a0a0a');r(-6.5,-3+j,13,2.5,'#2a2d33');r(-6,-3+j,12,.8,'#5a5f68');r(5,-3+j,1.5,2.5,'#8a929c',fl);
+ r(-6,-.5,2,.5,'#111');r(4,-.5,2,.5,'#111');
+ r(-1,-3.6+j,1.6,.6,(t*2|0)%2?'#4ad06a':'#1a6a2a');
+ r(1,-4.4+j,3.2,1.6,'#fff',fl);r(2+Math.sin(t*5)*.6,-4+j,.9,.9,'#000',fl);r(3.6,-4.3+j,1.4,1.4,'#fff',fl);r(3.9+Math.cos(t*4)*.3,-4+j,.6,.6,'#000',fl);
+ r(-4.5,-6+j,6,1,'#c8ccd0',fl);r(1.5,-6.4+j,2.5,1.8,'#3a2a1a',fl);r(-3,-4.4+j,3,1,'#a0a0a8',fl);
+ const bs=t*(spin?40:14);for(let i=0;i<3;i++){const a=bs+i*2.09;r((fl?-6:6)+Math.cos(a)*1.2,-.6+Math.sin(a)*.3,.6,.6,'#c8c0b0')}
+ if(bub)petBubble(c,ox,oy-9*S,bub)}
 let gtab='u',gsel=null;let gmsg='',kcard=null;
 let bolt=0;
 function drawPreview(now){
