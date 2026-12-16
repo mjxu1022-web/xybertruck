@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.39</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.40</p>
 </header>
 
 <main>
@@ -1376,7 +1376,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(state==='cut'&&(k=
 function rdTarget(a,cone){const P=RD.P;let best=null,bs=1e9;for(const m of RD.mobs){if(m.hp<=0||!m.seen)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d>230)continue;const ma=Math.atan2(m.y-P.y,m.x-P.x);let sc=d;if(a!=null){const df=Math.abs(Math.atan2(Math.sin(ma-a),Math.cos(ma-a)));if(df>cone)continue;sc=d*(1+df*3)}if(sc<bs){bs=sc;best=m}}return best}
 function rdTapFire(){const t=rdTarget(null);if(t){RD.P.ang=Math.atan2(t.y-RD.P.y,t.x-RD.P.x);RD.lock=t}RD.burst=.35}
 function rdDodge(){const P=RD.P;if(RD.carry){if(!(RD.msgT>0))rdMsg('HOLDING A KEG · NO ROLLING',1);return}if(P.drunk>0){if(!(RD.msgT>0))rdMsg('TOO MANY BEERS TO ROLL',1);return}if(P.dcd>0)return;let ix=rin.mv.id!=null?rin.mv.dx:(keys.has('d')?1:0)-(keys.has('a')?1:0),iy=rin.mv.id!=null?rin.mv.dy:(keys.has('s')?1:0)-(keys.has('w')?1:0);if(Math.hypot(ix,iy)<.2){ix=Math.cos(P.ang);iy=Math.sin(P.ang)}const l=Math.hypot(ix,iy);P.roll={vx:ix/l*230,vy:iy/l*230,t:.24};P.dcd=2.2*(1-P.ps.roll/100);P.inv=.3}
-const RW={pistol:{n:'PISTOL',mag:12,cd:.21,dmg:16,rl:1.1,pel:1,spr:.05,rng:220},smg:{n:'SMG',mag:30,cd:.09,dmg:7,rl:1.6,pel:1,spr:.13,rng:200},shotgun:{n:'SHOTGUN',mag:6,cd:.72,dmg:12,rl:1.9,pel:6,spr:.3,rng:135},rifle:{n:'RIFLE',mag:5,cd:.6,dmg:48,rl:1.9,pel:1,spr:.01,rng:260,pierce:3}};
+const RW={pistol:{n:'PISTOL',mag:12,cd:.21,dmg:16,rl:1.1,pel:1,spr:.05,rng:220},smg:{n:'SMG',mag:30,cd:.09,dmg:7,rl:1.6,pel:1,spr:.13,rng:200},shotgun:{n:'SHOTGUN',mag:6,cd:.72,dmg:12,rl:1.9,pel:6,spr:.3,rng:135,decay:.7},rifle:{n:'RIFLE',mag:5,cd:.6,dmg:48,rl:1.9,pel:1,spr:.01,rng:260,pierce:3}};
 // ammo types: pistol and SMG share 9mm, the shotgun takes shells, the rifle takes rifle rounds
 const AT={pistol:'l',smg:'l',shotgun:'s',rifle:'r'},AMMO={l:{n:'9MM',c:'#ffd34d',box:[10,22],kill:[3,8],start:{pistol:48,smg:90}},s:{n:'SHELLS',c:'#ff8a4a',box:[4,8],kill:[1,3],start:{shotgun:18}},r:{n:'RIFLE',c:'#8fd8ff',box:[3,6],kill:[1,2],start:{rifle:15}}};
 function rdAmmoInit(P){if(P.am)return;P.am={l:0,s:0,r:0};P.am[AT[P.w]]=AMMO[AT[P.w]].start[P.w]||0;Object.defineProperty(P,'ammo',{get(){return this.am[AT[this.w]||'l']},set(v){this.am[AT[this.w]||'l']=v},configurable:true,enumerable:false})}
@@ -1564,12 +1564,12 @@ function raidUpdate(dt){const P=RD.P;if(P.lastHp!=null&&P.hp<P.lastHp&&P.hp>0&&P
 function rdFire(w){const P=RD.P,me=P.w===P.pw,ps=me?P.ps:{crit:0,acc:0,stab:0,xb:0,split:0,rof:0,gq:1},spr=w.spr*Math.max(.15,1-(ps.acc+ps.stab)/100),shots=w.pel*(1+ps.xb);
  P.cd=w.cd/(1+ps.rof/100)/(P.drunk>0?1.6:1);
  for(let i=0;i<shots;i++){const a0=P.ang+rnd(-spr,spr)+(i>=w.pel?(Math.floor(i/w.pel)%2?1:-1)*.05*Math.ceil(i/w.pel/2):0),dm=w.dmg*(i>=w.pel?.8:1)*(ps.gq||1),n=1+ps.split;
-  for(let k=0;k<n;k++){RD.crit=Math.random()*100<ps.crit;const a=n>1?a0+(k-(n-1)/2)*Math.min(.1,.36/(n-1)):a0;rdShoot(a,dm*(n>1?(1+.3*(n-1))/n:1)*(RD.crit?(ps.critx||2.5):1),w.rng,w.pierce||1)}}RD.crit=false}
-function rdShoot(a,dmg,rng=220,pierce=1,src){const P=src||RD.P,ca=Math.cos(a),sa=Math.sin(a);let x=P.x+ca*6,y=P.y+sa*6,hit=null,L=0;const done=new Set();
+  for(let k=0;k<n;k++){RD.crit=Math.random()*100<ps.crit;const a=n>1?a0+(k-(n-1)/2)*Math.min(.1,.36/(n-1)):a0;rdShoot(a,dm*(n>1?(1+.3*(n-1))/n:1)*(RD.crit?(ps.critx||2.5):1),w.rng,w.pierce||1,null,w.decay||0)}}RD.crit=false}
+function rdShoot(a,dmg,rng=220,pierce=1,src,decay=0){const P=src||RD.P,ca=Math.cos(a),sa=Math.sin(a);let x=P.x+ca*6,y=P.y+sa*6,hit=null,L=0;const done=new Set();
  for(L=0;L<rng;L+=3){x=P.x+ca*(6+L);y=P.y+sa*(6+L);if(rdSolid(x,y))break;const br=RD.barrels.find(b=>!b.gone&&(b.x-x)**2+(b.y-y)**2<49);if(br){rdBarrel(br);break}
   for(const m of RD.mobs){if(m.hp>0&&!m.under&&!done.has(m)&&(m.x-x)**2+(m.y-y)**2<(m.r+1)**2){hit=m;break}}if(hit){if(pierce>1){done.add(hit);hit.awake=true;rdHurt(hit,dmg);pierce--;hit=null;dmg*=.8;continue}break}}
  RD.tr.push({x0:P.x+ca*6,y0:P.y+sa*6,x1:x,y1:y,t:.06});RD.flash=.07;RD.parts.push({x:P.x+ca*8,y:P.y+sa*8,vx:ca*30,vy:sa*30,t:.06,c:'#fff3b0'});
- if(hit){hit.awake=true;if(RD.crit)RD.texts.push({x:hit.x,y:hit.y-12,s:'CRIT!',t:.6,c:'#ffd34d'});rdHurt(hit,dmg);const k=hit.t==='brute'||hit.t==='lodge'?.5:3;rdMove(hit,ca*k,sa*k,hit.r*.8)}else for(let i=0;i<3;i++)RD.parts.push({x,y,vx:rnd(-40,40),vy:rnd(-40,40),t:.2,c:'#c8c0b0'})}
+ if(hit&&decay)dmg*=Math.max(1-decay,1-decay*Math.max(0,L-20)/(rng-20));if(hit){hit.awake=true;if(RD.crit)RD.texts.push({x:hit.x,y:hit.y-12,s:'CRIT!',t:.6,c:'#ffd34d'});rdHurt(hit,dmg);const k=hit.t==='brute'||hit.t==='lodge'?.5:3;rdMove(hit,ca*k,sa*k,hit.r*.8)}else for(let i=0;i<3;i++)RD.parts.push({x,y,vx:rnd(-40,40),vy:rnd(-40,40),t:.2,c:'#c8c0b0'})}
 function fxPulse(x,y){RD.waves.push({x,y,r:6,t:.6})}
 function rdEnemyShots(dt){const P=RD.P;for(const b of RD.ebul){b.t-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(rdSolid(b.x,b.y)){b.t=0;if(b.acid)RD.acid.push({x:b.x-b.vx*.02,y:b.y-b.vy*.02,r:12,t:2.5});continue}
   if(Math.hypot(b.x-P.x,b.y-P.y)<b.r+5&&!(P.inv>0)){b.t=0;P.hp-=b.dmg;P.hurt=.15;R.shake=2;RD.hits.push({a:Math.atan2(-b.vy,-b.vx),t:.7});if(b.acid)RD.acid.push({x:P.x,y:P.y,r:12,t:2.5});if(navigator.vibrate)navigator.vibrate(25);if(P.hp<=0){rdDie();return}}}
@@ -2047,7 +2047,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.39';
+const VERSION='v0.9.40';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
