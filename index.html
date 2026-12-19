@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.68</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.67</p>
 </header>
 
 <main>
@@ -1632,9 +1632,7 @@ const rdHpM=t=>{if(typeof RD!=='undefined'&&RD&&RD.hard&&t===RD.tier)return RD.h
 const HARD_S=.5,HCREW={greg:1,mingjie:1.5,santy:1.7,xay:2.3},HTAL={greg:1.5,mingjie:1.8,santy:2.8,xay:4},HRPB={pistol:83.8,smg:73.4,shotgun:38.5,rifle:196.9};
 function talFrac(c){const C=TAL[c],T=save.tal&&save.tal[c];if(!C)return 0;let mx=0,sp=0;for(const tr of C.trees)for(const row of tr[2])for(const t of row){mx+=t[2];sp+=Math.min(t[2],T&&T.sp?T.sp[t[0]]|0:0)}return mx?sp/mx:0}
 function raidRP(gt,ps){const w=RW[gt]||RW.pistol,mag=w.mag+(ps.xmag||0),cdd=w.cd/(1+(ps.rof||0)/100),rll=w.rl*(ps.drum?1.4:1)*(1-(ps.rlf||0)),up=mag*cdd/(mag*cdd+rll);
- // v0.9.68: each mod scored halfway between swarm fights (wave clear) and one big target, from the mods-vs-RP study; a bare gun's RP is unchanged
- const up0=w.mag*w.cd/(w.mag*w.cd+w.rl),sp=gt==='smg'||gt==='shotgun';
- return (HRPB[gt]||HRPB.pistol)*Math.pow(up0,.773)*Math.pow(ps.gq||1,.904)*Math.pow(1+(ps.xb||0),.6)*Math.pow(1+(ps.split||0),.1)*Math.pow(1+(ps.rof||0)/100,.6)*Math.exp(1.0*(ps.crit||0)/100)*Math.pow(up/up0,.5)*Math.pow(1+(ps.melee||0)/100,.5)*(sp?Math.pow(1+((ps.acc||0)+(ps.stab||0))/100,.6):1)}
+ return (HRPB[gt]||HRPB.pistol)*Math.pow(ps.gq||1,.904)*Math.pow(1+(ps.xb||0),.71)*Math.pow(1+(ps.split||0),.295)*Math.pow(1+(ps.rof||0)/100,.846)*Math.exp(1.256*(ps.crit||0)/100)*Math.pow(up,.773)}
 function rdTierFor(PS,{W=1,mods=1,n=8,k=1,s=HARD_S,K=2.26}={}){const goal=s*K*PS/(W*mods*Math.pow(n,1.69)*Math.pow(k,.8));let T=1;while(T<200&&rdHpM(T+1)*rdAtkM(T+1)<=goal)T++;return T}
 // Hard raid: mob HP follows RP so kill speed stays near a starter pistol's (RP 63), a bit slower; mob attack follows how much you can tank.
 // The study's single hp*atk tier made strong guns face sponges (tier 40 at RP 700). The tier shown is the normal tier with the same hp*atk.
@@ -2381,7 +2379,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.68';
+const VERSION='v0.9.67';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
