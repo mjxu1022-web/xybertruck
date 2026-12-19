@@ -1858,7 +1858,7 @@ function raidUpdate(dt){const P=RD.P;if(RD.fps==null){RD.fps=save.fpv===2?2:save
  if(RD.burst>0){RD.burst-=dt;const t=RD.lock&&RD.lock.hp>0?RD.lock:rdTarget(null);if(t){P.ang=Math.atan2(t.y-P.y,t.x-P.x);firing=true}}
  // marksman shot: stand still and hold your aim steady (touch: keep the aim stick inside the inner ring; PC: hold right mouse or Shift), then shoot
  const MK=RD.mk||(RD.mk={t:0,fire:0}),still=l<.1&&!P.roll,mT=mkSteadyT(P);let stdy=false,mka=null,mkc=.1;
- if(RD.fps){const a=fpAim(dt);if(rin.rmb&&still){mkc=.05;if(rin.fire&&MK.t>=mT&&!MK.lock)MK.fire=1;else if(rin.fire){if(!MK.lock){firing=true;MK.t=0}}else{stdy=true;mka=a}}else firing=rin.fire||rin.am.id!=null&&Math.hypot(rin.am.dx,rin.am.dy)>.6}
+ if(RD.fps){const a=fpAim(dt);if(rin.rmb&&still){mkc=.05;if(rin.fire&&MK.t>=mT&&!MK.lock)MK.fire=1;else if(rin.fire){if(!MK.lock){firing=true;MK.t=0}}else{stdy=true;mka=a}}else firing=rin.fire||rin.am.id!=null&&rin.am.dy<-FP_HOT}
  else if(rin.am.id!=null&&Math.hypot(rin.am.dx,rin.am.dy)>.25){const a=Math.atan2(rin.am.dy,rin.am.dx),m=Math.hypot(rin.am.dx,rin.am.dy),thr=MK.t>0?.92:still?.7:.55;
   if(still&&m<thr){stdy=true;mka=a}else if(MK.t>=mT&&m>=thr)MK.fire=1;else{const t=rdTarget(a,.36*(1+(P.w===P.pw?P.ps.acc/100:0)));P.ang=t?Math.atan2(t.y-P.y,t.x-P.x):a;RD.aimT=t;firing=m>thr}}
  else if(rin.mouse){const a=Math.atan2(rin.my-(H/2+(P.y-(RD.cy??P.y))*(RD.sz||1)),rin.mx-(W/2+(P.x-(RD.cx??P.x))*(RD.sz||1)));if(isFinite(a))P.ang=a;
@@ -2122,7 +2122,7 @@ function rdHudExtra(near){const P=RD.P,Z=2;
  if(!rin.touch){rdKeys(near);return}
  const L=rdPads(),ring=(c,r,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.arc(c[0]*Z,c[1]*Z,r*Z,0,6.283);ctx.stroke()},disc=(c,r,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(c[0]*Z,c[1]*Z,r*Z,0,6.283);ctx.fill()};
  ctx.textAlign='center';ctx.font='7px "Press Start 2P",monospace';
- for(const [s,c,lab] of [[rin.mv,L.mv,'MOVE'],[rin.am,L.am,'AIM · FIRE']]){disc(c,RSR,'rgba(10,14,16,.45)');ring(c,RSR,s.id!=null?'rgba(220,235,240,.6)':'rgba(200,215,220,.28)',2);if(s===rin.am){const mk=RD.mkT>0;ring(c,RSR*(RD.mkThr||.55),mk?'rgba(255,211,77,.6)':'rgba(255,90,74,.35)',1);if(mk){ctx.strokeStyle=RD.mkT>=1?'#ffd34d':'rgba(255,211,77,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(c[0]*Z,c[1]*Z,(RSR+3)*Z,-Math.PI/2,-Math.PI/2+6.283*RD.mkT);ctx.stroke()}}
+ for(const [s,c,lab] of [[rin.mv,L.mv,'MOVE'],[rin.am,L.am,'AIM · FIRE']]){if(RD.fps&&s===rin.am){fpBar(s,c);continue}disc(c,RSR,'rgba(10,14,16,.45)');ring(c,RSR,s.id!=null?'rgba(220,235,240,.6)':'rgba(200,215,220,.28)',2);if(s===rin.am){const mk=RD.mkT>0;ring(c,RSR*(RD.mkThr||.55),mk?'rgba(255,211,77,.6)':'rgba(255,90,74,.35)',1);if(mk){ctx.strokeStyle=RD.mkT>=1?'#ffd34d':'rgba(255,211,77,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(c[0]*Z,c[1]*Z,(RSR+3)*Z,-Math.PI/2,-Math.PI/2+6.283*RD.mkT);ctx.stroke()}}
   disc([c[0]+s.dx*RSR,c[1]+s.dy*RSR],11,s.id!=null?'rgba(230,240,245,.7)':'rgba(200,215,220,.35)');ctx.fillStyle='rgba(220,230,235,.75)';ctx.fillText(lab,c[0]*Z,(c[1]+RSR+9)*Z)}
  {const hp=L.hand;disc(hp,10,'rgba(10,14,16,.55)');ring(hp,10,'rgba(200,215,220,.4)',2);ctx.fillStyle='#c8d4d8';ctx.font='7px "Press Start 2P",monospace';ctx.fillText(save.lefty?'L':'R',hp[0]*Z,hp[1]*Z+1);ctx.fillText('HAND',hp[0]*Z,hp[1]*Z+30)}
  {const qp=L.quit;disc(qp,10,'rgba(40,12,10,.6)');ring(qp,10,'rgba(255,110,80,.55)',2);ctx.strokeStyle='#ff8a70';ctx.lineWidth=3;const X=qp[0]*Z,Y=qp[1]*Z;ctx.beginPath();ctx.moveTo(X-6,Y-6);ctx.lineTo(X+6,Y+6);ctx.moveTo(X+6,Y-6);ctx.lineTo(X-6,Y+6);ctx.stroke();ctx.fillStyle='#ff8a70';ctx.fillText('QUIT',X,Y+30)}
@@ -4411,10 +4411,12 @@ if((save.mig|0)<5){sortInv(save.stash);save.mig=5;persist()}if((save.mig|0)<6){c
 // V (or the 3D button on touch) swaps the raid camera to a Wolfenstein-style raycast view.
 // Game logic is untouched: raids are already a 56x56 tile grid, so only the camera, the drawing
 // and the way input maps onto the world change. Heights are in tiles (1 tile = 16 world units).
+// touch in 3D: the right stick is a slide bar; sideways turns, slide up past this line into the hot zone to turn AND fire
+const FP_HOT=.4;
 const FP={W:384,H:216,FOV:1.15,EYE:.82,WH:1.5,z:new Float32Array(384),dx:0,sens:.0026,cv:null,g:null,id:null,u32:null,src:null,fl:null,flN:-1,flT:0,tex:null,sh:{},pet:null};
 // V cycles: top-down -> first person (1) -> over the shoulder (2) -> top-down
 function fpToggle(){if(!RD)return;const was=RD.fps|0;RD.fps=(was+1)%3||false;save.fpv=RD.fps;persist();if(RD.fps&&!was){RD.yaw=RD.P.ang}else if(!RD.fps&&document.pointerLockElement)document.exitPointerLock();
- rdMsg(RD.fps===1?'FIRST PERSON · '+(rin.touch?'RIGHT STICK TURNS':'CLICK TO LOOK WITH THE MOUSE'):RD.fps===2?'OVER THE SHOULDER':'TOP-DOWN VIEW',1.6)}
+ rdMsg(RD.fps===1?'FIRST PERSON · '+(rin.touch?'SLIDE RIGHT PAD TO TURN · UP TO FIRE':'CLICK TO LOOK WITH THE MOUSE'):RD.fps===2?'OVER THE SHOULDER':'TOP-DOWN VIEW',1.6)}
 // the driver seen from behind: same palette as the side-view kit art, drawn once per crew member
 const FPBACK={};function fpBackArt(cid){if(FPBACK[cid])return FPBACK[cid];const O={mingjie:{sh:'#e8761a',hd:'#2a1a12'},greg:{sh:'#2c3a5a',hd:'#1c2230',cap:'#3a4a6a'},xay:{sh:'#f0c030',hd:'#140e0a'},santy:{sh:'#5a6a3a',hd:'#c02a22',cap:'#c02a22'}}[cid]||{sh:'#888',hd:'#222'};
  const [c,g]=gCan(26,40),r=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},sk='#e0b090';
@@ -4514,7 +4516,7 @@ function rdFpsHud(){const P=RD.P,Z=2,K=PK(),cx=W,cy=H,w=RW[P.w];
 function fpMove(dt,ix,iy){let fw=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0),st=(keys.has('d')?1:0)-(keys.has('a')?1:0);
  if(rin.mv.id!=null){const m=Math.hypot(rin.mv.dx,rin.mv.dy);fw=m<.18?0:-rin.mv.dy;st=m<.18?0:rin.mv.dx}const c=Math.cos(RD.yaw),s=Math.sin(RD.yaw);return [c*fw-s*st,s*fw+c*st]}
 function fpAim(dt){const P=RD.P;if(document.pointerLockElement===cv){rin.fire=!!(FP.btn&1);rin.rmb=!!(FP.btn&2)}if(FP.dx){RD.yaw+=FP.dx*FP.sens*(1-.6*(RD.mkT||0));FP.dx=0}RD.yaw+=((keys.has('arrowright')?1:0)-(keys.has('arrowleft')?1:0))*2.4*dt;
- if(rin.am.id!=null&&Math.abs(rin.am.dx)>.12)RD.yaw+=Math.sign(rin.am.dx)*Math.pow(Math.abs(rin.am.dx),1.7)*3.4*dt;RD.yaw=Math.atan2(Math.sin(RD.yaw),Math.cos(RD.yaw));
+ if(rin.am.id!=null&&Math.abs(rin.am.dx)>.12)RD.yaw+=Math.sign(rin.am.dx)*Math.pow(Math.abs(rin.am.dx),1.5)*3.6*dt;RD.yaw=Math.atan2(Math.sin(RD.yaw),Math.cos(RD.yaw));
  // light aim assist: rounds bend onto a visible zombie right by the crosshair; the view itself never snaps
  const t=rdTarget(RD.yaw,.07);RD.aimT=t;P.ang=t?Math.atan2(t.y-P.y,t.x-P.x):RD.yaw;return RD.yaw}
 for(const ev of ['mousedown','mouseup'])addEventListener(ev,e=>{if(document.pointerLockElement===cv)FP.btn=e.buttons});
@@ -4522,6 +4524,12 @@ for(const ev of ['mousedown','mouseup'])addEventListener(ev,e=>{if(document.poin
 addEventListener('mousemove',e=>{if(document.pointerLockElement===cv&&state==='raid'&&RD&&RD.fps&&Math.abs(e.movementX)<200)FP.dx+=e.movementX});
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&state==='raid'&&RD&&RD.fps&&document.pointerLockElement!==cv){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}}});
 setInterval(()=>{if(document.pointerLockElement===cv&&!(state==='raid'&&RD&&RD.fps))document.exitPointerLock()},150);
+function fpBar(s,c){const Z=2,x=c[0]*Z,y=c[1]*Z,w=RSR*Z,on=s.id!=null,hot=on&&s.dy<-FP_HOT,yh=y-FP_HOT*w;
+ ctx.fillStyle=hot?'rgba(255,70,50,.45)':'rgba(255,70,50,.18)';ctx.fillRect(x-w,y-w-8,2*w,yh-(y-w-8));ctx.strokeStyle=hot?'#ff5a4a':'rgba(255,110,90,.55)';ctx.lineWidth=2;ctx.strokeRect(x-w,y-w-8,2*w,yh-(y-w-8));
+ ctx.fillStyle='rgba(10,14,16,.5)';ctx.fillRect(x-w,yh,2*w,w*.75+FP_HOT*w);ctx.strokeStyle=on&&!hot?'rgba(220,235,240,.7)':'rgba(200,215,220,.3)';ctx.strokeRect(x-w,yh,2*w,w*.75+FP_HOT*w);
+ ctx.fillStyle='rgba(220,230,235,.6)';ctx.fillRect(x-1,yh+4,2,w*.75+FP_HOT*w-8);
+ ctx.fillStyle=hot?'#fff':'#ffb0a0';ctx.font='8px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillText('FIRE',x,y-w+10);ctx.fillStyle='rgba(220,230,235,.8)';ctx.fillText('◀ TURN ▶'.replace('◀','<').replace('▶','>'),x,y+w*.75+20);
+ const kx=x+s.dx*w,ky=on?y+Math.max(-1,s.dy)*w:y;ctx.fillStyle=hot?'rgba(255,120,100,.9)':on?'rgba(230,240,245,.75)':'rgba(200,215,220,.4)';ctx.beginPath();ctx.arc(kx,ky,20,0,6.283);ctx.fill()}
 }
 </script>
 <script src="bgm.js?v=4"></script>
