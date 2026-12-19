@@ -4493,7 +4493,7 @@ function fpSprites(f,EYE){const P=RD.P,g=FP.g,L=[],add=(d,fn)=>L.push([d,fn]),di
  for(const b of RD.boxes){if(!vis(b.x,b.y))continue;const im=RART[BOXART[b.k]];add(dist(b),()=>{const r=fpBill(im,b.x,b.y,b.k==='body'?.35:b.k==='crate'?.6:.95,0,b.open?.45:null);if(r&&!b.open){g.fillStyle=b.prize?(b.locked?'#ff3a3a':'#ffd34d'):'rgba(255,211,77,'+(.45+.3*Math.sin(RD.t*4+b.x))+')';const k=Math.max(1,Math.round(3/r.d));g.fillRect(r.sx-k/2,r.y0-k*2,k,k)}})}
  for(const b of RD.barrels)if(!b.gone)add(dist(b),()=>fpBill(RART.prop_barrel,b.x,b.y,.6,0));
  for(const o of RD.turrets||[])add(dist(o),()=>{const p=fpProj(o.x,o.y,.9);if(!p)return;const x=p[0]|0;if(x<0||x>=FP.W||FP.z[x]<p[2])return;const w=Math.max(2,4/p[2]),h=.9*FP.f/p[2];g.fillStyle='#5a5a62';g.fillRect(x-w/2,p[1],w,h);g.fillStyle='#e8b840';g.fillRect(x-w/2,p[1],w,Math.max(1,h*.15))});
- if(RD.pet){const Q=RD.pet;add(dist(Q),()=>{if(!FP.pet)FP.pet=gCan(40,40);const [c,pg]=FP.pet;pg.clearRect(0,0,40,40);petSprite(pg,Q.k,20,24,-Math.PI/2,RD.t,{mv:Q.mv,sc:1.6});fpBill(c,Q.x,Q.y,.75,0)})}
+ if(RD.pet){const Q=RD.pet;add(dist(Q),()=>{fpBill(fpPetNow(Q),Q.x,Q.y,PETH/32*1.05,-(PETH-PETG)/32*1.05,Q.hurt>0?.6:null)})}
  for(const m of RD.mobs){if(m.hp<=0||m.under){m.seen=false;continue}m.seen=rdSee(m.x,m.y);if(!m.seen||m.node)continue;const c=MOBCOL[m.t]||MOBCOL.sh,art=MOBART[m.t]&&RART[MOBART[m.t]];
   add(dist(m),()=>{const im=fpMobArt(m.t,fpMobFacing(m),m.awake&&((RD.t*6+m.x)|0)%2?1:0),hT=im.height/32*1.05,bob=m.awake?Math.abs(Math.sin(RD.t*8+m.x))*.03:0;FP.mobBill=1;const r=fpBill(im,m.x,m.y,hT,bob,m.hit>0?.6:null);FP.mobBill=0;m.fp=r})}
  for(const n of RD.nades){const fr=n.T?1-n.t/n.T:1,h=n.path?fpNadeH(n.path,fr*n.path.L):n.T?1.6*4*fr*(1-fr):0;add(dist(n),()=>fpDot(n.x,n.y,.1+h,n.beer?'#ffd34d':'#3a5a2a',5))}
@@ -4710,6 +4710,58 @@ function fpNadePreview(){const A=fpNadeAim();FP.nadeA=A;for(const m of RD.mobs)m
  {const top=fpProj(cx,cy,R*.8),c0=fpProj(cx,cy,0);if(top&&c0){const rx=R*FP.f/c0[2],gr=og.createRadialGradient(c0[0],c0[1],2,c0[0],c0[1],rx);gr.addColorStop(0,`rgba(${col},.18)`);gr.addColorStop(1,`rgba(${col},.04)`);og.fillStyle=gr;og.beginPath();og.ellipse(c0[0],(c0[1]+top[1])/2,rx,Math.max(2,(c0[1]-top[1])/2+rx*.15),0,0,6.283);og.fill()}}
  const dc=Math.hypot(cx-FP.cx,cy-FP.cy)/RT,ca=FP.ca,sa=FP.sa,dep=((cx-FP.cx)*ca+(cy-FP.cy)*sa)/RT;og.save();og.globalCompositeOperation='destination-out';for(let x=0;x<FP.W;x++)if(FP.z[x]<dep-R*.9)og.fillRect(x,0,1,FP.H);og.restore();g.drawImage(oc,0,0);
  for(const m of RD.mobs)if(m.hp>0&&m.seen&&Math.hypot(m.x-cx,m.y-cy)<36+m.r)m.inN=true}
+
+// ---- companions in 3D: built from small 3D boxes, so every heading gets its own view (16 angles), with run and idle frames ----
+const FPP={};
+const PETW=40,PETH=28,PETG=25;// canvas size and ground line
+// parts: [fwd, right, up, length, width, height, colour] in pixels; the body is seen from angle th (0 = facing the camera, +pi/2 = facing screen right)
+function fpPetBoxes(k,fr,st){const B=[],run=st==='run'||st==='zm',ko=st==='ko',ph=fr/4*Math.PI*2,sw=run?Math.sin(ph):0,lift=run?Math.max(0,Math.cos(ph)):0,bob=run?Math.abs(Math.sin(ph))*1:0,t=fr/4*Math.PI*2;
+ const box=(a,b,c,l,w,h,col,tag)=>B.push({a,b,c,l,w,h,col,tag});
+ const legs=(fx,bx,sp,len,lw,col,paw)=>{if(ko)return;// front pair and back pair move opposite, like a trot
+  for(const [x,s] of [[fx,1],[bx,-1]])for(const sd of [-1,1]){const ph2=s*sd,dx=sw*3*ph2,up=Math.max(0,ph2*sw)*2*lift;box(x+dx,sd*sp,up,lw,lw,len,col);box(x+dx+.5,sd*sp,up,lw+1,lw,1,paw)}};
+ if(k==='lacy'){const C='#d9a066',D='#a8743e',W='#f4ecdc',BR='#7a4a2a',y=ko?0:5+bob;
+  legs(4.5,-4.5,2.6,6,2,D,W);
+  box(0,0,y,13,7.5,5,C);box(1.5,0,y,7,5,1.5,W,'belly');// body, pale belly
+  const wag=Math.sin(t*(st==='zm'?2:1)+(run?0:fr*.6))*2.5;box(-8,wag*.6,y+3.5,4,1.6,1.6,C);box(-10,wag,y+4.5,2,1.6,1.6,D);// tail
+  const hy=y+(ko?1:4);box(7.5,0,hy,5,6.5,5,C,'head');box(11,0,hy+.5,3,3.6,2.2,W,'snout');box(12.6,0,hy+1.9,.8,1.4,1,'#1a1010','nose');
+  for(const sd of [-1,1])box(7,sd*3.5,hy+1.5+(run?sw*sd*.6:0),2,1,3.5,BR);// floppy ears
+  box(5.2,0,y+4.5,1.2,7.8,1,'#d23a2a','collar');
+  if(!ko)for(const sd of [-1,1])box(9.9,sd*1.6,hy+3.4,.8,1,1,st==='zm'?'#ff3a2a':'#1a1010','eye');
+  if(run)box(12.2,0,hy-.2,1.6,1.2,.8,'#e85a6a','tongue')}
+ else if(k==='kat'){const BK='#1a1614',OR='#d08a4a',CR='#e8c9a0',W='#f4ecdc',y=ko?0:4+bob*.8;
+  legs(4,-4,2.1,5,1.6,BK,W);
+  box(0,0,y,11,6,4,BK);box(-1.5,1.3,y+2.2,4,2.6,1.9,OR);box(2.5,-1.2,y+2.5,3,2.4,1.6,OR);box(2,0,y,5,3,1,W,'belly');// calico patches
+  // tail: up and curled at rest, out behind when running
+  if(run){box(-7,0,y+3,4,1.3,1.3,BK);box(-10,0,y+3.6,3,1.3,1.3,OR)}else{const sw2=Math.sin(t)*1.2;box(-6,sw2*.4,y+3,1.4,1.3,4,BK);box(-6.6,sw2,y+6.5,1.4,1.3,2.5,BK);box(-7.6,sw2*1.2,y+8,1.4,1.3,1.3,OR)}
+  const hy=y+(ko?1:3);// head: one half ginger, one half black
+  box(6.5,-1.3,hy,4,2.6,4.2,OR,'head');box(6.5,1.3,hy,4,2.6,4.2,BK,'head');box(8.8,0,hy+.4,1.4,2.8,1.6,CR,'snout');
+  for(const sd of [-1,1])box(6,sd*1.8,hy+4.2,1.6,1.4,2,sd<0?OR:BK,'ear');
+  if(!ko)for(const sd of [-1,1])box(8.5,sd*1.3,hy+2.5,.6,1,1,st==='zm'?'#ff3a2a':'#c8e070','eye')}
+ else{// Boomba: a low disc with a bumper on the front, a lidar dome on top and a spinning side brush
+  const y=0;box(0,0,y+1,14,14,3,'#2a2d33','disc');box(0,0,y+4,12,12,.8,'#3a3e46','lid');
+  box(6,0,y+1.3,2.2,11,2.2,'#8a929c','bumper');box(-1,0,y+4.8,4,4,1.8,'#5a5f68','lidar');box(-1,0,y+6.6,2.4,2.4,.6,'#7fd0ff','lens');
+  const sp=fr/4*Math.PI*(st==='zm'?4:1);for(let i=0;i<3;i++){const q=sp+i*2.09;box(5.5+Math.cos(q)*2.4,4.5+Math.sin(q)*2.4,y+.2,1,1,.6,'#c8c0b0','brush')}
+  box(2,0,y+4.9,1,1,.6,ko?((fr%2)?'#ff3a3a':'#400'):st==='zm'?'#7fd0ff':((fr>>1)%2?'#4ad06a':'#1a6a2a'),'led')}
+ return B}
+// render one view: boxes rotated round the vertical axis, drawn far to near, each as a lit front face plus a darker side face
+function fpPetArt(k,th,fr,st){const n=16,di=((Math.round(th/(Math.PI*2)*n)%n)+n)%n,key=k+di+st+fr;if(FPP[key])return FPP[key];
+ const a=di/n*Math.PI*2,s=Math.sin(a),c=Math.cos(a),[cv,g]=gCan(PETW,PETH),cx=PETW/2,B=fpPetBoxes(k,fr,st);
+ const shade=(col,f)=>rgb(hex(col),f);
+ for(const b of B){b.d=b.a*c+b.b*s;b.x=cx+b.a*s-b.b*c}// depth toward the camera, screen x
+ B.sort((p,q)=>p.d-q.d);
+ for(const b of B){const fw=Math.abs(b.l*s)+Math.abs(b.w*c),y1=PETG-b.c-b.h,x0=b.x-fw/2;
+  if(b.tag==='eye'||b.tag==='nose'||b.tag==='tongue'){// face details only show from the front half
+   if(c<-.15)continue}
+  g.fillStyle=b.col;g.fillRect(Math.round(x0),Math.round(y1),Math.max(1,Math.round(fw)),Math.max(1,Math.round(b.h)));
+  // side face: the part of the width that comes from the box's length (its flank) is darker
+  const side=Math.abs(b.l*s),end=Math.abs(b.w*c);if(b.h>=2&&side>1.5&&end>1.5){g.fillStyle=shade(b.col,.78);const fx=s*c>0?x0+end:x0;g.fillRect(Math.round(fx),Math.round(y1),Math.round(side),Math.round(b.h))}
+  if(b.h>=2&&fw>=2){g.fillStyle=shade(b.col,1.18);g.fillRect(Math.round(x0),Math.round(y1),Math.max(1,Math.round(fw)),1)}}
+ if(st==='zm'&&k!=='boomba'){g.fillStyle='rgba(255,122,58,.7)';const bx=s>0?-1:1;for(let i=0;i<3;i++)g.fillRect(Math.round(cx+bx*(9+i*2)),PETG-9+i*3,3,1)}
+ gOutline(cv);if(st==='ko'){g.fillStyle='#fff';g.font='6px monospace';g.fillText('z',cx+6,PETG-10)}
+ return FPP[key]=cv}
+// the companion's heading relative to the camera, as the angle fpPetArt wants
+function fpPetView(Q){const tx=FP.cx-Q.x,ty=FP.cy-Q.y,l=Math.hypot(tx,ty)||1,fx=Math.cos(Q.a),fy=Math.sin(Q.a);return Math.atan2(fx*-FP.sa+fy*FP.ca,(fx*tx+fy*ty)/l)}
+function fpPetNow(Q){const st=Q.ko>0?'ko':Q.cmd>0&&Q.k!=='boomba'?'zm':Q.mv?'run':'idle',fr=st==='run'||st==='zm'?((Q.t*(st==='zm'?18:12))|0)%4:((Q.t*1.5)|0)%4;return fpPetArt(Q.k,fpPetView(Q),fr,st)}
 }
 </script>
 <script src="bgm.js?v=4"></script>
