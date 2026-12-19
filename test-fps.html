@@ -1917,7 +1917,7 @@ function raidUpdate(dt){const P=RD.P;if(RD.fps==null){RD.fps=save.fpv===2?2:save
 // marksman shot: longer reach, double damage, dead-on accuracy, one extra pierce. The scope (crit) reaches further and steadies faster.
 function mkRange(P){return RW[P.w].rng*1.35*(1+(P.w===P.pw?P.ps.crit||0:0)/100)}
 function mkSteadyT(P){return .8*(1-.6*Math.min(1,(P.w===P.pw?P.ps.crit||0:0)/50))}
-function rdMkTarget(a,cone){const P=RD.P,MR=mkRange(P);let best=null,bs=1e9;for(const m of RD.mobs){if(m.hp<=0||!m.seen||m.under)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d>MR)continue;const df=Math.abs(Math.atan2(Math.sin(Math.atan2(m.y-P.y,m.x-P.x)-a),Math.cos(Math.atan2(m.y-P.y,m.x-P.x)-a)));if(df>cone+m.r/Math.max(d,1))continue;if(df<bs){bs=df;best=m}}return best}
+function rdMkTarget(a,cone){const P=RD.P,MR=mkRange(P);let best=null,bs=1e9;for(const m of RD.mobs){if(m.hp<=0||!m.seen||m.under||RD.fps&&FP.ban&&FP.ban.m===m)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d>MR)continue;const df=Math.abs(Math.atan2(Math.sin(Math.atan2(m.y-P.y,m.x-P.x)-a),Math.cos(Math.atan2(m.y-P.y,m.x-P.x)-a)));if(df>cone+m.r/Math.max(d,1))continue;if(df<bs){bs=df;best=m}}return best}
 function rdMarksman(){const P=RD.P,w=RW[P.w],me=P.w===P.pw,ps=me?P.ps:{crit:0,gq:1,rof:0};P.cd=Math.max(w.cd,.35)/(1+(ps.rof||0)/100);RD.sg=me?((PK().gun||{}).set||null):null;
  RD.crit=Math.random()*100<(ps.crit||0);RD.mkShot=1;const dm=w.dmg*(w.pel>1?w.pel*.6:1)*(ps.gq||1)*2*(RD.crit?(ps.critx||2.5):1);
  rdShoot(P.ang,dm,mkRange(P),(w.pierce||1)+1,null,0);RD.mkShot=0;RD.crit=false;RD.sg=null;R.shake=Math.max(R.shake||0,2);RD.texts.push({x:P.x,y:P.y-22,s:'MARKSMAN',t:.7,c:'#ffd34d'})}
@@ -4528,10 +4528,10 @@ function rdFpsHud(){const P=RD.P,Z=2,K=PK(),cx=W,cy=H,w=RW[P.w];
 // input: WASD moves relative to where you face; mouse (pointer lock), arrow keys or the right stick turn
 function fpMove(dt,ix,iy){let fw=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0),st=(keys.has('d')?1:0)-(keys.has('a')?1:0);
  if(rin.mv.id!=null){const m=Math.hypot(rin.mv.dx,rin.mv.dy);fw=m<.18?0:-rin.mv.dy;st=m<.18?0:rin.mv.dx}const c=Math.cos(RD.yaw),s=Math.sin(RD.yaw);return [c*fw-s*st,s*fw+c*st]}
-function fpAim(dt){const P=RD.P;RD.dtl=dt;fpZone();if(document.pointerLockElement===cv){rin.fire=!!(FP.btn&1);rin.rmb=!!(FP.btn&2)}if(FP.dx){RD.yaw+=FP.dx*FP.sens/(FP.zoom||1);FP.dx=0}RD.yaw+=((keys.has('arrowright')?1:0)-(keys.has('arrowleft')?1:0))*2.4*dt;
+function fpAim(dt){const P=RD.P;RD.dtl=dt;fpZone();const y0=RD.yaw;if(document.pointerLockElement===cv){rin.fire=!!(FP.btn&1);rin.rmb=!!(FP.btn&2)}if(FP.dx){RD.yaw+=FP.dx*FP.sens/(FP.zoom||1);FP.dx=0}RD.yaw+=((keys.has('arrowright')?1:0)-(keys.has('arrowleft')?1:0))*2.4*dt;
  if(FP.turn){const k=Math.min(1,dt*14);RD.yaw+=FP.turn*k;FP.turn*=1-k;if(Math.abs(FP.turn)<.002)FP.turn=0}
  if(FP.ldx){RD.yaw+=FP.ldx;FP.ldx=0}
- if(rin.am.id!=null){const x=Math.abs(rin.am.dx),dz=.1;if(x>dz){const u=(x-dz)/(1-dz),hot=FP.zone==='fire';let r=.8*u+(hot?4:5)*u*u*u;if(FP.scope){r=(.25*u+1.6*u*u)/(FP.zoom||1);const t0=rdTarget(RD.yaw,.05);if(t0)r*=.45}RD.yaw+=Math.sign(rin.am.dx)*r*dt}}RD.yaw=Math.atan2(Math.sin(RD.yaw),Math.cos(RD.yaw));
+ if(rin.am.id!=null){const x=Math.abs(rin.am.dx),dz=.1;if(x>dz){const u=(x-dz)/(1-dz),hot=FP.zone==='fire';let r=.8*u+(hot?4:5)*u*u*u;if(FP.scope){r=(.25*u+1.6*u*u)/(FP.zoom||1);const t0=rdTarget(RD.yaw,.05);if(t0)r*=.45}RD.yaw+=Math.sign(rin.am.dx)*r*dt}}fpTrack(dt,y0);RD.yaw=Math.atan2(Math.sin(RD.yaw),Math.cos(RD.yaw));
  // light aim assist: rounds bend onto a visible zombie right by the crosshair; the view itself never snaps
  const hip=FP.zone==='fire'&&!FP.scope,t=rdTarget(RD.yaw,hip?.16:.07);RD.aimT=t;if(t&&hip){const ta=Math.atan2(t.y-P.y,t.x-P.x),df=Math.atan2(Math.sin(ta-RD.yaw),Math.cos(ta-RD.yaw));RD.yaw+=df*Math.min(1,dt*5)}P.ang=t?Math.atan2(t.y-P.y,t.x-P.x):RD.yaw;return RD.yaw}
 for(const ev of ['mousedown','mouseup'])addEventListener(ev,e=>{if(document.pointerLockElement===cv)FP.btn=e.buttons});
@@ -4574,7 +4574,8 @@ function fpScope(){const P=RD.P,cx=W,cy=H,R=Math.round(H*.9),mk=RD.mkT||0,ok=mk>
  ctx.fillStyle=ok?'#ffd34d':'#ff3a2a';ctx.fillRect(cx-2,cy-2,4,4);
  if(mk>0){const r=8+(1-mk)*46;ctx.strokeStyle=ok?'#ffd34d':'rgba(255,90,74,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,r,0,6.283);ctx.stroke()}
  // locked target: bracket where it sits on screen, plus range and HP
- if(t&&t.hp>0){const p=fpProj(t.x,t.y,.6);if(p){const x=p[0]*2,y=p[1]*2,s=18;ctx.strokeStyle=ok?'#ffd34d':'#ff5a4a';ctx.lineWidth=2;for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ctx.beginPath();ctx.moveTo(x+a*s,y+b*s-b*6);ctx.lineTo(x+a*s,y+b*s);ctx.lineTo(x+a*s-a*6,y+b*s);ctx.stroke()}}
+ if(FP.lkMsg&&(FP.lkMsg.t-=RD.dtl||.016)>0){ctx.font='8px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillStyle=FP.lkMsg.s==='LOCKED'?'#ff8a70':'#a8d8ff';ctx.fillText(FP.lkMsg.s,cx,cy+R*.62)}
+ if(t&&t.hp>0){const p=fpProj(t.x,t.y,.6);if(p){const x=p[0]*2,y=p[1]*2,s=18+(FP.lk===t?Math.sin(RD.t*10)*2:0);if(FP.lk===t){ctx.strokeStyle='rgba(255,90,74,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke()}ctx.strokeStyle=ok?'#ffd34d':'#ff5a4a';ctx.lineWidth=2;for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ctx.beginPath();ctx.moveTo(x+a*s,y+b*s-b*6);ctx.lineTo(x+a*s,y+b*s);ctx.lineTo(x+a*s-a*6,y+b*s);ctx.stroke()}}
   const m=Math.round(Math.hypot(t.x-P.x,t.y-P.y)/RT*1.5);ctx.font='8px "Press Start 2P",monospace';ctx.textAlign='left';ctx.fillStyle='#cfe0e4';ctx.fillText(m+' M',cx+R*.5,cy+R*.5);ctx.fillStyle='#000';ctx.fillRect(cx+R*.5,cy+R*.5+6,60,5);ctx.fillStyle=t.el?'#ffd34d':'#d84a3a';ctx.fillRect(cx+R*.5+1,cy+R*.5+7,Math.round(58*t.hp/t.mhp),3)}
  ctx.textAlign='center';ctx.font='8px "Press Start 2P",monospace';ctx.fillStyle=ok?'#ffd34d':'rgba(230,240,245,.85)';ctx.fillText(P.moving?'HOLD STILL TO STEADY':ok?(rin.touch?'READY · LET GO':'READY · CLICK'):mk>0?'STEADY…':'',cx,cy-R*.62);
  ctx.fillStyle='#6a7a80';ctx.font='7px "Press Start 2P",monospace';ctx.fillText(FP.zoom.toFixed(1)+'x',cx,cy-R*.82);ctx.restore()}
@@ -4585,6 +4586,15 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||state!=='raid'
  if(z!=='look')return;FP.look={id:e.pointerId,x:p[0]};rin.touch=true;try{cv.setPointerCapture(e.pointerId)}catch(err){}e.stopImmediatePropagation()},{capture:true});
 cv.addEventListener('pointermove',e=>{if(!FP.look||FP.look.id!==e.pointerId)return;const p=cpt(e);FP.ldx=(FP.ldx||0)+(p[0]-FP.look.x)*(FP.FOV/W)*1.15/(FP.zoom||1);FP.look.x=p[0];e.stopImmediatePropagation()},{capture:true});
 for(const ev of ['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(FP.look&&FP.look.id===e.pointerId){FP.look=null;e.stopImmediatePropagation()}},{capture:true});
+// scope lock: the view rides the locked zombie as it moves; your own turning becomes an offset from it,
+// which springs back if small and breaks the lock once you slide clearly away (then the next zombie near the reticle lights up)
+const FPL={BREAK:.085,BAN:.8};
+function fpTrack(dt,y0){const P=RD.P,MK=RD.mk,du=Math.atan2(Math.sin(RD.yaw-y0),Math.cos(RD.yaw-y0));if(FP.ban&&(FP.ban.t-=dt)<=0)FP.ban=null;
+ const g=FP.scope&&MK?MK.tg:null;if(!g||g.hp<=0||!g.seen){if(FP.lk&&FP.lk.hp<=0&&FP.scope)FP.lkMsg={s:'DOWN',t:.8};FP.lk=null;FP.off=0;return}
+ if(FP.lk!==g){FP.lk=g;FP.off=Math.atan2(Math.sin(y0-Math.atan2(g.y-P.y,g.x-P.x)),Math.cos(y0-Math.atan2(g.y-P.y,g.x-P.x)));FP.lkMsg={s:'LOCKED',t:.7};if(navigator.vibrate)navigator.vibrate(8)}
+ FP.off+=du;if(Math.abs(du)<1e-4)FP.off*=1-Math.min(1,dt*2.5);
+ if(Math.abs(FP.off)>FPL.BREAK){FP.ban={m:g,t:FPL.BAN};MK.tg=null;FP.lk=null;FP.off=0;FP.lkMsg={s:'RELEASED',t:.6};return}
+ const ta=Math.atan2(g.y-P.y,g.x-P.x)+FP.off;RD.yaw=y0+Math.atan2(Math.sin(ta-y0),Math.cos(ta-y0))*Math.min(1,dt*14)}
 }
 </script>
 <script src="bgm.js?v=4"></script>
