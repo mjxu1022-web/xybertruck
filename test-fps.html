@@ -1682,10 +1682,10 @@ cv.addEventListener('pointerdown',e=>{if(state==='cut'){enterRaid(R.cut.st);retu
 function rdStick(s,c,p){let dx=(p[0]-c[0])/RSR,dy=(p[1]-c[1])/RSR;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}s.dx=dx;s.dy=dy;s.max=Math.max(s.max||0,Math.min(1,l))}
 cv.addEventListener('pointermove',e=>{if(state!=='raid')return;const p=cpt(e);if(e.pointerType==='mouse'){rin.mouse=true;rin.mx=p[0];rin.my=p[1];rin.fire=!!(e.buttons&1);rin.rmb=!!(e.buttons&2);return}
  const L=rdPads();if(rin.nd&&rin.nd.id===e.pointerId){rin.nd.dx=p[0]-rin.nd.c[0];rin.nd.dy=p[1]-rin.nd.c[1];return}if(rin.mv.id===e.pointerId)rdStick(rin.mv,L.mv,p);if(rin.am.id===e.pointerId)rdStick(rin.am,L.am,p)});
-const rend=e=>{if(rin.nd&&rin.nd.id===e.pointerId){const n=rin.nd;rin.nd=null;if(state==='raid'&&RD){const t=rdNadeAim(n);rdNade(t&&t[0],t&&t[1])}return}if(e.pointerType==='mouse'){rin.fire=!!(e.buttons&1);rin.rmb=!!(e.buttons&2)}if(rin.am.id===e.pointerId&&state==='raid'&&RD&&RD.mk&&RD.mk.t>0&&RD.mk.t>=mkSteadyT(RD.P))RD.mk.fire=1;else if(rin.am.id===e.pointerId&&state==='raid'&&RD&&performance.now()-rin.am.t0<220&&rin.am.max<.45&&!RD.fps)rdTapFire();for(const s of [rin.mv,rin.am])if(s.id===e.pointerId){s.id=null;s.dx=s.dy=0}};
+const rend=e=>{if(rin.nd&&rin.nd.id===e.pointerId){const n=rin.nd;rin.nd=null;if(state==='raid'&&RD){if(RD.fps)fpThrow(n);else{const t=rdNadeAim(n);rdNade(t&&t[0],t&&t[1])}}return}if(e.pointerType==='mouse'){rin.fire=!!(e.buttons&1);rin.rmb=!!(e.buttons&2)}if(rin.am.id===e.pointerId&&state==='raid'&&RD&&RD.mk&&RD.mk.t>0&&RD.mk.t>=mkSteadyT(RD.P))RD.mk.fire=1;else if(rin.am.id===e.pointerId&&state==='raid'&&RD&&performance.now()-rin.am.t0<220&&rin.am.max<.45&&!RD.fps)rdTapFire();for(const s of [rin.mv,rin.am])if(s.id===e.pointerId){s.id=null;s.dx=s.dy=0}};
 cv.addEventListener('contextmenu',e=>{if(state==='raid')e.preventDefault()});cv.addEventListener('pointerup',rend);cv.addEventListener('pointercancel',rend);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(state==='cut'&&(k===' '||k==='enter'||k==='escape')){enterRaid(R.cut.st);return}if(state==='rexit'&&k==='escape'){$('rex').hidden=true;state='raid';last=performance.now();return}if(state!=='raid')return;
- if(k==='escape'||k==='p'){if(RD.mapBig){RD.mapBig=false;return}rdExitMenu(true);return}if(k==='v'){fpToggle();return}if(k==='m'){RD.mapBig=!RD.mapBig;return}if(k==='b'||k==='i'){openPack();e.stopImmediatePropagation();return}if(k==='r')rdReload();if(k==='e')rdUse();if(k==='c')rdPetCmd();if(k==='l')rdLamp();if(k==='q')rdMed();if(k==='g'){if(rin.mouse&&!RD.fps)rdNade(RD.cx+(rin.mx-W/2)/(RD.sz||1),RD.cy+(rin.my-H/2)/(RD.sz||1));else rdNade()}if(k==='shift'||k==='f')rdDodge();if(k==='x'||k==='tab'){rdSwap();e.preventDefault()}keys.add(k)});
+ if(k==='escape'||k==='p'){if(RD.mapBig){RD.mapBig=false;return}rdExitMenu(true);return}if(k==='v'){fpToggle();return}if(k==='m'){RD.mapBig=!RD.mapBig;return}if(k==='b'||k==='i'){openPack();e.stopImmediatePropagation();return}if(k==='r')rdReload();if(k==='e')rdUse();if(k==='c')rdPetCmd();if(k==='l')rdLamp();if(k==='q')rdMed();if(k==='g'){if(RD.fps){if(!e.repeat)fpNadeKey(true)}else if(rin.mouse)rdNade(RD.cx+(rin.mx-W/2)/(RD.sz||1),RD.cy+(rin.my-H/2)/(RD.sz||1));else rdNade()}if(k==='shift'||k==='f')rdDodge();if(k==='x'||k==='tab'){rdSwap();e.preventDefault()}keys.add(k)});
 // nearest visible target, optionally only inside a cone around angle a
 function rdTarget(a,cone){const P=RD.P;let best=null,bs=1e9;for(const m of RD.mobs){if(m.hp<=0||!m.seen)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d>230)continue;const ma=Math.atan2(m.y-P.y,m.x-P.x);let sc=d;if(a!=null){const df=Math.abs(Math.atan2(Math.sin(ma-a),Math.cos(ma-a)));if(df>cone)continue;sc=d*(1+df*3)}if(sc<bs){bs=sc;best=m}}return best}
 function rdTapFire(){const t=rdTarget(null);if(t){RD.P.ang=Math.atan2(t.y-RD.P.y,t.x-RD.P.x);RD.lock=t}RD.burst=.35}
@@ -1908,7 +1908,7 @@ function raidUpdate(dt){const P=RD.P;if(RD.fps==null){RD.fps=save.fpv===2?2:save
  rdEnemyShots(dt);if(!RD)return;
  // keep mobs apart
  for(let i=0;i<RD.mobs.length;i++){const a=RD.mobs[i];if(a.hp<=0)continue;for(let j=i+1;j<RD.mobs.length;j++){const b=RD.mobs[j];if(b.hp<=0)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),mn=a.r+b.r;if(d>0&&d<mn){const k=(mn-d)/2/d;rdMove(a,-dx*k,-dy*k,a.r*.8);rdMove(b,dx*k,dy*k,b.r*.8)}}}
- rdTurrets(dt);rdCoils(dt);if(RD.arcs&&!(RD.coils&&RD.coils.length)){for(const a of RD.arcs)a.t-=dt;RD.arcs=RD.arcs.filter(a=>a.t>0)}rdDrone(dt);rdPet(dt);if(P.ps&&P.ps.sets)for(const k in P.ps.sets){const F=SETFX[k];if(!F||Math.random()>dt*2.5*P.ps.sets[k])continue;const a=Math.random()*6.28;RD.parts.push(k==='greg'?{x:P.x+Math.cos(a)*7,y:P.y+Math.sin(a)*7,vx:rnd(-60,60),vy:rnd(-60,60),t:.12,c:F.c2}:k==='mingjie'?{x:P.x+rnd(-5,5),y:P.y-4,vx:rnd(-40,40),vy:rnd(-50,-10),t:.35,c:F.c}:k==='xay'?{x:P.x+rnd(-6,6),y:P.y+rnd(-4,4),vx:rnd(-6,6),vy:-22,t:.8,c:F.c2}:{x:P.x+Math.cos(a)*9,y:P.y+Math.sin(a)*9,vx:Math.cos(a)*18,vy:Math.sin(a)*18,t:.5,c:F.c})}for(const n of RD.nades){n.t-=dt;if(n.T){n.x+=n.vx*dt;n.y+=n.vy*dt}else{rdMove(n,n.vx*dt,n.vy*dt,2);n.vx*=.96;n.vy*=.96}if(n.t<=0){if(n.T){n.x=n.ex;n.y=n.ey}if(n.beer){if(tl('x_round')&&!RD.lround){RD.lround=1;rdBeerSplash(n.x,n.y,260)}else rdBeerSplash(n.x,n.y);if((n.hops|0)<tl('x_crawl')){const a=Math.random()*6.28;RD.nades.push({x:n.x,y:n.y,vx:Math.cos(a)*140,vy:Math.sin(a)*140,t:.45,beer:true,hops:(n.hops|0)+1})}continue}if(n.zap){const tw=tl('g_tower')&&!RD.tower;if(tw)RD.tower=1;(RD.coils||(RD.coils=[])).push({x:n.x,y:n.y,t:tw?1e6:3+1.5*tl('g_fuse'),cd:.1,tw});RD.texts.push({x:n.x,y:n.y-20,s:tw?'TESLA TOWER UP':'ZAP TRAP ARMED',t:1.2,c:'#7fd0ff'});continue}rdBlast(n.x,n.y,36,65,0);for(const b of RD.barrels)if(!b.gone&&Math.hypot(b.x-n.x,b.y-n.y)<40)rdBarrel(b)}}
+ rdTurrets(dt);rdCoils(dt);if(RD.arcs&&!(RD.coils&&RD.coils.length)){for(const a of RD.arcs)a.t-=dt;RD.arcs=RD.arcs.filter(a=>a.t>0)}rdDrone(dt);rdPet(dt);if(P.ps&&P.ps.sets)for(const k in P.ps.sets){const F=SETFX[k];if(!F||Math.random()>dt*2.5*P.ps.sets[k])continue;const a=Math.random()*6.28;RD.parts.push(k==='greg'?{x:P.x+Math.cos(a)*7,y:P.y+Math.sin(a)*7,vx:rnd(-60,60),vy:rnd(-60,60),t:.12,c:F.c2}:k==='mingjie'?{x:P.x+rnd(-5,5),y:P.y-4,vx:rnd(-40,40),vy:rnd(-50,-10),t:.35,c:F.c}:k==='xay'?{x:P.x+rnd(-6,6),y:P.y+rnd(-4,4),vx:rnd(-6,6),vy:-22,t:.8,c:F.c2}:{x:P.x+Math.cos(a)*9,y:P.y+Math.sin(a)*9,vx:Math.cos(a)*18,vy:Math.sin(a)*18,t:.5,c:F.c})}for(const n of RD.nades){n.t-=dt;if(n.path)fpNadeStep(n);else if(n.T){n.x+=n.vx*dt;n.y+=n.vy*dt}else{rdMove(n,n.vx*dt,n.vy*dt,2);n.vx*=.96;n.vy*=.96}if(n.t<=0){if(n.T){n.x=n.ex;n.y=n.ey}if(n.beer){if(tl('x_round')&&!RD.lround){RD.lround=1;rdBeerSplash(n.x,n.y,260)}else rdBeerSplash(n.x,n.y);if((n.hops|0)<tl('x_crawl')){const a=Math.random()*6.28;RD.nades.push({x:n.x,y:n.y,vx:Math.cos(a)*140,vy:Math.sin(a)*140,t:.45,beer:true,hops:(n.hops|0)+1})}continue}if(n.zap){const tw=tl('g_tower')&&!RD.tower;if(tw)RD.tower=1;(RD.coils||(RD.coils=[])).push({x:n.x,y:n.y,t:tw?1e6:3+1.5*tl('g_fuse'),cd:.1,tw});RD.texts.push({x:n.x,y:n.y-20,s:tw?'TESLA TOWER UP':'ZAP TRAP ARMED',t:1.2,c:'#7fd0ff'});continue}rdBlast(n.x,n.y,36,65,0);for(const b of RD.barrels)if(!b.gone&&Math.hypot(b.x-n.x,b.y-n.y)<40)rdBarrel(b)}}
  RD.nades=RD.nades.filter(n=>n.t>0);
  for(const p of RD.parts){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9}RD.parts=RD.parts.filter(p=>p.t>0);
  for(const t of RD.tr)t.t-=dt;RD.tr=RD.tr.filter(t=>t.t>0);for(const t of RD.texts){t.t-=dt;t.y-=dt*12}RD.texts=RD.texts.filter(t=>t.t>0);
@@ -4496,8 +4496,9 @@ function fpSprites(f,EYE){const P=RD.P,g=FP.g,L=[],add=(d,fn)=>L.push([d,fn]),di
  if(RD.pet){const Q=RD.pet;add(dist(Q),()=>{if(!FP.pet)FP.pet=gCan(40,40);const [c,pg]=FP.pet;pg.clearRect(0,0,40,40);petSprite(pg,Q.k,20,24,-Math.PI/2,RD.t,{mv:Q.mv,sc:1.6});fpBill(c,Q.x,Q.y,.75,0)})}
  for(const m of RD.mobs){if(m.hp<=0||m.under){m.seen=false;continue}m.seen=rdSee(m.x,m.y);if(!m.seen||m.node)continue;const c=MOBCOL[m.t]||MOBCOL.sh,art=MOBART[m.t]&&RART[MOBART[m.t]];
   add(dist(m),()=>{const im=fpMobArt(m.t,fpMobFacing(m),m.awake&&((RD.t*6+m.x)|0)%2?1:0),hT=im.height/32*1.05,bob=m.awake?Math.abs(Math.sin(RD.t*8+m.x))*.03:0;FP.mobBill=1;const r=fpBill(im,m.x,m.y,hT,bob,m.hit>0?.6:null);FP.mobBill=0;m.fp=r})}
- for(const n of RD.nades){const fr=n.T?1-n.t/n.T:1,h=n.T?1.6*4*fr*(1-fr):0;add(dist(n),()=>fpDot(n.x,n.y,.1+h,n.beer?'#ffd34d':'#3a5a2a',5))}
+ for(const n of RD.nades){const fr=n.T?1-n.t/n.T:1,h=n.path?fpNadeH(n.path,fr*n.path.L):n.T?1.6*4*fr*(1-fr):0;add(dist(n),()=>fpDot(n.x,n.y,.1+h,n.beer?'#ffd34d':'#3a5a2a',5))}
  L.sort((a,b)=>b[0]-a[0]);for(const [,fn] of L)fn();
+ fpNadePreview();
  for(const b of RD.ebul)fpDot(b.x,b.y,.55,b.c,b.r*1.6);
  for(const p of RD.parts)fpDot(p.x,p.y,.35+((p.x*7+p.y*3)|0)%5*.08,p.c,2.2);
  // tracers: from just under the eye out to where the round stopped
@@ -4508,6 +4509,8 @@ function fpSprites(f,EYE){const P=RD.P,g=FP.g,L=[],add=(d,fn)=>L.push([d,fn]),di
 // HUD layer (2x pixel space): held gun, crosshair, floating text and HP bars pinned to what you see
 function rdFpsHud(){const P=RD.P,Z=2,K=PK(),cx=W,cy=H,w=RW[P.w];
  for(const m of RD.mobs){if(m.hp<=0||!m.seen||!m.fp||m.hp>=m.mhp&&!m.el)continue;const r=m.fp,x=r.sx*Z,y=r.y0*Z-8,bw=Math.max(16,Math.min(60,r.hp*Z*.5));ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x-bw/2-1,y-1,bw+2,5);ctx.fillStyle=m.t==='lodge'?'#ff3a3a':m.el?'#ffd34d':'#d84a3a';ctx.fillRect(x-bw/2,y,Math.round(bw*m.hp/m.mhp),3)}
+ for(const m of RD.mobs){if(m.inN&&m.fp){const x=m.fp.sx*2,y=m.fp.y0*2-18;ctx.fillStyle='#ff5a3a';ctx.beginPath();ctx.moveTo(x,y+8);ctx.lineTo(x-6,y);ctx.lineTo(x+6,y);ctx.closePath();ctx.fill()}}
+ if(FP.nadeA){ctx.font='8px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillStyle=FP.nadeA.cancel?'#c8c8c8':'#ffd34d';const nb=FP.nadeA.path.pts.filter(q=>q.b).length;ctx.fillText(FP.nadeA.cancel?'RELEASE TO CANCEL':(rin.touch?'SLIDE TO AIM · UP = FARTHER · LET GO TO THROW':'MOUSE TO AIM · RELEASE G TO THROW')+(nb&&!FP.nadeA.cancel?' · '+nb+' BOUNCE'+(nb>1?'S':''):''),W,H*2-120)}
  for(const m of RD.mobs)m.fp=null;
  ctx.textAlign='center';ctx.font='9px "Press Start 2P",monospace';for(const t of RD.texts){const p=fpProj(t.x,t.y,1.15);if(!p||p[2]>14)continue;const x=p[0]*Z,y=p[1]*Z;ctx.globalAlpha=Math.min(1,t.t*2);ctx.fillStyle='#000';ctx.fillText(t.s,x+1,y+1);ctx.fillStyle=t.c;ctx.fillText(t.s,x,y);ctx.globalAlpha=1}
  // over the shoulder: the driver's back art stays put in the middle of the screen, like a 2D sprite game
@@ -4670,6 +4673,43 @@ function fpMobArt(kind,back,fr){const k=kind+(back?'b':'f')+fr;if(FPM[k])return 
  gOutline(c);return FPM[k]=c}
 // which side of a zombie faces the camera: its heading vs. the direction from it to the camera
 function fpMobFacing(mo){const ax=FP.cx-mo.x,ay=FP.cy-mo.y;return Math.cos(mo.ang)*ax+Math.sin(mo.ang)*ay<0}
+// ===== 3D grenade aiming: hold NADE (touch) or G (PC), see the arc, wall bounces and a see-through blast dome where it lands =====
+const FPN={BOUNCE:.55,MAXB:2,PEAK:1.35,PEAK2:.35};
+// path from the driver along angle a for distance d (world units), reflecting off walls; returns points with cumulative lengths
+function fpNadePath(a,d){const P=RD.P;let x=P.x,y=P.y,vx=Math.cos(a),vy=Math.sin(a),left=d,b=0;const pts=[{x,y,s:0}];let s=0;
+ while(left>0){const st=Math.min(2,left),nx=x+vx*st,ny=y+vy*st;if(rdSolid(nx,ny)){if(b>=FPN.MAXB)break;const hx=rdSolid(nx,y),hy=rdSolid(x,ny);if(hx||!hy)vx=-vx;if(hy||!hx)vy=-vy;b++;left*=FPN.BOUNCE;pts.push({x,y,s,b:1});continue}x=nx;y=ny;s+=st;left-=st}
+ pts.push({x,y,s});const path={pts,L:Math.max(1,s)};return path}
+// height (tiles) along the path: one big lob, then small hops after each bounce
+function fpNadeH(path,s){const B=[0];path.pts.forEach((q,k)=>{if(q.b)B.push(k)});B.push(path.pts.length-1);for(let j=0;j<B.length-1;j++){const a=path.pts[B[j]].s,b=path.pts[B[j+1]].s;if(s<=b||j===B.length-2){const u=b>a?Math.max(0,Math.min(1,(s-a)/(b-a))):1,pk=j===0?FPN.PEAK*Math.min(1,(b-a)/90+.35):FPN.PEAK2;return .15+4*pk*u*(1-u)+(j===0?.5*(1-u):0)}}return .15}
+function fpNadePos(path,s){const P=path.pts;for(let k=1;k<P.length;k++)if(s<=P[k].s||k===P.length-1){const a=P[k-1],b=P[k],u=b.s>a.s?Math.max(0,Math.min(1,(s-a.s)/(b.s-a.s))):1;return [a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u]}return [P[0].x,P[0].y]}
+function fpNadeStep(n){const [x,y]=fpNadePos(n.path,(1-Math.max(0,n.t)/n.T)*n.path.L);n.x=x;n.y=y}
+// current aim: touch slide (sideways = direction, up = farther, pull down past the line = cancel) or PC (mouse look + mouse up/down for distance)
+function fpNadeAim(){const P=RD.P;if(!RD.fps||P.gren<=0)return null;let off=0,frac=.55,cancel=false;
+ if(rin.nd){const n=rin.nd;off=Math.max(-1,Math.min(1,n.dx/45))*.9;frac=Math.max(.1,Math.min(1,.55-n.dy/60));cancel=n.dy>38}
+ else if(FP.gAim){frac=Math.max(.1,Math.min(1,.55-FP.ndy/320))}else return null;
+ const a=RD.yaw+off,d=24+(NADE_R-24)*frac,path=fpNadePath(a,d),e=path.pts[path.pts.length-1];return {a,d,path,ex:e.x,ey:e.y,cancel}}
+function fpThrow(n){const P=RD.P;if(P.gren<=0)return;if(n)rin.nd=n;const A=fpNadeAim();rin.nd=null;FP.gAim=false;FP.ndy=0;if(!A)return;if(A.cancel){rdMsg('THROW CANCELLED',.8);return}
+ rdNade(A.ex,A.ey);const q=RD.nades[RD.nades.length-1];if(!q)return;const T=.5+A.path.L/NADE_R*.45+(A.path.pts.length-2)*.12;Object.assign(q,{x:P.x,y:P.y,path:A.path,ex:A.ex,ey:A.ey,t:T,T,vx:0,vy:0})}
+function fpNadeKey(down){if(down){if(RD.P.gren>0){FP.gAim=true;FP.ndy=0}}else if(FP.gAim)fpThrow()}
+addEventListener('keyup',e=>{if((e.key||'').toLowerCase()==='g'&&state==='raid'&&RD&&RD.fps)fpNadeKey(false)});
+addEventListener('mousemove',e=>{if(FP.gAim&&document.pointerLockElement===cv&&Math.abs(e.movementY)<200)FP.ndy+=e.movementY});
+// drawn into the 3D buffer after the sprites: dotted arc, bounce sparks, a see-through dome over the blast radius, and zombies inside it marked
+function fpNadePreview(){const A=fpNadeAim();FP.nadeA=A;for(const m of RD.mobs)m.inN=false;if(!A)return;const g=FP.g,P=RD.P,col=A.cancel?'150,150,150':P.beer?'255,211,77':driverId()==='greg'?'127,208,255':'255,96,60',R=36/RT;
+ // arc
+ const L=A.path.L;for(let s=6;s<L;s+=5){const [x,y]=fpNadePos(A.path,s),p=fpProj(x,y,fpNadeH(A.path,s));if(!p)continue;const X=p[0]|0;if(X<0||X>=FP.W||FP.z[X]<p[2])continue;const r=Math.max(1,Math.min(3,2.4/p[2]+.5));g.fillStyle=`rgba(${col},${.95-.5*s/L})`;g.fillRect(X-r/2,(p[1]|0)-r/2,r,r)}
+ for(const q of A.path.pts)if(q.b){const p=fpProj(q.x,q.y,.4);if(p){g.fillStyle=`rgba(${col},.9)`;g.fillRect((p[0]|0)-2,(p[1]|0)-2,4,4)}}
+ if(A.cancel)return;
+ // dome: drawn on an overlay, then cut away in every column where a wall stands in front of it
+ if(!FP.ov)FP.ov=gCan(FP.W,FP.H);const [oc,og]=FP.ov;og.clearRect(0,0,FP.W,FP.H);const cx=A.ex,cy=A.ey,ring=(h,rr,n=28)=>{const out=[];for(let i=0;i<=n;i++){const a=i/n*6.283,p=fpProj(cx+Math.cos(a)*rr*RT,cy+Math.sin(a)*rr*RT,h);out.push(p)}return out};
+ const pathOf=pts=>{og.beginPath();let on=false;for(const p of pts){if(!p){on=false;continue}if(!on){og.moveTo(p[0],p[1]);on=true}else og.lineTo(p[0],p[1])}};
+ const base=ring(0,R);if(base.every(Boolean)){pathOf(base);og.closePath();og.fillStyle=`rgba(${col},.16)`;og.fill()}
+ // shell: latitude rings fading toward the top, plus meridians
+ for(let k=0;k<5;k++){const ph=k/5*Math.PI/2,h=Math.sin(ph)*R*.8,rr=Math.cos(ph)*R;pathOf(ring(h,rr));og.strokeStyle=`rgba(${col},${k?.35-.05*k:.85})`;og.lineWidth=k?1:1.5;og.stroke()}
+ for(let j=0;j<8;j++){const a=j/8*6.283,pts=[];for(let k=0;k<=8;k++){const ph=k/8*Math.PI/2;pts.push(fpProj(cx+Math.cos(a)*Math.cos(ph)*R*RT,cy+Math.sin(a)*Math.cos(ph)*R*RT,Math.sin(ph)*R*.8))}pathOf(pts);og.strokeStyle=`rgba(${col},.22)`;og.lineWidth=1;og.stroke()}
+ // soft fill of the dome so it reads as a volume
+ {const top=fpProj(cx,cy,R*.8),c0=fpProj(cx,cy,0);if(top&&c0){const rx=R*FP.f/c0[2],gr=og.createRadialGradient(c0[0],c0[1],2,c0[0],c0[1],rx);gr.addColorStop(0,`rgba(${col},.18)`);gr.addColorStop(1,`rgba(${col},.04)`);og.fillStyle=gr;og.beginPath();og.ellipse(c0[0],(c0[1]+top[1])/2,rx,Math.max(2,(c0[1]-top[1])/2+rx*.15),0,0,6.283);og.fill()}}
+ const dc=Math.hypot(cx-FP.cx,cy-FP.cy)/RT,ca=FP.ca,sa=FP.sa,dep=((cx-FP.cx)*ca+(cy-FP.cy)*sa)/RT;og.save();og.globalCompositeOperation='destination-out';for(let x=0;x<FP.W;x++)if(FP.z[x]<dep-R*.9)og.fillRect(x,0,1,FP.H);og.restore();g.drawImage(oc,0,0);
+ for(const m of RD.mobs)if(m.hp>0&&m.seen&&Math.hypot(m.x-cx,m.y-cy)<36+m.r)m.inN=true}
 }
 </script>
 <script src="bgm.js?v=4"></script>
