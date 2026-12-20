@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Xybertruck real map</title>
+<meta name="claude:search" content="A pan-and-zoom map of the Boise region in Idaho, from Kuna and Swan Falls up to Warm Lake, drawn from real road, river, building and terrain data. Drag and scroll to explore; toggle buildings, roads, labels and a 40 m game tile grid. Looks like a shaded-relief road atlas.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#2b2a27;font:13px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;color:#222}
+canvas{display:block;touch-action:none;cursor:grab}canvas.drag{cursor:grabbing}
+#ui{position:fixed;left:10px;top:10px;background:rgba(255,253,247,.94);border-radius:8px;padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:250px}
+#ui h1{font-size:14px;margin:0 0 4px}#ui p{margin:0 0 8px;color:#555;font-size:12px}
+#ui label{display:block;margin:2px 0;cursor:pointer}
+#zoom{position:fixed;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:38px;height:38px;font-size:20px;border:0;border-radius:8px;background:rgba(255,253,247,.94);box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+#jump{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}#jump button{font-size:11px;padding:3px 6px;border:1px solid #bbb;background:#fff;border-radius:5px;cursor:pointer}
+#info{position:fixed;left:10px;bottom:10px;background:rgba(255,253,247,.9);border-radius:6px;padding:5px 8px;font-size:12px;font-variant-numeric:tabular-nums}
+#scale{position:fixed;right:10px;bottom:10px;background:rgba(255,253,247,.9);border-radius:6px;padding:4px 8px;font-size:12px}
+#scale div{height:5px;border:2px solid #222;border-top:0;margin-top:2px}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#eee;font-size:16px}
+#credit{position:fixed;right:10px;bottom:46px;font-size:10px;color:#eee;text-shadow:0 0 3px #000}
+@media (max-width:600px){#ui{max-width:180px;font-size:12px;padding:8px}#ui p{display:none}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="load">Unpacking the map…</div>
+<div id="ui"><h1>Xybertruck real map</h1><p>One continuous map in a single projection, true scale and true north. Drag to pan, scroll or pinch to zoom.</p>
+<label><input type="checkbox" id="tBld" checked> Buildings</label>
+<label><input type="checkbox" id="tRd" checked> Roads and rail</label>
+<label><input type="checkbox" id="tLab" checked> Labels</label>
+<label><input type="checkbox" id="tMk" checked> Garages and bosses</label>
+<label><input type="checkbox" id="tGrid"> 40 m game tiles</label>
+<div id="jump"></div></div>
+<div id="zoom"><button id="zi" title="Zoom in">+</button><button id="zo" title="Zoom out">−</button><button id="zf" title="Whole map" style="font-size:14px">⤢</button></div>
+<div id="info"></div><div id="scale"><span></span><div></div></div>
+<div id="credit">Map data © OpenStreetMap contributors, Overture Maps Foundation · Terrain: AWS Terrain Tiles</div>
+<script>
+const CFG=/*CFG*/null;
+const B64J='BASE64JPG',B64V='BASE64VEC';
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let DPR=1,VW=0,VH=0,cx=CFG.W/2,cy=CFG.H/2,s=150; // s = metres per css px
+const base=new Image();base.src='data:image/jpeg;base64,'+B64J;
+const LY={};let ready=false;
+function u8(b){const bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a}
+async function unpack(){
+ const st=new Blob([u8(B64V)]).stream().pipeThrough(new DecompressionStream('gzip'));const buf=await new Response(st).arrayBuffer();
+ for(const [k,m] of Object.entries(CFG.meta)){
+  const cls=new Uint8Array(buf,m.cls[0],m.cls[1]),cnt=new Uint16Array(buf,m.cnt[0],m.cnt[1]),d=new Int32Array(buf,m.xy[0],m.xy[1]);
+  const xy=new Int32Array(d.length);let ax=0,ay=0;for(let i=0;i<d.length;i+=2){ax+=d[i];ay+=d[i+1];xy[i]=ax;xy[i+1]=ay}
+  const n=m.n,off=new Uint32Array(n+1),bb=new Int32Array(n*4);
+  for(let f=0,p=0;f<n;f++){off[f]=p;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let j=0;j<cnt[f];j++,p++){const x=xy[2*p],y=xy[2*p+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}bb.set([x0,y0,x1,y1],f*4);off[f+1]=p}
+  // grid index, 2 km cells
+  const C=2000,gw=Math.ceil(CFG.W/C)+1,gh=Math.ceil(CFG.H/C)+1,cells=Array.from({length:gw*gh},()=>[]);
+  for(let f=0;f<n;f++){const a=Math.max(0,bb[f*4]/C|0),b=Math.max(0,bb[f*4+1]/C|0),c=Math.min(gw-1,bb[f*4+2]/C|0),e=Math.min(gh-1,bb[f*4+3]/C|0);for(let y=b;y<=e;y++)for(let x=a;x<=c;x++)cells[y*gw+x].push(f)}
+  LY[k]={n,cls,xy,off,cells:cells.map(a=>Uint32Array.from(a)),gw,gh,C,stamp:new Uint32Array(n),tick:0};
+ }
+ ready=true;document.getElementById('load').remove();fit();draw();
+}
+function query(L,x0,y0,x1,y1){const out=[],t=++L.tick,C=L.C;const a=Math.max(0,x0/C|0),b=Math.max(0,y0/C|0),c=Math.min(L.gw-1,x1/C|0),e=Math.min(L.gh-1,y1/C|0);
+ for(let y=b;y<=e;y++)for(let x=a;x<=c;x++)for(const f of L.cells[y*L.gw+x])if(L.stamp[f]!==t){L.stamp[f]=t;out.push(f)}return out}
+function resize(){DPR=window.devicePixelRatio||1;VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;cv.style.width=VW+'px';cv.style.height=VH+'px';draw()}
+const sx=x=>(x-cx)/s+VW/2,sy=y=>(cy-y)/s+VH/2;
+// road classes: casing, fill, real width (m), shown below this m/px
+const RS=[['#c4663a','#f0965a',24,1e9],['#c8804a','#f4ac62',20,1e9],['#c89a50','#f8cc6e',16,1e9],['#b8a070','#fadc8e',13,60],['#a8a090','#ffffff',11,35],['#b4aa9a','#ffffff',8,14],['#bdb3a3','#fbfbfb',5,4],[null,'#a08060',3,8],[null,'#b07a6a',2,2.5]];
+const CACHE={};
+function cellPaths(k,x0,y0,x1,y1,ncls,_,close){const L=LY[k],C=L.C,out=[],cc=CACHE[k]||(CACHE[k]=new Map());
+ const a=Math.max(0,x0/C|0),b=Math.max(0,y0/C|0),c=Math.min(L.gw-1,x1/C|0),e=Math.min(L.gh-1,y1/C|0);
+ for(let y=b;y<=e;y++)for(let x=a;x<=c;x++){const id=y*L.gw+x;let q=cc.get(id);
+  if(!q){q=[];const xy=L.xy;for(const f of L.cells[id]){const cl=Math.min(ncls-1,L.cls[f]),P=q[cl]||(q[cl]=new Path2D()),o=L.off[f],en=L.off[f+1];P.moveTo(xy[2*o],xy[2*o+1]);for(let i=o+1;i<en;i++)P.lineTo(xy[2*i],xy[2*i+1]);if(close)P.closePath()}cc.set(id,q)}
+  out.push(q)}return out}
+function pathOf(L,f,close){const p=new Path2D(),o=L.off[f],e=L.off[f+1],xy=L.xy;p.moveTo(sx(xy[2*o]),sy(xy[2*o+1]));for(let i=o+1;i<e;i++)p.lineTo(sx(xy[2*i]),sy(xy[2*i+1]));if(close)p.closePath();return p}
+function addPath(P,L,f,close){const o=L.off[f],e=L.off[f+1],xy=L.xy;P.moveTo(sx(xy[2*o]),sy(xy[2*o+1]));for(let i=o+1;i<e;i++)P.lineTo(sx(xy[2*i]),sy(xy[2*i+1]));if(close)P.closePath()}
+let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
+function render(){
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#2b2a27';ctx.fillRect(0,0,VW,VH);
+ const k=CFG.bmpp/s;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(base,sx(0),sy(CFG.bh*CFG.bmpp),CFG.bw*k,CFG.bh*k);
+ if(!ready)return;
+ const x0=cx-VW/2*s,x1=cx+VW/2*s,y0=cy-VH/2*s,y1=cy+VH/2*s;ctx.lineJoin='round';ctx.lineCap='round';
+ // vectors: one cached Path2D per (layer, 2 km cell, class), drawn in world coordinates
+ const W2S=()=>ctx.setTransform(DPR/s,0,0,-DPR/s,DPR*(VW/2-cx/s),DPR*(VH/2+cy/s)),S2S=()=>ctx.setTransform(DPR,0,0,DPR,0,0);
+ W2S();
+ {const P=cellPaths('wl',x0,y0,x1,y1,4,null,0);ctx.strokeStyle='#8cc0e4';[30,7,3,2].forEach((w,c)=>{if(c>=2&&s>30||c==3&&s>8)return;ctx.lineWidth=Math.max(c?.8:1.6,w/s)*s;for(const q of P)if(q[c])ctx.stroke(q[c])})}
+ if(T.bld&&s<4){const P=cellPaths('bld',x0,y0,x1,y1,1,null,1);ctx.fillStyle='#c6b9a9';for(const q of P)if(q[0])ctx.fill(q[0]);if(s<2){ctx.strokeStyle='#9e9182';ctx.lineWidth=s;for(const q of P)if(q[0])ctx.stroke(q[0])}}
+ if(T.rd){const P=cellPaths('road',x0,y0,x1,y1,9,null,0);
+  {const Q=cellPaths('rail',x0,y0,x1,y1,1,null,0);ctx.strokeStyle='#6d6d6d';ctx.lineWidth=Math.max(1,4/s)*s;for(const q of Q)if(q[0])ctx.stroke(q[0])}
+  const wd=c=>Math.max(c<=2?1.6:c<=4?1:.7,RS[c][2]/s*(s>20?1.6:1)),on=c=>s<=RS[c][3];
+  for(let c=8;c>=0;c--){if(!on(c)||!RS[c][0]||wd(c)<2.2)continue;ctx.strokeStyle=RS[c][0];ctx.lineWidth=(wd(c)+2)*s;for(const q of P)if(q[c])ctx.stroke(q[c])}
+  for(let c=8;c>=0;c--){if(!on(c))continue;ctx.strokeStyle=RS[c][1];ctx.lineWidth=wd(c)*s;for(const q of P)if(q[c])ctx.stroke(q[c])}}
+ S2S();
+ if(T.grid&&s<3){ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1;ctx.beginPath();const g=40;for(let x=Math.floor(x0/g)*g;x<x1;x+=g){ctx.moveTo(sx(x),0);ctx.lineTo(sx(x),VH)}for(let y=Math.floor(y0/g)*g;y<y1;y+=g){ctx.moveTo(0,sy(y));ctx.lineTo(VW,sy(y))}ctx.stroke()}
+ if(T.lab)labels(x0,y0,x1,y1);
+ if(T.mk)for(const [x,y,n,t] of CFG.marks){const X=sx(x),Y=sy(y);if(X<-50||Y<-50||X>VW+50||Y>VH+50)continue;ctx.beginPath();ctx.arc(X,Y,7,0,7);ctx.fillStyle=t=='garage'?'#2f7bf2':'#e0342a';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
+  ctx.font='bold 12px system-ui,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.strokeText(n,X+10,Y+4);ctx.fillStyle=t=='garage'?'#174fa8':'#a51d15';ctx.fillText(n,X+10,Y+4)}
+ // scale bar
+ const nice=[10,20,50,100,200,500,1000,2000,5000,10000,20000,50000];let m=nice.find(v=>v/s>=80)||50000;const el=document.getElementById('scale');el.firstChild.textContent=m>=1000?(m/1000)+' km':m+' m';el.lastChild.style.width=(m/s)+'px';
+}
+function labels(x0,y0,x1,y1){const boxes=[],hit=(a)=>boxes.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
+ const L=CFG.labels.filter(l=>{const [x,y,n,t,k,v]=l;if(x<x0-2000||x>x1+2000||y<y0-2000||y>y1+2000)return false;
+  if(t=='place')return k==0||s<(k==1?400:k==2?150:40)||v>3000&&s<400;if(t=='peak')return s<(k?12:30);if(t=='road')return s<(k<=2?30:k<=3?12:k<=4?6:2.5);if(t=='water')return s<(v>3e6?400:v>8e5?80:25);if(t=='river')return s<60;if(t=='park')return s<(v>2e5?8:3);return false});
+ const pr=l=>l[3]=='place'?(l[4]*-1e7+(l[5]||0)):l[3]=='water'?l[5]/10:l[3]=='peak'?-1e8:l[3]=='road'?(6-l[4])*-1e8-1e9:-2e9;L.sort((a,b)=>pr(b)-pr(a));
+ for(const [x,y,n,t,k,v] of L){const X=sx(x),Y=sy(y);let font,fill,halo='rgba(255,255,255,.85)';
+  if(t=='place'){font=`${k<=1?'bold ':''}${[18,15,13,11][k]}px system-ui,sans-serif`;fill='#222'}else if(t=='peak'){font='italic 11px system-ui,sans-serif';fill='#5a3d22'}else if(t=='road'){font=`${k<=3?'bold ':''}10px system-ui,sans-serif`;fill='#444'}
+  else if(t=='water'||t=='river'){font='italic 12px system-ui,sans-serif';fill='#2364a3'}else{font='11px system-ui,sans-serif';fill='#2f6b22'}
+  ctx.font=font;const w=ctx.measureText(n).width,h=parseInt(font.match(/(\d+)px/)[1]);
+  const bx=t=='road'?[X-w/2-2,Y-h/2-2,X+w/2+2,Y+h/2+2]:[X-w/2-3,Y-h-3,X+w/2+3,Y+3];if(bx[2]<0||bx[0]>VW||bx[3]<0||bx[1]>VH||hit(bx))continue;boxes.push(bx);
+  ctx.save();ctx.translate(X,Y);if(t=='road'&&v)ctx.rotate(v*Math.PI/180);ctx.textAlign='center';ctx.textBaseline=t=='road'?'middle':'alphabetic';ctx.lineWidth=3;ctx.strokeStyle=halo;ctx.strokeText(n,0,0);ctx.fillStyle=fill;ctx.fillText(n,0,0);
+  if(t=='peak'){ctx.fillStyle='#5a3d22';ctx.beginPath();ctx.moveTo(0,-h-6);ctx.lineTo(-4,-h);ctx.lineTo(4,-h);ctx.fill()}ctx.restore()}}
+const T={bld:1,rd:1,lab:1,mk:1,grid:0};[['tBld','bld'],['tRd','rd'],['tLab','lab'],['tMk','mk'],['tGrid','grid']].forEach(([id,k])=>{const e=document.getElementById(id);e.onchange=()=>{T[k]=e.checked;draw()}});
+function zoomAt(f,X,Y){const mx=cx+(X-VW/2)*s,my=cy-(Y-VH/2)*s;s=Math.min(400,Math.max(.25,s*f));cx=mx-(X-VW/2)*s;cy=my+(Y-VH/2)*s;draw();info(X,Y)}
+function fit(){s=Math.max(CFG.W/VW,CFG.H/VH)*1.02;cx=CFG.W/2;cy=CFG.H/2;draw()}
+document.getElementById('zi').onclick=()=>zoomAt(1/2,VW/2,VH/2);document.getElementById('zo').onclick=()=>zoomAt(2,VW/2,VH/2);document.getElementById('zf').onclick=fit;
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.pow(1.0015,e.deltaY),e.clientX,e.clientY)},{passive:false});
+const ptr=new Map();let last=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);cv.classList.add('drag')});
+cv.addEventListener('pointermove',e=>{info(e.clientX,e.clientY);if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId);
+ if(ptr.size==1){cx-=(e.clientX-p[0])*s;cy+=(e.clientY-p[1])*s;draw()}
+ else if(ptr.size==2){const q=[...ptr.entries()].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(p[0]-q[0],p[1]-q[1]),d1=Math.hypot(e.clientX-q[0],e.clientY-q[1]);if(d0>0&&d1>0)zoomAt(d0/d1,(e.clientX+q[0])/2,(e.clientY+q[1])/2)}
+ ptr.set(e.pointerId,[e.clientX,e.clientY])});
+const up=e=>{ptr.delete(e.pointerId);if(!ptr.size)cv.classList.remove('drag')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function poly(c,X,Y){return c[0]+c[1]*X+c[2]*Y+c[3]*X*X+c[4]*X*Y+c[5]*Y*Y+c[6]*X**3+c[7]*X*X*Y+c[8]*X*Y*Y+c[9]*Y**3}
+function info(X,Y){const x=cx+(X-VW/2)*s,y=cy-(Y-VH/2)*s,kx=x/1000,ky=y/1000;document.getElementById('info').textContent=`${poly(CFG.lat,kx,ky).toFixed(5)}, ${poly(CFG.lon,kx,ky).toFixed(5)} · x ${(kx).toFixed(2)} km, y ${(ky).toFixed(2)} km · ${s<1?s.toFixed(2):s.toFixed(1)} m/px`}
+const J=[['Whole map',null],['Boise',[43.615,-116.21,6]],['Kuna',[43.49,-116.42,6]],['Warm Lake',[44.65,-115.66,6]],['Emmett',[43.873,-116.50,8]],['Idaho City',[43.828,-115.834,4]],['Horseshoe Bend',[43.914,-116.197,4]]];
+function toXY(la,lo){let x=CFG.W/2,y=CFG.H/2;for(let i=0;i<30;i++){const a=poly(CFG.lat,x/1000,y/1000)-la,b=poly(CFG.lon,x/1000,y/1000)-lo;x-=b*80000;y-=a*110574}return [x,y]}
+for(const [n,v] of J){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(!v)return fit();[cx,cy]=toXY(v[0],v[1]);s=v[2];draw()};document.getElementById('jump').appendChild(b)}
+addEventListener('resize',resize);base.onload=()=>{resize();fit()};resize();unpack().catch(e=>{document.getElementById('load').textContent='Could not unpack the map: '+e.message});
+</script></body></html>

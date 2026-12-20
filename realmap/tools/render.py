@@ -1,0 +1,68 @@
+# Draws the real map (any window, any metres-per-pixel) from layers.pkl + the DEM
+import pickle,numpy as np,math,sys
+from PIL import Image,ImageDraw,ImageFont,ImageFilter
+from pyproj import Transformer
+D='/tmp/rmdata/';G=pickle.load(open(D+'layers.pkl','rb'));L=G['L'];EXT=G['ext']
+INV=Transformer.from_crs(G['proj'],'EPSG:4326',always_xy=True)
+DEM=np.load(D+'dem_merc.npy');Z,TX0,TY0=map(int,open(D+'dem_merc.txt').read().split())
+def bbox_index(layer):
+  a=np.array([[c[:,0].min(),c[:,1].min(),c[:,0].max(),c[:,1].max()] for _,c,_ in L[layer]]) if L.get(layer) else np.zeros((0,4))
+  return a
+BB={k:bbox_index(k) for k in L}
+def elev(win,mpp,W,H):
+  xs=win[0]+(np.arange(W)+.5)*mpp;ys=win[3]-(np.arange(H)+.5)*mpp
+  X,Y=np.meshgrid(xs,ys);lon,lat=INV.transform(X,Y);n=2**Z
+  px=((lon+180)/360*n-TX0)*256-.5;py=((1-np.arcsinh(np.tan(np.radians(lat)))/np.pi)/2*n-TY0)*256-.5
+  i=np.clip(px.astype(int),0,DEM.shape[1]-2);j=np.clip(py.astype(int),0,DEM.shape[0]-2);ax=np.clip(px-i,0,1);ay=np.clip(py-j,0,1)
+  return (DEM[j,i]*(1-ax)+DEM[j,i+1]*ax)*(1-ay)+(DEM[j+1,i]*(1-ax)+DEM[j+1,i+1]*ax)*ay
+def shade(E,mpp):
+  gy,gx=np.gradient(E,mpp);gy=-gy  # rows go south
+  az,alt=math.radians(315),math.radians(40)
+  sl=np.arctan(np.hypot(gx,gy)*1.6);asp=np.arctan2(-gx,gy)
+  # standard hillshade with NW light
+  hs=np.sin(alt)*np.cos(sl)+np.cos(alt)*np.sin(sl)*np.cos(az-np.arctan2(gy,-gx)-math.pi/2)
+  return np.clip(hs,0,1)
+BG=(217,205,165)
+COVER={1:(216,207,186),2:(206,214,192),3:(214,214,166),4:(205,200,152),5:(226,218,160),6:(184,212,196),7:(146,176,124),8:(214,207,198),9:(236,223,181),10:(200,194,184)}
+USE_={0:(226,221,214),1:(234,212,212),2:(221,212,224),3:(230,224,168),4:(186,218,160),5:(170,212,142),6:(178,222,160),7:(176,200,160),8:(234,218,192),9:(232,238,245),10:(207,197,187)}
+USE=dict(USE_);USE[2]=(221,212,224)
+WATER=(156,203,232);WLINE=(110,170,215)
+RD={0:((214,120,60),(240,150,80),16),1:((214,140,70),(244,172,96),13),2:((210,160,80),(248,204,110),11),3:((200,170,100),(250,222,140),9),4:((180,170,150),(255,255,255),7),5:((190,180,165),(255,255,255),5),6:((195,185,170),(250,250,250),3),7:(None,(160,128,96),2),8:(None,(176,128,112),1.2)}
+def render(win,mpp,labels=True,ss=1,blds=True,minroad=None,font=None,roads=True,wlines=True):
+  """win=(xmin,ymin,xmax,ymax) metres. returns RGB Image"""
+  W=int(round((win[2]-win[0])/mpp));H=int(round((win[3]-win[1])/mpp))
+  s=ss;w2,h2=W*s,H*s;m=mpp/s
+  P=lambda c:[(float((x-win[0])/m),float((win[3]-y)/m)) for x,y in c]
+  img=Image.new('RGB',(w2,h2),BG);d=ImageDraw.Draw(img)
+  def vis(k):
+    b=BB[k];return np.nonzero((b[:,2]>=win[0])&(b[:,0]<=win[2])&(b[:,3]>=win[1])&(b[:,1]<=win[3]))[0] if len(b) else []
+  minpx=lambda k:[i for i in vis(k) if (BB[k][i,2]-BB[k][i,0])+(BB[k][i,3]-BB[k][i,1])>m*1.5]
+  for i in sorted(minpx('cover'),key=lambda i:L['cover'][i][0]):k,c,_=L['cover'][i];d.polygon(P(c),fill=COVER[k])
+  for i in sorted(minpx('land'),key=lambda i:L['land'][i][0]):k,c,_=L['land'][i];d.polygon(P(c),fill=COVER[k])
+  for i in sorted(minpx('use'),key=lambda i:L['use'][i][0]):k,c,_=L['use'][i];d.polygon(P(c),fill=USE[k])
+  # terrain shading on the land
+  E=elev(win,mpp,W,H);hs=shade(E,mpp)
+  a=np.asarray(img.resize((W,H),Image.BILINEAR) if s>1 else img,np.float32)
+  f=(.55+.62*hs)[...,None];a=np.clip(a*f,0,255).astype(np.uint8);img=Image.fromarray(a)
+  if s>1:img=img.resize((w2,h2),Image.BILINEAR)
+  d=ImageDraw.Draw(img)
+  for i in minpx('waterpoly'):d.polygon(P(L['waterpoly'][i][1]),fill=WATER)
+  for i in (vis('waterline') if wlines else []):
+    k,c,_=L['waterline'][i];wpx=[max(1.5,30/m),max(1,6/m),max(.8,3/m),max(.6,2/m)][k]
+    if k>=2 and mpp>25:continue
+    d.line(P(c),fill=WLINE if k else WATER,width=max(1,round(wpx)))
+  if blds and mpp<=8:
+    for i in minpx('bld'):d.polygon(P(L['bld'][i][1]),fill=(196,184,170),outline=(160,148,134) if mpp<3 else None)
+  rv=vis('road');minroad=minroad if minroad is not None else (8 if mpp<6 else 7 if mpp<15 else 5 if mpp<40 else 4)
+  for i in (vis('rail') if roads else []):d.line(P(L['rail'][i][1]),fill=(110,110,110),width=max(1,round(2*s)))
+  if not roads:rv=[]
+  rl=sorted([i for i in rv if L['road'][i][0]<=minroad],key=lambda i:-L['road'][i][0])
+  sc=lambda k:max(RD[k][2]/(mpp**.55)*s*1.1,1.0*s if k<=4 else .8*s)
+  for pas in (0,1):
+    for i in rl:
+      k,c,_=L['road'][i];cas,fill,_=RD[k];wd=sc(k)
+      if pas==0:
+        if cas and wd>=2.5:d.line(P(c),fill=cas,width=round(wd+2*s),joint='curve')
+      else:d.line(P(c),fill=fill,width=max(1,round(wd)),joint='curve')
+  if s>1:img=img.resize((W,H),Image.LANCZOS)
+  return img
