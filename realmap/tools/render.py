@@ -3,7 +3,8 @@ import pickle,numpy as np,math,sys
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from pyproj import Transformer
 import os
-D='/tmp/rmdata/';G=pickle.load(open(D+os.environ.get('RM_LAYERS','layers.pkl'),'rb'));L=G['L'];EXT=G['ext']
+D=os.environ.get('RM_DIR','/tmp/rmdata/');G=pickle.load(open(D+os.environ.get('RM_LAYERS','layers.pkl'),'rb'));L=G['L'];EXT=G['ext']
+ROT=np.array(G['rot']) if G.get('rot') else None
 WARP=G.get('warp')  # (y_orig, y_new, scale) for the squeezed variant
 unwarp=(lambda v:np.interp(v,WARP[1],WARP[0])) if WARP else (lambda v:v)
 squash=(lambda v:np.interp(v,WARP[1],WARP[2])) if WARP else (lambda v:np.ones_like(v))
@@ -15,7 +16,9 @@ def bbox_index(layer):
 BB={k:bbox_index(k) for k in L}
 def elev(win,mpp,W,H):
   xs=win[0]+(np.arange(W)+.5)*mpp;ys=win[3]-(np.arange(H)+.5)*mpp
-  X,Y=np.meshgrid(xs,unwarp(ys));lon,lat=INV.transform(X,Y);n=2**Z
+  X,Y=np.meshgrid(xs,unwarp(ys))
+  if ROT is not None:X,Y=ROT[0,0]*X+ROT[1,0]*Y,ROT[0,1]*X+ROT[1,1]*Y  # framed copies are rotated: turn back to the projection
+  lon,lat=INV.transform(X,Y);n=2**Z
   px=((lon+180)/360*n-TX0)*256-.5;py=((1-np.arcsinh(np.tan(np.radians(lat)))/np.pi)/2*n-TY0)*256-.5
   i=np.clip(px.astype(int),0,DEM.shape[1]-2);j=np.clip(py.astype(int),0,DEM.shape[0]-2);ax=np.clip(px-i,0,1);ay=np.clip(py-j,0,1)
   return (DEM[j,i]*(1-ax)+DEM[j,i+1]*ax)*(1-ay)+(DEM[j+1,i]*(1-ax)+DEM[j+1,i+1]*ax)*ay

@@ -71,6 +71,7 @@ function render(){
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#2b2a27';ctx.fillRect(0,0,VW,VH);
  const k=CFG.bmpp/s;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(base,sx(0),sy(CFG.bh*CFG.bmpp),CFG.bw*k,CFG.bh*k);
  if(!ready)return;
+ ctx.save();ctx.beginPath();ctx.rect(sx(0),sy(CFG.H),CFG.W/s,CFG.H/s);ctx.clip();
  const x0=cx-VW/2*s,x1=cx+VW/2*s,y0=cy-VH/2*s,y1=cy+VH/2*s;ctx.lineJoin='round';ctx.lineCap='round';
  // vectors: one cached Path2D per (layer, 2 km cell, class), drawn in world coordinates
  const W2S=()=>ctx.setTransform(DPR/s,0,0,-DPR/s,DPR*(VW/2-cx/s),DPR*(VH/2+cy/s)),S2S=()=>ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -82,7 +83,7 @@ function render(){
   const wd=c=>Math.max(c<=2?1.6:c<=4?1:.7,RS[c][2]/s*(s>20?1.6:1)),on=c=>s<=RS[c][3];
   for(let c=8;c>=0;c--){if(!on(c)||!RS[c][0]||wd(c)<2.2)continue;ctx.strokeStyle=RS[c][0];ctx.lineWidth=(wd(c)+2)*s;for(const q of P)if(q[c])ctx.stroke(q[c])}
   for(let c=8;c>=0;c--){if(!on(c))continue;ctx.strokeStyle=RS[c][1];ctx.lineWidth=wd(c)*s;for(const q of P)if(q[c])ctx.stroke(q[c])}}
- S2S();
+ S2S();ctx.restore();ctx.setTransform(DPR,0,0,DPR,0,0);
  if(T.grid&&s<3){ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1;ctx.beginPath();const g=40;for(let x=Math.floor(x0/g)*g;x<x1;x+=g){ctx.moveTo(sx(x),0);ctx.lineTo(sx(x),VH)}for(let y=Math.floor(y0/g)*g;y<y1;y+=g){ctx.moveTo(0,sy(y));ctx.lineTo(VW,sy(y))}ctx.stroke()}
  if(T.lab)labels(x0,y0,x1,y1);
  if(T.mk)for(const [x,y,n,t] of CFG.marks){const X=sx(x),Y=sy(y);if(X<-50||Y<-50||X>VW+50||Y>VH+50)continue;ctx.beginPath();ctx.arc(X,Y,7,0,7);ctx.fillStyle=t=='garage'?'#2f7bf2':'#e0342a';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();

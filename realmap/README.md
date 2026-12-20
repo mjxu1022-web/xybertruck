@@ -32,3 +32,9 @@ Same data, with the mountain band squeezed north-south so the map is 105.7 x 120
 - In between, 68.5 km of mountains become 19.6 km (up to 4.6x squeeze), with 6 km smooth ramps at both ends so roads don't kink.
 - Terrain shading undoes the squeeze so slopes still look natural. The data bundle carries the warp table (warp_orig -> warp_new).
 - Rebuild: `python3 tools/shrink.py 120000`, then run build_viewer.py / export.py with `RM_LAYERS=layers_shrunk.pkl` (export also `RM_SUFFIX=-squared`).
+
+## Undistorted square framings (realmap-turned.html, realmap-wide.html)
+Built from a wider fetch (lon -117.06 to -115.08, lat 43.31 to 44.75; set RM_BBOX and RM_DIR=/tmp/rmw/ for fetch/elev/process), then `tools/frame.py`:
+- **Turned square** (`frame.py rotated 6000`): true scale, map turned 20.5 deg so Kuna Cave is bottom-left and Warm Lake top-right, 6 km margin. 118.6 km square.
+- **Wide square** (`frame.py wide`): true scale, north up, lat 43.365 to 44.705, widened east-west around lon -116.1. 148.9 km square (adds Ontario/Payette in the west, Deadwood and Anderson Ranch in the east).
+Build the viewers with RM_LAYERS=layers_rotated.pkl / layers_wide.pkl.

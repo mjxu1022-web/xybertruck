@@ -5,11 +5,12 @@ from shapely import wkb
 from shapely.geometry import box
 from shapely.ops import transform
 from pyproj import Transformer
-B=(-116.80,43.18,-115.50,44.75)
+import os
+B=tuple(map(float,os.environ.get('RM_BBOX','-116.80,43.18,-115.50,44.75').split(',')))
 PROJ='+proj=tmerc +lat_0=43.965 +lon_0=-116.15 +k=1 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs'
 TR=Transformer.from_crs('EPSG:4326',PROJ,always_xy=True)
 BOX=box(*B)
-D='/tmp/rmdata/'
+D=os.environ.get('RM_DIR','/tmp/rmdata/')
 def pj(g):return transform(lambda x,y,z=None:TR.transform(x,y),g)
 def parts(g,kind):
   t=g.geom_type
