@@ -1302,7 +1302,7 @@ function genQuest(g,tier){tier=tier!=null?tier:Math.min(4,Math.floor(((save.jobs
  o.sc=Math.round(260*(1+.35*tier)/10)*10;o.it=[[ZONES[z].special,3],['obsidian',2]];o.rep=2;o.line=pickA(Q.lines||C.lines);return o}
 const plN=(w,n)=>n<=1||/obsidian/i.test(w)?w:/(x|ch|sh|s)$/.test(w)?w+'es':w+'s';
 function jobText(c){const Z=ZONES[c.z];if(c.k==='quest'){const Q=QDEF[c.q];return `${Q.n} · ${c.place} in ${Z.name}: ${Q.gtxt}${c.floors?' ('+c.floors+' floors)':''}. Find the quest building on the map, clear it, then extract.`}return c.k==='kill'?`Kill ${c.n} ${ZN[c.t]||c.t} in ${Z.name}`:c.k==='killz'?`Kill ${c.n} zombies in ${Z.name}`:c.k==='haul'?`Extract carrying ${c.n} ${plN(ITEMS[c.m].n,c.n)}`:c.k==='scrap'?`Extract with ${c.n}+ scrap from one run`:c.k==='crates'?`Open ${c.n} crates in one run`:c.k==='night'?'Stay out past nightfall (5:00) and extract':c.k==='deliver'?`Start elsewhere and extract at ${Z.home}`:`Take down ${BOSSES[Z.boss].name} in ${Z.name}`}
-function jobProg(c){if(c.k==='quest')return c.acc&&R&&R.qd&&R.qd[c.id]?1:0;if(!R||!R.jk)return 0;return c.k==='kill'?(R.jk[c.t+'|'+c.z]||0):c.k==='killz'?(R.jk['*|'+c.z]||0):c.k==='crates'?(R.jc||0):c.k==='scrap'?R.scrap:c.k==='haul'?R.inv.items.filter(i=>i.id===c.m).reduce((a,i)=>a+(i.n||1),0):c.k==='boss'?(R.bossK.has(ZONES[c.z].id)?1:0):c.k==='night'?(R.t>=300?1:0):0}
+function jobProg(c){if(c.k==='quest')return c.acc&&R&&R.qd&&R.qd[c.id]?1:0;if(!R||!R.jk)return 0;return c.k==='kill'?(R.jk[c.t+'|'+c.z]||0):c.k==='killz'?(R.jk['*|'+c.z]||0):c.k==='crates'?(R.jc||0):c.k==='scrap'?R.scrap:c.k==='haul'?R.inv.items.filter(i=>i.id===c.m).reduce((a,i)=>a+(i.n||1),0):c.k==='boss'?(R.bossK.has(ZONES[c.z].id)?1:0):c.k==='night'?(R.t>=NT()?1:0):0}
 const jobN=c=>c.n||1;
 const jobDone=(c,ext)=>c.k==='deliver'?(ext&&R.padZ===c.z&&R.z0!==c.z):jobProg(c)>=jobN(c);
 function jobTick(){if(!save.jobs)return;R.jdone=R.jdone||{};save.jobs.list.forEach((c,i)=>{if(c.k==='quest'||R.jdone[i]||c.k==='deliver'||c.k==='night'||c.k==='scrap'||c.k==='haul')return;if(jobDone(c,false)){R.jdone[i]=1;msg('CONTRACT DONE · '+CREW[c.g].n.toUpperCase()+' · EXTRACT TO GET PAID',2.6);R.texts.push({x:R.x,y:R.y,z:28,s:'JOB DONE!',t:1.4,c:CREW[c.g].c})}})}
@@ -1461,7 +1461,7 @@ function cutQuestFacade(q,pv,bx,bw,top,G,dx,dw,t,night){const f=(x,y,w,h,c)=>{ct
   for(const [x,n] of [[bx+12,4],[bx+150,5]])for(let i=0;i<n;i++){const c=['#8a3a2a','#3a5a8a','#c8c0b0','#4a6a3a','#a8802a'][(i+x)%5],sw=Math.sin(t*2+i)*.6*i/n;f(x+sw*i-1,G-10-i*10-1,32,10,'#000');f(x+sw*i,G-10-i*10,30,8,c);f(x+6+sw*i,G-9-i*10,10,3,'rgba(180,220,255,.5)')}
   ctx.strokeStyle='#d8a020';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx+100,top-40);ctx.lineTo(bx+170,top-60);ctx.stroke();ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(bx+170,top-60);ctx.lineTo(bx+170,top-20+Math.sin(t)*3);ctx.stroke();f(bx+162,top-20+Math.sin(t)*3,16,6,'#3a3a40');f(bx+98,top-40,4,G-top+40-38,'#a88020');return 1}
  return 0}
-function cutScene(t){const C=R.cut,st=C.st,Zr=siteZr(st),zid=ZONES[st.zi].id,night=R.t>=300,k=t-2.8,cam=Math.min(18,k*5),H0=26,H1=H-26,G=168;
+function cutScene(t){const C=R.cut,st=C.st,Zr=siteZr(st),zid=ZONES[st.zi].id,night=R.t>=NT(),k=t-2.8,cam=Math.min(18,k*5),H0=26,H1=H-26,G=168;
  // sky
  const sk=ctx.createLinearGradient(0,H0,0,G);if(night){sk.addColorStop(0,'#05070f');sk.addColorStop(1,'#1a1e30')}else{sk.addColorStop(0,'#3a4458');sk.addColorStop(.7,'#a8784a');sk.addColorStop(1,'#d89a5a')}ctx.fillStyle=sk;ctx.fillRect(0,H0,W,G-H0);
  if(night)for(let i=0;i<40;i++){const h=hash(i*7,i*13);ctx.fillStyle=`rgba(255,255,255,${.3+(h%5)/10*(.6+.4*Math.sin(t*3+i))})`;ctx.fillRect((h%W)-cam*.1|0,H0+(h>>8)%80,1,1)}
@@ -1505,7 +1505,7 @@ function cutScene(t){const C=R.cut,st=C.st,Zr=siteZr(st),zid=ZONES[st.zi].id,nig
  // dust and embers
  if(Math.random()<.5)C.dust.push({x:Math.random()*W,y:H0+Math.random()*(H1-H0),vx:rnd(6,18),vy:rnd(-4,2),t:rnd(1,3)});for(const d of C.dust){d.t-=1/60;d.x+=d.vx/60;d.y+=d.vy/60;ctx.fillStyle=night?'rgba(255,160,80,.5)':'rgba(255,240,210,.35)';ctx.fillRect(d.x|0,d.y|0,1,1)}C.dust=C.dust.filter(d=>d.t>0);
  if(t>6.95&&t<7.15){R.shake=2}}
-function drawCut(){const C=R.cut,st=C.st,t=C.t,rv=t>2.8&&t<2.8+REV,ts=t-REV,zid=ZONES[st.zi].id,night=R.t>=300;
+function drawCut(){const C=R.cut,st=C.st,t=C.t,rv=t>2.8&&t<2.8+REV,ts=t-REV,zid=ZONES[st.zi].id,night=R.t>=NT();
  if(rv)cutReveal(t-2.8,night,zid);
  else if(t>2.8){ctx.save();const sh=ts>6.95&&ts<7.2?rnd(-2,2):0;ctx.translate(sh,0);cutScene(ts);ctx.restore();if(ts<3.15){ctx.fillStyle=`rgba(0,0,0,${1-(ts-2.8)/.35})`;ctx.fillRect(0,0,W,H)}}
  else if(t>2.4){ctx.fillStyle=`rgba(0,0,0,${(t-2.4)/.4})`;ctx.fillRect(0,0,W,H)}
@@ -2442,7 +2442,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.79';
+const VERSION='v0.9.80';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -2848,7 +2848,7 @@ function spawnZ(mode,a,b,ft){
   else if(mode==='at'){x=a+rnd(-30,30);y=b+rnd(-30,30)}
   else{if(OWRUN&&OWRUN.pick){const k=OWRUN.pick();x=(k%N)*T+rnd(0,T);y=(k/N|0)*T+rnd(0,T)}else{x=rnd(0,WS);y=rnd(0,WS)}if(Math.hypot(x-R.padX,y-R.padY)<240)continue}
   if(x<8||y<8||x>WS-8||y>WS-8||zBlocked(x,y)||(mode!=='at'&&!R.m.reach[tIdx(x,y)]))continue;
-  const zt=ZT[type],m0=ZONES[regAt(x,y)].hp*(R.t>=300?1.3:1)*(1+R.t/400)*(1+.25*((R.day||1)-1)),m=R.hard?Math.max(m0,hardM()):m0;
+  const zt=ZT[type],m0=ZONES[regAt(x,y)].hp*(R.t>=NT()?1.3:1)*(1+rampT()/400)*(1+.25*((R.day||1)-1)),m=R.hard?Math.max(m0,hardM()):m0;
   const el=R.heat>=2&&type!=='calf'&&Math.random()<.22?2.2:1;
   R.zs.push({elite:el>1?1:0,x,y,t:type,hp:zt.hp*m*el,mhp:zt.hp*m*el,kx:0,ky:0,hit:0,ram:0,saw:0,burn:0,an:rnd(0,6),fx:1,shirt:type==='bloat'?'#9aa848':type==='brute'?'#3b3b40':({burrow:'#7a5a30',spitter:'#4a5a2a',leaper:'#2a2a30',screamer:'#e8e0d0',hurler:'#4a6a80'})[type]||pickA(SHIRTS),dead:false});
   if(type==='wolf'&&!ft){spawnZ('at',x,y,'wolf');spawnZ('at',x,y,'wolf')}
@@ -2863,7 +2863,7 @@ function hurtZ(z,d,kx,ky,nf){if(z.dead||z.sub)return;if(S&&S.lg&&S.lg.cryo&&z.fr
 let PCAP=900,PQ=1,FT=8;function parts(x,y,z,col,n,sp=60){if(PQ<1)n=Math.max(1,Math.round(n*PQ));for(let i=0;i<n;i++)R.parts.push({x,y,z,vx:rnd(-sp,sp),vy:rnd(-sp,sp),vz:rnd(20,90),t:rnd(.3,.7),c:col})}
 function decal(x,y,col,n,r=5){const sx=Math.round(x-y+OX),sy=Math.round((x+y)/2-liftAt(x,y)),c=groundChunk(Math.floor(sx/GCH),Math.floor(sy/GCH)),gctx=c.getContext('2d'),ox=Math.floor(sx/GCH)*GCH,oy=Math.floor(sy/GCH)*GCH;gctx.fillStyle=col;for(let i=0;i<n;i++)gctx.fillRect(sx-ox+rnd(-r,r)|0,sy-oy+rnd(-r/2,r/2)|0,rnd(1,3)|0,1)}
 function killZ(z){
- z.dead=true;const zt=ZT[z.t],night=R.t>=300;R.kills++;R.xp+=zt.xp*(R.hard&&R.hRew?Math.sqrt(R.hRew):1);
+ z.dead=true;const zt=ZT[z.t],night=R.t>=NT();R.kills++;R.xp+=zt.xp*(R.hard&&R.hRew?Math.sqrt(R.hRew):1);
  if(z.t!=='boss'){R.jk=R.jk||{};let zi=0;try{zi=regAt(z.x,z.y)|0}catch(e){}R.jk[z.t+'|'+zi]=(R.jk[z.t+'|'+zi]||0)+1;R.jk['*|'+zi]=(R.jk['*|'+zi]||0)+1;jobTick()}
  parts(z.x,z.y,6,'#7a1c1c',5);parts(z.x,z.y,6,'#4e6a22',3);decal(z.x,z.y,'rgba(90,18,18,.75)',5);
  if(z.t==='boss'){
@@ -2901,12 +2901,12 @@ function wreckUpdate(dt){const w=R.wk;if(!w)return;const d=Math.hypot(R.x-w.x,R.
    if(got)msg('RECOVERED '+got+' ITEM'+(got>1?'S':'')+' FROM YOUR WRECK',2.5);if(left.length){if(R.fullT<=0){msg('BAG FULL · '+left.length+' LEFT IN THE WRECK',2.5);R.fullT=3}save.wreck.items=left.slice()}else{R.wk=null;save.wreck=null;parts(w.x,w.y,6,'#c080ff',14,80)}persist()}}
  else R.wkT=Math.max(0,R.wkT-dt*2)}
 // ---- night ending: heat stages, then the Guard's dawn firebomb sweep closing in on the garage ----
-function sweepUpdate(dt){const t=R.t;
- if(t>=480&&!R.stalker){R.stalker=1;spawnRaider();const z=R.raider;if(z){z.stalker=1;z.name='NIGHT STALKER';z.hp=z.mhp=z.mhp*1.4;z.shirt='#1a1420';msg('A NIGHT STALKER IS HUNTING YOU',3.5)}}
- if(t>=540&&!R.sos)placeSOS();
- if(t>=570&&!R.sweepWarn){R.sweepWarn=1;msg('SIREN · DAWN STRIKE IN 30s · GET TO A GARAGE OR AN SOS FLARE (GREEN RINGS)',5)}
- if(t<600)return;
- if(!R.sweep){R.sweep={end:600+STRIKE_T,bombT:0,amb:0,fly:4,planes:[]};msg('DAWN STRIKE · GARAGES AND SOS FLARES ARE SAFE · WAIT IT OUT',5)}
+function sweepUpdate(dt){const t=R.t,K=DK(),S0=ST(),warn=R.ow?60:30;
+ if(t>=480*K&&!R.stalker){R.stalker=1;spawnRaider();const z=R.raider;if(z){z.stalker=1;z.name='NIGHT STALKER';z.hp=z.mhp=z.mhp*1.4;z.shirt='#1a1420';msg('A NIGHT STALKER IS HUNTING YOU',3.5)}}
+ if(t>=S0-(R.ow?90:60)&&!R.sos)placeSOS();
+ if(t>=S0-warn&&!R.sweepWarn){R.sweepWarn=1;msg('SIREN · DAWN STRIKE IN '+warn+'s · GET TO A GARAGE OR AN SOS FLARE (GREEN RINGS)',5)}
+ if(t<S0)return;
+ if(!R.sweep){R.sweep={end:S0+STRIKE_T,bombT:0,amb:0,fly:4,planes:[]};msg('DAWN STRIKE · GARAGES AND SOS FLARES ARE SAFE · WAIT IT OUT',5)}
  const W2=R.sweep;
  if(t>=W2.end){newDay();return}
  const out=!safeAt(R.x,R.y,0);
@@ -2923,16 +2923,22 @@ function sweepUpdate(dt){const t=R.t;
  for(const z of R.zs)if(!z.dead&&z.t!=='boss'&&Math.random()<dt*.5&&!safeAt(z.x,z.y,0))z.burn=Math.max(z.burn||0,2)}
 // ---- SOS flares: survivors light them before the dawn strike; they and every garage are spared that night
 const STRIKE_T=75,SAFE_G=150,SAFE_F=110;
+// Open World: the map is 4x the field, so its day and night each last 1.5x as long (7:30 + 7:30). DK scales every clock time.
+function DK(){return R&&R.ow?1.5:1}
+function NT(){return 300*DK()}
+function ST(){return 600*DK()}
+// how far into the day's difficulty ramp we are, in field-run seconds; Open World carries 60% of it over the strike
+function rampT(){return Math.max(R.t/DK(),R.rp0||0)}
 function safeZones(){const L=R.m.pads.map(q=>({x:q[0]*T+8,y:q[1]*T+8,r:SAFE_G,g:1}));for(const f of R.sos||[])L.push({x:f.x,y:f.y,r:SAFE_F});return L}
 function safeAt(x,y,m){if(!R.sos)return 0;for(const z of safeZones())if(Math.hypot(z.x-x,z.y-y)<z.r-(m||0))return 1;return 0}
 function nearestSafe(){let b=null,bd=1e18;for(const z of safeZones()){const d=Math.hypot(z.x-R.x,z.y-R.y)-z.r;if(d<bd){bd=d;b=z}}return b}
 function placeSOS(){R.sos=[];const pads=R.m.pads.map(q=>[q[0]*T+8,q[1]*T+8]);
  const ok=(x,y)=>{if(x<32||y<32||x>WS-32||y>WS-32)return false;const i=tIdx(x,y);return R.m.reach[i]&&!R.solid[i]&&R.m.tiles[i]!==TT.WATER&&pads.every(p=>Math.hypot(p[0]-x,p[1]-y)>SAFE_G+SAFE_F+40)&&R.sos.every(f=>Math.hypot(f.x-x,f.y-y)>500)};
  const near=(r0,r1)=>{for(let k=0;k<600;k++){const a=rnd(0,6.283),d=rnd(r0,r1),x=R.x+Math.cos(a)*d,y=R.y+Math.sin(a)*d;if(ok(x,y)){R.sos.push({x,y,ph:rnd(0,6)});return}}};
- near(300,900);near(900,1800);
- for(let k=0;k<6000&&R.sos.length<6;k++){const i=owPick(),x=(i%N)*T+8,y=(i/N|0)*T+8;if(ok(x,y))R.sos.push({x,y,ph:rnd(0,6)})}
+ if(R.ow){near(1800,3500);if(!R.sos.length)near(900,1800);near(3500,6000)}else{near(300,900);near(900,1800)}
+ for(let k=0;k<6000&&R.sos.length<(R.ow?3:6);k++){const i=owPick(),x=(i%N)*T+8,y=(i/N|0)*T+8;if(ok(x,y))R.sos.push({x,y,ph:rnd(0,6)})}
  msg('SURVIVORS ARE SIGNALLING · SOS FLARES AND GARAGES WILL BE SPARED BY THE DAWN STRIKE',5)}
-function newDay(raid){R.day=(R.day||1)+1;R.t=0;R.ev={};R.raidAt=0;R.sweep=null;R.heat=0;R.sweepWarn=0;R.stalker=0;R.sos=null;
+function newDay(raid){R.rp0=R.ow?360:0;R.day=(R.day||1)+1;R.t=0;R.ev={};R.raidAt=0;R.sweep=null;R.heat=0;R.sweepWarn=0;R.stalker=0;R.sos=null;
  if(!raid){msg('THE STRIKE HAS PASSED · DAY '+R.day+' · THE DEAD ARE TOUGHER',4);parts(R.x,R.y,10,'#ffe8b0',20,90)}}
 function drawSaws(back){const Z2=ZM,n=S.saws,spin=R.t*38;
  for(let i=0;i<n;i++){const a=R.sawA+i/n*6.283;if((Math.cos(a)+Math.sin(a)<0)!==back)continue;const wx=R.x+Math.cos(a)*20,wy=R.y+Math.sin(a)*20,hz=3.2;
@@ -3090,7 +3096,7 @@ addEventListener('blur',()=>{keys.clear();if(state==='run')pause(true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')pause(true)});
 
 /* ================= boss AI ================= */
-function bossAI(z,dt,dx,dy,d){const fr=R.t>=300&&z.mode!=='sleep';
+function bossAI(z,dt,dx,dy,d){const fr=R.t>=NT()&&z.mode!=='sleep';
  if(fr&&!z.frenzy){z.frenzy=1;msg(BOSSES[z.bk].name+' IS FRENZIED!',3);R.shake=6;R.texts.push({x:z.x,y:z.y,z:50,s:'FRENZY!',t:1.6,c:'#ff3030'})}
  const n1=R.shots.length,n2=R.slams.length,n3=R.waves.length,L=z.lv|0,dm=(fr?1.5:1)*(1+.12*L),vm=(fr?1.15:1)*(1+.03*Math.min(L,10));
  const v=bossAI0(z,fr?dt*1.35:dt,dx,dy,d);
@@ -3100,7 +3106,7 @@ function bossAI(z,dt,dx,dy,d){const fr=R.t>=300&&z.mode!=='sleep';
 const bossLv=zid=>(save.bossLv&&save.bossLv[zid])|0,bossTag=z=>' · LV '+((z.lv|0)+1);
 function fallRain(n,spread,col,dmg,r,t0,t1,kind){for(let i=0;i<n;i++){const a=rnd(0,6.283),q=Math.sqrt(Math.random())*spread,T=rnd(t0,t1);R.slams.push({x:R.x+R.vx*.4+Math.cos(a)*q,y:R.y+R.vy*.4+Math.sin(a)*q,r,t:T,T,dmg,fall:col,kind})}}
 function bossAI0(z,dt,dx,dy,d){
- const B=BOSSES[z.bk],en=R.t>=300?1.25:1;z.st-=dt;
+ const B=BOSSES[z.bk],en=R.t>=NT()?1.25:1;z.st-=dt;
  if(z.mode==='leap'){const k=1-clamp(z.st/z.lT,0,1);z.x=z.l0[0]+(z.l1[0]-z.l0[0])*k;z.y=z.l0[1]+(z.l1[1]-z.l0[1])*k;z.lh=Math.sin(k*Math.PI)*60;
   if(z.st<=0){z.lh=0;z.mode='chase';z.st=1.6;R.shake=7;parts(z.x,z.y,3,'#bff4ff',26,160);R.waves.push({x:z.x,y:z.y,r:8,max:90,v:220,dmg:10,kb:240,c:'#bff4ff',hit:false})}return[0,0]}
  if(z.spiral){const sp=z.spiral;sp.t-=dt;sp.e-=dt;sp.a+=dt*2.6;if(sp.e<=0){sp.e=.09;for(let k=0;k<3;k++){const g=sp.a+k*2.094;R.shots.push({x:z.x,y:z.y,vx:Math.cos(g)*105,vy:Math.sin(g)*105,t:2.6,dmg:5,c:'#fffdf2',milk:1})}}
@@ -3132,7 +3138,7 @@ function bossAI0(z,dt,dx,dy,d){
   z.mode='chase';z.st=2.4;return[0,0]}
  const lx=z.lx-z.x,ly=z.ly-z.y,ld=Math.hypot(lx,ly);
  if(ld>480)return[lx/ld*B.sp*1.5,ly/ld*B.sp*1.5];
- if(z.st<=0&&d<260){let a=B.atk[z.ai%B.atk.length];if(R.t>=300&&z.ai%3===2)a=LEGEND[z.bk];z.ai++;z.atk=a;z.cx=dx/d;z.cy=dy/d;
+ if(z.st<=0&&d<260){let a=B.atk[z.ai%B.atk.length];if(R.t>=NT()&&z.ai%3===2)a=LEGEND[z.bk];z.ai++;z.atk=a;z.cx=dx/d;z.cy=dy/d;
   if(LEGEND_N[a]){msg('LEGENDARY · '+LEGEND_N[a],2.4);R.texts.push({x:z.x,y:z.y,z:56,s:LEGEND_N[a]+'!!',t:1.8,c:'#ff5a3a'})}
   if(a==='slam'){R.slams.push({x:R.x,y:R.y,r:46,t:1.1,dmg:22});z.st=2.2}
   else if(a==='stomp'){for(let k=1;k<=3;k++){const f=k/3;R.slams.push({x:z.x+(R.x-z.x)*f,y:z.y+(R.y-z.y)*f,r:36,t:.7+k*.3,dmg:18,crack:1})}z.st=2.6;R.texts.push({x:z.x,y:z.y,z:40,s:'STOMP',t:1,c:'#bff4ff'})}
@@ -3219,7 +3225,7 @@ function placeProps(nn){const m=R.m,LP=i=>PROPS[THN[m.thm[i]]]||PROPS.snow;let n
 function drawProp(p,sx,sy){sx=Math.round(sx);sy=Math.round(sy);const F=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(sx+x,sy+y,w,h)};
  F('rgba(0,0,0,.25)',-3,-1,6,2);
  switch(p.k){
-  case 'lamp':F('#3a3f47',0,-16,1,16);F('#3a3f47',0,-16,4,1);F(R.t>=280?'#ffe28a':'#c8c0a0',3,-15,2,1);break;
+  case 'lamp':F('#3a3f47',0,-16,1,16);F('#3a3f47',0,-16,4,1);F(R.t>=280*DK()?'#ffe28a':'#c8c0a0',3,-15,2,1);break;
   case 'bin':F('#2f5a3a',-2,-5,4,5);F('#1f3a26',-2,-6,4,1);break;
   case 'hydrant':F('#c0302a',-1,-4,3,4);F('#e05040',-2,-3,5,1);break;
   case 'sign':F('#6a6a6a',0,-9,1,9);F('#d8c030',-2,-12,5,4);F('#222',-1,-11,3,1);break;
@@ -3373,12 +3379,12 @@ function drawBeast(z,sx,sy,kind){
 
 /* ================= update ================= */
 function update(dt){if(R&&R.ow)OWF.tick();
- R.t+=dt;R.tt=(R.tt||0)+dt;const night=R.t>=300,t=R.t;
+ R.t+=dt;R.tt=(R.tt||0)+dt;const K=DK(),night=R.t>=NT(),t=R.t;
  const ev=(at,f)=>{if(!R.ev[at]&&t>=at){R.ev[at]=1;f()}};
- ev(240,()=>msg('SUN IS SETTING'));
- ev(300,()=>{msg(S.nv?'NIGHT · LOOT x2':'NIGHT · NO NIGHT VISION!',3);placeCrates(70,true)});
- ev(420,()=>{R.heat=2;msg('GUARD COMMAND: ALL UNITS CLEAR THE AREA BY SUNRISE',3.5)});
- if(!R.raidAt)R.raidAt=rnd(315,370);ev(R.raidAt|0,spawnRaider);
+ ev(240*K,()=>msg('SUN IS SETTING'));
+ ev(300*K,()=>{msg(S.nv?'NIGHT · LOOT x2':'NIGHT · NO NIGHT VISION!',3);placeCrates(R.ow?Math.round(70*N*N/(384*384)):70,true)});
+ ev(420*K,()=>{R.heat=2;msg('GUARD COMMAND: ALL UNITS CLEAR THE AREA BY SUNRISE',3.5)});
+ if(!R.raidAt)R.raidAt=rnd(315,370)*K;ev(R.raidAt|0,spawnRaider);
  if(R.sites&&!R.heli)for(const st of R.sites)if(!st.done&&Math.hypot(R.x-st.x,R.y-st.y)<14){startCut(st);return}
  if(R.msgT>0&&(R.msgT-=dt)<=0)$('msg').classList.remove('on');
 
@@ -3415,7 +3421,7 @@ function update(dt){if(R&&R.ow)OWF.tick();
  if(R.freeBoost>0)R.freeBoost-=dt;else if(R.bat>0)R.bat-=(.4+.6*spf)*S.drain*dt*(1+4*Math.max(0,R.grade)*hcl());
  if(R.grade<-.03&&sp>20&&R.bat>0)R.bat=Math.min(S.maxBat,R.bat+.3*dt);
  for(const f of R.flares)f.t-=dt;R.flares=R.flares.filter(f=>f.t>0);if(R.decoy&&(R.decoy.t-=dt)<=0)R.decoy=null;
- if(!night&&S.solar)R.bat+=S.solar*dt*(t<270?1:(300-t)/30);
+ if(!night&&S.solar)R.bat+=S.solar*dt*(t<270*K?1:(300*K-t)/(30*K));
  if(S.regen)R.bat=Math.min(S.maxBat,R.bat+S.regen*dt);
  if(S.mRep&&Math.hypot(R.vx,R.vy)<4&&R.hp<S.maxHp)R.hp=Math.min(S.maxHp,R.hp+S.mRep*dt);
   if(S.yOC&&Math.random()<dt*10){const bk=R.ang+Math.PI,d0=rnd(14,26);R.parts.push({x:R.x+Math.cos(bk)*d0+rnd(-3,3),y:R.y+Math.sin(bk)*d0+rnd(-3,3),z:rnd(6,12),vx:rnd(-20,20),vy:rnd(-20,20),vz:rnd(10,30),t:rnd(.2,.4),c:Math.random()<.5?'#7fe8ff':'#ffffff'})}
@@ -3463,7 +3469,7 @@ function update(dt){if(R&&R.ow)OWF.tick();
 
  // strong builds clear the screen in a blink, so Normal and Open World send more zombies the higher your OP (Hard toughens them instead)
  if(R.popM==null){let op=100;try{op=opScore()}catch(e){}R.popM=clamp((op/100)**.45,1,2.5)}const PM=R.hard?1:R.popM;
- R.spawnAcc+=R.Z.spawn*(1+t/150)*(night?1.9:1)*PM*dt;
+ R.spawnAcc+=R.Z.spawn*(1+rampT()/150)*(night?1.9:1)*PM*dt;
  while(R.spawnAcc>=1){R.spawnAcc--;if(R.zs.length<280+120*(PM-1))spawnZ('near')}
  // natural population: keep some wanderers around the truck, mostly ahead of it, so fast driving never feels empty
  if((R.popT=(R.popT||0)-dt)<=0){R.popT=.5;let near=0;for(const z of R.zs)if(!z.dead&&(z.x-R.x)**2+(z.y-R.y)**2<300*300)near++;
@@ -3531,7 +3537,7 @@ function update(dt){if(R&&R.ow)OWF.tick();
   if(d<S.magnet){p.x+=dx/d*170*dt;p.y+=dy/d*170*dt}
   if(d<9){p.t=0;addScrap(p.v);parts(R.x,R.y,8,'#ffe27a',2,30)}}
  R.picks=R.picks.filter(p=>p.t>0);
- R.crates=R.crates.filter(c=>{if(Math.hypot(R.x-c.x,R.y-c.y)<13){const it2=c.items.slice(),lm=1+luckNow()/50,cn=c.night||R.t>=300;if(Math.random()<(cn?.05:c.far>.5?.02:0)*lm){const pool=FRONTS.filter(f=>save.bp[f]).concat(['yeti','treads'].filter(owned));if(pool.length)it2.push(rollGear(pickA(pool),null,1,c.zid))}if(Math.random()<(cn||c.far>.5?.03:.006)*lm){it2.push(rollCharm());R.texts.push({x:c.x,y:c.y,z:16,s:'LUCK!',t:1.2,c:'#3ae05a'})}R.bags.push({x:c.x,y:c.y,items:it2});parts(c.x,c.y,4,'#c89a5a',10);R.jc=(R.jc||0)+1;jobTick();return false}return true});
+ R.crates=R.crates.filter(c=>{if(Math.hypot(R.x-c.x,R.y-c.y)<13){const it2=c.items.slice(),lm=1+luckNow()/50,cn=c.night||R.t>=NT();if(Math.random()<(cn?.05:c.far>.5?.02:0)*lm){const pool=FRONTS.filter(f=>save.bp[f]).concat(['yeti','treads'].filter(owned));if(pool.length)it2.push(rollGear(pickA(pool),null,1,c.zid))}if(Math.random()<(cn||c.far>.5?.03:.006)*lm){it2.push(rollCharm());R.texts.push({x:c.x,y:c.y,z:16,s:'LUCK!',t:1.2,c:'#3ae05a'})}R.bags.push({x:c.x,y:c.y,items:it2});parts(c.x,c.y,4,'#c89a5a',10);R.jc=(R.jc||0)+1;jobTick();return false}return true});
  R.fullT-=dt;
  for(const b of R.bags){const d=Math.hypot(R.x-b.x,R.y-b.y);if(b.nop){if(d>30)b.nop=0;continue}
   if(d<13){const left=[];let sN=0,sV=0;for(const x of b.items){const id=sid(x);if(asvOn(x)){sN++;sV+=asvVal(x);continue}if(addSpec(R.inv,x)){R.texts.push({x:b.x,y:b.y,z:14+R.texts.length%3*6,s:'+'+ITEMS[id].a,t:1.3,c:ITEMS[id].k==='gear'?'#ffd34d':'#e8e0d0'});if(ITEMS[id].k==='gear'||ITEMS[id].k==='bp')msg((x.q>=2?RAR[x.q][0].toUpperCase()+' ':'')+ITEMS[id].n.toUpperCase()+' · NOW EXTRACT',3)}else left.push(x)}
@@ -3747,7 +3753,7 @@ const EAL=[];let FRN=0;function edgeArrow(wx,wy,col,label){const gx=PX(wx,wy),gy
  const x0=al==='center'?lx-tw/2:lx,L=EAL.f===FRN?EAL:(EAL.length=0,EAL.f=FRN,EAL),dir=ly>H/2?-1:1;for(let k=0;k<8&&L.some(b=>x0<b[0]+b[2]+4&&b[0]<x0+tw+4&&Math.abs(b[1]-ly)<10);k++)ly+=dir*11;L.push([x0,ly,tw]);
  ctx.fillStyle='#000';ctx.fillText(s,lx+1,ly+1);ctx.fillStyle=col;ctx.fillText(s,lx,ly)}
 function draw(){
- FRN++;const night=R.t>=300;
+ FRN++;const night=R.t>=NT();
  camX=Math.round(R.x-R.y+OX+(R.shake?rnd(-R.shake,R.shake):0));camY=Math.round((R.x+R.y)/2-6-liftAt(R.x,R.y)+(R.shake?rnd(-R.shake,R.shake):0));
  const sx0=camX-W/2,sy0=camY-H/2;
  ctx.fillStyle='#0c0a08';ctx.fillRect(0,0,W,H);
@@ -3821,7 +3827,7 @@ function draw(){
    if(S.saws)hi(()=>drawSaws(false))}
  }
 
- const dark=R.t<240?0:R.t<300?(R.t-240)/60:R.t>570?1-(R.t-570)/60:1;
+ const dk=DK(),dark=R.t<240*dk?0:R.t<300*dk?(R.t-240*dk)/(60*dk):R.t>ST()-30?1-(R.t-ST()+30)/60:1;
  if(dark>0){
   dc.globalCompositeOperation='source-over';dc.clearRect(0,0,W,H);
   dc.fillStyle=S.nv?`rgba(2,16,6,${dark*.6})`:`rgba(4,6,16,${dark*.93})`;dc.fillRect(0,0,W,H);
@@ -3877,12 +3883,12 @@ $('abar').addEventListener('pointerdown',e=>{const b=e.target.closest('button');
 $('bagb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openInv()});
 const sbtn=[...$('abar').children];
 function hud(){
- const night=R.t>=300;
+ const night=R.t>=NT();
  if(!((R.hr=(R.hr|0)+1)%8)){const r=roadHere();if(r!==R.roadT){R.roadT=r;$('road').innerHTML=r;$('road').className=R.roadC===3?'hw':''}}
  if(save.lv.stair&&state==='run'&&!((R.hf=(R.hf|0)+1)%3))drawMini();
  set('hpB','w',clamp(R.hp/S.maxHp*100,0,100)+'%');set('hpT','t',Math.max(0,Math.ceil(R.hp))+'');
  set('batB','w',clamp(R.bat/S.maxBat*100,0,100)+'%');set('batT','t',Math.ceil(R.bat)+'s');
- set('clock','t',(R.sweep?(!safeAt(R.x,R.y,0)?`OUTSIDE A SAFE ZONE · SHELLING! · PASSES IN ${fmt(R.sweep.end-R.t)}`:`DAWN STRIKE · SAFE ZONE · PASSES IN ${fmt(R.sweep.end-R.t)}`):night?`NIGHT ${fmt(600-R.t)} TO DAWN STRIKE${R.heat>=2?' · HEAT '+(R.t>=480?3:2):''}`:`DAY ${fmt(300-R.t)} TO DUSK`)+((R.day||1)>1?' · D'+R.day:''));set('clock','c',night?'night':'');set('hardb','h',!R.hard);if(R.hard){hardM();set('hardb','t','HARD · OP '+R.hOP+' · ZOMBIE HP x'+R.hM.toFixed(1)+' · SCRAP x'+R.hRew.toFixed(1))}
+ set('clock','t',(R.sweep?(!safeAt(R.x,R.y,0)?`OUTSIDE A SAFE ZONE · SHELLING! · PASSES IN ${fmt(R.sweep.end-R.t)}`:`DAWN STRIKE · SAFE ZONE · PASSES IN ${fmt(R.sweep.end-R.t)}`):night?`NIGHT ${fmt(ST()-R.t)} TO DAWN STRIKE${R.heat>=2?' · HEAT '+(R.t>=480*DK()?3:2):''}`:`DAY ${fmt(NT()-R.t)} TO DUSK`)+((R.day||1)>1?' · D'+R.day:''));set('clock','c',night?'night':'');set('hardb','h',!R.hard);if(R.hard){hardM();set('hardb','t','HARD · OP '+R.hOP+' · ZOMBIE HP x'+R.hM.toFixed(1)+' · SCRAP x'+R.hRew.toFixed(1))}
  {const g=Math.round(R.grade*100),show=Math.abs(g)>=3;set('grade','h',!show);if(show){set('grade','t',(g>0?'▲ ':'▼ ')+Math.abs(g)+'%');set('grade','c',g<0?'dn':'')}}
  set('scrap','t',R.scrap+'');{const qs=(R.sites||[]).filter(st=>st.q);const hq=qs.map(st=>{const ok=R.qd&&R.qd[st.q];return `<div class="${ok?'ok':''}" style="--jc:${CREW[st.qj.g].c}">${ok?'✔ ':'◆ '}${QDEF[st.qj.q].n}${ok?' · EXTRACT TO GET PAID':st.done?' · LEFT':''}</div>`}).join('');if(hq!==R.qhudS){R.qhudS=hq;$('qhud').innerHTML=qs.length?'<div style="--jc:#ffd34d">QUEST JOURNAL</div>'+hq:''}}set('bagn','t',usedCells(R.inv)+'/'+R.inv.w*R.inv.h);set('lvn','t',R.lvl+'');set('xpB','w',clamp(R.xp/R.need*100,0,100)+'%');
  set('warn','h',!R.warn);set('ext','h',!(R.extT>0));set('extB','w',clamp(R.extT/3*100,0,100)+'%');
@@ -4265,7 +4271,7 @@ function mapMarks(g,sc,ox,oy){const P=(x,y)=>[(x/T-ox)*sc,(y/T-oy)*sc],z=Math.ma
   g.lineTo(...a);g.stroke();g.setLineDash([]);e=a}const fs=Math.max(sc,R.ow?3:2);g.fillStyle='#fff';g.fillRect(e[0]-1,e[1]-fs*5,2,fs*5);g.fillStyle='#57d8ff';g.fillRect(e[0]+1,e[1]-fs*5,fs*3,fs*2)}
  const t=P(R.x,R.y),a=R.ang,r=Math.max(5,sc*3.5);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1;g.beginPath();g.moveTo(t[0]+Math.cos(a)*r,t[1]+Math.sin(a)*r);g.lineTo(t[0]+Math.cos(a+2.5)*r*.8,t[1]+Math.sin(a+2.5)*r*.8);g.lineTo(t[0]+Math.cos(a-2.5)*r*.8,t[1]+Math.sin(a-2.5)*r*.8);g.closePath();g.fill();g.stroke()}
 function drawMini(){const c=$('mini'),g=c.getContext('2d'),V=R.ow?192:48,ox=R.x/T-V/2,oy=R.y/T-V/2,sc=c.width/V;g.imageSmoothingEnabled=!!R.ow;g.fillStyle='#0c0a08';g.fillRect(0,0,c.width,c.height);
- g.drawImage(mapImage(),ox,oy,V,V,0,0,c.width,c.height);if(R.t>=300&&!S.nv){g.fillStyle='rgba(4,6,20,.55)';g.fillRect(0,0,c.width,c.height)}mapMarks(g,sc,ox,oy);g.fillStyle='#fff';g.font='9px monospace';g.fillText('N',c.width-9,10)}
+ g.drawImage(mapImage(),ox,oy,V,V,0,0,c.width,c.height);if(R.t>=NT()&&!S.nv){g.fillStyle='rgba(4,6,20,.55)';g.fillRect(0,0,c.width,c.height)}mapMarks(g,sc,ox,oy);g.fillStyle='#fff';g.font='9px monospace';g.fillText('N',c.width-9,10)}
 // map view: zoom 1 shows the whole world; 2, 4, 8 and 16 zoom in around a centre you can drag
 const MV={z:2,cx:0,cy:0};
 function mvClamp(){const V=mvN()/MV.z;const o=mvO(),M=mvN();MV.cx=clamp(MV.cx,o[0]+V/2,o[0]+M-V/2);MV.cy=clamp(MV.cy,o[1]+V/2,o[1]+M-V/2)}
