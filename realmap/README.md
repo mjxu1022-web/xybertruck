@@ -54,3 +54,14 @@ True scale and north up everywhere; one 41 km band of empty mountains north of H
 - City garage to Warm Lake garage: 112.1 km, autopilot 90 min (75 km/h avg), 0 crashes, 0 s off road.
 - Horseshoe Bend to Cascade on SH-55 over the cut: 31.3 km, 22.5 min (84 km/h avg), 0 crashes. Grade within 3 km of the cut: p95 13%, max 30% (rest of the map: p95 15%, max 56%; those spikes are 30 m DEM canyon artefacts under real roads).
 - Tests: tools/drivetest.js, tools/seamdrive.js (serve drive/ on localhost:8765).
+
+## Phone budget experiments (phone/) and the doc "Making the real map light enough for phones"
+Measured options for download and memory: 2 km chunks, building rectangles, compact terrain, ground image formats, tile-cached drawing. Scripts: phone/exp_*.py, memprobe.js, bench.js; results in phone/*.json.
+
+## Open world (openworld/) — `tools/build_ow.py`, live at https://mjxu1022-web.github.io/xybertruck/openworld/
+The real cut-square map at 1:1 in the game's isometric style, with the game's truck model and handling (screen-direction steering, grip, slope caps), top speed 120 mph.
+- world.bin (6.2 MB): header JSON, 120 m terrain (half-metre row deltas, gzip), then 3,136 gzip chunks of 2 km. Each chunk: roads, rivers, rail, lake outlines (int16 local metres, pieces within 40 m of a border are in both chunks), real buildings (only in named zones), 25 m land-class grid, and per-100 m building count/size/height rules.
+- The phone unpacks the 5 x 5 chunks around the truck, generates buildings along the real streets from the rules (seeded, same every time), adds terrain detail with seeded noise, and draws 256 px isometric tiles once and reuses them.
+- Tested (phone-size headless Chromium): load 0.4 s, JS heap 9 MB, map data 2-5 MB + about 30 MB of cached tiles, 3 ms draw per frame; test autopilot drove SH-55 (19.4 mi, 0 crashes, 0 s off road) and City garage to Warm Lake (69 mi, 50 min, 0 crashes).
+- Rebuild: RM_DIR=/tmp/rmw/ RM_LAYERS=layers_cut.pkl python tools/build_ow.py OUTDIR (needs drive/meta.json + dem.bin from build_drive.py and phone/rects.npy from phone/exp_vec.py). Tests: phone/ow1-4.js.
+- Next for the game: build the game's own tile arrays per chunk as they load (instead of composeWorld for the whole world), and move missions, mobs and loot onto chunks.
