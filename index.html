@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.76</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.77</p>
 </header>
 
 <main>
@@ -2442,7 +2442,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.76';
+const VERSION='v0.9.77';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -2676,8 +2676,10 @@ function ensureSprites(m,TH){if(m.spr)return;m.spr=[];
    const P=(x,y,z)=>[Math.round(x-y+ox),Math.round((x+y)/2-z+oy)];
    if(b.home){for(let z=1;z<13;z+=2)line(g,...P(x1,y0+14,z),...P(x1,y1-14,z),z%4===1?'#ff7a1a':'#7a3a0a');for(let z=1;z<13;z+=2)line(g,...P(x0+14,y1,z),...P(x1-14,y1,z),z%4===1?'#ff7a1a':'#7a3a0a');return}
    g.fillStyle='#232a33';
-   for(let x=x0+5;x<=x1-5;x+=7)for(let z=5;z<=h-5;z+=8){const p=P(x,y1,z);g.fillRect(p[0],p[1]-2,2,3);if(hash(x,z+y1)%6===0)o.lit.push([x,y1,z])}
-   for(let y=y0+5;y<=y1-5;y+=7)for(let z=5;z<=h-5;z+=8){const p=P(x1,y,z);g.fillRect(p[0]-1,p[1]-2,2,3);if(hash(y,z+x1)%6===0)o.lit.push([x1,y,z])}
+   // open world is drawn to scale (about 4 px a metre): windows every 3 m, one row per 3.5 m floor
+   const [dx,dz,ww,wh,e,z0]=m.ow?[12,14,3,5,6,7]:[7,8,2,3,5,5],ex=L=>{if(!m.ow)return e;const n=Math.max(1,Math.floor((L-2*e)/dx)+1);return (L-(n-1)*dx)/2};
+   for(let x=x0+ex(x1-x0);x<=x1-e+.01;x+=dx)for(let z=z0;z<=h-e;z+=dz){const p=P(x,y1,z);g.fillRect(p[0],p[1]-wh+1,ww,wh);if(hash(x|0,z+y1)%6===0)o.lit.push([x,y1,z,ww,wh])}
+   for(let y=y0+ex(y1-y0);y<=y1-e+.01;y+=dx)for(let z=z0;z<=h-e;z+=dz){const p=P(x1,y,z);g.fillRect(p[0]-ww+1,p[1]-wh+1,ww,wh);if(hash(y|0,z+x1)%6===0)o.lit.push([x1,y,z,ww,wh])}
    if(b.dome){const cx=(x0+x1)/2,cy=(y0+y1)/2;for(let k=0;k<7;k++){const r=(7-k)*2,p=P(cx,cy,h+k*2);g.fillStyle=rgb([236,234,226],.78+k*.03);g.fillRect(p[0]-r,p[1]-1,r*2,3)}const tp=P(cx,cy,h+15);g.fillStyle='#d8b040';g.fillRect(tp[0]-1,tp[1]-1,2,3)}
   });
   m.spr.push(o)}}
@@ -3833,7 +3835,7 @@ function draw(){
   dc.globalCompositeOperation='source-over';ctx.drawImage(dk,0,0);
   if(S.nv){ctx.fillStyle=`rgba(90,255,120,${.1*dark})`;ctx.fillRect(0,0,W,H)}
   ctx.fillStyle='#ffd36b';
-  for(const e of Ls)if(e[1]===0)for(const w of e[2].lit){const x=Math.round(PX(w[0],w[1])),y=Math.round(PY(w[0],w[1],w[2]));if(on(x,y,2))ctx.fillRect(x-1,y-2,2,3)}
+  for(const e of Ls)if(e[1]===0)for(const w of e[2].lit){const x=Math.round(PX(w[0],w[1])),y=Math.round(PY(w[0],w[1],w[2]));if(on(x,y,2)){const a=w[3]||2,b=w[4]||3;ctx.fillRect(x-(a>>1),y-b+1,a,b)}}
   if(dark>.5)hi(()=>{ctx.fillStyle='#ff3030';for(const z of R.zs)if(z.ex!=null){ctx.fillRect(z.ex,z.ey,2,2);ctx.fillRect(z.ex+z.ew-2,z.ey,2,2)}});
  }
  for(const c of R.crates){const x=Math.round(PX(c.x,c.y)),y=Math.round(PY(c.x,c.y,9));if(on(x,y,2)&&(R.t*3+c.x|0)%2){ctx.fillStyle=c.night?'#8fe3ff':'#ff9a3a';ctx.fillRect(x,y,1,2)}}
@@ -4181,7 +4183,7 @@ function startRun(owm){if(!(owm&&owm.ow))owm=null;if(!owm)OWRUN=null;
   for(const [x0,y0,bz] of m.bosses){const bk=ZONES[bz].boss,B=BOSSES[bk],bx=x0*T+8,by=y0*T+8;
   const blv=bossLv(ZONES[bz].id),bhp=Math.round(B.hp*(1+.35*blv));R.zs.push({bk,zi:bz,lv:blv,x:bx,y:by,lx:bx,ly:by,t:'boss',hp:bhp,mhp:bhp,kx:0,ky:0,hit:0,ram:0,saw:0,burn:0,an:0,fx:1,shirt:B.body,dead:false,mode:'sleep',st:0,ai:0})}
   R.blAt=new Int32Array(N*N).fill(-1);m.bl.forEach((b,bi)=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)R.blAt[y*N+x]=bi});R.sites=placeSites(m);if(save.jobs)for(const c of JOBS().list)if(c.k==='quest'&&c.acc&&c.g!==driverId()){const st=questSite(m,c.z,R.sites);if(st){st.q=c.id;st.qj=c;R.sites.push(st)}}if(!owm)R.sites.push(...farmSites(R.sites));
-  R.fsd=null;R.fcost=null;R.mapImg=null;R.roadLab=null;R.roadT=null;R.roadSet=null;$('mapb').hidden=$('mini').hidden=!save.lv.stair;$('helib').hidden=!save.lv.heli;$('helib').classList.remove('used');
+  R.fsd=null;R.fcost=null;R.freach=null;R.mapImg=null;R.roadLab=null;R.roadT=null;R.roadSet=null;$('mapb').hidden=$('mini').hidden=!save.lv.stair;$('helib').hidden=!save.lv.heli;$('helib').classList.remove('used');
   $('load').hidden=true;$('hud').hidden=false;state='run';last=performance.now();cv.focus();
   if(owm){R.hard=false;cv.focus()}else openMode('field',id=>{if(id==='open'){startOWRun();return}R.hard=id==='hard';if(R.hard){const M=hardM();for(const z of R.zs)if(!z.dead&&z.t!=='boss'&&z.t!=='nboss'&&ZT[z.t]){const v=ZT[z.t].hp*M*(z.elite?2.2:1);if(v>z.mhp){z.mhp=v;z.hp=v}}}cv.focus()});
   if(save.night){R.t=R.t0=300;R.ev[240]=R.ev[300]=1;placeCrates(70,true);msg(Z.home.toUpperCase()+' · NIGHT RUN · LOOT x2',3)}else msg(Z.home.toUpperCase()+' · OPEN ROAD · EXTRACT AT ANY GARAGE',3);
@@ -4255,7 +4257,10 @@ function mapMarks(g,sc,ox,oy){const P=(x,y)=>[(x/T-ox)*sc,(y/T-oy)*sc],z=Math.ma
  for(const q of R.m.pads){const pd=P(q[0]*T+8,q[1]*T+8),pr2=Math.max(4,sc*2.5);g.strokeStyle='#5aff7a';g.lineWidth=Math.max(1,sc/2);g.strokeRect(pd[0]-pr2,pd[1]-pr2,pr2*2,pr2*2)}
  {for(const st of R.sites||[]){if(!st.q||st.done&&!(R.qd&&R.qd[st.q]))continue;const ok=R.qd&&R.qd[st.q],C=CREW[st.qj.g].c,p=P(st.x,st.y),r=Math.max(big?6:4,sc*3);g.fillStyle='#000';g.beginPath();g.moveTo(p[0],p[1]-r-2);g.lineTo(p[0]+r+2,p[1]);g.lineTo(p[0],p[1]+r+2);g.lineTo(p[0]-r-2,p[1]);g.closePath();g.fill();g.fillStyle=ok?'#9be04a':C;g.beginPath();g.moveTo(p[0],p[1]-r);g.lineTo(p[0]+r,p[1]);g.lineTo(p[0],p[1]+r);g.lineTo(p[0]-r,p[1]);g.closePath();g.fill();
   if(big){const lab=(ok?'✔ ':'')+QDEF[st.qj.q].n;g.font='bold 11px "Press Start 2P",monospace';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(lab,p[0],p[1]-r-6);g.fillStyle=ok?'#9be04a':C;g.fillText(lab,p[0],p[1]-r-6);g.textAlign='left'}}}
- if(R.fsd){const Q=R.fsd.pts;g.strokeStyle='#57d8ff';g.lineWidth=Math.max(1.5,sc*.9);g.beginPath();g.moveTo(...P(R.x,R.y));for(let k=R.fsd.i;k<Q.length;k++)g.lineTo(...P(Q[k][0],Q[k][1]));g.stroke();const e=P(...Q[Q.length-1]);g.fillStyle='#fff';g.fillRect(e[0]-1,e[1]-sc*5,2,sc*5);g.fillStyle='#57d8ff';g.fillRect(e[0]+1,e[1]-sc*5,sc*3,sc*2)}
+ if(R.fsd){const Q=R.fsd.pts,lw=Math.max(R.ow?3:1.5,sc*.9);g.beginPath();g.moveTo(...P(R.x,R.y));for(let k=R.fsd.i;k<Q.length;k++)g.lineTo(...P(Q[k][0],Q[k][1]));if(R.ow){g.strokeStyle='#000';g.lineWidth=lw+2;g.stroke()}g.strokeStyle='#57d8ff';g.lineWidth=lw;g.stroke();g.lineWidth=Math.max(2,lw*.7);let e=P(...Q[Q.length-1]);if(R.fsd.gg&&!R.fsd.fin&&OWRUN){const W=OWRUN,q=[(R.fsd.gg[0]-W.WX)*T,(R.fsd.gg[1]-W.WY)*T],a=P(...q),E=Q[Q.length-1],gr=R.fsdGR;g.setLineDash([4,4]);g.beginPath();g.moveTo(...e);
+  // the rest of the way, along the coarse road route
+  if(gr&&gr.length){let k0=0,bd=1e18;gr.forEach((p,k)=>{const d=((p[0]-W.WX)*T-E[0])**2+((p[1]-W.WY)*T-E[1])**2;if(d<bd){bd=d;k0=k}});for(let k=k0;k<gr.length;k+=2)g.lineTo(...P((gr[k][0]-W.WX)*T,(gr[k][1]-W.WY)*T))}
+  g.lineTo(...a);g.stroke();g.setLineDash([]);e=a}const fs=Math.max(sc,R.ow?3:2);g.fillStyle='#fff';g.fillRect(e[0]-1,e[1]-fs*5,2,fs*5);g.fillStyle='#57d8ff';g.fillRect(e[0]+1,e[1]-fs*5,fs*3,fs*2)}
  const t=P(R.x,R.y),a=R.ang,r=Math.max(5,sc*3.5);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1;g.beginPath();g.moveTo(t[0]+Math.cos(a)*r,t[1]+Math.sin(a)*r);g.lineTo(t[0]+Math.cos(a+2.5)*r*.8,t[1]+Math.sin(a+2.5)*r*.8);g.lineTo(t[0]+Math.cos(a-2.5)*r*.8,t[1]+Math.sin(a-2.5)*r*.8);g.closePath();g.fill();g.stroke()}
 function drawMini(){const c=$('mini'),g=c.getContext('2d'),V=R.ow?192:48,ox=R.x/T-V/2,oy=R.y/T-V/2,sc=c.width/V;g.imageSmoothingEnabled=!!R.ow;g.fillStyle='#0c0a08';g.fillRect(0,0,c.width,c.height);
  g.drawImage(mapImage(),ox,oy,V,V,0,0,c.width,c.height);if(R.t>=300&&!S.nv){g.fillStyle='rgba(4,6,20,.55)';g.fillRect(0,0,c.width,c.height)}mapMarks(g,sc,ox,oy);g.fillStyle='#fff';g.font='9px monospace';g.fillText('N',c.width-9,10)}
@@ -4266,7 +4271,7 @@ function mapZoom(f,ax,ay){const z0=MV.z,z=clamp(f>1?z0*2:z0/2,1,R&&R.ow?128:16);
 let mvRaf=0;const mapRedraw=()=>{if(!mvRaf)mvRaf=requestAnimationFrame(()=>{mvRaf=0;if(state==='map')drawMap()})};
 function drawMap(){const c=$('mapc'),g=c.getContext('2d');mvClamp();const V=mvN()/MV.z,ox=MV.cx-V/2,oy=MV.cy-V/2,sc=c.width/V;g.imageSmoothingEnabled=false;g.fillStyle='#0c0a08';g.fillRect(0,0,c.width,c.height);if(R.ow)OWF.mapBase(g,ox,oy,V,c.width,MV.z);else g.drawImage(mapImage(MV.z<=2?0:MV.z<=4?1:2),ox,oy,V,V,0,0,c.width,c.height);mapLabels(g,sc,ox,oy);mapMarks(g,sc,ox,oy);
  $('mzl').textContent=MV.z+'x';
- const mpt=R.m.mpt||40,dist=R.fsd?R.fsd.len*mpt:0;
+ const mpt=R.m.mpt||40,FE=R.fsd&&R.fsd.pts[R.fsd.pts.length-1],dist=R.fsd?R.fsd.len*mpt+(R.fsd.gg&&!R.fsd.fin&&OWRUN?Math.hypot(FE[0]/T+OWRUN.WX-R.fsd.gg[0],FE[1]/T+OWRUN.WY-R.fsd.gg[1])*mpt:0):0;
  $('mapi').innerHTML=`<b>N ↑</b> · <span style="color:#7fd0ff">■</span> highway · <span style="color:#ffecaa">■</span> main road<br><span style="color:#5aff7a">■</span> garages (extract at any) · <span style="color:#5aff7a">◯</span> safe from the dawn strike · <span style="color:#ff3a1a">■</span> SOS flare · <span style="color:#ffd34d">■</span> crates (4x+) · <span style="color:#ff3030">■</span> boss · <span style="color:#f0e8d0">■</span> raid · <span style="color:#c8a0ff">◆</span> quests (crew colour) · <span style="color:#4ae0c8">●</span> farm sites: places from finished quests, raid them again any run<br>Zoom in for more street names.<br>`+
   (save.lv.fsd?(R.fsd?`<b>FSD1500 ENGAGED</b><br>${(dist/1000).toFixed(1)} km to go. Steer to take over.`:'<b>FSD1500 READY</b><br>Tap a spot to self-drive there. Drag to move the map, pinch or scroll to zoom. It sticks to main roads and drives around buildings and wrecks.'):'Install the <b>FSD1500</b> in the garage to self-drive by tapping the map.');
  $('mapx').hidden=!R.fsd}
@@ -4279,14 +4284,17 @@ function fsdCost(){if(R.fcost)return R.fcost;const t=R.m.tiles,c=new Float32Arra
   else v=tt===TT.PAD?1:tt===TT.PATH?1.5:tt===TT.SIDE?2:tt===TT.ICE?3:3.5;c[i]=v}
  return R.fcost=c}
 const D8=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
-function fsdHard(i){const s=R.solid[i];return s===1||s===4||s===5}
+// where FSD can get to from the truck: like the planner, through trees and wrecks it can ram, never through water, walls or cliffs
+function fsdReach(){if(R.freach)return R.freach;const NN=N*N,rc=new Uint8Array(NN),q=new Int32Array(NN);let h=0,t=0;const s0=clamp(R.y/T|0,1,N-2)*N+clamp(R.x/T|0,1,N-2);rc[s0]=1;q[t++]=s0;
+ while(h<t){const i=q[h++],x=i%N,y=i/N|0;for(const [dx,dy] of D8){const X=x+dx,Y=y+dy;if(X<1||Y<1||X>=N-1||Y>=N-1)continue;const j=Y*N+X;if(rc[j]||fsdHard(j))continue;if(dx&&dy&&(fsdHard(y*N+X)||fsdHard(Y*N+x)))continue;rc[j]=1;q[t++]=j}}return R.freach=rc}
+function fsdHard(i){const s=R.solid[i];return s===1||s===4||s===5||!!(s&&R.fsdAv&&R.fsdAv.has(i))}
 function fsdSnap(x,y){let best=-1,bd=1e9;for(let r=0;r<=14&&best<0;r++)for(let j=-r;j<=r;j++)for(let k=-r;k<=r;k++){if(Math.max(Math.abs(j),Math.abs(k))!==r)continue;const xx=x+k,yy=y+j;if(xx<1||yy<1||xx>=N-1||yy>=N-1)continue;const i=yy*N+xx;
-  if(R.solid[i]||!R.m.reach[i])continue;const d=k*k+j*j;if(d<bd){bd=d;best=i}}return best}
-function fsdPlan(G){const NN=N*N,sx=R.x/T|0,sy=R.y/T|0,S0=sy*N+sx,gx=G%N,gy=G/N|0,c=fsdCost(),sol=R.solid;
+  if(R.solid[i]||!(R.ow?fsdReach():R.m.reach)[i])continue;const d=k*k+j*j;if(d<bd){bd=d;best=i}}return best}
+function fsdPlan(G,hw){hw=hw||.7;const NN=N*N,sx=R.x/T|0,sy=R.y/T|0,S0=sy*N+sx,gx=G%N,gy=G/N|0,c=fsdCost(),sol=R.solid;
  const g=new Float32Array(NN).fill(1e9),from=new Int32Array(NN).fill(-1),done=new Uint8Array(NN),H=[],F=[];
  const push=(i,f)=>{H.push(i);F.push(f);let k=H.length-1;while(k){const p=(k-1)>>1;if(F[p]<=f)break;H[k]=H[p];F[k]=F[p];k=p}H[k]=i;F[k]=f};
  const pop=()=>{const top=H[0],li=H.pop(),lf=F.pop(),n=H.length;if(n){let k=0;for(;;){const l=2*k+1,r=l+1;let m=-1,mf=lf;if(l<n&&F[l]<mf){m=l;mf=F[l]}if(r<n&&F[r]<mf){m=r;mf=F[r]}if(m<0)break;H[k]=H[m];F[k]=F[m];k=m}H[k]=li;F[k]=lf}return top};
- const h=i=>{const dx=Math.abs(i%N-gx),dy=Math.abs((i/N|0)-gy);return .7*(Math.max(dx,dy)+.414*Math.min(dx,dy))};
+ const h=i=>{const dx=Math.abs(i%N-gx),dy=Math.abs((i/N|0)-gy);return hw*(Math.max(dx,dy)+.414*Math.min(dx,dy))};
  g[S0]=0;push(S0,h(S0));let it=0;
  while(H.length){const i=pop();if(done[i])continue;done[i]=1;if(i===G||++it>NN)break;const x=i%N,y=i/N|0;
   for(const [dx,dy,d] of D8){const nx=x+dx,ny=y+dy;if(nx<1||ny<1||nx>=N-1||ny>=N-1)continue;const j=ny*N+nx;if(done[j]||fsdHard(j))continue;
@@ -4297,24 +4305,46 @@ function fsdPlan(G){const NN=N*N,sx=R.x/T|0,sy=R.y/T|0,S0=sy*N+sx,gx=G%N,gy=G/N|
  const path=[];for(let k=G;k!==-1;k=from[k])path.push(k);path.reverse();
  let len=0;for(let k=1;k<path.length;k++)len+=Math.hypot(path[k]%N-path[k-1]%N,(path[k]/N|0)-(path[k-1]/N|0));
  return {pts:path.map(k=>[(k%N)*T+8,(k/N|0)*T+8]),len}}
-function fsdGo(G,quiet){const p=fsdPlan(G);if(!p){if(!quiet)msg('FSD · NO ROUTE');R.fsd=null;return false}
+function fsdGo(G,quiet,hw){const p=fsdPlan(G,hw);if(!p){if(!quiet)msg('FSD · NO ROUTE');R.fsd=null;return false}
  R.fsd={pts:p.pts,len:p.len,i:0,goal:G,stuck:0,re:0,lx:R.x,ly:R.y};return true}
-function fsdSteer(dt){const f=R.fsd,P=f.pts,end=P[P.length-1];
- if(Math.hypot(R.x-end[0],R.y-end[1])<20){R.fsd=null;msg('FSD · ARRIVED');return null}
+// open world: the goal can be anywhere on the real map. The route runs inside the loaded 3 km toward it, to the edge if
+// the goal is further, and is planned again every time the map slides, so the truck keeps going until it gets there.
+function fsdLocal(gg){const W=OWRUN,M=12,lx=gg[0]-W.WX,ly=gg[1]-W.WY,out=[];
+ if(lx>=M&&ly>=M&&lx<N-M&&ly<N-M){const G=fsdSnap(Math.round(lx),Math.round(ly));if(G>=0)out.push({G,fin:1})}
+ if(!out.length){const gr=OWF.route(R.x/T+W.WX,R.y/T+W.WY,gg[0],gg[1]);R.fsdGR=gr;
+  if(gr){let last=null;for(const q of gr){const x=q[0]-W.WX,y=q[1]-W.WY;if(x<M||y<M||x>=N-M||y>=N-M){if(last)break;continue}last=[x,y]}
+   if(last){const G=fsdSnap(Math.round(last[0]),Math.round(last[1]));if(G>=0&&Math.hypot(G%N-R.x/T,(G/N|0)-R.y/T)>8)out.push({G,fin:0})}}}
+ if(out.length<2&&!out.some(c=>c.fin)){const sx=R.x/T,sy=R.y/T,dx=lx-sx,dy=ly-sy,L=Math.hypot(dx,dy)||1;let t=1;
+  if(dx>0)t=Math.min(t,(N-1-M-sx)/dx);else if(dx<0)t=Math.min(t,(M-sx)/dx);if(dy>0)t=Math.min(t,(N-1-M-sy)/dy);else if(dy<0)t=Math.min(t,(M-sy)/dy);
+  const ex=sx+dx*t,ey=sy+dy*t,px=-dy/L,py=dx/L,seen=new Set();
+  for(let k=0;k<14&&out.length<4;k++)for(const sg of k?[1,-1]:[1]){const o=k*20*sg,G=fsdSnap(clamp(Math.round(ex+px*o),M,N-1-M),clamp(Math.round(ey+py*o),M,N-1-M));if(G>=0&&!seen.has(G)){seen.add(G);out.push({G,fin:0})}}}
+ // nothing reachable on that side of the loaded area (a river with its bridge further on, say): head for the reachable spot closest to the goal
+ if(out.length<4){const rc=fsdReach(),so=R.solid;let best=-1,bd=1e18;for(let y=M;y<N-M;y+=3)for(let x=M;x<N-M;x+=3){const i=y*N+x;if(!rc[i]||so[i])continue;const d=(x-lx)**2+(y-ly)**2;if(d<bd){bd=d;best=i}}
+  if(best>=0&&!out.some(c=>c.G===best)&&Math.hypot(best%N-R.x/T,(best/N|0)-R.y/T)>8)out.push({G:best,fin:0})}
+ return out}
+function fsdGoW(gg,quiet){if(!R.fsd||R.fsd.gg!==gg)R.fsdAv=null;for(const c of fsdLocal(gg))if(fsdGo(c.G,true,c.fin?.7:1.1)){R.fsd.gg=gg;R.fsd.fin=c.fin;return true}
+ if(!quiet)msg('FSD · NO ROUTE');R.fsd=null;return false}
+function fsdSteer(dt){{const f=R.fsd;if(f.gg&&!f.fin&&!f.tried&&f.pts.length-f.i<40){const re=f.re,o=f.pts[f.pts.length-1];if(!fsdGoW(f.gg,true)){msg('FSD · NO ROUTE',2.5);return null}const e=R.fsd.pts[R.fsd.pts.length-1];R.fsd.re=re;R.fsd.tried=Math.hypot(e[0]-o[0],e[1]-o[1])<T*8?1:0}}
+ const f=R.fsd,P=f.pts,end=P[P.length-1];
+ if(Math.hypot(R.x-end[0],R.y-end[1])<20){if(f.gg&&!f.fin){f.st=0;return null}R.fsd=null;msg('FSD · ARRIVED');return null}
  while(f.i<P.length-1&&Math.hypot(R.x-P[f.i][0],R.y-P[f.i][1])<24)f.i++;
  // also skip ahead if a later waypoint is closer (after a ram or a shove)
  for(let k=f.i+1;k<Math.min(P.length,f.i+6);k++)if(Math.hypot(R.x-P[k][0],R.y-P[k][1])<Math.hypot(R.x-P[f.i][0],R.y-P[f.i][1]))f.i=k;
  const off=Math.hypot(R.x-P[f.i][0],R.y-P[f.i][1]);
- f.st=(f.st||0)+dt;if(f.st>1.4){f.stuck=Math.hypot(R.x-f.lx,R.y-f.ly)<10;f.lx=R.x;f.ly=R.y;f.st=0}
- if(off>56||f.stuck){if(++f.re>6){R.fsd=null;msg('FSD · ROUTE BLOCKED',2.5);return null}const re=f.re;if(!fsdGo(f.goal,true))return null;R.fsd.re=re;return fsdSteer(dt)}
+ f.st=(f.st||0)+dt;if(f.st>1.4){f.stuck=Math.hypot(R.x-f.lx,R.y-f.ly)<10;f.lx=R.x;f.ly=R.y;f.st=0;
+  // pinned by a crowd, not by the road: keep pushing through them instead of giving up on the route
+  if(f.stuck){let n=0;for(const z of R.zs)if(!z.dead&&Math.abs(z.x-R.x)<32&&Math.abs(z.y-R.y)<32&&++n>=4)break;if(n>=4)f.stuck=false}}
+ if(f.stuck){const cx=R.x/T|0,cy=R.y/T|0;R.fsdAv=R.fsdAv||new Set();for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++){const x=cx+k,y=cy+j;if(x>=0&&y>=0&&x<N&&y<N&&R.solid[y*N+x])R.fsdAv.add(y*N+x)}R.freach=null}
+ if(off>56||f.stuck){if(++f.re>6){R.fsd=null;msg('FSD · ROUTE BLOCKED',2.5);return null}const re=f.re,tr=f.tried;if(!(f.gg?fsdGoW(f.gg,true):fsdGo(f.goal,true)))return null;R.fsd.re=re;R.fsd.tried=tr;return fsdSteer(dt)}
  const tg=P[Math.min(P.length-1,f.i+1)],a=Math.atan2(tg[1]-R.y,tg[0]-R.x);
  let df=a-R.ang;df=Math.abs(Math.atan2(Math.sin(df),Math.cos(df)));
  const left=f.len?Math.hypot(R.x-end[0],R.y-end[1]):0;
- let il=df>1.3?.5:df>.6?.75:1;if(left<64)il=Math.min(il,.65);
+ let il=df>1.3?.55:df>.6?.75:1;if(left<64&&f.fin!==0)il=Math.min(il,.65);
  const u=Math.cos(a),v=Math.sin(a),k=il*Math.SQRT1_2;return [(u-v)*k,(u+v)*k]}
 const mapXY=(cx,cy)=>{const r=$('mapc').getBoundingClientRect(),V=mvN()/MV.z;return [MV.cx-V/2+(cx-r.left)/r.width*V,MV.cy-V/2+(cy-r.top)/r.height*V]};
-function mapTap(e){if(state!=='map')return;if(!save.lv.fsd){msg('INSTALL FSD1500 TO SELF-DRIVE');return}
+function mapTap(e){if(state!=='map')return;R.fsdAv=null;if(!save.lv.fsd){msg('INSTALL FSD1500 TO SELF-DRIVE');return}
  const q=mapXY(e.clientX,e.clientY),x=Math.floor(q[0]),y=Math.floor(q[1]);
+ if(R.ow&&OWRUN){const M=OWF.worldN(),gg=[clamp(x+OWRUN.WX,2,M-3)+.5,clamp(y+OWRUN.WY,2,M-3)+.5];if(fsdGoW(gg)){drawMap();msg('FSD ENGAGED');setTimeout(()=>{if(state==='map')closeMap()},450)}else drawMap();return}
  const G=fsdSnap(clamp(x,1,N-2),clamp(y,1,N-2));if(G<0)return;
  if(fsdGo(G)){drawMap();msg('FSD ENGAGED');setTimeout(()=>{if(state==='map')closeMap()},450)}else drawMap()}
 {const pts=new Map();let drag=0,pinch=0,sx=0,sy=0;const mc=$('mapc');
@@ -5536,7 +5566,7 @@ function shiftAll(sx,sy){const seen=new WeakSet();
   for(const k of Object.keys(o)){if(k==='spr'||k==='items'||k==='qj'||k==='farm')continue;const v=o[k];if(v&&typeof v==='object')sh(v,d+1)}};
  for(const k of Object.keys(R)){if(SKIP.has(k))continue;const ds=Object.getOwnPropertyDescriptor(R,k);if(!ds||ds.get)continue;const v=R[k];if(v&&typeof v==='object')sh(v,0)}
  R.x+=sx;R.y+=sy;R.padX+=sx;R.padY+=sy}
-function shift(nWX,nWY){const t0=performance.now(),m=R.m,n=NW,dX=nWX-OWRUN.WX,dY=nWY-OWRUN.WY,sx=-dX*T,sy=-dY*T,oWX=OWRUN.WX,oWY=OWRUN.WY;
+function shift(nWX,nWY){const fo=R.fsd&&R.fsd.gg?R.fsd:null,t0=performance.now(),m=R.m,n=NW,dX=nWX-OWRUN.WX,dY=nWY-OWRUN.WY,sx=-dX*T,sy=-dY*T,oWX=OWRUN.WX,oWY=OWRUN.WY;
  // bosses that would fall out of the window go back to their spot (dead ones stay dead)
  for(const z of R.zs)if(z.t==='boss'){if(z.dead){OWRUN.done[z.zi]=1;continue}const x=z.x/T+(-dX),y=z.y/T+(-dY);if(x<8||y<8||x>=n-8||y>=n-8){z.dead=true;z.gone=1;OWRUN.boss[z.zi]=0}}
  R.zs=R.zs.filter(z=>!z.gone);
@@ -5560,7 +5590,7 @@ function shift(nWX,nWY){const t0=performance.now(),m=R.m,n=NW,dX=nWX-OWRUN.WX,dY
  const inside=o=>o.x>=0&&o.y>=0&&o.x<WS&&o.y<WS;
  for(const k of ['zs','crates','props','bags','picks','parts','texts','shots','slams','puddles','acid','waves','rockets','harps','mines','flares'])if(Array.isArray(R[k]))R[k]=R[k].filter(inside);
  for(const p of R.props)p.i=tIdx(p.x,p.y);
- R.bolts=[];R.tracers=[];R.ytr=[];R.fx=[];R.fsd=null;R.fcost=null;R.mapImg=null;R.roadLab=null;R.roadSet=null;R.roadT=null;R.ohp=new Map();R.ocd=new Map();R.unstick=null;
+ R.bolts=[];R.tracers=[];R.ytr=[];R.fx=[];R.fsd=null;R.fcost=null;R.freach=null;R.mapImg=null;R.roadLab=null;R.roadSet=null;R.roadT=null;R.ohp=new Map();R.ocd=new Map();R.unstick=null;
  lap('ents');ensureSprites(m,THL[0]);lap('spr');
  // ground pictures already drawn stay if both windows hold everything under them
  {const DX=(sx-sy)/GCH,DY=(sx+sy)/2/GCH,nc=new Map();
@@ -5575,13 +5605,14 @@ function shift(nWX,nWY){const t0=performance.now(),m=R.m,n=NW,dX=nWX-OWRUN.WX,dY
  lap('spawn');placeBosses(m,false);
  for(const st of placeSites(m))if(!R.sites.some(o=>o.zi===st.zi&&!o.q&&!o.farm))R.sites.push(st);
  if(save.jobs)for(const c of JOBS().list)if(c.k==='quest'&&c.acc&&c.g!==driverId()&&!R.sites.some(o=>o.q===c.id)){const st=questSite(m,c.z,R.sites);if(st){st.q=c.id;st.qj=c;R.sites.push(st)}}
- lap('sites');OWRUN.prof=P;OWRUN.lastShift=performance.now()-t0}
+ lap('sites');// FSD keeps its route (moved with the map) and plans the next stretch when it gets near the end of this one
+ R.fsdAv=null;if(fo){fo.pts=fo.pts.map(q=>[q[0]+sx,q[1]+sy]);fo.lx+=sx;fo.ly+=sy;fo.tried=0;fo.re=0;R.fsd=fo}OWRUN.prof=P;OWRUN.lastShift=performance.now()-t0}
 // each frame: keep the window centred on the truck, read map chunks ahead, rasterise the next cells when there is time
 let fr=0;
 function tick(){if(!R||!R.ow||!OWRUN||state!=='run')return;const cx=Math.floor(R.x/T/CT),cy=Math.floor(R.y/T/CT),CX=OWRUN.WX/CT,CY=OWRUN.WY/CT;
  if(!(fr++%20)){const ci=(OWRUN.WX+384)*TM/S,cj=(YM-(OWRUN.WY+384)*TM)/S;if(CH.size>48)for(const [k,C] of CH)if(Math.max(Math.abs(C.i+.5-ci),Math.abs(C.j+.5-cj))>3.5)CH.delete(k)}
  if(!(fr%20))for(let dy=-1;dy<=3;dy++)for(let dx=-1;dx<=3;dx++)for(const k of cellChunks(CX+dx,CY+dy))if(!CH.has(k))want.add(k);pump();
- if(cx===1&&cy===1){if(fr%6===0){for(let dy=-1;dy<=3;dy++)for(let dx=-1;dx<=3;dx++){const a=CX+dx,b=CY+dy;if(CELL.has(a*100000+b)||!cellReady(a,b))continue;cell(a,b);return}}return}
+ const fx=R.x/T/CT,fy=R.y/T/CT,HY=.15;if(fx>1-HY&&fx<2+HY&&fy>1-HY&&fy<2+HY){if(fr%6===0){for(let dy=-1;dy<=3;dy++)for(let dx=-1;dx<=3;dx++){const a=CX+dx,b=CY+dy;if(CELL.has(a*100000+b)||!cellReady(a,b))continue;cell(a,b);return}}return}
  const nWX=OWRUN.WX+(cx-1)*CT,nWY=OWRUN.WY+(cy-1)*CT;
  for(let dy=0;dy<3;dy++)for(let dx=0;dx<3;dx++)if(!cellReady(nWX/CT+dx,nWY/CT+dy))return;
  shift(nWX,nWY)}
@@ -5601,7 +5632,24 @@ function mapBase(g,ox,oy,V,cw,z){const sc=cw/V,WX=OWRUN.WX,WY=OWRUN.WY,M=worldN(
  for(const [xm,ym,nn,c,ang] of LAB){if(c<minC)continue;const x=(xm/TM-WX-ox)*sc,y=((YM-ym)/TM-WY-oy)*sc;if(x<-60||y<-10||x>cw+60||y>cw+10)continue;const t=abbr(NAMES[nn]),sz=c>=3?11:10;g.font=`bold ${sz}px monospace`;const w=g.measureText(t).width+6;
   if(boxes.some(b=>x-w/2-14<b[0]+b[2]&&b[0]<x+w/2+14&&Math.abs(y-b[1])<sz+10))continue;boxes.push([x-w/2,y,w]);g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(t,x,y);g.fillStyle=c>=3?'#bfe6ff':c>=2?'#fff2c8':'#e8e8e8';g.fillText(t,x,y)}
  g.textAlign='left';g.textBaseline='alphabetic'}
-return{prepare,tick,global,TM,worldN,mapBase,get head(){return HEAD},cells:CELL,chunks:CH}})();
+// FSD over long drives: a coarse route on the road picture of the whole map (one pixel is 14 tiles, about 55 m), so the truck
+// heads for the bridge or the main road that really goes there instead of the straight line. Highways cost least, side streets more, off-road a lot.
+let RM=null;
+function roadMask(){if(RM)return RM;if(!ROADS||!ROADS.complete||!ROADS.naturalWidth)return null;const W=ROADS.naturalWidth,c=document.createElement('canvas');c.width=c.height=W;
+ const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(ROADS,0,0);const d=g.getImageData(0,0,W,W).data,m=new Float32Array(W*W);
+ for(let i=0,j=0;i<W*W;i++,j+=4){const a=d[j+3];m[i]=a<60?25:d[j+2]>230?1:d[j]>250?(a>240?1.2:1.3):a>190?2:a>160?2.5:3}
+ return RM={W,m,k:W/worldN()}}
+function route(ax,ay,bx,by){const Q=roadMask();if(!Q)return null;const {W,m,k}=Q,sx=cl(ax*k|0,0,W-1),sy=cl(ay*k|0,0,W-1),gx=cl(bx*k|0,0,W-1),gy=cl(by*k|0,0,W-1);
+ for(const pad of [40,160]){const x0=Math.max(0,Math.min(sx,gx)-pad),y0=Math.max(0,Math.min(sy,gy)-pad),x1=Math.min(W-1,Math.max(sx,gx)+pad),y1=Math.min(W-1,Math.max(sy,gy)+pad),bw=x1-x0+1,bh=y1-y0+1,NB=bw*bh;
+  const gs=new Float32Array(NB).fill(1e9),fr=new Int32Array(NB).fill(-1),dn=new Uint8Array(NB),H=[],F=[],L=(x,y)=>(y-y0)*bw+(x-x0);
+  const push=(i,f)=>{H.push(i);F.push(f);let q=H.length-1;while(q){const pp=(q-1)>>1;if(F[pp]<=f)break;H[q]=H[pp];F[q]=F[pp];q=pp}H[q]=i;F[q]=f};
+  const pop=()=>{const top=H[0],li=H.pop(),lf=F.pop(),n=H.length;if(n){let q=0;for(;;){const l=2*q+1,r=l+1;let mm=-1,mf=lf;if(l<n&&F[l]<mf){mm=l;mf=F[l]}if(r<n&&F[r]<mf){mm=r;mf=F[r]}if(mm<0)break;H[q]=H[mm];F[q]=F[mm];q=mm}H[q]=li;F[q]=lf}return top};
+  const S0=L(sx,sy),G=L(gx,gy),hh=i=>{const dx=Math.abs(i%bw+x0-gx),dy=Math.abs((i/bw|0)+y0-gy);return Math.max(dx,dy)+.414*Math.min(dx,dy)};gs[S0]=0;push(S0,hh(S0));
+  while(H.length){const i=pop();if(dn[i])continue;dn[i]=1;if(i===G)break;const x=i%bw+x0,y=(i/bw|0)+y0;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X<x0||Y<y0||X>x1||Y>y1)continue;const j=L(X,Y);if(dn[j])continue;const ng=gs[i]+m[Y*W+X]*(dx&&dy?1.414:1);if(ng<gs[j]){gs[j]=ng;fr[j]=i;push(j,ng+hh(j))}}}
+  if(fr[G]<0&&G!==S0)continue;const out=[];for(let i=G;i!==-1;i=fr[i])out.push([((i%bw)+x0+.5)/k,((i/bw|0)+y0+.5)/k]);return out.reverse()}
+ return null}
+return{prepare,tick,global,TM,worldN,mapBase,route,get head(){return HEAD},cells:CELL,chunks:CH}})();
 
 const mvN=()=>R&&R.ow?OWF.worldN():N,mvO=()=>R&&R.ow&&OWRUN?[-OWRUN.WX,-OWRUN.WY]:[0,0];
 // open world: load the real map around the garage you picked, then start the same run on it
