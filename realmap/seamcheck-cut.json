@@ -1,0 +1,69 @@
+{
+"joins_checked": 121,
+"join_heading_change_deg": {
+"median": 2.1,
+"p95": 12.4,
+"max": 169.5
+},
+"joins_over_20deg": [
+[
+43.48966810244854,
+7,
+[
+-5225.0,
+-1715.0
+]
+],
+[
+51.59437437351423,
+7,
+[
+-5050.0,
+-1894.0
+]
+],
+[
+169.5288602239733,
+8,
+[
+43634.0,
+7712.0
+]
+],
+[
+29.95642919306976,
+7,
+[
+45781.0,
+6930.0
+]
+]
+],
+"joining_curves": 70,
+"curve_max_grade_pct": {
+"median": 12.7,
+"p95": 33.1
+},
+"curve_grade_baseline_ordinary_mountain_roads_pct": {
+"median": 20.8,
+"p95": 43.4
+},
+"dead_ends_within_300m_of_seam": 90,
+"dead_ends_same_band_15km_north_baseline": 93,
+"by_class": {
+"3": 1,
+"4": 1,
+"5": 10,
+"6": 36,
+"7": 38,
+"8": 4
+},
+"terrain_steepest_grade_near_seam_pct": {
+"median": 65.1,
+"p95": 89.3
+},
+"terrain_steepest_grade_away_from_seam_pct": {
+"median": 58.2,
+"p95": 90.2
+}
+}

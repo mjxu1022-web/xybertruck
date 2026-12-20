@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Xybertruck 1:1 drive test</title>
+<meta name="claude:search" content="A top-down driving test on a true-scale real map of the Boise region and the mountains up to Warm Lake. Drive a truck with the keyboard or touch buttons on real-size roads, or let the autopilot drive a route; the dashboard shows speed, road type, grade and trip time. Looks like a top-down driving game over a shaded map.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#222;font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;color:#222}
+canvas{display:block;touch-action:none}
+.panel{position:fixed;background:rgba(255,253,247,.93);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.3);padding:8px 10px}
+#hud{left:10px;top:10px;min-width:190px;font-variant-numeric:tabular-nums}
+#hud b{font-size:26px}#hud .s{color:#555;font-size:12px}
+#menu{right:10px;top:10px;max-width:240px}
+#menu button,#menu select{font:inherit;margin:2px 0;padding:5px 8px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer;width:100%}
+#mini{position:fixed;right:10px;bottom:10px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.35);background:#000}
+#log{left:10px;bottom:10px;max-width:360px;font-size:12px;display:none}
+#help{left:10px;top:142px;font-size:12px;color:#444;max-width:220px}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#eee;font-size:16px;background:#222}
+#touch{position:fixed;left:0;right:0;bottom:0;height:150px;display:none;pointer-events:none}
+#touch div{position:absolute;bottom:18px;width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.7);pointer-events:auto;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;user-select:none}
+@media (pointer:coarse){#touch{display:block}#help{display:none}#mini{bottom:170px}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud" class="panel"><b id="spd">0</b> km/h<div id="surf" class="s"></div><div id="elev" class="s"></div><div id="trip" class="s"></div></div>
+<div id="help" class="panel">W/↑ gas · S/↓ brake/reverse · A D/← → steer · Space handbrake · +/− zoom · P autopilot</div>
+<div id="menu" class="panel"><div style="font-weight:600;margin-bottom:4px">Xybertruck 1:1 drive test</div>
+<select id="tp"></select><select id="rt"><option value="">Autopilot route…</option></select><button id="ap">Autopilot: off</button>
+<div class="s" id="rinfo" style="font-size:12px;color:#555;margin-top:4px"></div></div>
+<canvas id="mini" width="200" height="200"></canvas>
+<div id="log" class="panel"></div>
+<div id="touch"><div id="tl" style="left:18px">◀</div><div id="tr" style="left:104px">▶</div><div id="tb" style="right:104px">■</div><div id="tg" style="right:18px">▲</div></div>
+<div id="load">Loading the real map…</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d');
+let M,LY={},BASE,BPX,DEM,VW=0,VH=0,DPR=1;
+// ---------- loading ----------
+// data files are gzip, stored as base64 text so any static host serves them
+async function getBin(u){const t=(await (await fetch(u)).text()).trim();const b=atob(t);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer}
+async function gunzip(buf){return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+async function load(){
+ M=await (await fetch('meta.json')).json();$('load').textContent='Loading roads and buildings…';
+ const [vb,db]=await Promise.all([getBin('vec.b64.txt').then(gunzip),getBin('dem.b64.txt').then(gunzip)]);
+ DEM=new Int16Array(db);
+ BASE=new Image();BASE.src='base.jpg';await BASE.decode();
+ {const c=document.createElement('canvas');c.width=BASE.width;c.height=BASE.height;const x=c.getContext('2d');x.drawImage(BASE,0,0);BPX=x.getImageData(0,0,c.width,c.height).data}
+ $('load').textContent='Indexing…';await new Promise(r=>setTimeout(r,0));
+ for(const [k,m] of Object.entries(M.meta)){
+  const cls=new Uint8Array(vb,m.cls[0],m.cls[1]),cnt=new Uint16Array(vb,m.cnt[0],m.cnt[1]),d=new Int32Array(vb,m.xy[0],m.xy[1]);
+  const xy=new Float32Array(d.length);let ax=0,ay=0;for(let i=0;i<d.length;i+=2){ax+=d[i];ay+=d[i+1];xy[i]=ax;xy[i+1]=ay}
+  const n=m.n,off=new Uint32Array(n+1),bb=new Float32Array(n*4);
+  for(let f=0,p=0;f<n;f++){off[f]=p;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let j=0;j<cnt[f];j++,p++){const x=xy[2*p],y=xy[2*p+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}bb.set([x0,y0,x1,y1],f*4);off[f+1]=p}
+  const C=250,gw=Math.ceil(M.W/C)+1,gh=Math.ceil(M.H/C)+1,cells=new Map();
+  for(let f=0;f<n;f++){const a=Math.max(0,bb[f*4]/C|0),b=Math.max(0,bb[f*4+1]/C|0),c=Math.min(gw-1,bb[f*4+2]/C|0),e=Math.min(gh-1,bb[f*4+3]/C|0);
+   if((c-a+1)*(e-b+1)>4000)continue;for(let y=b;y<=e;y++)for(let x=a;x<=c;x++){const id=y*gw+x;let l=cells.get(id);if(!l)cells.set(id,l=[]);l.push(f)}}
+  // very large polygons (big lakes) go in a list checked by bounding box
+  const big=[];for(let f=0;f<n;f++){const a=bb[f*4]/C|0,c=bb[f*4+2]/C|0,b=bb[f*4+1]/C|0,e=bb[f*4+3]/C|0;if((c-a+1)*(e-b+1)>4000)big.push(f)}
+  LY[k]={n,cls,xy,off,bb,cells,gw,gh,C,big,stamp:new Uint32Array(n),tick:0};
+ }
+ for(const [n,x,y] of M.spots){const o=document.createElement('option');o.textContent='Go to: '+n;o.value=x+','+y;$('tp').appendChild(o)}
+ for(const n of Object.keys(M.routes)){const o=document.createElement('option');o.textContent=`${n} (${M.routes[n].km} km)`;o.value=n;$('rt').appendChild(o)}
+ const s=M.spots[0];reset(s[1],s[2]);$('load').remove();resize();last=performance.now();requestAnimationFrame(loop);
+}
+function query(L,x0,y0,x1,y1){const out=[],t=++L.tick,C=L.C;const a=Math.max(0,x0/C|0),b=Math.max(0,y0/C|0),c=Math.min(L.gw-1,x1/C|0),e=Math.min(L.gh-1,y1/C|0);
+ for(let y=b;y<=e;y++)for(let x=a;x<=c;x++){const l=L.cells.get(y*L.gw+x);if(l)for(const f of l)if(L.stamp[f]!==t){L.stamp[f]=t;out.push(f)}}
+ for(const f of L.big)if(L.bb[f*4]<=x1&&L.bb[f*4+2]>=x0&&L.bb[f*4+1]<=y1&&L.bb[f*4+3]>=y0&&L.stamp[f]!==t){L.stamp[f]=t;out.push(f)}return out}
+// ---------- world lookups ----------
+function elev(x,y){const gx=x/M.dm+.5,gy=y/M.dm+.5,i=Math.max(0,Math.min(M.dw-2,gx|0)),j=Math.max(0,Math.min(M.dh-2,gy|0)),fx=Math.min(1,Math.max(0,gx-i)),fy=Math.min(1,Math.max(0,gy-j)),w=M.dw;
+ return ((DEM[j*w+i]*(1-fx)+DEM[j*w+i+1]*fx)*(1-fy)+(DEM[(j+1)*w+i]*(1-fx)+DEM[(j+1)*w+i+1]*fx)*fy)/4}
+function ground(x,y){const px=Math.max(0,Math.min(BASE.width-1,x/M.bmpp|0)),py=Math.max(0,Math.min(BASE.height-1,(M.bh*M.bmpp-y)/M.bmpp|0)),i=(py*BASE.width+px)*4;return [BPX[i],BPX[i+1],BPX[i+2]]}
+const isForest=c=>c[1]>c[0]+8&&c[1]>c[2]+15;
+function inPoly(L,f,x,y){let ins=false;const o=L.off[f],e=L.off[f+1],xy=L.xy;for(let i=o,j=e-1;i<e;j=i++){const xi=xy[2*i],yi=xy[2*i+1],xj=xy[2*j],yj=xy[2*j+1];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)ins=!ins}return ins}
+const RW=[24,16,14,11,9,8,5,4,1.6];
+function roadAt(x,y){const L=LY.road;let best=null,bd=1e9;for(const f of query(L,x-30,y-30,x+30,y+30)){if(L.bb[f*4]>x+30||L.bb[f*4+2]<x-30||L.bb[f*4+1]>y+30||L.bb[f*4+3]<y-30)continue;
+ const c=L.cls[f],hw=RW[c]/2+.8,o=L.off[f],e=L.off[f+1],xy=L.xy;for(let i=o;i<e-1;i++){const ax=xy[2*i],ay=xy[2*i+1],bx=xy[2*i+2],by=xy[2*i+3],dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l2)),d=Math.hypot(ax+t*dx-x,ay+t*dy-y);
+  if(d<hw&&(best===null||c<best)){best=c;bd=d}}}return best}
+function hitBuilding(x,y){const L=LY.bld;for(const f of query(L,x-2,y-2,x+2,y+2)){if(L.bb[f*4]>x||L.bb[f*4+2]<x||L.bb[f*4+1]>y||L.bb[f*4+3]<y)continue;if(inPoly(L,f,x,y))return true}return false}
+function inWater(x,y){const L=LY.wp;for(const f of query(L,x-1,y-1,x+1,y+1)){if(L.bb[f*4]>x||L.bb[f*4+2]<x||L.bb[f*4+1]>y||L.bb[f*4+3]<y)continue;if(inPoly(L,f,x,y))return true}return false}
+const SURF=['Motorway','Highway','Main road','Secondary road','Local road','Street','Service road','Dirt track','Trail'];
+// ---------- truck ----------
+const T={x:0,y:0,h:0,v:0,steer:0,len:5.7,wid:2.2,wb:3.8};let trip={t:0,d:0,hits:0,off:0,maxg:0,climb:0},keys={},AP=null,zoomU=1,zs=5,camx=0,camy=0;
+function reset(x,y){T.x=+x;T.y=+y;T.v=0;T.h=Math.PI/2;{const L=LY.road;let bd=1e9;for(const f of query(L,T.x-60,T.y-60,T.x+60,T.y+60)){if(L.cls[f]>6)continue;const o=L.off[f],e=L.off[f+1],xy=L.xy;for(let i=o;i<e-1;i++){const ax=xy[2*i],ay=xy[2*i+1],dx=xy[2*i+2]-ax,dy=xy[2*i+3]-ay,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((T.x-ax)*dx+(T.y-ay)*dy)/l2)),d=Math.hypot(ax+t*dx-T.x,ay+t*dy-T.y);if(d<bd){bd=d;T.h=Math.atan2(dy,dx);T.x=ax+t*dx;T.y=ay+t*dy}}}}camx=T.x;camy=T.y;trip={t:0,d:0,hits:0,off:0,maxg:0,climb:0}}
+function surfaceParams(){const rc=roadAt(T.x,T.y);if(rc!==null&&rc<=6)return{name:SURF[rc],vmax:rc<=1?42:rc<=4?36:30,grip:1,rc};if(rc===7)return{name:'Dirt track',vmax:22,grip:.8,rc};if(rc===8)return{name:'Trail',vmax:15,grip:.75,rc};
+ if(inWater(T.x,T.y))return{name:'Water (wading)',vmax:3,grip:.4,rc:null};const g=ground(T.x,T.y);return isForest(g)?{name:'Off-road, forest',vmax:9,grip:.6,rc:null}:{name:'Off-road',vmax:16,grip:.7,rc:null}}
+let SP=surfaceParams;
+function step(dt,input){
+ const S=surfaceParams();T.surf=S;
+ const ux=Math.cos(T.h),uy=Math.sin(T.h),z0=elev(T.x,T.y),z1=elev(T.x+ux*8,T.y+uy*8),grade=(z1-z0)/8;T.grade=grade;
+ let a=0;if(input.gas>0)a=input.gas*6.5*Math.max(0,1-Math.abs(T.v)/S.vmax);if(input.brake>0){if(T.v>0.5)a=-11*input.brake;else a=-3.5*input.brake*Math.max(0,1-Math.abs(T.v)/8)}
+ if(input.hand)a=-Math.sign(T.v)*13;
+ a-=9.81*grade*0.85;a-=0.0045*T.v*Math.abs(T.v)+0.25*Math.sign(T.v);if(Math.abs(T.v)>S.vmax)a-=(Math.abs(T.v)-S.vmax)*0.8*Math.sign(T.v);
+ T.v+=a*dt;if(Math.abs(T.v)<0.05&&!input.gas&&!input.brake)T.v=0;
+ const sm=0.6/(1+Math.abs(T.v)/14);T.steer+=(input.steer*sm-T.steer)*Math.min(1,dt*6);
+ T.h+=T.v*Math.tan(T.steer)/T.wb*dt*S.grip;
+ const nx=T.x+Math.cos(T.h)*T.v*dt,ny=T.y+Math.sin(T.h)*T.v*dt;
+ // collision: the truck's nose and corners against buildings, and the map edge
+ const fx=Math.cos(T.h),fy=Math.sin(T.h),pts=[[nx+fx*T.len/2,ny+fy*T.len/2],[nx+fx*T.len/2-fy*T.wid/2,ny+fy*T.len/2+fx*T.wid/2],[nx+fx*T.len/2+fy*T.wid/2,ny+fy*T.len/2-fx*T.wid/2],[nx-fx*T.len/2,ny-fy*T.len/2]];
+ if(nx<5||ny<5||nx>M.W-5||ny>M.H-5||(S.rc===null||S.rc>6)&&pts.some(p=>hitBuilding(p[0],p[1]))){T.v*=-0.25;trip.hits++}else{trip.d+=Math.hypot(nx-T.x,ny-T.y);T.x=nx;T.y=ny}
+ trip.t+=dt;if(S.rc===null&&Math.abs(T.v)>1)trip.off+=dt;if(Math.abs(T.v)>3)trip.maxg=Math.max(trip.maxg,Math.abs(grade));if(grade>0&&T.v>0)trip.climb+=grade*T.v*dt;
+}
+// ---------- autopilot ----------
+function startAP(name){const r=M.routes[name];if(!r)return;AP={name,pts:r.pts,cls:r.cls,i:0,done:false,cum:null};const c=[0];for(let i=1;i<r.pts.length;i++)c.push(c[i-1]+Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]));AP.cum=c;
+ reset(r.pts[0][0],r.pts[0][1]);T.x=r.pts[0][0];T.y=r.pts[0][1];T.h=Math.atan2(r.pts[1][1]-r.pts[0][1],r.pts[1][0]-r.pts[0][0]);$('ap').textContent='Autopilot: on';$('rinfo').textContent=`${r.km} km · about ${r.min_at_limits} min at road speeds`}
+function apInput(){const P=AP.pts;let bi=AP.i,bd=1e9,bt=0;for(let i=Math.max(0,AP.i-30);i<Math.min(P.length-1,AP.i+500);i++){const ax=P[i][0],ay=P[i][1],dx=P[i+1][0]-ax,dy=P[i+1][1]-ay,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((T.x-ax)*dx+(T.y-ay)*dy)/l2)),d=Math.hypot(ax+t*dx-T.x,ay+t*dy-T.y);if(d<bd){bd=d;bi=i;bt=t}}AP.i=bi;
+ if(bi>=P.length-2&&bt>.9||Math.hypot(P[P.length-1][0]-T.x,P[P.length-1][1]-T.y)<15){AP.done=true;return{gas:0,brake:1,steer:0}}
+ // stuck against something: back up for a moment
+ if(AP.rev>0){AP.rev-=1/60;return{gas:0,brake:1,steer:0}}
+ if(trip.hits>(AP.lastHits||0)){AP.lastHits=trip.hits;AP.rev=1.2;return{gas:0,brake:1,steer:0}}
+ const s0=AP.cum[bi]+bt*(AP.cum[bi+1]-AP.cum[bi]),Ld=Math.max(7,4+Math.max(0,T.v)*0.75);let j=bi+1;while(j<P.length-1&&AP.cum[j]-s0<Ld)j++;
+ const f=Math.max(0,Math.min(1,(s0+Ld-AP.cum[j-1])/Math.max(1e-6,AP.cum[j]-AP.cum[j-1]))),tx=P[j-1][0]+(P[j][0]-P[j-1][0])*f,ty=P[j-1][1]+(P[j][1]-P[j-1][1])*f;let ang=Math.atan2(ty-T.y,tx-T.x)-T.h;ang=Math.atan2(Math.sin(ang),Math.cos(ang));
+ const dist=Math.max(1,Math.hypot(tx-T.x,ty-T.y)),kappa=2*Math.sin(ang)/dist,delta=Math.atan(kappa*T.wb),smax=0.6/(1+Math.abs(T.v)/14);
+ // speed: road limit, then slow for the tightest bend ahead (lateral grip ~3 m/s2), and crawl back if we left the road
+ let vmax=[33,29,24,21,18,13,8,9,6][AP.cls[Math.min(bi,AP.cls.length-1)]]||13;let k=bi;
+ while(k<P.length-2&&AP.cum[k]-s0<30+T.v*T.v/5){const a=P[k],b=P[k+1],c=P[k+2],l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]);if(l1>1&&l2>1){const t1=Math.atan2(b[1]-a[1],b[0]-a[0]),t2=Math.atan2(c[1]-b[1],c[0]-b[0]);const dth=Math.abs(Math.atan2(Math.sin(t2-t1),Math.cos(t2-t1)));if(dth>.01){const R=Math.max(4,(Math.min(l1,l2)+Math.max(l1,l2)*.3)/dth);vmax=Math.min(vmax,Math.sqrt(3.0*R)+Math.max(0,AP.cum[k+1]-s0)*0.18)}}k++}
+ if(bd>12)vmax=Math.min(vmax,6);if(Math.abs(ang)>1.2)vmax=Math.min(vmax,4);
+ return{gas:T.v<vmax-0.3?1:0,brake:T.v>vmax+1?Math.min(1,(T.v-vmax)/3):0,steer:Math.max(-1,Math.min(1,delta/smax))}}
+// ---------- drawing ----------
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;cv.style.width=VW+'px';cv.style.height=VH+'px'}
+addEventListener('resize',resize);
+const CAS=['#a5502c','#a8683a','#9c7a44','#9a8660','#8f8778','#958d80','#9a9284',null,null],FIL=['#4b4d52','#505257','#55575c','#5a5c60','#5f6164','#636568','#6d6f72','#a88d66','#b9a07c'];
+function draw(){
+ const z=zs*zoomU;ctx.setTransform(DPR,0,0,DPR,0,0);
+ const x0=camx-VW/2/z,x1=camx+VW/2/z,y0=camy-VH/2/z,y1=camy+VH/2/z;
+ // world transform: metres, y up
+ const W2S=()=>ctx.setTransform(DPR*z,0,0,-DPR*z,DPR*(VW/2-camx*z),DPR*(VH/2+camy*z));W2S();
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ const bx0=Math.max(0,x0/M.bmpp-1|0),by0=Math.max(0,(M.bh*M.bmpp-y1)/M.bmpp-1|0),bx1=Math.min(M.bw,Math.ceil(x1/M.bmpp)+1),by1=Math.min(M.bh,Math.ceil((M.bh*M.bmpp-y0)/M.bmpp)+1);
+ ctx.save();ctx.scale(1,-1);ctx.drawImage(BASE,bx0,by0,bx1-bx0,by1-by0,bx0*M.bmpp,by0*M.bmpp-M.bh*M.bmpp,(bx1-bx0)*M.bmpp,(by1-by0)*M.bmpp);ctx.restore();
+ // fine grain so the ground reads at 1:1
+ if(z>1.4){ctx.fillStyle=GRAIN;ctx.globalAlpha=.55;ctx.fillRect(x0,y0,x1-x0,y1-y0);ctx.globalAlpha=1}
+ const path=(L,f,P,close)=>{const o=L.off[f],e=L.off[f+1],xy=L.xy;P.moveTo(xy[2*o],xy[2*o+1]);for(let i=o+1;i<e;i++)P.lineTo(xy[2*i],xy[2*i+1]);if(close)P.closePath()};
+ {const L=LY.wp,P=new Path2D();for(const f of query(L,x0,y0,x1,y1))path(L,f,P,1);ctx.fillStyle='#7fb6dc';ctx.fill(P)}
+ {const L=LY.wl,P=[new Path2D(),new Path2D(),new Path2D(),new Path2D()];for(const f of query(L,x0,y0,x1,y1))path(L,f,P[L.cls[f]]);ctx.strokeStyle='#7fb6dc';ctx.lineCap='round';ctx.lineJoin='round';[30,7,3,2].forEach((w,c)=>{ctx.lineWidth=w;ctx.stroke(P[c])})}
+ // trees: scattered where the ground is forest, never on roads (visual only in this test)
+ if(z>1.2){const P=new Path2D(),S=new Path2D(),g=9;for(let gx=Math.floor(x0/g);gx<=x1/g;gx++)for(let gy=Math.floor(y0/g);gy<=y1/g;gy++){const h=Math.sin(gx*127.1+gy*311.7)*43758.5453,r=h-Math.floor(h);if(r>.55)continue;const tx=gx*g+r*7,ty=gy*g+((r*13.7)%1)*7;if(!isForest(ground(tx,ty)))continue;const rad=2.2+r*3;S.moveTo(tx+1.6+rad,ty-1.6);S.arc(tx+1.6,ty-1.6,rad,0,7);P.moveTo(tx+rad,ty);P.arc(tx,ty,rad,0,7)}
+  ctx.fillStyle='rgba(20,35,15,.35)';ctx.fill(S);ctx.fillStyle='#3f6b34';ctx.fill(P)}
+ {const L=LY.road,fs=query(L,x0,y0,x1,y1),P=FIL.map(()=>new Path2D());for(const f of fs)path(L,f,P[L.cls[f]]);
+  for(let c=8;c>=0;c--)if(CAS[c]){ctx.strokeStyle=CAS[c];ctx.lineWidth=RW[c]+1.6;ctx.stroke(P[c])}
+  for(let c=8;c>=0;c--){ctx.strokeStyle=FIL[c];ctx.lineWidth=Math.max(RW[c],1.5/z);ctx.stroke(P[c])}
+  if(z>1.5){ctx.setLineDash([3,6]);ctx.strokeStyle='#e8d36a';ctx.lineWidth=.25;for(let c=0;c<=4;c++)ctx.stroke(P[c]);ctx.setLineDash([])}}
+ {const L=LY.rail,P=new Path2D();for(const f of query(L,x0,y0,x1,y1))path(L,f,P);ctx.strokeStyle='#5a5148';ctx.lineWidth=2.4;ctx.stroke(P);ctx.setLineDash([.4,1.2]);ctx.strokeStyle='#9a8f80';ctx.lineWidth=3.4;ctx.stroke(P);ctx.setLineDash([])}
+ {const L=LY.bld,fs=query(L,x0,y0,x1,y1),Sh=new Path2D(),R=new Path2D();for(const f of fs){const h=Math.min(12,(L.cls[f]||7)*.35+1.5),o=L.off[f],e=L.off[f+1],xy=L.xy;Sh.moveTo(xy[2*o]+h,xy[2*o+1]-h);for(let i=o+1;i<e;i++)Sh.lineTo(xy[2*i]+h,xy[2*i+1]-h);Sh.closePath();path(L,f,R,1)}
+  ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill(Sh);ctx.fillStyle='#b9aea2';ctx.fill(R);ctx.strokeStyle='#8a7f73';ctx.lineWidth=.35;ctx.stroke(R)}
+ if(AP){ctx.strokeStyle='rgba(40,120,255,.55)';ctx.lineWidth=Math.max(2,4/z);ctx.beginPath();const P=AP.pts;for(let i=Math.max(0,AP.i-5);i<Math.min(P.length,AP.i+400);i++)ctx.lineTo(P[i][0],P[i][1]);ctx.stroke()}
+ // the truck: angular steel wedge, true size
+ ctx.save();ctx.translate(T.x,T.y);ctx.rotate(T.h);const l=T.len/2,w=T.wid/2;
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-l+.5,-w-.6,T.len,T.wid);
+ ctx.fillStyle='#1d1d1f';for(const [ax,ay] of [[1.9,w],[1.9,-w-.3],[-1.9,w],[-1.9,-w-.3]])ctx.fillRect(ax-.45,ay-.05,.9,.35);
+ ctx.beginPath();ctx.moveTo(l,-w+.15);ctx.lineTo(l,w-.15);ctx.lineTo(-l,w);ctx.lineTo(-l,-w);ctx.closePath();ctx.fillStyle='#c9ccd1';ctx.fill();ctx.strokeStyle='#6c7077';ctx.lineWidth=.08;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(1.2,-w+.25);ctx.lineTo(1.2,w-.25);ctx.lineTo(-.3,w-.2);ctx.lineTo(-.3,-w+.2);ctx.closePath();ctx.fillStyle='#2b3440';ctx.fill();
+ ctx.fillStyle='#fff6c8';ctx.fillRect(l-.12,-w+.2,.12,w*2-.4);ctx.restore();
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ // place names
+ ctx.font='bold 13px system-ui,sans-serif';ctx.textAlign='center';ctx.lineJoin='round';
+ for(const [x,y,n,k] of M.labels){if(x<x0||x>x1||y<y0||y>y1)continue;const X=(x-camx)*z+VW/2,Y=(camy-y)*z+VH/2;ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.strokeText(n,X,Y);ctx.fillStyle='#222';ctx.fillText(n,X,Y)}
+}
+// grain pattern
+const GRAIN=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),d=x.createImageData(64,64);for(let i=0;i<64*64;i++){const v=Math.random();d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v<.5?0:255;d.data[i*4+3]=Math.random()*26}x.putImageData(d,0,0);const p=ctx.createPattern(c,'repeat');p.setTransform(new DOMMatrix().scale(1/16));return p})();
+const mini=$('mini'),mx=mini.getContext('2d');
+function drawMini(){const S=200;mx.drawImage(BASE,0,0,S,S);const k=S/M.W;if(AP){mx.strokeStyle='#2f7bf2';mx.lineWidth=2;mx.beginPath();for(let i=0;i<AP.pts.length;i+=4)mx.lineTo(AP.pts[i][0]*k,S-AP.pts[i][1]*k);mx.stroke()}
+ if(M.seam){mx.strokeStyle='rgba(255,60,60,.55)';mx.setLineDash([3,3]);mx.beginPath();M.seam.xs.forEach((x,i)=>mx.lineTo(x*k,S-M.seam.y[i]*k));mx.stroke();mx.setLineDash([])}
+ mx.fillStyle='#e0342a';mx.beginPath();mx.arc(T.x*k,S-T.y*k,4,0,7);mx.fill();mx.strokeStyle='#fff';mx.lineWidth=1.5;mx.stroke()}
+function hud(){$('spd').textContent=Math.round(Math.abs(T.v)*3.6);$('surf').textContent=(T.surf?T.surf.name:'');$('elev').textContent=`Elevation ${Math.round(elev(T.x,T.y)*3.281).toLocaleString()} ft · grade ${T.grade>=0?'+':''}${Math.round((T.grade||0)*100)}%`;
+ const m=Math.floor(trip.t/60),s=Math.floor(trip.t%60);$('trip').textContent=`Trip ${(trip.d/1000).toFixed(1)} km · ${m}:${String(s).padStart(2,'0')} · avg ${trip.t>1?Math.round(trip.d/trip.t*3.6):0} km/h`}
+// ---------- input ----------
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='+'||e.key==='=')zoomU=Math.min(4,zoomU*1.25);if(e.key==='-')zoomU=Math.max(.15,zoomU/1.25);if(e.key.toLowerCase()==='p')$('ap').click();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomU=Math.min(4,Math.max(.15,zoomU*Math.pow(1.0015,-e.deltaY)))},{passive:false});
+const tb={};for(const id of ['tl','tr','tb','tg']){const el=$(id);el.addEventListener('pointerdown',e=>{tb[id]=1;el.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel'])el.addEventListener(ev,()=>tb[id]=0)}
+function input(){if(AP&&!AP.done)return apInput();const k=keys;return{gas:(k.w||k.arrowup||tb.tg)?1:0,brake:(k.s||k.arrowdown||tb.tb)?1:0,steer:((k.a||k.arrowleft||tb.tl)?1:0)-((k.d||k.arrowright||tb.tr)?1:0),hand:k[' ']?1:0}}
+$('tp').onchange=e=>{const [x,y]=e.target.value.split(',');AP=null;$('ap').textContent='Autopilot: off';reset(x,y)};
+$('rt').onchange=e=>{if(e.target.value)startAP(e.target.value)};
+$('ap').onclick=()=>{if(AP){AP=null;$('ap').textContent='Autopilot: off'}else{const n=$('rt').value||Object.keys(M.routes)[0];$('rt').value=n;startAP(n)}};
+// ---------- loop ----------
+let last=0,acc=0,frames=0,ftime=0;
+function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;acc+=dt;while(acc>1/60){step(1/60,input());acc-=1/60}
+ const tz=Math.max(.9,Math.min(6,6/(1+Math.abs(T.v)/8)));zs+=(tz-zs)*Math.min(1,dt*1.5);
+ const la=Math.max(0,T.v)*0.9;camx+=(T.x+Math.cos(T.h)*la-camx)*Math.min(1,dt*4);camy+=(T.y+Math.sin(T.h)*la-camy)*Math.min(1,dt*4);
+ const t0=performance.now();draw();ftime+=performance.now()-t0;frames++;if(frames%15==0){drawMini();hud()}requestAnimationFrame(loop)}
+// test hooks: run the sim fast without drawing, and report
+window.__drive={sim(sec){let n=Math.round(sec*60);while(n-->0){step(1/60,input());if(AP&&AP.done)break}camx=T.x;camy=T.y;zs=Math.max(.9,Math.min(6,6/(1+Math.abs(T.v)/8)));draw();drawMini();hud();return this.stats()},
+ stats:()=>({t:Math.round(trip.t),km:+(trip.d/1000).toFixed(2),avgkmh:Math.round(trip.d/Math.max(1,trip.t)*3.6),hits:trip.hits,offroad_s:Math.round(trip.off),maxgrade:Math.round(trip.maxg*100),climb_m:Math.round(trip.climb),v:Math.round(T.v*3.6),surf:T.surf&&T.surf.name,done:AP?AP.done:null,frame_ms:+(ftime/Math.max(1,frames)).toFixed(1),x:Math.round(T.x),y:Math.round(T.y)}),
+ startAP,reset,T,apInput:()=>apInput(),get AP(){return AP}};
+load().catch(e=>{$('load').textContent='Could not load the map: '+e.message});
+}
+</script></body></html>

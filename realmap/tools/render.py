@@ -5,6 +5,10 @@ from pyproj import Transformer
 import os
 D=os.environ.get('RM_DIR','/tmp/rmdata/');G=pickle.load(open(D+os.environ.get('RM_LAYERS','layers.pkl'),'rb'));L=G['L'];EXT=G['ext']
 CUT=G.get('cut')
+GT=GZ=None
+if CUT and CUT.get('grade'):
+  from scipy.spatial import cKDTree as _KD
+  _g=np.array(CUT['grade']);GT=_KD(_g[:,:2]);GZ=_g[:,2];GR=_g[:,3];GW=_g[:,4];GID=_g[:,5].astype(int)
 ROT=np.array(G['rot']) if G.get('rot') else None
 WARP=G.get('warp')  # (y_orig, y_new, scale) for the squeezed variant
 unwarp=(lambda v:np.interp(v,WARP[1],WARP[0])) if WARP else (lambda v:v)
@@ -19,8 +23,27 @@ def elev(win,mpp,W,H):
   xs=win[0]+(np.arange(W)+.5)*mpp;ys=win[3]-(np.arange(H)+.5)*mpp
   X,Y=np.meshgrid(xs,unwarp(ys))
   if CUT:  # cut variant: north of the seam samples the land Hc further north; feather the heights across the seam
-    d=Y-np.interp(X,CUT['xs'],CUT['seam']);w=np.clip((d+CUT['feather'])/(2*CUT['feather']),0,1);w=w*w*(3-2*w)
-    return (1-w)*samp(X,Y)+w*samp(X+CUT.get('dx',0),Y+CUT['Hc'])
+    fw=np.interp(X,CUT['xs'],CUT['fw']) if 'fw' in CUT else CUT['feather'];d=Y-np.interp(X,CUT['xs'],CUT['seam']);w=np.clip((d+fw)/(2*fw),0,1);w=w*w*(3-2*w)
+    tl=0
+    if 'off' in CUT:  # broad height step: each side tilts half of it, over dd metres from the seam
+      tt=np.clip(1-np.abs(d)/np.interp(X,CUT['xs'],CUT['dd']),0,1);tl=0.5*np.interp(X,CUT['xs'],CUT['off'])*tt*tt*(3-2*tt)
+    Z=(1-w)*(samp(X,Y)+tl)+w*(samp(X+CUT.get('dx',0),Y+CUT['Hc'])-tl)
+    if GT is not None:  # joining roads get a graded road bed: terrain eases to the road's smooth profile within 80 m
+      dq,iq=GT.query(np.c_[X.ravel(),Y.ravel()],k=12,distance_upper_bound=650);m_=np.isfinite(dq[:,0])
+      if m_.any():
+        # each road curve's bed is worked out on its own (IDW over that curve's points only), then where two beds
+        # overlap they are blended by how strongly each one holds the ground, so there is never a hard step between them
+        dq=dq[m_];iq=iq[m_];ok=np.isfinite(dq);iq=np.where(ok,iq,iq[:,:1]);gid=np.where(ok,GID[iq],-1)
+        zf=Z.ravel().copy();z0=zf[m_];num=np.zeros(len(dq));den=np.zeros(len(dq));T=np.zeros(len(dq))
+        for c in range(12):
+          g=gid[:,c];sel=ok[:,c]&np.all((gid[:,:c]!=g[:,None]),axis=1)  # first time this curve appears among the neighbours
+          if not sel.any():continue
+          same=(gid==g[:,None])&ok;wt=np.where(same,1/(dq+3)**2,0);sw=wt.sum(1)+1e-12
+          zt=(GZ[iq]*wt).sum(1)/sw;rp=(GR[iq]*wt).sum(1)/sw;wd=(GW[iq]*wt).sum(1)/sw;dmin=np.where(same,dq,np.inf).min(1)
+          t_=np.clip((wd-dmin)/np.maximum(1,wd-22),0,1);t_=t_*t_*(3-2*t_)*rp;t_=np.where(sel,t_,0)
+          w4=t_**4;num+=w4*zt;den+=w4;T=np.maximum(T,t_)
+        zr=np.where(den>0,num/np.maximum(den,1e-12),z0);zf[m_]=z0*(1-T)+zr*T;Z=zf.reshape(Z.shape)
+    return Z
   if ROT is not None:X,Y=ROT[0,0]*X+ROT[1,0]*Y,ROT[0,1]*X+ROT[1,1]*Y  # framed copies are rotated: turn back to the projection
   return samp(X,Y)
 def samp(X,Y):

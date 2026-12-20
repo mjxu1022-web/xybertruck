@@ -40,8 +40,17 @@ Built from a wider fetch (lon -117.06 to -115.08, lat 43.31 to 44.75; set RM_BBO
 Build the viewers with RM_LAYERS=layers_rotated.pkl / layers_wide.pkl.
 
 ## Cut square (realmap-cut.html) — `tools/cut.py`
-True scale and north up everywhere; one 41 km band of empty mountains north of Horseshoe Bend is removed and the north part (Cascade, Warm Lake) slides down 41 km and 8 km west as one rigid piece. 105.7 x 111.9 km (south edge lat 43.325, north edge lat 44.70).
-- The seam is chosen by dynamic programming over every cut size (36-46 km) and sideways shift (-7 to +15 km), scoring how well both sides match: terrain height, land cover, water, all roads, and above all SH-55 and the Payette (500 m tolerance). Result: the Payette and SH-55 run unbroken from Horseshoe Bend to Smiths Ferry and Cascade.
-- Terrain heights are feathered over 700 m across the seam. Land cover from both sides is mixed in natural, noisy patches over a few km so there is no straight line.
-- Roads ending at the seam are paired with the matching road on the other side (S-curve joins); leftovers join the nearest road within 1.8 km or stop short of the seam. 187 of 269 road ends were joined.
+True scale and north up everywhere; one 41 km band of empty mountains north of Horseshoe Bend is removed and the north part (Cascade, Warm Lake) slides down 41 km and 8 km west as one rigid piece. Exactly square: 111.9 x 111.9 km (south edge lat 43.325, north edge lat 44.70).
+- The seam is chosen by dynamic programming over every cut size (36-46 km) and sideways shift (-7 to +15 km), scoring how well both sides match: terrain height, land cover, water, all roads, and above all SH-55 and the Payette. Result: the Payette and SH-55 run unbroken from Horseshoe Bend to Smiths Ferry and Cascade.
+- Height step: the broad part of the step across the seam (median 179 m, up to 707 m; e.g. Payette canyon vs the Cascade basin) is removed by tilting each side half of it over 2-9 km, so roads climb it at a natural grade. The local leftover (median 45 m) is feathered over 0.7-1.4 km.
+- Land cover from both sides is mixed in natural, noisy patches so there is no straight line.
+- Roads ending at the seam are paired with the matching road on the other side (S-curve joins, trimmed back until the join is 10% grade or less); leftovers join the nearest road within 1.8 km (never crossing another join) or stop short of the seam.
+- Joining roads get a graded road bed with side slopes. Busier roads are graded first; a join that ends on, crosses or merges into another road is pinned to that road's height there.
+- `tools/seamcheck.py` audits it (results in seamcheck-cut.json): join heading change median 2.1 deg; join max grade median 12.7%, p95 33% vs 20.8% / 43% for ordinary mountain roads of similar length; dead ends at the seam 90 vs 93 in a normal band 15 km north; terrain steepness near the seam the same as away from it.
 - Run with RM_DIR=/tmp/rmw/ (wide fetch). Build the viewer with RM_LAYERS=layers_cut.pkl.
+
+## 1:1 drive test (drive/) — `tools/build_drive.py`
+1 game metre = 1 real metre on the cut square. Top-down arcade truck with terrain grade, surface speeds, building collision, minimap, teleport spots, and an autopilot over two real routes. Data: meta.json, vec.b64.txt and dem.b64.txt (gzip as base64: vectors, 60 m terrain), base.jpg (30 m/px ground).
+- City garage to Warm Lake garage: 112.1 km, autopilot 90 min (75 km/h avg), 0 crashes, 0 s off road.
+- Horseshoe Bend to Cascade on SH-55 over the cut: 31.3 km, 22.5 min (84 km/h avg), 0 crashes. Grade within 3 km of the cut: p95 13%, max 30% (rest of the map: p95 15%, max 56%; those spikes are 30 m DEM canyon artefacts under real roads).
+- Tests: tools/drivetest.js, tools/seamdrive.js (serve drive/ on localhost:8765).
