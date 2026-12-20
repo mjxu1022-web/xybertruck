@@ -1,0 +1,64 @@
+{
+ "roads_points": 1095566,
+ "bld_points": 2166148,
+ "bld_count": 371314,
+ "roads_raw_int32_MB": 8.764528,
+ "bld_raw_int32_MB": 17.329184,
+ "roads_tol0_q1.0": {
+  "points": 1095566,
+  "gz_MB": 2.64,
+  "br_MB": 2.43
+ },
+ "roads_tol0_q0.5": {
+  "points": 1095566,
+  "gz_MB": 2.99,
+  "br_MB": 2.74
+ },
+ "roads_tol1_q1.0": {
+  "points": 1091382,
+  "gz_MB": 2.64,
+  "br_MB": 2.43
+ },
+ "roads_tol1_q0.5": {
+  "points": 1091382,
+  "gz_MB": 2.99,
+  "br_MB": 2.74
+ },
+ "roads_tol2_q1.0": {
+  "points": 1090955,
+  "gz_MB": 2.64,
+  "br_MB": 2.43
+ },
+ "roads_tol2_q0.5": {
+  "points": 1090955,
+  "gz_MB": 2.99,
+  "br_MB": 2.74
+ },
+ "roads_tol4_q1.0": {
+  "points": 877019,
+  "gz_MB": 2.31,
+  "br_MB": 2.1
+ },
+ "roads_tol4_q0.5": {
+  "points": 877019,
+  "gz_MB": 2.6,
+  "br_MB": 2.32
+ },
+ "bld_polygons_q1": {
+  "points": 2166148,
+  "gz_MB": 4.26,
+  "br_MB": 3.67
+ },
+ "bld_simplified1.5_q1": {
+  "points": 2038532,
+  "gz_MB": 4.13,
+  "br_MB": 3.55
+ },
+ "bld_rects": {
+  "count": 371314,
+  "gz_MB": 1.63,
+  "br_MB": 1.47
+ },
+ "bld_rect_area_ratio_median": 1.03,
+ "bld_small_lt60m2_share": 0.097
+}

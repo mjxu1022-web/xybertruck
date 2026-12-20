@@ -1,0 +1,34 @@
+{
+ "chunk_2km": {
+  "chunks": 3136,
+  "total_MB": {
+   "vectors": 4.56,
+   "terrain": 2.81,
+   "ground_webp30m": 1.65,
+   "all": 9.02
+  },
+  "chunk_KB_median": 2.1,
+  "chunk_KB_p95": 7.9,
+  "chunk_KB_max": 33.6,
+  "chunk_mem_KB_median": 23,
+  "chunk_mem_KB_max": 95,
+  "resident_3x3_worst_MB": 0.7,
+  "resident_5x5_worst_MB": 1.7
+ },
+ "chunk_4km": {
+  "chunks": 784,
+  "total_MB": {
+   "vectors": 4.39,
+   "terrain": 2.58,
+   "ground_webp30m": 1.41,
+   "all": 8.38
+  },
+  "chunk_KB_median": 7.7,
+  "chunk_KB_p95": 32.2,
+  "chunk_KB_max": 101.6,
+  "chunk_mem_KB_median": 92,
+  "chunk_mem_KB_max": 317,
+  "resident_3x3_worst_MB": 2.2,
+  "resident_5x5_worst_MB": 5.4
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "dem60_today_gz_MB": 5.13,
+ "dem_shape": [
+  1866,
+  1866
+ ],
+ "dem60_rowdelta_0.25m": {
+  "br_MB": 2.89,
+  "gz_MB": 3.1,
+  "max_err_m": 0.0
+ },
+ "dem60_rowdelta_0.5m": {
+  "br_MB": 2.4,
+  "gz_MB": 2.6,
+  "max_err_m": 0.25
+ },
+ "dem60_rowdelta_1.0m": {
+  "br_MB": 2.01,
+  "gz_MB": 2.2,
+  "max_err_m": 0.5
+ },
+ "dem120_rowdelta_0.5m": {
+  "br_MB": 0.712,
+  "rms_err_vs60_m": 5.7,
+  "p99_err_m": 18.8
+ },
+ "dem240_rowdelta_0.5m": {
+  "br_MB": 0.201,
+  "rms_err_vs60_m": 12.1,
+  "p99_err_m": 40.4
+ },
+ "dem60_png16_MB": 3.76,
+ "dem60_webp_lossless_terrarium_MB": 2.85,
+ "base30_jpg_today_MB": 2.42,
+ "base30_decoded_RGBA_MB": 55.6,
+ "base30_jpeg": 2.17,
+ "base30_webp": 1.26,
+ "base30_avif": 0.99,
+ "base30_16colour_png_MB": 3.31,
+ "base30_16colour_classes_br_MB": 3.01
+}

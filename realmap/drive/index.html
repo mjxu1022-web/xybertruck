@@ -19,10 +19,10 @@ canvas{display:block;touch-action:none}
 @media (pointer:coarse){#touch{display:block}#help{display:none}#mini{bottom:170px}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="hud" class="panel"><b id="spd">0</b> km/h<div id="surf" class="s"></div><div id="elev" class="s"></div><div id="trip" class="s"></div></div>
+<div id="hud" class="panel"><b id="spd">0</b> km/h<div id="surf" class="s"></div><div id="elev" class="s"></div><div id="trip" class="s"></div><div id="dms" class="s"></div></div>
 <div id="help" class="panel">W/↑ gas · S/↓ brake/reverse · A D/← → steer · Space handbrake · +/− zoom · P autopilot</div>
 <div id="menu" class="panel"><div style="font-weight:600;margin-bottom:4px">Xybertruck 1:1 drive test</div>
-<select id="tp"></select><select id="rt"><option value="">Autopilot route…</option></select><button id="ap">Autopilot: off</button>
+<select id="tp"></select><select id="rt"><option value="">Autopilot route…</option></select><button id="ap">Autopilot: off</button><button id="tl" title="Draw the map once into tiles and reuse them each frame">Tile cache: off</button>
 <div class="s" id="rinfo" style="font-size:12px;color:#555;margin-top:4px"></div></div>
 <canvas id="mini" width="200" height="200"></canvas>
 <div id="log" class="panel"></div>
@@ -116,11 +116,8 @@ function apInput(){const P=AP.pts;let bi=AP.i,bd=1e9,bt=0;for(let i=Math.max(0,A
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;cv.style.width=VW+'px';cv.style.height=VH+'px'}
 addEventListener('resize',resize);
 const CAS=['#a5502c','#a8683a','#9c7a44','#9a8660','#8f8778','#958d80','#9a9284',null,null],FIL=['#4b4d52','#505257','#55575c','#5a5c60','#5f6164','#636568','#6d6f72','#a88d66','#b9a07c'];
-function draw(){
- const z=zs*zoomU;ctx.setTransform(DPR,0,0,DPR,0,0);
- const x0=camx-VW/2/z,x1=camx+VW/2/z,y0=camy-VH/2/z,y1=camy+VH/2/z;
- // world transform: metres, y up
- const W2S=()=>ctx.setTransform(DPR*z,0,0,-DPR*z,DPR*(VW/2-camx*z),DPR*(VH/2+camy*z));W2S();
+// the map under the truck: ground, water, trees, roads, rail, buildings for one window (world metres, y up)
+function drawWorld(ctx,x0,y0,x1,y1,z){
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  const bx0=Math.max(0,x0/M.bmpp-1|0),by0=Math.max(0,(M.bh*M.bmpp-y1)/M.bmpp-1|0),bx1=Math.min(M.bw,Math.ceil(x1/M.bmpp)+1),by1=Math.min(M.bh,Math.ceil((M.bh*M.bmpp-y0)/M.bmpp)+1);
  ctx.save();ctx.scale(1,-1);ctx.drawImage(BASE,bx0,by0,bx1-bx0,by1-by0,bx0*M.bmpp,by0*M.bmpp-M.bh*M.bmpp,(bx1-bx0)*M.bmpp,(by1-by0)*M.bmpp);ctx.restore();
@@ -139,6 +136,33 @@ function draw(){
  {const L=LY.rail,P=new Path2D();for(const f of query(L,x0,y0,x1,y1))path(L,f,P);ctx.strokeStyle='#5a5148';ctx.lineWidth=2.4;ctx.stroke(P);ctx.setLineDash([.4,1.2]);ctx.strokeStyle='#9a8f80';ctx.lineWidth=3.4;ctx.stroke(P);ctx.setLineDash([])}
  {const L=LY.bld,fs=query(L,x0,y0,x1,y1),Sh=new Path2D(),R=new Path2D();for(const f of fs){const h=Math.min(12,(L.cls[f]||7)*.35+1.5),o=L.off[f],e=L.off[f+1],xy=L.xy;Sh.moveTo(xy[2*o]+h,xy[2*o+1]-h);for(let i=o+1;i<e;i++)Sh.lineTo(xy[2*i]+h,xy[2*i+1]-h);Sh.closePath();path(L,f,R,1)}
   ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill(Sh);ctx.fillStyle='#b9aea2';ctx.fill(R);ctx.strokeStyle='#8a7f73';ctx.lineWidth=.35;ctx.stroke(R)}
+}
+// ---- tile cache (phone mode, ?tiles=1): the map is drawn once into 256-px tiles per zoom step and reused every
+// frame; each frame only copies the visible tiles. Tiles are drawn at most 2 per frame; a cheap ground image
+// shows underneath until they arrive. Old tiles are dropped (LRU) so memory stays flat.
+let TILES=/[?&]tiles=1/.test(location.search);const TPX=256,TMAX=+(new URLSearchParams(location.search).get('tmax')||40);
+const TC=new Map();let tStat={drawn:0,hit:0};window.__tiles=()=>({...tStat,cached:TC.size});
+function drawTiles(z,x0,y0,x1,y1){
+ const zq=Math.pow(2,Math.round(Math.log2(z))),ts=TPX/zq,px=Math.round(TPX*DPR);  // tile edge in metres and in device px
+ ctx.imageSmoothingEnabled=true;
+ {const bx0=Math.max(0,x0/M.bmpp-1|0),by0=Math.max(0,(M.bh*M.bmpp-y1)/M.bmpp-1|0),bx1=Math.min(M.bw,Math.ceil(x1/M.bmpp)+1),by1=Math.min(M.bh,Math.ceil((M.bh*M.bmpp-y0)/M.bmpp)+1);
+  ctx.save();ctx.scale(1,-1);ctx.drawImage(BASE,bx0,by0,bx1-bx0,by1-by0,bx0*M.bmpp,by0*M.bmpp-M.bh*M.bmpp,(bx1-bx0)*M.bmpp,(by1-by0)*M.bmpp);ctx.restore()}
+ let budget=2;const want=[];
+ for(let ty=Math.floor(y0/ts);ty*ts<y1;ty++)for(let tx=Math.floor(x0/ts);tx*ts<x1;tx++)want.push([tx,ty,(tx+.5)*ts-camx,(ty+.5)*ts-camy]);
+ want.sort((a,b)=>Math.hypot(a[2],a[3])-Math.hypot(b[2],b[3]));
+ for(const [tx,ty] of want){const k=zq+':'+tx+':'+ty;let c=TC.get(k);
+  if(!c&&budget>0){budget--;tStat.drawn++;c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');
+   g.setTransform(px/ts,0,0,-px/ts,-tx*ts*px/ts,(ty+1)*ts*px/ts);drawWorld(g,tx*ts,ty*ts,(tx+1)*ts,(ty+1)*ts,zq)}
+  else if(c){tStat.hit++;TC.delete(k)}
+  if(c){TC.set(k,c);ctx.save();ctx.translate(tx*ts,(ty+1)*ts);ctx.scale(1,-1);ctx.drawImage(c,0,0,ts,ts);ctx.restore()}}
+ while(TC.size>TMAX){const k=TC.keys().next().value;const c=TC.get(k);c.width=c.height=0;TC.delete(k)}
+}
+function draw(){
+ const z=zs*zoomU;ctx.setTransform(DPR,0,0,DPR,0,0);
+ const x0=camx-VW/2/z,x1=camx+VW/2/z,y0=camy-VH/2/z,y1=camy+VH/2/z;
+ // world transform: metres, y up
+ const W2S=()=>ctx.setTransform(DPR*z,0,0,-DPR*z,DPR*(VW/2-camx*z),DPR*(VH/2+camy*z));W2S();
+ if(TILES)drawTiles(z,x0,y0,x1,y1);else drawWorld(ctx,x0,y0,x1,y1,z);
  if(AP){ctx.strokeStyle='rgba(40,120,255,.55)';ctx.lineWidth=Math.max(2,4/z);ctx.beginPath();const P=AP.pts;for(let i=Math.max(0,AP.i-5);i<Math.min(P.length,AP.i+400);i++)ctx.lineTo(P[i][0],P[i][1]);ctx.stroke()}
  // the truck: angular steel wedge, true size
  ctx.save();ctx.translate(T.x,T.y);ctx.rotate(T.h);const l=T.len/2,w=T.wid/2;
@@ -158,7 +182,7 @@ const mini=$('mini'),mx=mini.getContext('2d');
 function drawMini(){const S=200;mx.drawImage(BASE,0,0,S,S);const k=S/M.W;if(AP){mx.strokeStyle='#2f7bf2';mx.lineWidth=2;mx.beginPath();for(let i=0;i<AP.pts.length;i+=4)mx.lineTo(AP.pts[i][0]*k,S-AP.pts[i][1]*k);mx.stroke()}
  if(M.seam){mx.strokeStyle='rgba(255,60,60,.55)';mx.setLineDash([3,3]);mx.beginPath();M.seam.xs.forEach((x,i)=>mx.lineTo(x*k,S-M.seam.y[i]*k));mx.stroke();mx.setLineDash([])}
  mx.fillStyle='#e0342a';mx.beginPath();mx.arc(T.x*k,S-T.y*k,4,0,7);mx.fill();mx.strokeStyle='#fff';mx.lineWidth=1.5;mx.stroke()}
-function hud(){$('spd').textContent=Math.round(Math.abs(T.v)*3.6);$('surf').textContent=(T.surf?T.surf.name:'');$('elev').textContent=`Elevation ${Math.round(elev(T.x,T.y)*3.281).toLocaleString()} ft · grade ${T.grade>=0?'+':''}${Math.round((T.grade||0)*100)}%`;
+function hud(){{const d=document.getElementById('dms');if(d){d.textContent=`map draw ${(ftime/Math.max(1,frames)).toFixed(1)} ms avg`+(TILES?` · ${TC.size} tiles cached`:'');if(frames>300){ftime/=2;frames/=2}}}$('spd').textContent=Math.round(Math.abs(T.v)*3.6);$('surf').textContent=(T.surf?T.surf.name:'');$('elev').textContent=`Elevation ${Math.round(elev(T.x,T.y)*3.281).toLocaleString()} ft · grade ${T.grade>=0?'+':''}${Math.round((T.grade||0)*100)}%`;
  const m=Math.floor(trip.t/60),s=Math.floor(trip.t%60);$('trip').textContent=`Trip ${(trip.d/1000).toFixed(1)} km · ${m}:${String(s).padStart(2,'0')} · avg ${trip.t>1?Math.round(trip.d/trip.t*3.6):0} km/h`}
 // ---------- input ----------
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='+'||e.key==='=')zoomU=Math.min(4,zoomU*1.25);if(e.key==='-')zoomU=Math.max(.15,zoomU/1.25);if(e.key.toLowerCase()==='p')$('ap').click();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault()});
@@ -179,6 +203,8 @@ function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;acc+=dt;while(acc>1/
 window.__drive={sim(sec){let n=Math.round(sec*60);while(n-->0){step(1/60,input());if(AP&&AP.done)break}camx=T.x;camy=T.y;zs=Math.max(.9,Math.min(6,6/(1+Math.abs(T.v)/8)));draw();drawMini();hud();return this.stats()},
  stats:()=>({t:Math.round(trip.t),km:+(trip.d/1000).toFixed(2),avgkmh:Math.round(trip.d/Math.max(1,trip.t)*3.6),hits:trip.hits,offroad_s:Math.round(trip.off),maxgrade:Math.round(trip.maxg*100),climb_m:Math.round(trip.climb),v:Math.round(T.v*3.6),surf:T.surf&&T.surf.name,done:AP?AP.done:null,frame_ms:+(ftime/Math.max(1,frames)).toFixed(1),x:Math.round(T.x),y:Math.round(T.y)}),
  startAP,reset,T,apInput:()=>apInput(),get AP(){return AP}};
+document.getElementById('tl').onclick=e=>{TILES=!TILES;e.target.textContent='Tile cache: '+(TILES?'on':'off');ftime=0;frames=0;if(!TILES){for(const c of TC.values())c.width=c.height=0;TC.clear()}};
+if(TILES)document.getElementById('tl').textContent='Tile cache: on';
 load().catch(e=>{$('load').textContent='Could not load the map: '+e.message});
 }
 </script></body></html>
