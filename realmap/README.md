@@ -38,3 +38,10 @@ Built from a wider fetch (lon -117.06 to -115.08, lat 43.31 to 44.75; set RM_BBO
 - **Turned square** (`frame.py rotated 6000`): true scale, map turned 20.5 deg so Kuna Cave is bottom-left and Warm Lake top-right, 6 km margin. 118.6 km square.
 - **Wide square** (`frame.py wide`): true scale, north up, lat 43.365 to 44.705, widened east-west around lon -116.1. 148.9 km square (adds Ontario/Payette in the west, Deadwood and Anderson Ranch in the east).
 Build the viewers with RM_LAYERS=layers_rotated.pkl / layers_wide.pkl.
+
+## Cut square (realmap-cut.html) — `tools/cut.py`
+True scale and north up everywhere; one 41 km band of empty mountains north of Horseshoe Bend is removed and the north part (Cascade, Warm Lake) slides down 41 km and 8 km west as one rigid piece. 105.7 x 111.9 km (south edge lat 43.325, north edge lat 44.70).
+- The seam is chosen by dynamic programming over every cut size (36-46 km) and sideways shift (-7 to +15 km), scoring how well both sides match: terrain height, land cover, water, all roads, and above all SH-55 and the Payette (500 m tolerance). Result: the Payette and SH-55 run unbroken from Horseshoe Bend to Smiths Ferry and Cascade.
+- Terrain heights are feathered over 700 m across the seam. Land cover from both sides is mixed in natural, noisy patches over a few km so there is no straight line.
+- Roads ending at the seam are paired with the matching road on the other side (S-curve joins); leftovers join the nearest road within 1.8 km or stop short of the seam. 187 of 269 road ends were joined.
+- Run with RM_DIR=/tmp/rmw/ (wide fetch). Build the viewer with RM_LAYERS=layers_cut.pkl.

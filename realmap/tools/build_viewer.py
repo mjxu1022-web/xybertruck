@@ -64,7 +64,11 @@ import render as _R
 WP=_R.WARP
 warp=(lambda v:np.interp(v,WP[0],WP[1])) if WP else (lambda v:v)
 RT=_R.ROT if _R.ROT is not None else np.eye(2)
-def ll(lat,lon):x,y=RT@np.array(FWD.transform(lon,lat));return np.array([x,float(warp(y))])
+CT=_R.CUT
+def ll(lat,lon):
+  x,y=RT@np.array(FWD.transform(lon,lat))
+  if CT and y>np.interp(x-CT['dx'],CT['xs'],CT['seam'])+CT['Hc']:x,y=x-CT['dx'],y-CT['Hc']
+  return np.array([x,float(warp(y))])
 MK=[('KUNA GARAGE (Dedication Way)',road_mid('South Dedication Way'),'garage'),('CITY GARAGE (Lilybrook Place)',road_mid('North Lilybrook Place'),'garage'),('WARM LAKE GARAGE',ll(44.6530,-115.6548),'garage'),
     ('KUNA CAVE boss',ll(43.41206,-116.44980),'boss'),('ALBERTSONS STADIUM boss',ll(43.60297,-116.19593),'boss'),('WARM LAKE boss',ll(44.6464,-115.6689),'boss')]
 JUMPS=[['Whole map',None],['Boise',43.615,-116.21,6],['Kuna',43.49,-116.42,6],['Warm Lake',44.65,-115.66,6],['Emmett',43.873,-116.50,8],['Idaho City',43.828,-115.834,4],['Horseshoe Bend',43.914,-116.197,4]]
@@ -73,11 +77,12 @@ marks=[[round(p[0]-ext[0]),round(p[1]-ext[1]),n,t] for n,p,t in MK if p is not N
 # 4) x,y -> lon,lat: quadratic fit (good to a few metres) for the cursor readout
 from render import unwarp
 wy=np.arange(ext[1],ext[3]+500,500.0);wo=unwarp(wy)
+if _R.CUT:wo=np.r_[wo[0],wo[-1]+_R.CUT['Hc']+20000];wy=np.r_[wy[0],wy[-1]+_R.CUT['Hc']+20000]
 gx,gy=np.meshgrid(np.linspace(ext[0],ext[2],25),np.linspace(wo[0],wo[-1],25));lo,la=INV.transform(*(RT.T@np.stack([gx.ravel(),gy.ravel()])));lo=lo.reshape(gx.shape);la=la.reshape(gx.shape)
 X=(gx.ravel()-ext[0])/1000;Y=(gy.ravel()-ext[1])/1000;A=np.stack([np.ones_like(X),X,Y,X*X,X*Y,Y*Y,X**3,X*X*Y,X*Y*Y,Y**3],1)
 cl=np.linalg.lstsq(A,lo.ravel(),rcond=None)[0];ca=np.linalg.lstsq(A,la.ravel(),rcond=None)[0]
 print('fit err m',np.abs(A@ca-la.ravel()).max()*110574,np.abs(A@cl-lo.ravel()).max()*80000)
-cfg={'W':ext[2]-ext[0],'H':ext[3]-ext[1],'bmpp':BMPP,'bw':im.size[0],'bh':im.size[1],'meta':meta,'labels':lab,'marks':marks,'jumps':jumps,'title':TITLE,'blurb':BLURB,'lon':cl.tolist(),'wy':[round(v-ext[1]) for v in wy],'wo':[round(v-ext[1]) for v in wo],'lat':ca.tolist(),'proj':G['proj'],'ext':ext}
+cfg={'W':ext[2]-ext[0],'H':ext[3]-ext[1],'bmpp':BMPP,'bw':im.size[0],'bh':im.size[1],'meta':meta,'labels':lab,'marks':marks,'jumps':jumps,'title':TITLE,'blurb':BLURB,'lon':cl.tolist(),'cut':({'xs':[round(v-ext[0]) for v in CT['xs'][::5]],'seam':[round(v-ext[1]) for v in CT['seam'][::5]],'dx':CT['dx'],'Hc':CT['Hc']} if CT else None),'wy':[round(v-ext[1]) for v in wy],'wo':[round(v-ext[1]) for v in wo],'lat':ca.tolist(),'proj':G['proj'],'ext':ext}
 html=open('/home/user/rm/tools/viewer.html').read()
 html=html.replace('/*CFG*/null',json.dumps(cfg,separators=(',',':'),ensure_ascii=False)).replace('BASE64JPG',base64.b64encode(base).decode()).replace('BASE64VEC',base64.b64encode(gz).decode())
 open(OUT,'w',encoding='utf8').write(html);print('html',len(html)//1024,'KB',len(lab),'labels')

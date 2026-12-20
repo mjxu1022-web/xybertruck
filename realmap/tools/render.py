@@ -4,6 +4,7 @@ from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from pyproj import Transformer
 import os
 D=os.environ.get('RM_DIR','/tmp/rmdata/');G=pickle.load(open(D+os.environ.get('RM_LAYERS','layers.pkl'),'rb'));L=G['L'];EXT=G['ext']
+CUT=G.get('cut')
 ROT=np.array(G['rot']) if G.get('rot') else None
 WARP=G.get('warp')  # (y_orig, y_new, scale) for the squeezed variant
 unwarp=(lambda v:np.interp(v,WARP[1],WARP[0])) if WARP else (lambda v:v)
@@ -17,7 +18,12 @@ BB={k:bbox_index(k) for k in L}
 def elev(win,mpp,W,H):
   xs=win[0]+(np.arange(W)+.5)*mpp;ys=win[3]-(np.arange(H)+.5)*mpp
   X,Y=np.meshgrid(xs,unwarp(ys))
+  if CUT:  # cut variant: north of the seam samples the land Hc further north; feather the heights across the seam
+    d=Y-np.interp(X,CUT['xs'],CUT['seam']);w=np.clip((d+CUT['feather'])/(2*CUT['feather']),0,1);w=w*w*(3-2*w)
+    return (1-w)*samp(X,Y)+w*samp(X+CUT.get('dx',0),Y+CUT['Hc'])
   if ROT is not None:X,Y=ROT[0,0]*X+ROT[1,0]*Y,ROT[0,1]*X+ROT[1,1]*Y  # framed copies are rotated: turn back to the projection
+  return samp(X,Y)
+def samp(X,Y):
   lon,lat=INV.transform(X,Y);n=2**Z
   px=((lon+180)/360*n-TX0)*256-.5;py=((1-np.arcsinh(np.tan(np.radians(lat)))/np.pi)/2*n-TY0)*256-.5
   i=np.clip(px.astype(int),0,DEM.shape[1]-2);j=np.clip(py.astype(int),0,DEM.shape[0]-2);ax=np.clip(px-i,0,1);ay=np.clip(py-j,0,1)
@@ -31,6 +37,10 @@ def shade(E,mpp,sy=None):
   hs=np.sin(alt)*np.cos(sl)+np.cos(alt)*np.sin(sl)*np.cos(az-np.arctan2(gy,-gx)-math.pi/2)
   return np.clip(hs,0,1)
 BG=(217,205,165)
+def vnoise(x,y,seed):
+  ix=np.floor(x).astype(np.int64);iy=np.floor(y).astype(np.int64);fx=x-ix;fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy)
+  h=lambda a,b:(np.modf(np.abs(np.sin(a*127.1+b*311.7+seed*74.7))*43758.5453)[0])*2-1
+  return (h(ix,iy)*(1-fx)+h(ix+1,iy)*fx)*(1-fy)+(h(ix,iy+1)*(1-fx)+h(ix+1,iy+1)*fx)*fy
 COVER={1:(216,207,186),2:(206,214,192),3:(214,214,166),4:(205,200,152),5:(226,218,160),6:(184,212,196),7:(146,176,124),8:(214,207,198),9:(236,223,181),10:(200,194,184)}
 USE_={0:(226,221,214),1:(234,212,212),2:(221,212,224),3:(230,224,168),4:(186,218,160),5:(170,212,142),6:(178,222,160),7:(176,200,160),8:(234,218,192),9:(232,238,245),10:(207,197,187)}
 USE=dict(USE_);USE[2]=(221,212,224)
@@ -45,9 +55,26 @@ def render(win,mpp,labels=True,ss=1,blds=True,minroad=None,font=None,roads=True,
   def vis(k):
     b=BB[k];return np.nonzero((b[:,2]>=win[0])&(b[:,0]<=win[2])&(b[:,3]>=win[1])&(b[:,1]<=win[3]))[0] if len(b) else []
   minpx=lambda k:[i for i in vis(k) if (BB[k][i,2]-BB[k][i,0])+(BB[k][i,3]-BB[k][i,1])>m*1.5]
-  for i in sorted(minpx('cover'),key=lambda i:L['cover'][i][0]):k,c,_=L['cover'][i];d.polygon(P(c),fill=COVER[k])
-  for i in sorted(minpx('land'),key=lambda i:L['land'][i][0]):k,c,_=L['land'][i];d.polygon(P(c),fill=COVER[k])
-  for i in sorted(minpx('use'),key=lambda i:L['use'][i][0]):k,c,_=L['use'][i];d.polygon(P(c),fill=USE[k])
+  def landpass(d,side):
+    sd=lambda x:(not CUT) or x[2][1]==side
+    for i in sorted(minpx('cover'),key=lambda i:L['cover'][i][0]):
+      k,c,x=L['cover'][i]
+      if sd(L['cover'][i]):d.polygon(P(c),fill=COVER[k])
+    for i in sorted(minpx('land'),key=lambda i:L['land'][i][0]):
+      k,c,x=L['land'][i]
+      if sd(L['land'][i]):d.polygon(P(c),fill=COVER[k])
+    for i in sorted(minpx('use'),key=lambda i:L['use'][i][0]):
+      k,c,x=L['use'][i]
+      if sd(L['use'][i]):d.polygon(P(c),fill=USE[k])
+  landpass(d,0)
+  if CUT:  # two land-cover layers, south and north of the cut, mixed in natural-looking patches near the seam
+    im2=Image.new('RGB',(w2,h2),BG);landpass(ImageDraw.Draw(im2),1)
+    xs_=win[0]+(np.arange(w2)+.5)*m;ys_=win[3]-(np.arange(h2)+.5)*m;X_,Y_=np.meshgrid(xs_,ys_)
+    dd=Y_-np.interp(X_,CUT['xs'],CUT['seam'])
+    nz=sum(a*vnoise(X_/wl,Y_/wl,s0) for a,wl,s0 in((2000,7000,1),(1100,2600,2),(500,950,3),(220,330,4),(90,120,5)))
+    mk=((dd+nz)>0)
+    a1=np.asarray(img);a2=np.asarray(im2);img=Image.fromarray(np.where(mk[...,None],a2,a1))
+    d=ImageDraw.Draw(img)
   # terrain shading on the land
   E=elev(win,mpp,W,H);hs=shade(E,mpp,squash(win[3]-(np.arange(H)+.5)*mpp))
   a=np.asarray(img.resize((W,H),Image.BILINEAR) if s>1 else img,np.float32)

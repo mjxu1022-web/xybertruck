@@ -86,12 +86,12 @@ function render(){
  S2S();ctx.restore();ctx.setTransform(DPR,0,0,DPR,0,0);
  if(T.grid&&s<3){ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1;ctx.beginPath();const g=40;for(let x=Math.floor(x0/g)*g;x<x1;x+=g){ctx.moveTo(sx(x),0);ctx.lineTo(sx(x),VH)}for(let y=Math.floor(y0/g)*g;y<y1;y+=g){ctx.moveTo(0,sy(y));ctx.lineTo(VW,sy(y))}ctx.stroke()}
  if(T.lab)labels(x0,y0,x1,y1);
- if(T.mk)for(const [x,y,n,t] of CFG.marks){const X=sx(x),Y=sy(y);if(X<-50||Y<-50||X>VW+50||Y>VH+50)continue;ctx.beginPath();ctx.arc(X,Y,7,0,7);ctx.fillStyle=t=='garage'?'#2f7bf2':'#e0342a';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
+ ctx.lineJoin='round';if(T.mk)for(const [x,y,n,t] of CFG.marks){const X=sx(x),Y=sy(y);if(X<-50||Y<-50||X>VW+50||Y>VH+50)continue;ctx.beginPath();ctx.arc(X,Y,7,0,7);ctx.fillStyle=t=='garage'?'#2f7bf2':'#e0342a';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
   ctx.font='bold 12px system-ui,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.strokeText(n,X+10,Y+4);ctx.fillStyle=t=='garage'?'#174fa8':'#a51d15';ctx.fillText(n,X+10,Y+4)}
  // scale bar
  const nice=[10,20,50,100,200,500,1000,2000,5000,10000,20000,50000];let m=nice.find(v=>v/s>=80)||50000;const el=document.getElementById('scale');el.firstChild.textContent=m>=1000?(m/1000)+' km':m+' m';el.lastChild.style.width=(m/s)+'px';
 }
-function labels(x0,y0,x1,y1){const boxes=[],hit=(a)=>boxes.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
+function labels(x0,y0,x1,y1){ctx.lineJoin='round';const boxes=[],hit=(a)=>boxes.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
  const L=CFG.labels.filter(l=>{const [x,y,n,t,k,v]=l;if(x<x0-2000||x>x1+2000||y<y0-2000||y>y1+2000)return false;
   if(t=='place')return k==0||s<(k==1?400:k==2?150:40)||v>3000&&s<400;if(t=='peak')return s<(k?12:30);if(t=='road')return s<(k<=2?30:k<=3?12:k<=4?6:2.5);if(t=='water')return s<(v>3e6?400:v>8e5?80:25);if(t=='river')return s<60;if(t=='park')return s<(v>2e5?8:3);return false});
  const pr=l=>l[3]=='place'?(l[4]*-1e7+(l[5]||0)):l[3]=='water'?l[5]/10:l[3]=='peak'?-1e8:l[3]=='road'?(6-l[4])*-1e8-1e9:-2e9;L.sort((a,b)=>pr(b)-pr(a));
@@ -116,7 +116,7 @@ cv.addEventListener('pointermove',e=>{info(e.clientX,e.clientY);if(!ptr.has(e.po
 const up=e=>{ptr.delete(e.pointerId);if(!ptr.size)cv.classList.remove('drag')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function poly(c,X,Y){return c[0]+c[1]*X+c[2]*Y+c[3]*X*X+c[4]*X*Y+c[5]*Y*Y+c[6]*X**3+c[7]*X*X*Y+c[8]*X*Y*Y+c[9]*Y**3}
 function unwarp(y){const a=CFG.wy,b=CFG.wo;if(y<=a[0])return b[0]+y-a[0];for(let i=1;i<a.length;i++)if(y<=a[i])return b[i-1]+(b[i]-b[i-1])*(y-a[i-1])/(a[i]-a[i-1]);return b[b.length-1]+y-a[a.length-1]}
-function info(X,Y){const x=cx+(X-VW/2)*s,y=cy-(Y-VH/2)*s,kx=x/1000,ky=unwarp(y)/1000;document.getElementById('info').textContent=`${poly(CFG.lat,kx,ky).toFixed(5)}, ${poly(CFG.lon,kx,ky).toFixed(5)} · x ${(x/1000).toFixed(2)} km, y ${(y/1000).toFixed(2)} km · ${s<1?s.toFixed(2):s.toFixed(1)} m/px`}
+function info(X,Y){let x=cx+(X-VW/2)*s,y=cy-(Y-VH/2)*s,ox=x,oy=y;const K=CFG.cut;if(K){const a=K.xs;let sy=K.seam[0];for(let i=1;i<a.length;i++)if(x<=a[i]){sy=K.seam[i-1]+(K.seam[i]-K.seam[i-1])*(x-a[i-1])/(a[i]-a[i-1]);break}if(y>sy){ox=x+K.dx;oy=y+K.Hc}}const kx=ox/1000,ky=unwarp(oy)/1000;document.getElementById('info').textContent=`${poly(CFG.lat,kx,ky).toFixed(5)}, ${poly(CFG.lon,kx,ky).toFixed(5)} · x ${(x/1000).toFixed(2)} km, y ${(y/1000).toFixed(2)} km · ${s<1?s.toFixed(2):s.toFixed(1)} m/px`}
 const J=[['Whole map',null],['Boise',[43.615,-116.21,6]],['Kuna',[43.49,-116.42,6]],['Warm Lake',[44.65,-115.66,6]],['Emmett',[43.873,-116.50,8]],['Idaho City',[43.828,-115.834,4]],['Horseshoe Bend',[43.914,-116.197,4]]];
 function toXY(la,lo){let x=CFG.W/2,y=CFG.H/2;for(let i=0;i<30;i++){const a=poly(CFG.lat,x/1000,y/1000)-la,b=poly(CFG.lon,x/1000,y/1000)-lo;x-=b*80000;y-=a*110574}return [x,y]}
 for(const [n,x,y,z] of CFG.jumps){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(x==null)return fit();cx=x;cy=y;s=z;draw()};document.getElementById('jump').appendChild(b)}
