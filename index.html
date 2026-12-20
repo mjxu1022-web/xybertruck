@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · v0.9.77</p>
+<p>Zombie extraction roguelite · Idaho · v0.9.78</p>
 </header>
 
 <main>
@@ -2442,7 +2442,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.77';
+const VERSION='v0.9.78';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3461,14 +3461,16 @@ function update(dt){if(R&&R.ow)OWF.tick();
  for(const m of R.mines){if(m.fly>0){const f=Math.min(1,dt/m.fly);m.x+=(m.tx-m.x)*f;m.y+=(m.ty-m.y)*f;m.fly-=dt}m.arm-=dt;if(m.arm<=0)for(const z of R.zs){if(!z.dead&&z.mode!=='sleep'&&(z.x-m.x)**2+(z.y-m.y)**2<110){m.boom=1;break}}}
  R.mines=R.mines.filter(m=>{if(m.boom){explode(m.x,m.y,34*S.sk,S.mineDmg*S.sk,false);return false}return true});
 
- R.spawnAcc+=R.Z.spawn*(1+t/150)*(night?1.9:1)*dt;
- while(R.spawnAcc>=1){R.spawnAcc--;if(R.zs.length<280)spawnZ('near')}
+ // strong builds clear the screen in a blink, so Normal and Open World send more zombies the higher your OP (Hard toughens them instead)
+ if(R.popM==null){let op=100;try{op=opScore()}catch(e){}R.popM=clamp((op/100)**.45,1,2.5)}const PM=R.hard?1:R.popM;
+ R.spawnAcc+=R.Z.spawn*(1+t/150)*(night?1.9:1)*PM*dt;
+ while(R.spawnAcc>=1){R.spawnAcc--;if(R.zs.length<280+120*(PM-1))spawnZ('near')}
  // natural population: keep some wanderers around the truck, mostly ahead of it, so fast driving never feels empty
  if((R.popT=(R.popT||0)-dt)<=0){R.popT=.5;let near=0;for(const z of R.zs)if(!z.dead&&(z.x-R.x)**2+(z.y-R.y)**2<300*300)near++;
-  const want=Math.round((night?34:22)*Math.min(1.4,.6+R.Z.spawn*.5));
-  for(let k=0;k<Math.min(5,want-near);k++)spawnZ('ahead');
-  if(R.zs.length>230)R.zs=R.zs.filter(z=>z.t==='boss'||z.t==='nboss'||(z.x-R.x)**2+(z.y-R.y)**2<750*750)}
- if(t>=R.nextHorde){R.nextHorde+=night?30:50;const a=rnd(0,6.283),n=Math.round(8+t/30);for(let i=0;i<n;i++)spawnZ('horde',a);msg('HORDE INCOMING',1.6)}
+  const want=Math.round((night?34:22)*Math.min(1.4,.6+R.Z.spawn*.5)*PM);
+  for(let k=0;k<Math.min(Math.round(5*PM),want-near);k++)spawnZ('ahead');
+  if(R.zs.length>230+100*(PM-1))R.zs=R.zs.filter(z=>z.t==='boss'||z.t==='nboss'||(z.x-R.x)**2+(z.y-R.y)**2<750*750)}
+ if(t>=R.nextHorde){R.nextHorde+=night?30:50;const a=rnd(0,6.283),n=Math.round((8+t/30)*PM);for(let i=0;i<n;i++)spawnZ('horde',a);msg('HORDE INCOMING',1.6)}
 
  const G=new Map();
  for(const z of R.zs){if(z.dead)continue;const k=(z.x>>4)*1024+(z.y>>4);let a=G.get(k);if(!a)G.set(k,a=[]);a.push(z)}
