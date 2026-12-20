@@ -25,3 +25,10 @@ Overture Maps release 2026-12-16.0 (OpenStreetMap contributors, Overture Maps Fo
     python3 tools/process.py
     python3 tools/build_viewer.py realmap.html 30
     python3 tools/export.py .
+
+## Squared variant (realmap-squared-*)
+Same data, with the mountain band squeezed north-south so the map is 105.7 x 120 km (nearly square) and Warm Lake sits at the top.
+- True scale south of lat 43.985 (just north of Horseshoe Bend and Idaho City) and from lat 44.60 up (the Warm Lake band). New top edge is lat 44.70.
+- In between, 68.5 km of mountains become 19.6 km (up to 4.6x squeeze), with 6 km smooth ramps at both ends so roads don't kink.
+- Terrain shading undoes the squeeze so slopes still look natural. The data bundle carries the warp table (warp_orig -> warp_new).
+- Rebuild: `python3 tools/shrink.py 120000`, then run build_viewer.py / export.py with `RM_LAYERS=layers_shrunk.pkl` (export also `RM_SUFFIX=-squared`).

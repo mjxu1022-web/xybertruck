@@ -114,9 +114,11 @@ cv.addEventListener('pointermove',e=>{info(e.clientX,e.clientY);if(!ptr.has(e.po
  ptr.set(e.pointerId,[e.clientX,e.clientY])});
 const up=e=>{ptr.delete(e.pointerId);if(!ptr.size)cv.classList.remove('drag')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function poly(c,X,Y){return c[0]+c[1]*X+c[2]*Y+c[3]*X*X+c[4]*X*Y+c[5]*Y*Y+c[6]*X**3+c[7]*X*X*Y+c[8]*X*Y*Y+c[9]*Y**3}
-function info(X,Y){const x=cx+(X-VW/2)*s,y=cy-(Y-VH/2)*s,kx=x/1000,ky=y/1000;document.getElementById('info').textContent=`${poly(CFG.lat,kx,ky).toFixed(5)}, ${poly(CFG.lon,kx,ky).toFixed(5)} · x ${(kx).toFixed(2)} km, y ${(ky).toFixed(2)} km · ${s<1?s.toFixed(2):s.toFixed(1)} m/px`}
+function unwarp(y){const a=CFG.wy,b=CFG.wo;if(y<=a[0])return b[0]+y-a[0];for(let i=1;i<a.length;i++)if(y<=a[i])return b[i-1]+(b[i]-b[i-1])*(y-a[i-1])/(a[i]-a[i-1]);return b[b.length-1]+y-a[a.length-1]}
+function info(X,Y){const x=cx+(X-VW/2)*s,y=cy-(Y-VH/2)*s,kx=x/1000,ky=unwarp(y)/1000;document.getElementById('info').textContent=`${poly(CFG.lat,kx,ky).toFixed(5)}, ${poly(CFG.lon,kx,ky).toFixed(5)} · x ${(x/1000).toFixed(2)} km, y ${(y/1000).toFixed(2)} km · ${s<1?s.toFixed(2):s.toFixed(1)} m/px`}
 const J=[['Whole map',null],['Boise',[43.615,-116.21,6]],['Kuna',[43.49,-116.42,6]],['Warm Lake',[44.65,-115.66,6]],['Emmett',[43.873,-116.50,8]],['Idaho City',[43.828,-115.834,4]],['Horseshoe Bend',[43.914,-116.197,4]]];
 function toXY(la,lo){let x=CFG.W/2,y=CFG.H/2;for(let i=0;i<30;i++){const a=poly(CFG.lat,x/1000,y/1000)-la,b=poly(CFG.lon,x/1000,y/1000)-lo;x-=b*80000;y-=a*110574}return [x,y]}
-for(const [n,v] of J){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(!v)return fit();[cx,cy]=toXY(v[0],v[1]);s=v[2];draw()};document.getElementById('jump').appendChild(b)}
+for(const [n,x,y,z] of CFG.jumps){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(x==null)return fit();cx=x;cy=y;s=z;draw()};document.getElementById('jump').appendChild(b)}
+document.querySelector('#ui h1').textContent=CFG.title;document.querySelector('#ui p').textContent=CFG.blurb;document.title=CFG.title;
 addEventListener('resize',resize);base.onload=()=>{resize();fit()};resize();unpack().catch(e=>{document.getElementById('load').textContent='Could not unpack the map: '+e.message});
 </script></body></html>

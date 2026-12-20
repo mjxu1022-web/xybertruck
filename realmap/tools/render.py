@@ -2,7 +2,11 @@
 import pickle,numpy as np,math,sys
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from pyproj import Transformer
-D='/tmp/rmdata/';G=pickle.load(open(D+'layers.pkl','rb'));L=G['L'];EXT=G['ext']
+import os
+D='/tmp/rmdata/';G=pickle.load(open(D+os.environ.get('RM_LAYERS','layers.pkl'),'rb'));L=G['L'];EXT=G['ext']
+WARP=G.get('warp')  # (y_orig, y_new, scale) for the squeezed variant
+unwarp=(lambda v:np.interp(v,WARP[1],WARP[0])) if WARP else (lambda v:v)
+squash=(lambda v:np.interp(v,WARP[1],WARP[2])) if WARP else (lambda v:np.ones_like(v))
 INV=Transformer.from_crs(G['proj'],'EPSG:4326',always_xy=True)
 DEM=np.load(D+'dem_merc.npy');Z,TX0,TY0=map(int,open(D+'dem_merc.txt').read().split())
 def bbox_index(layer):
@@ -11,12 +15,13 @@ def bbox_index(layer):
 BB={k:bbox_index(k) for k in L}
 def elev(win,mpp,W,H):
   xs=win[0]+(np.arange(W)+.5)*mpp;ys=win[3]-(np.arange(H)+.5)*mpp
-  X,Y=np.meshgrid(xs,ys);lon,lat=INV.transform(X,Y);n=2**Z
+  X,Y=np.meshgrid(xs,unwarp(ys));lon,lat=INV.transform(X,Y);n=2**Z
   px=((lon+180)/360*n-TX0)*256-.5;py=((1-np.arcsinh(np.tan(np.radians(lat)))/np.pi)/2*n-TY0)*256-.5
   i=np.clip(px.astype(int),0,DEM.shape[1]-2);j=np.clip(py.astype(int),0,DEM.shape[0]-2);ax=np.clip(px-i,0,1);ay=np.clip(py-j,0,1)
   return (DEM[j,i]*(1-ax)+DEM[j,i+1]*ax)*(1-ay)+(DEM[j+1,i]*(1-ax)+DEM[j+1,i+1]*ax)*ay
-def shade(E,mpp):
-  gy,gx=np.gradient(E,mpp);gy=-gy  # rows go south
+def shade(E,mpp,sy=None):
+  gy,gx=np.gradient(E,mpp);gy=-gy
+  if sy is not None:gy=gy*sy[:,None]  # undo the squeeze so slopes look natural  # rows go south
   az,alt=math.radians(315),math.radians(40)
   sl=np.arctan(np.hypot(gx,gy)*1.6);asp=np.arctan2(-gx,gy)
   # standard hillshade with NW light
@@ -41,7 +46,7 @@ def render(win,mpp,labels=True,ss=1,blds=True,minroad=None,font=None,roads=True,
   for i in sorted(minpx('land'),key=lambda i:L['land'][i][0]):k,c,_=L['land'][i];d.polygon(P(c),fill=COVER[k])
   for i in sorted(minpx('use'),key=lambda i:L['use'][i][0]):k,c,_=L['use'][i];d.polygon(P(c),fill=USE[k])
   # terrain shading on the land
-  E=elev(win,mpp,W,H);hs=shade(E,mpp)
+  E=elev(win,mpp,W,H);hs=shade(E,mpp,squash(win[3]-(np.arange(H)+.5)*mpp))
   a=np.asarray(img.resize((W,H),Image.BILINEAR) if s>1 else img,np.float32)
   f=(.55+.62*hs)[...,None];a=np.clip(a*f,0,255).astype(np.uint8);img=Image.fromarray(a)
   if s>1:img=img.resize((w2,h2),Image.BILINEAR)

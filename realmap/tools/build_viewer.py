@@ -2,6 +2,8 @@
 import sys,io,json,gzip,base64,struct,numpy as np,pickle
 sys.path.insert(0,'/home/user/rm/tools');from render import render,L,EXT,G,INV
 from pyproj import Transformer
+import os
+TITLE=os.environ.get('RM_TITLE','Xybertruck real map');BLURB=os.environ.get('RM_BLURB','One continuous map in a single projection, true scale and true north. Drag to pan, scroll or pinch to zoom.')
 OUT=sys.argv[1];BMPP=float(sys.argv[2]) if len(sys.argv)>2 else 30
 FWD=Transformer.from_crs('EPSG:4326',G['proj'],always_xy=True)
 ext=[int(np.floor(EXT[0])),int(np.floor(EXT[1])),int(np.ceil(EXT[2])),int(np.ceil(EXT[3]))]
@@ -58,16 +60,23 @@ for k,c,n in L['use']:
 def road_mid(name):
   for k,c,(n,ref) in L['road']:
     if n==name:return c[len(c)//2]
-def ll(lat,lon):x,y=FWD.transform(lon,lat);return np.array([x,y])
+import render as _R
+WP=_R.WARP
+warp=(lambda v:np.interp(v,WP[0],WP[1])) if WP else (lambda v:v)
+def ll(lat,lon):x,y=FWD.transform(lon,lat);return np.array([x,float(warp(y))])
 MK=[('KUNA GARAGE (Dedication Way)',road_mid('South Dedication Way'),'garage'),('CITY GARAGE (Lilybrook Place)',road_mid('North Lilybrook Place'),'garage'),('WARM LAKE GARAGE',ll(44.6530,-115.6548),'garage'),
     ('KUNA CAVE boss',ll(43.41206,-116.44980),'boss'),('ALBERTSONS STADIUM boss',ll(43.60297,-116.19593),'boss'),('WARM LAKE boss',ll(44.6464,-115.6689),'boss')]
+JUMPS=[['Whole map',None],['Boise',43.615,-116.21,6],['Kuna',43.49,-116.42,6],['Warm Lake',44.65,-115.66,6],['Emmett',43.873,-116.50,8],['Idaho City',43.828,-115.834,4],['Horseshoe Bend',43.914,-116.197,4]]
+jumps=[[j[0]]+([] if j[1] is None else [round(v) for v in (ll(j[1],j[2])-[ext[0],ext[1]])]+[j[3]]) for j in JUMPS]
 marks=[[round(p[0]-ext[0]),round(p[1]-ext[1]),n,t] for n,p,t in MK if p is not None]
 # 4) x,y -> lon,lat: quadratic fit (good to a few metres) for the cursor readout
-gx,gy=np.meshgrid(np.linspace(ext[0],ext[2],25),np.linspace(ext[1],ext[3],25));lo,la=INV.transform(gx,gy)
+from render import unwarp
+wy=np.arange(ext[1],ext[3]+500,500.0);wo=unwarp(wy)
+gx,gy=np.meshgrid(np.linspace(ext[0],ext[2],25),np.linspace(wo[0],wo[-1],25));lo,la=INV.transform(gx,gy)
 X=(gx.ravel()-ext[0])/1000;Y=(gy.ravel()-ext[1])/1000;A=np.stack([np.ones_like(X),X,Y,X*X,X*Y,Y*Y,X**3,X*X*Y,X*Y*Y,Y**3],1)
 cl=np.linalg.lstsq(A,lo.ravel(),rcond=None)[0];ca=np.linalg.lstsq(A,la.ravel(),rcond=None)[0]
 print('fit err m',np.abs(A@ca-la.ravel()).max()*110574,np.abs(A@cl-lo.ravel()).max()*80000)
-cfg={'W':ext[2]-ext[0],'H':ext[3]-ext[1],'bmpp':BMPP,'bw':im.size[0],'bh':im.size[1],'meta':meta,'labels':lab,'marks':marks,'lon':cl.tolist(),'lat':ca.tolist(),'proj':G['proj'],'ext':ext}
+cfg={'W':ext[2]-ext[0],'H':ext[3]-ext[1],'bmpp':BMPP,'bw':im.size[0],'bh':im.size[1],'meta':meta,'labels':lab,'marks':marks,'jumps':jumps,'title':TITLE,'blurb':BLURB,'lon':cl.tolist(),'wy':[round(v-ext[1]) for v in wy],'wo':[round(v-ext[1]) for v in wo],'lat':ca.tolist(),'proj':G['proj'],'ext':ext}
 html=open('/home/user/rm/tools/viewer.html').read()
 html=html.replace('/*CFG*/null',json.dumps(cfg,separators=(',',':'),ensure_ascii=False)).replace('BASE64JPG',base64.b64encode(base).decode()).replace('BASE64VEC',base64.b64encode(gz).decode())
 open(OUT,'w',encoding='utf8').write(html);print('html',len(html)//1024,'KB',len(lab),'labels')
