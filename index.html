@@ -302,7 +302,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 <div id="rex" class="ov modal" hidden><div class="box"><h2 id="rexh">LEAVE THE RAID?</h2><p id="rexs"></p><div id="rexb"></div></div></div>
 <div id="load" class="ov modal" hidden><div class="box"><h2>ROLLING OUT</h2><p id="loadt">Generating zone…</p></div></div>
 <div id="modm" class="ov modal" hidden><div class="box"><h2 id="modh">CHOOSE YOUR ODDS</h2><p id="mods" class="modsub"></p><div id="modc" class="cards"></div></div></div>
-<div id="lvl" class="ov modal" hidden><div class="box"><h2>LEVEL UP</h2><div id="cards" class="cards"></div><div id="lvlx" class="lvlx" hidden></div></div></div>
+<div id="lvl" class="ov modal" hidden><div class="box"><h2 id="lvlh">LEVEL UP</h2><div id="cards" class="cards"></div><div id="lvlx" class="lvlx" hidden></div></div></div>
 <div id="pz" class="ov modal" hidden><div class="box"><h2>PAUSED</h2><div id="pzj" class="pzj"></div><button id="resume" class="btn">RESUME</button><button id="quit" class="btn alt">ABANDON RUN</button></div></div>
 <div id="mapm" class="ov modal" hidden><div class="box"><div class="mapw"><canvas id="mapc" width="768" height="768"></canvas><div class="mzb"><button id="mzi" aria-label="Zoom in">+</button><span id="mzl">2x</span><button id="mzo" aria-label="Zoom out">−</button><button id="mzc" aria-label="Centre on truck">⌖</button></div></div><div><h2>STAIRLINK MAP</h2><div id="mapi"></div><div class="ibtns"><button id="mapx" class="alt">CANCEL ROUTE</button><button id="mapq">CLOSE (N)</button></div></div></div></div>
 <div id="invm" class="ov modal" hidden><div class="box"><h2>TRUCK BAG</h2><div class="pkw"><div class="pkl"><canvas id="rpv" width="200" height="280"></canvas><div id="rslots" class="rslots"></div><div id="pst" class="pst"></div></div><div class="pkr"><div id="cgrid"></div><div id="lootw"></div></div></div><div id="csel" class="isel"></div><div id="asv" class="asv"></div><div class="ibtns" style="justify-content:center"><button id="invc">CLOSE (I)</button></div></div></div>
@@ -323,7 +323,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 </style>
 <div class="zinfo"><h2 id="zinfoT">Zone</h2><ul><li id="zinfoD"></li><li id="zinfoM"></li></ul></div>
 <div><h2>Controls</h2><ul><li><b>Move</b> WASD or arrows. On a phone, drag anywhere on the game</li><li><b>Skills</b> keys 1–4 (Space = boost)</li><li><b>Bag</b> I or Tab · <b>Map</b> N · <b>Pause</b> Esc</li><li><b>Chopper</b> H, once you own Heli extraction</li><li><b>Raid map</b> M or tap the minimap to see the whole dungeon</li><li><b>Marksman shot</b> in a raid, stand still and hold your aim steady (right mouse, or hold the aim stick inside its ring) until the sight turns gold, then click or let go: longer reach, double damage, dead on. A scope reaches further, steadies faster and pulls the view back</li><li><b>Flashlight</b> L or the LIGHT button switches it off: harder to spot, and with night goggles on your head you see in green. Zombies caught in the beam are dazzled</li><li><b>Stealth</b> a suppressor makes hits on unaware zombies land extra hard, and zombies that lose sight of you give up and doze off sooner</li><li><b>Abandon a raid</b> Esc or P inside a raid (on a phone, the red ✕ QUIT button under the minimap)</li><li><b>Night run</b> the ☾ button next to Deploy</li><li><b>Game speed</b> X or the speed button: 1x, 1.5x, 2x, 5x</li><li><b>Bench</b> in the garage crafts flares, decoys and more</li><li>North points up-right on screen</li></ul></div>
-<div><h2>Zones and bosses</h2><ul><li><b>Kuna</b> ★ · the Moo-tant at Kuna Cave → Blue-Yeti5000</li><li><b>Boise–Meridian</b> · the Mayor on the blue turf → Stairlink mini200 (map)</li><li><b>Warm Lake</b> · the Mutant Bull Elk on the frozen lake → Inferno Treads</li><li><b>After dark</b> · bosses frenzy and drop extra loot, and a night raider brings a heavy weapon. From 7:00 elites join in, at 8:00 a Night Stalker hunts you, and at 9:00 survivors light SOS FLARES around the map. Every SOS flare and every garage is a safe zone (green ring, also on the map). At 9:30 a siren warns you and at 10:00 the DAWN STRIKE starts: for 75 s artillery and bombers hit everything outside the safe zones. Wait it out in one and the run carries on into the next day (zombies 25% tougher each day), or extract at a garage during the strike for +25% scrap</li><li><b>Front weapons</b> · flamethrower, Buzzsaw ram, Nail cannon, Whale harpoon, Snow blower and Shock grille. Find a blueprint in far or night crates, extract, then craft it at the BENCH. A boss killed at night always drops its own weapon, Rare or Epic</li><li><b>Luck charms</b> · five tiers: Triangle (+10 luck), Square (+20), Pentagon (+35), Hexagon (+60), Heptagon (+100). Put one in the CHARM slot; charms you pick up during a run add their luck while they ride in the truck bag. Luck caps at 100 and raises gear drop chances, pushes rarity up (at 100 every gear drop is Legendary or Set), improves bonus rolls, crafting and Mk upgrades. Fuse 3 of a tier into the next one from the charm's card. Every boss drops a charm, its tier rolled with your luck</li><li><b>Gear rarity</b> · every roll is Rare 30%, Epic 30%, Legendary 20% or Set 20% (heavy weapons have no sets: Rare 40%, Epic 40%, Legendary 20%). Rare (blue, 1 bonus), Epic (purple, 2), Legendary (gold, each with its own crew name such as Greg's Taser Grid, Mingjie's Plasma Cutter, Xay's Keg Launcher or Santy's Elk Stopper, 3 stronger bonuses, 4 on power and tracks, plus a legendary effect named for the crew member, like Greg's Taser Grid paying 3x scrap or Xay's Keg Launcher spraying beer foam). Bonuses scale with rarity: an Epic bonus is 1.4x a Rare one, a Legendary 1.9x and a Set piece 1.6x, and Mk upgrades add more on rarer gear. <b>Crew sets</b> (green): Greg's PPM (Kuna), Mingjie's Small House Inside (Boise–Meridian), Xay's Flowering Buds (Warm Lake) and Santy's Chopped Barrel (anywhere, rarest). Two pieces give a stat bonus; all three unlock a unique power: PAYDAY, SAFE ROOM, HAPPY HOUR or DOUBLE BARREL. Sets drop from bosses and far or night crates. Tap any gear to open its card: upgrade it Mk I to Mk III (fronts gain damage, reach and a special such as a wider snow cone or longer zap chains; power and tracks gear gain 15% to 40% per Mk, more on rarer gear), or salvage it</li><li><b>Parts</b> · one per area and one per boss. Kuna obsidian (★, common, the scrapyard sells it), Boise–Meridian blue turf (★★), Warm Lake ice core (★★★), plus the Moo-tant's cowbell, the Mayor's sash and the Bull Elk's antler from boss kills. Low garage levels cost obsidian, mid levels turf, top levels ice core, and the last level of a big upgrade also needs a boss part. Mk II on gear costs its own area part, Mk III the next rarer part plus that area's boss part</li><li><b>Open world</b> · one map. Kuna (★) and Boise–Meridian (★★) touch, SH-69 links Greg's place to Mingjie's place, and Highway 55 climbs a mountain pass to Warm Lake (★★★). Leave from any garage and extract at any garage. Danger and loot follow the region you are in</li><li><b>Hills</b> · real elevation. Climbing slows you and drains the battery, rolling downhill is quicker and trickle-charges. Snow and ice slide downhill. Grades over 3% show under the road name. Kuna's relief is exaggerated, Boise–Meridian is mostly flat, the pass is gentle</li><li><b>Dying</b> · you keep half the run's scrap. Your bag waits in a wreck for your next run: park next to it to load it back</li><li>Loot only counts once you extract with it</li><li>Ram cars, trees and roadside junk. A max-level ram plow or rockets flatten buildings</li></ul></div>
+<div><h2>Zones and bosses</h2><ul><li><b>Kuna</b> ★ · the Moo-tant at Kuna Cave → Blue-Yeti5000</li><li><b>Boise–Meridian</b> · the Mayor on the blue turf → Stairlink mini200 (map)</li><li><b>Warm Lake</b> · the Mutant Bull Elk on the frozen lake → Inferno Treads</li><li><b>After dark</b> · bosses frenzy and drop extra loot, and a night raider brings a heavy weapon. From 7:00 elites join in, at 8:00 a Night Stalker hunts you, and at 9:00 survivors light SOS FLARES around the map. Every SOS flare and every garage is a safe zone (green ring, also on the map). At 9:30 a siren warns you and at 10:00 the DAWN STRIKE starts: for 75 s artillery and bombers hit everything outside the safe zones. Wait it out in one and the run carries on into the next day (zombies 25% tougher each day). Or HOLD THE LINE: stay outside every green ring from 9:00 until the strike passes and the run turns into ∞ INFINITY, where every dawn adds a Blight, longer strikes and fewer flares, and pays a bigger scrap multiplier plus Infinity shards you keep even if you wreck. Shells, bombs, spit, boulders and boss blasts are projectiles: Deflector plating (garage, built from Shell casings found in strike craters) and the Shield skill (5) cut them, or extract at a garage during the strike for +25% scrap</li><li><b>Front weapons</b> · flamethrower, Buzzsaw ram, Nail cannon, Whale harpoon, Snow blower and Shock grille. Find a blueprint in far or night crates, extract, then craft it at the BENCH. A boss killed at night always drops its own weapon, Rare or Epic</li><li><b>Luck charms</b> · five tiers: Triangle (+10 luck), Square (+20), Pentagon (+35), Hexagon (+60), Heptagon (+100). Put one in the CHARM slot; charms you pick up during a run add their luck while they ride in the truck bag. Luck caps at 100 and raises gear drop chances, pushes rarity up (at 100 every gear drop is Legendary or Set), improves bonus rolls, crafting and Mk upgrades. Fuse 3 of a tier into the next one from the charm's card. Every boss drops a charm, its tier rolled with your luck</li><li><b>Gear rarity</b> · every roll is Rare 30%, Epic 30%, Legendary 20% or Set 20% (heavy weapons have no sets: Rare 40%, Epic 40%, Legendary 20%). Rare (blue, 1 bonus), Epic (purple, 2), Legendary (gold, each with its own crew name such as Greg's Taser Grid, Mingjie's Plasma Cutter, Xay's Keg Launcher or Santy's Elk Stopper, 3 stronger bonuses, 4 on power and tracks, plus a legendary effect named for the crew member, like Greg's Taser Grid paying 3x scrap or Xay's Keg Launcher spraying beer foam). Bonuses scale with rarity: an Epic bonus is 1.4x a Rare one, a Legendary 1.9x and a Set piece 1.6x, and Mk upgrades add more on rarer gear. <b>Crew sets</b> (green): Greg's PPM (Kuna), Mingjie's Small House Inside (Boise–Meridian), Xay's Flowering Buds (Warm Lake) and Santy's Chopped Barrel (anywhere, rarest). Two pieces give a stat bonus; all three unlock a unique power: PAYDAY, SAFE ROOM, HAPPY HOUR or DOUBLE BARREL. Sets drop from bosses and far or night crates. Tap any gear to open its card: upgrade it Mk I to Mk III (fronts gain damage, reach and a special such as a wider snow cone or longer zap chains; power and tracks gear gain 15% to 40% per Mk, more on rarer gear), or salvage it</li><li><b>Parts</b> · one per area and one per boss. Kuna obsidian (★, common, the scrapyard sells it), Boise–Meridian blue turf (★★), Warm Lake ice core (★★★), plus the Moo-tant's cowbell, the Mayor's sash and the Bull Elk's antler from boss kills. Low garage levels cost obsidian, mid levels turf, top levels ice core, and the last level of a big upgrade also needs a boss part. Mk II on gear costs its own area part, Mk III the next rarer part plus that area's boss part</li><li><b>Open world</b> · one map. Kuna (★) and Boise–Meridian (★★) touch, SH-69 links Greg's place to Mingjie's place, and Highway 55 climbs a mountain pass to Warm Lake (★★★). Leave from any garage and extract at any garage. Danger and loot follow the region you are in</li><li><b>Hills</b> · real elevation. Climbing slows you and drains the battery, rolling downhill is quicker and trickle-charges. Snow and ice slide downhill. Grades over 3% show under the road name. Kuna's relief is exaggerated, Boise–Meridian is mostly flat, the pass is gentle</li><li><b>Dying</b> · you keep half the run's scrap. Your bag waits in a wreck for your next run: park next to it to load it back</li><li>Loot only counts once you extract with it</li><li>Ram cars, trees and roadside junk. A max-level ram plow or rockets flatten buildings</li></ul></div>
 <div><h2>Real maps</h2><ul><li>Streets and buildings are baked from real OpenStreetMap data (© OpenStreetMap contributors), with roads widened for driving</li><li>Heights come from Terrain Tiles on AWS (Mapzen), sampled at about 30 m</li><li>Each boss waits at its real landmark. Emmett, Horseshoe Bend, Star–Middleton, Swan Falls and Idaho City fill the rest of the map from Overture Maps data (© OpenStreetMap contributors, Overture Maps Foundation). The mountain pass is made up</li></ul></div>
 </section>
 
@@ -696,6 +696,11 @@ const ITEMS={
  pack:{n:'Charge pack',a:'CHG',w:1,h:1,v:24,c:'#1f9fb8',k:'use',use:'Use in a run: +45 battery.'},
  flare:{n:'Road flare',a:'FLR',w:1,h:1,v:18,c:'#ff4a2a',k:'use',use:'Use in a run: lights up the area around you for 30s, even at night.'},
  decoy:{n:'Decoy beacon',a:'DCY',w:1,h:1,v:26,c:'#e0c030',k:'use',use:'Use in a run: zombies within reach chase the beacon for 12s.'},
+ casing:{n:'Shell casing',a:'SHL',w:1,h:1,v:15,c:'#b08a3a',k:'mat',use:'Endgame part. Only drops in fresh Dawn Strike craters outside the green rings, and the strike wind blows them away at sunrise. Pays for Deflector plating, the Shield emitter, Flak beacons and Sandbag racks.'},
+ kevlar:{n:'Kevlar hide',a:'KVL',w:1,h:1,v:400,c:'#4a3a5a',k:'mat',use:'Night Stalker trophy. Only drops from a Night Stalker killed during Infinity. Keep one in the stash: +15 projectile rating.'},
+ shard:{n:'Infinity shard',a:'INF',w:1,h:1,v:150,c:'#b07fff',k:'mat',use:'Earned for every night survived in Infinity (3 for a Dawn Strike sat out in the open). Goes straight to the stash, so you keep it even if you wreck. Pays for Deflector plating Mk IV and V.'},
+ flak:{n:'Flak beacon',a:'FLK',w:1,h:1,v:40,c:'#ff8a3a',k:'use',use:'Use in a run: for 10s Dawn Strike shells and bomber lines go for the beacon instead of the truck.'},
+ sandbag:{n:'Sandbag rack',a:'SND',w:1,h:1,v:30,c:'#a8925a',k:'use',use:'Use in a run: +10 projectile rating for the rest of the run.'},
  ocell:{n:'Overcharge cell',a:'OVR',w:1,h:1,v:60,c:'#7fe0ff',k:'use',use:'Use in a run: +90 battery and 20s of free boost.'},
  obsidian:{n:'Obsidian',a:'OBS',w:1,h:1,v:20,c:'#3d2f45',k:'mat',use:'Kuna part · common (★). Drops from Kuna crates, wrecks and brutes, and the scrapyard sells it. Pays for early garage levels, Mk II on Kuna gear and most run items.'},
  turf:{n:'Blue turf patch',a:'TURF',w:1,h:1,v:45,c:'#2456c8',k:'mat',use:'Boise–Meridian part · uncommon (★★). Drops from Boise–Meridian crates, wrecks and brutes. Pays for mid garage levels and Mk II on Boise gear.'},
@@ -764,7 +769,7 @@ const T_ALL=[0,30,30,20,20],T_NOSET=[0,40,40,20,0];
 const luckOf=inv=>(inv&&inv.items||[]).reduce((a,i)=>a+(ITEMS[i.id].luck||0)*(i.n||1),0);
 const KIT=()=>{if(!save.kit||!save.kit.items)save.kit={w:6,h:5,items:[]};save.kit.w=6;save.kit.h=5+(save.lv.cargo|0);return save.kit};
 const takeKit=()=>{const k=KIT(),it=k.items.map(i=>({...i}));k.items=[];persist();return it};
-const luckNow=()=>Math.min(100,(typeof RD!=='undefined'&&RD&&RD.hard?Math.round(25*(RD.hard.rew-1)):0)+pkLuck()+3*crewLv('xay')+(save.equip.charm&&ITEMS[save.equip.charm]?ITEMS[save.equip.charm].luck:0)+(state==='run'&&R&&R.inv?luckOf(R.inv):state!=='run'&&save.kit&&save.kit.items?luckOf(save.kit):0));
+const luckNow=()=>Math.min(100,(state==='run'&&typeof R!=='undefined'&&R&&R.inf?10*R.inf.n:0)+(typeof RD!=='undefined'&&RD&&RD.hard?Math.round(25*(RD.hard.rew-1)):0)+pkLuck()+3*crewLv('xay')+(save.equip.charm&&ITEMS[save.equip.charm]?ITEMS[save.equip.charm].luck:0)+(state==='run'&&R&&R.inv?luckOf(R.inv):state!=='run'&&save.kit&&save.kit.items?luckOf(save.kit):0));
 const rollCharm=()=>{const f=luckNow()/100;return pickW([['ch1',40],['ch2',30*(1+f)],['ch3',18*(1+2*f)],['ch4',9*(1+3*f)],['ch5',3*(1+4*f)]],Math.random())};
 const T_CRATE=[62,28,8,1.5,.5],T_NIGHT=[34,36,18,7,5],T_BOSS=[0,0,55,30,15],T_DAYBOSS=[0,40,38,12,10],T_CRAFT=[60,40,0,0,0];
 // set items (green): one per region, a piece fits each of the front, power and tracks slots; 2 and 3 equipped pieces unlock bonuses
@@ -1023,7 +1028,7 @@ const SHOP=[['obsidian',30,8],['turf',75,4],['icecore',160,2]];
 const DISM={};
 function shopStock(){if(!save.shop||save.shop.run!==save.runs)save.shop={run:save.runs,left:Object.fromEntries(SHOP.map(([id,,n])=>[id,n]))};return save.shop.left}
 const LOOT=[['ap',12],['kit',2],['pack',2]];// 'ap' = the area part of wherever it drops
-const RECIPES=[['g_light',[['obsidian',2]]],['g_grip',[['obsidian',2]]],['g_mag',[['turf',1]]],['g_scope',[['turf',2]]],['p_helm',[['obsidian',3]]],['p_pack',[['obsidian',2],['turf',1]]],['kit',[['obsidian',3]]],['pack',[['obsidian',2]]],['flare',[['obsidian',2]]],['decoy',[['turf',1]]],['ocell',[['icecore',1]]]];
+const RECIPES=[['g_light',[['obsidian',2]]],['g_grip',[['obsidian',2]]],['g_mag',[['turf',1]]],['g_scope',[['turf',2]]],['p_helm',[['obsidian',3]]],['p_pack',[['obsidian',2],['turf',1]]],['kit',[['obsidian',3]]],['pack',[['obsidian',2]]],['flare',[['obsidian',2]]],['decoy',[['turf',1]]],['ocell',[['icecore',1]]],['flak',[['casing',5],['turf',1]]],['sandbag',[['casing',3],['obsidian',2]]]];
 const SLOTS=[['front','FRONT'],['power','POWER'],['tracks','TRACKS'],['weapon','WEAPON'],['charm','CHARM']];
 const BPSRC={flamer:'Kuna: far or night crates, or the Moo-tant\'s first kill',buzz:'Kuna: far or night crates',mines:'Kuna: far or night crates',boom:'Boise: far or night crates, or the Mayor\'s first kill',harpoon:'Boise: far or night crates',drone:'Boise: far or night crates',snow:'Warm Lake: far or night crates, or the Bull Elk\'s first kill',shock:'Warm Lake: far or night crates',tesla:'Warm Lake: far or night crates'};
 const BZR=l=>5+1.5*(l|0),FRONT_RARE=['flamer','buzz','boom','harpoon'];
@@ -1047,7 +1052,26 @@ const UPG=[
  {id:'heli',parts:l=>l<=1?[['turf',4]]:[['icecore',3],['antler',1]],name:'Heli extraction',max:2,cost:l=>l<=1?450:300,desc:l=>l?`Call a chopper (H) once per run · arrives in ${HELI_ETA[l]}s and airlifts the truck and cargo`:'Call a chopper once per run to airlift you out from anywhere'},
  {id:'stair',parts:l=>[['turf',2]],name:'Stairlink mini200',max:1,show:()=>save.lv.stair>0,cost:()=>200,desc:l=>'Boss loot from the Mayor · map (N) and minimap online'},
  {id:'fsd',parts:l=>[['icecore',2],['sash',1]],name:'FSD1500',max:1,cost:()=>400,desc:l=>l?'Tap the map to self-drive there':'Self-driving: tap a spot on the map and the truck drives there, sticking to main roads',show:()=>save.lv.stair>0},
+ {id:'deflect',parts:l=>DEFL_P[l-1]||[],name:'Deflector plating',max:5,cost:l=>150*l,desc:l=>l?`+${DEFL_R[l]} projectile rating (${Math.round(pResOf(DEFL_R[l])*100)}% off shells, bombs, spit, boulders and boss blasts on its own)${l>=3&&l<5?' · Mk IV and V need Infinity shards':''}`:'Projectile rating against Dawn Strike shells, bombs, spit, boulders and boss blasts. Built from Shell casings, which only drop in strike craters outside the green rings'},
+ {id:'shield',parts:l=>[['casing',25],['sash',1]],name:'Shield emitter',max:1,cost:()=>500,desc:l=>l?'Skill 5 · SHIELD: a dome that cuts all damage for a few seconds. Level-up cards rank it up to 5':'Unlocks skill 5: SHIELD, a dome that cuts all damage for a few seconds. Ranks up with level-up cards'},
  {id:'mines',tab:'w',bp:'mines',parts:l=>upPs(l,5,2,'cowbell'),name:'Mine layer',max:5,cost:l=>80*l,desc:l=>l?`Skill 4 · drops ${1+l} mines in a spread · ${8+5*l} dmg each`:'Unlocks skill 4: proximity mines'},
+];
+// ===== Infinity: projectile resist, shield ranks, blights =====
+const DEFL_R=[0,10,20,30,45,60],DEFL_P=[[['casing',10]],[['casing',25]],[['casing',50]],[['casing',30],['shard',8]],[['casing',40],['shard',20]]];
+// rating -> share of projectile damage blocked, diminishing, capped at 60%
+function pResOf(r){return Math.min(.6,Math.max(0,r)/(Math.max(0,r)+100))}
+function pRes(){if(!R||!S)return 0;const v=pResOf((S.pres||0)+(R.prB||0));return R.bl&&R.bl.pierce?v*.5:v}
+const SHD=[null,{cut:.30,t:3,cd:30},{cut:.38,t:4,cd:29},{cut:.46,t:5,cd:28},{cut:.54,t:6,cd:27},{cut:.62,t:8,cd:25}];
+const infN=()=>R&&R.inf?R.inf.n:0,infPay=()=>1+.4*infN();
+const BLIGHTS=[
+ {id:'lock',name:'Garage lockdown',desc:'One random garage closes for the rest of the run. Extraction gets further away',req:()=>R.m.pads.filter(q=>!(R.lockP&&R.lockP.has(q))).length>1,f:()=>{R.lockP=R.lockP||new Set();const open=R.m.pads.filter(q=>!R.lockP.has(q)),q=pickA(open);R.lockP.add(q);msg('GARAGE LOCKDOWN · '+(ZONES[q[2]]?ZONES[q[2]].home.toUpperCase():'A GARAGE')+' IS CLOSED',4)}},
+ {id:'stalk',name:'Stalker rage',desc:'The Night Stalker comes at 7:00 instead of 8:00, with double health'},
+ {id:'dark',name:'Blackout',desc:'No minimap after nightfall'},
+ {id:'leak',name:'Leaking cells',desc:'Battery drains 30% faster',f:()=>{S.drain*=1.3}},
+ {id:'horde',name:'Horde night',desc:'25% more zombies at night'},
+ {id:'scorch',name:'Scorched earth',desc:'Night crates only spawn far from the garages'},
+ {id:'brittle',name:'Brittle armor',desc:'Max armor -15% for the rest of the run',f:()=>{S.maxHp*=.85;R.hp=Math.min(R.hp,S.maxHp)}},
+ {id:'pierce',name:'Armor piercing',desc:'Projectile resist is halved for the rest of the run'},
 ];
 const ZT={
  sh:{hp:3,sp:16,r:4,dmg:6,xp:1,scrap:1,s:1,col:'#6f8f44'},
@@ -1088,9 +1112,10 @@ const CARDS=[
  {name:'Scrap magnet',sys:'drive',desc:'Pickup radius +60%',f:s=>s.magnet*=1.6},
  {name:'Tuned motor',sys:'drive',desc:'Top speed +12%',f:s=>s.maxSpeed*=1.12},
  {name:'Efficient drive',sys:'drive',desc:'Battery drain -15%',f:s=>s.drain*=.85},
+ {name:'Shield capacitor',sys:'shield',cap:4,desc:'Shield +1 rank: cuts more damage, lasts longer, recharges faster',f:(s,r)=>{r.shR=Math.min(5,(r.shR||1)+1)}},
 ];
 const SCRAP_CARD={name:'Scrap cache',desc:'+25 scrap',f:(s,r)=>{r.scrap+=25}};
-function sysOn(k){const L=save.lv;return k==='turret'||k==='ram'||k==='drive'?true:k==='flame'?!!S.flame:k==='front'?!!S.front&&!S.flame:k==='mines'?S.mineDmg>0:k==='weapon'?!!S.weapon:k==='drone'?S.drones>0:k==='tesla'?S.tesla>0:false}
+function sysOn(k){const L=save.lv;return k==='turret'||k==='ram'||k==='drive'?true:k==='flame'?!!S.flame:k==='front'?!!S.front&&!S.flame:k==='mines'?S.mineDmg>0:k==='weapon'?!!S.weapon:k==='drone'?S.drones>0:k==='tesla'?S.tesla>0:k==='shield'?!!save.lv.shield&&(R.shR||1)<5:false}
 function topSys(){const L=save.lv,f=(S.fl&&S.fl.mk)||0,c=[['turret',L.turret],['ram',L.plow],['drone',S.drones?L.drone:0],['tesla',S.tesla?L.tesla:0],['mines',S.mineDmg?L.mines:0],[S.flame?'flame':'front',S.front?f*2:0],['weapon',S.weapon?((L.wpow|0)+(L.wrate|0))/2:0]];c.sort((a,b)=>b[1]-a[1]);return c[0][0]}
 
 
@@ -1116,7 +1141,7 @@ const TAL={
  mingjie:{t:'THE TINKERER',trees:[
   ['TURRET ENGINEER','Mag turrets',[[['t_spare','Spare Rounds',3,'+2 bonus rounds per turret per rank'],['t_quick','Quick Mount',2,'Turrets turn and lock on 25% faster per rank']],[['t_cal','Calibrated',3,'Turret damage +10% of gun damage per rank (60% to 90%)'],['t_tri','Tripod',1,'Turret range +40']],[['t_shared','Shared Mods',2,'Turrets use 50%, then 100%, of your extra barrels and splits'],['t_recov','Scrap Recovery',2,'Grabbing a turret refunds 1 round per 5 fired, per rank']],[['t_net','Sentry Net',3,'Turrets near another turret fire 10% faster per rank']],[['t_jr','Molly Jr.',1,'Your first turret each floor walks after you and gets +60 rounds']]]],
   ['GUNSMITH','Guns and mods',[[['s_hands','Steady Hands',3,'Reload 8% faster per rank'],['s_fine','Fine Tuning',2,'Mod tuning costs 15% less per rank']],[['s_strip','Field Strip',2,'Swap 30% faster; rank 2 reloads the gun you holster'],['s_loads','Hand Loads',3,'+5% gun damage per rank']],[['s_salv','Salvage Rig',2,'Common mods you find turn into scrap instead of taking a cell (rank 2 pays double)'],['s_over','Over-Tune',1,'Every crew member can tune mods a 4th time']],[['s_built','Overbuilt',2,'+4% gun damage per filled mod slot, per rank']],[['s_frank','Frankengun',1,'Your gun\'s strongest mod counts twice']]]],
-  ['MECHANIC','Molly and the drive',[[['m_oil','Roof Turret Oil',3,'Roof turret +6% damage per rank'],['m_tape','Duct Tape',2,'Molly repairs 5 HP/s per rank while stopped']],[['m_turbo','Turbo Tune',2,'Molly top speed +4% per rank'],['m_tight','Tight Packing',2,'+4 pack cells per rank']],[['m_shop','Field Workshop',1,'Each raid floor turns 60 run scrap into a medkit'],['m_bolt','Bolt Bin',3,'Scrapping a gun in the garage pays +10% per rank']],[['m_armor','Armor Plating',2,'Molly +10% max HP per rank']],[['m_mk2','Holey Molly Mk II',1,'Molly gets a second roof turret']]]]]},
+  ['MECHANIC','Molly and the drive',[[['m_oil','Roof Turret Oil',3,'Roof turret +6% damage per rank'],['m_tape','Duct Tape',2,'Molly repairs 5 HP/s per rank while stopped']],[['m_turbo','Turbo Tune',2,'Molly top speed +4% per rank'],['m_tight','Tight Packing',2,'+4 pack cells per rank']],[['m_shop','Field Workshop',1,'Each raid floor turns 60 run scrap into a medkit'],['m_bolt','Bolt Bin',3,'Scrapping a gun in the garage pays +10% per rank']],[['m_armor','Armor Plating',2,'Molly +10% max HP per rank']],[['m_mk2','Holey Molly Mk II',1,'Molly gets a second roof turret'],['m_defl','Deflector Weave',1,'Molly +25 projectile rating (Projectile Resist, Infinity)']]]]]},
  xay:{t:'THE BEER GUY',trees:[
   ['BREWMASTER','Drinking beer',[[['x_cold','Cold One',3,'Beer heals +5 per rank (30 to 45)'],['x_brew','Strong Brew',2,'Buzz fire rate +0.15x per rank (1.3x to 1.6x)']],[['x_hold','Hold Your Liquor',2,'Buzz lasts 1.5 s less per rank; rank 2 lets you roll while buzzed'],['x_six','Six-Pack',1,'+2 beers at raid start']],[['x_cour','Liquid Courage',3,'Take 5% less damage while buzzed, per rank'],['x_hair','Hair of the Dog',2,'A beer drunk below 30% HP heals +50% per rank']],[['x_bottom','Bottomless',2,'10% chance per rank a beer is not used up']],[['x_open','Open Bar',1,'3 beers within 10 s start Happy Hour: 8 s of x2 fire rate, kills burst into foam']]]],
   ['BAR BRAWLER','Thrown beer and melee',[[['x_pour','Long Pour',3,'Bar fights last +1 s per rank (3 to 6 s)'],['x_splash','Big Splash',2,'Splash radius +20% per rank']],[['x_swing','Bottle Swing',3,'Knife +8 damage and more knockback per rank'],['x_last','Last Call',1,'Brawling zombies hit each other 50% harder']],[['x_bounce','Bouncer',2,'Knife kills splash a small bar fight, 25% chance per rank'],['x_rowdy','Rowdy',2,'Brawling zombies take 15% more from you per rank']],[['x_crawl','Pub Crawl',2,'A thrown beer bounces on to 1 more spot per rank']],[['x_round','Last Round',1,'Your first thrown beer each floor starts a brawl in the whole room']]]],
@@ -2275,7 +2300,7 @@ function raidDraw(){const P=RD.P;if(!RD.img){for(const n of [RD.Zr.art,RD.Zr.war
 const KEY='xybertruck.save.v1',MKEY='xybertruck.map.';
 const SPEEDS=[1,1.5,2,5];
 function setSpeed(i){save.speed=i%SPEEDS.length;persist();const b=$('spdb');if(b){$('spdt').textContent=SPEEDS[save.speed]+'x';b.classList.toggle('on',save.speed>0)}}
-const DEF={mig:4,wreck:null,bp:{flamer:0,buzz:0,boom:0,harpoon:0,snow:0,shock:0,drone:0,tesla:0,mines:0},eqx:{front:null,power:null,tracks:null,weapon:null,charm:null},night:0,speed:0,bank:0,lv:{motor:0,turret:1,armor:0,battery:0,solar:0,nv:0,plow:0,drone:0,tesla:0,mines:0,cargo:0,flameR:0,flameA:0,stair:0,fsd:0,wpow:0,wrate:0,heli:0,bzR:0,bzD:0,sgP:0,sgR:0,hpN:0,hpD:0,pick4:0,reroll:0,ban:0},runs:0,best:0,zone:0,
+const DEF={mig:4,wreck:null,bp:{flamer:0,buzz:0,boom:0,harpoon:0,snow:0,shock:0,drone:0,tesla:0,mines:0},eqx:{front:null,power:null,tracks:null,weapon:null,charm:null},night:0,speed:0,bank:0,lv:{motor:0,turret:1,armor:0,battery:0,solar:0,nv:0,plow:0,drone:0,tesla:0,mines:0,cargo:0,flameR:0,flameA:0,stair:0,fsd:0,wpow:0,wrate:0,heli:0,bzR:0,bzD:0,sgP:0,sgR:0,hpN:0,hpD:0,pick4:0,reroll:0,ban:0,deflect:0,shield:0},runs:0,best:0,zone:0,
  stash:{w:10,h:7,items:[]},equip:{front:null,power:null,tracks:null,weapon:null,charm:null},beaten:{}};
 let save=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.lv){save={...save,...s,lv:{...DEF.lv,...s.lv},stash:s.stash||save.stash,equip:{...DEF.equip,...(s.equip||{})},beaten:s.beaten||{},bp:{...DEF.bp,...(s.bp||{})},eqx:{...DEF.eqx,...(s.eqx||{})}};if(!s.mig)save.mig=0}}catch(e){}
@@ -2421,6 +2446,7 @@ function baseStats(){const L=save.lv,E=save.equip;const s={luck:E.charm&&ITEMS[E
  s.lg={};for(const k of ['front','power','tracks','weapon']){const x=E[k]&&save.eqx[k];if(x&&x.sig&&(x.q|0)===3&&LEGFX[E[k]])s.lg[E[k]]=1}
  {const g=crewLv('greg'),m=crewLv('mingjie'),y=crewLv('santy');s.scrapMul*=1+.05*g;s.tDmg*=1+.06*m;s.fDmg*=1+.05*y}
  if(save.tal){s.scrapMul*=1+.05*tlAny('b_rec');s.tDmg*=1+.06*tlAny('m_oil');s.maxSpeed*=1+.04*tlAny('m_turbo');s.maxHp*=1+.1*tlAny('m_armor');s.tShots+=tlAny('m_mk2');s.mRep=5*tlAny('m_tape')}
+ s.pres=DEFL_R[L.deflect|0]+(stashCount('kevlar')?15:0)+(save.tal?25*tlAny('m_defl'):0);
  return s}
 
 /* ================= drawing helpers ================= */
@@ -2442,7 +2468,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.80';
+const VERSION='v0.9.81';
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -2848,8 +2874,8 @@ function spawnZ(mode,a,b,ft){
   else if(mode==='at'){x=a+rnd(-30,30);y=b+rnd(-30,30)}
   else{if(OWRUN&&OWRUN.pick){const k=OWRUN.pick();x=(k%N)*T+rnd(0,T);y=(k/N|0)*T+rnd(0,T)}else{x=rnd(0,WS);y=rnd(0,WS)}if(Math.hypot(x-R.padX,y-R.padY)<240)continue}
   if(x<8||y<8||x>WS-8||y>WS-8||zBlocked(x,y)||(mode!=='at'&&!R.m.reach[tIdx(x,y)]))continue;
-  const zt=ZT[type],m0=ZONES[regAt(x,y)].hp*(R.t>=NT()?1.3:1)*(1+rampT()/400)*(1+.25*((R.day||1)-1)),m=R.hard?Math.max(m0,hardM()):m0;
-  const el=R.heat>=2&&type!=='calf'&&Math.random()<.22?2.2:1;
+  const zt=ZT[type],m0=ZONES[regAt(x,y)].hp*(R.t>=NT()?1.3:1)*(1+rampT()/400)*(1+.25*((R.day||1)-1))*Math.pow(1.1,infN()),m=R.hard?Math.max(m0,hardM()):m0;
+  const el=R.heat>=2&&type!=='calf'&&Math.random()<Math.min(.5,.22+.04*infN())?2.2:1;
   R.zs.push({elite:el>1?1:0,x,y,t:type,hp:zt.hp*m*el,mhp:zt.hp*m*el,kx:0,ky:0,hit:0,ram:0,saw:0,burn:0,an:rnd(0,6),fx:1,shirt:type==='bloat'?'#9aa848':type==='brute'?'#3b3b40':({burrow:'#7a5a30',spitter:'#4a5a2a',leaper:'#2a2a30',screamer:'#e8e0d0',hurler:'#4a6a80'})[type]||pickA(SHIRTS),dead:false});
   if(type==='wolf'&&!ft){spawnZ('at',x,y,'wolf');spawnZ('at',x,y,'wolf')}
   return;
@@ -2879,7 +2905,7 @@ function killZ(z){
  }
  if(z.t==='nboss'){explode(z.x,z.y,40,20,false);parts(z.x,z.y,10,'#ffd34d',24,120);R.shake=5;R.raider=null;
   for(let i=0;i<14;i++)R.picks.push({x:z.x+rnd(-24,24),y:z.y+rnd(-24,24),v:Math.round(3*R.Z.loot),t:60,b:rnd(0,6)});
-  if(z.stalker){for(let i=0;i<20;i++)R.picks.push({x:z.x+rnd(-30,30),y:z.y+rnd(-30,30),v:Math.round(5*R.Z.loot),t:60,b:rnd(0,6)});const bp=rareBP();R.bags.push({x:z.x,y:z.y,items:bp?[bp,R.Z.special]:[R.Z.special,R.Z.special],boss:1});msg('NIGHT STALKER DOWN · '+(bp?'BLUEPRINT DROPPED':'GRAB THE LOOT'),3);return}
+  if(z.stalker){if(R.inf)R.bags.push({x:z.x+rnd(-8,8),y:z.y+rnd(-8,8),items:['kevlar'],boss:1});for(let i=0;i<20;i++)R.picks.push({x:z.x+rnd(-30,30),y:z.y+rnd(-30,30),v:Math.round(5*R.Z.loot),t:60,b:rnd(0,6)});const bp=rareBP();R.bags.push({x:z.x,y:z.y,items:bp?[bp,R.Z.special]:[R.Z.special,R.Z.special],boss:1});msg('NIGHT STALKER DOWN · '+(bp?'BLUEPRINT DROPPED':'GRAB THE LOOT'),3);return}
   R.bags.push({x:z.x,y:z.y,items:Math.random()<.35?[rollGear(z.wp,T_NIGHT,1,R.Z.id),rollCharm()]:[rollGear(z.wp,T_NIGHT,1,R.Z.id)],boss:1});msg(z.name+' DOWN · GRAB THE '+WPN[z.wp],3);return}
  {const grid=KSRC==='grid';if(grid||Math.random()<.6)R.picks.push({x:z.x,y:z.y,v:Math.max(1,Math.round(zt.scrap*R.Z.loot*(night?2:1)))*(grid?3:1),t:45,b:rnd(0,6)})}
  if(S.payday&&R.kills%20===0){for(let i=0;i<10;i++)R.picks.push({x:z.x+rnd(-18,18),y:z.y+rnd(-18,18),v:Math.max(2,Math.round(2*R.Z.loot)),t:60,b:rnd(0,6)});parts(z.x,z.y,6,'#ffd34d',14,90);fxRing(z.x,z.y,4,44,.7,'#ffd34d');fxRing(z.x,z.y,2,28,.5,'#fff3b0');R.texts.push({x:z.x,y:z.y,z:20,s:'PAYDAY!',t:1.2,c:'#ffd34d'})}
@@ -2893,33 +2919,34 @@ function shopSalvage(x,y){for(let k=0;k<3;k++)R.picks.push({x:x+rnd(-8,8),y:y+rn
 function explode(x,y,r,dmg,tr,col='#ff9a3a'){
  parts(x,y,4,col,18,110);parts(x,y,4,'#fff3b0',6,70);decal(x,y,'rgba(20,16,12,.55)',14,10);R.shake=Math.max(R.shake,3);
  for(const z of R.zs){if(z.dead)continue;const dx=z.x-x,dy=z.y-y,d=Math.hypot(dx,dy)||1;if(d<r)hurtZ(z,dmg,dx/d*160,dy/d*160)}
- if(tr&&Math.hypot(R.x-x,R.y-y)<r*.8)hurtTruck(dmg*.8);
+ if(tr&&Math.hypot(R.x-x,R.y-y)<r*.8)hurtTruck(dmg*.8,1);
 }
-function hurtTruck(v){if(R.shield>0)return;R.hp-=v;R.hurt=.12;if(R.hp<=0&&S.safeRoom&&!R.safeUsed&&state==='run'){R.safeUsed=1;R.hp=S.maxHp*.35;R.shield=3;fxRing(R.x,R.y,6,60,.6,'#ffe8b0');parts(R.x,R.y,8,'#ffe8b0',20,90);R.texts.push({x:R.x,y:R.y,z:26,s:'SAFE ROOM!',t:1.5,c:'#ffe8b0'});msg('SAFE ROOM · 3s SHIELD',2.5);return}if(R.hp<=0&&state==='run')endRun(false,R.sweepHit>R.t-1?'CAUGHT IN THE DAWN STRIKE':'WRECKED')}
+function hurtTruck(v,proj){if(R.shield>0)return;if(proj)v*=1-pRes();if(R.inf)v*=1+.08*R.inf.n;if(R.shU>0)v*=1-SHD[R.shR||1].cut;R.hp-=v;R.hurt=.12;if(R.hp<=0&&S.safeRoom&&!R.safeUsed&&state==='run'){R.safeUsed=1;R.hp=S.maxHp*.35;R.shield=3;fxRing(R.x,R.y,6,60,.6,'#ffe8b0');parts(R.x,R.y,8,'#ffe8b0',20,90);R.texts.push({x:R.x,y:R.y,z:26,s:'SAFE ROOM!',t:1.5,c:'#ffe8b0'});msg('SAFE ROOM · 3s SHIELD',2.5);return}if(R.hp<=0&&state==='run')endRun(false,R.sweepHit>R.t-1?'CAUGHT IN THE DAWN STRIKE':'WRECKED')}
 function wreckUpdate(dt){const w=R.wk;if(!w)return;const d=Math.hypot(R.x-w.x,R.y-w.y),sp=Math.hypot(R.vx,R.vy);
  if(d<20&&sp<25){R.wkT+=dt;if(R.wkT>=1.5){const left=[];for(const x of w.items)if(!addSpec(R.inv,x))left.push(x);const got=w.items.length-left.length;w.items=left;R.wkT=0;
    if(got)msg('RECOVERED '+got+' ITEM'+(got>1?'S':'')+' FROM YOUR WRECK',2.5);if(left.length){if(R.fullT<=0){msg('BAG FULL · '+left.length+' LEFT IN THE WRECK',2.5);R.fullT=3}save.wreck.items=left.slice()}else{R.wk=null;save.wreck=null;parts(w.x,w.y,6,'#c080ff',14,80)}persist()}}
  else R.wkT=Math.max(0,R.wkT-dt*2)}
 // ---- night ending: heat stages, then the Guard's dawn firebomb sweep closing in on the garage ----
-function sweepUpdate(dt){const t=R.t,K=DK(),S0=ST(),warn=R.ow?60:30;
- if(t>=480*K&&!R.stalker){R.stalker=1;spawnRaider();const z=R.raider;if(z){z.stalker=1;z.name='NIGHT STALKER';z.hp=z.mhp=z.mhp*1.4;z.shirt='#1a1420';msg('A NIGHT STALKER IS HUNTING YOU',3.5)}}
+function sweepUpdate(dt){const t=R.t,K=DK(),S0=ST(),warn=R.ow?60:30,rg=R.bl&&R.bl.stalk;
+ if(R.sos&&!R.infBroke&&safeAt(R.x,R.y,0)){R.infBroke=1;if(!R.inf)msg('INFINITY ATTEMPT CANCELLED · YOU ENTERED A SAFE ZONE',3)}
+ if(t>=(rg?420:480)*K&&!R.stalker){R.stalker=1;spawnRaider();const z=R.raider;if(z){z.stalker=1;z.name='NIGHT STALKER';z.hp=z.mhp=z.mhp*(rg?2.8:1.4)*(R.inf?Math.pow(1.1,R.inf.n):1);z.shirt='#1a1420';msg('A NIGHT STALKER IS HUNTING YOU',3.5)}}
  if(t>=S0-(R.ow?90:60)&&!R.sos)placeSOS();
- if(t>=S0-warn&&!R.sweepWarn){R.sweepWarn=1;msg('SIREN · DAWN STRIKE IN '+warn+'s · GET TO A GARAGE OR AN SOS FLARE (GREEN RINGS)',5)}
+ if(t>=S0-warn&&!R.sweepWarn){R.sweepWarn=1;msg('SIREN · DAWN STRIKE IN '+warn+'s · GET TO A GARAGE OR AN SOS FLARE (GREEN RINGS)'+(R.inf||R.infBroke?'':' · OR HOLD THE LINE OUTSIDE THEM FOR INFINITY'),6)}
  if(t<S0)return;
- if(!R.sweep){R.sweep={end:S0+STRIKE_T,bombT:0,amb:0,fly:4,planes:[]};msg('DAWN STRIKE · GARAGES AND SOS FLARES ARE SAFE · WAIT IT OUT',5)}
+ if(!R.sweep){R.sweep={end:S0+STRIKE_T+Math.min(60,10*infN()),bombT:0,amb:0,fly:4,planes:[]};msg('DAWN STRIKE · GARAGES AND SOS FLARES ARE SAFE · WAIT IT OUT',5)}
  const W2=R.sweep;
  if(t>=W2.end){newDay();return}
  const out=!safeAt(R.x,R.y,0);
  // bomber runs: a line of bombs across your path every 12s while you are outside a safe zone
- W2.fly-=dt;if(W2.fly<=0){W2.fly=12;if(out){const a0=Math.atan2(R.vy,R.vx)||rnd(0,6.283),ca=Math.cos(a0+1.57),sa=Math.sin(a0+1.57);
+ W2.fly-=dt;if(W2.fly<=0){W2.fly=12;if(R.flak){const F=R.flak;for(let k=-4;k<=4;k++)W2.planes.push({x:F.x+k*20,y:F.y+rnd(-8,8),t:(k+4)*.12+.6,boom:1})}else if(out){const a0=Math.atan2(R.vy,R.vx)||rnd(0,6.283),ca=Math.cos(a0+1.57),sa=Math.sin(a0+1.57);
   for(let k=-4;k<=4;k++){const x=R.x+R.vx*.6+ca*k*26,y=R.y+R.vy*.6+sa*k*26;if(!safeAt(x,y,26))W2.planes.push({x,y,t:(k+4)*.12+.6,boom:1})}
   W2.planes.push({fly:1,x:R.x-300,y:R.y+rnd(-60,60),t:2.2});msg('BOMBER RUN · GET TO A SAFE ZONE',2)}}
- for(const b of W2.planes){if(b.boom){b.t-=dt;if(b.t<=0&&!b.done){b.done=1;explode(b.x,b.y,30,40,false,'#ff6a1a');if(Math.hypot(R.x-b.x,R.y-b.y)<26){R.sweepHit=R.t;hurtTruck(S.maxHp*.16)}}}else{b.t-=dt;b.x+=dt*260}}
+ for(const b of W2.planes){if(b.boom){b.t-=dt;if(b.t<=0&&!b.done){b.done=1;explode(b.x,b.y,30,40,false,'#ff6a1a');if(Math.hypot(R.x-b.x,R.y-b.y)<26){R.sweepHit=R.t;hurtTruck(S.maxHp*.16,1)}}}else{b.t-=dt;b.x+=dt*260}}
  W2.planes=W2.planes.filter(b=>b.boom?!b.done:b.t>0);
  const shell=(x,y,tt)=>R.slams.push({x,y,t:tt,T:tt,r:22,dmg:S.maxHp*.12,fall:'#2b2f36',kind:'shell',zd:40});
  // artillery: shells rain on everything outside the safe zones around you, and walk onto you when you are outside one
  W2.amb-=dt;while(W2.amb<=0){W2.amb+=.11;const a=rnd(0,6.283),rr=rnd(20,240),x=R.x+Math.cos(a)*rr,y=R.y+Math.sin(a)*rr;if(!safeAt(x,y,24))shell(x,y,rnd(.9,1.4))}
- if(out){W2.bombT-=dt;if(W2.bombT<=0){W2.bombT=1.1;const x=R.x+R.vx*.8+rnd(-10,10),y=R.y+R.vy*.8+rnd(-10,10);if(!safeAt(x,y,24)){shell(x,y,.9);R.texts.push({x:R.x,y:R.y,z:24,s:'INCOMING!',t:.6,c:'#ff4d4d'})}}}
+ if(out||R.flak){W2.bombT-=dt;if(W2.bombT<=0){W2.bombT=Math.max(.6,1.1*Math.pow(.92,infN()));const F=R.flak,x=F?F.x+rnd(-16,16):R.x+R.vx*.8+rnd(-10,10),y=F?F.y+rnd(-16,16):R.y+R.vy*.8+rnd(-10,10);if(!safeAt(x,y,24)){shell(x,y,.9);R.texts.push({x:R.x,y:R.y,z:24,s:'INCOMING!',t:.6,c:'#ff4d4d'})}}}
  for(const z of R.zs)if(!z.dead&&z.t!=='boss'&&Math.random()<dt*.5&&!safeAt(z.x,z.y,0))z.burn=Math.max(z.burn||0,2)}
 // ---- SOS flares: survivors light them before the dawn strike; they and every garage are spared that night
 const STRIKE_T=75,SAFE_G=150,SAFE_F=110;
@@ -2929,16 +2956,28 @@ function NT(){return 300*DK()}
 function ST(){return 600*DK()}
 // how far into the day's difficulty ramp we are, in field-run seconds; Open World carries 60% of it over the strike
 function rampT(){return Math.max(R.t/DK(),R.rp0||0)}
-function safeZones(){const L=R.m.pads.map(q=>({x:q[0]*T+8,y:q[1]*T+8,r:SAFE_G,g:1}));for(const f of R.sos||[])L.push({x:f.x,y:f.y,r:SAFE_F});return L}
+function safeZones(){const L=R.m.pads.filter(q=>!(R.lockP&&R.lockP.has(q))).map(q=>({x:q[0]*T+8,y:q[1]*T+8,r:SAFE_G,g:1}));for(const f of R.sos||[])L.push({x:f.x,y:f.y,r:SAFE_F});return L}
 function safeAt(x,y,m){if(!R.sos)return 0;for(const z of safeZones())if(Math.hypot(z.x-x,z.y-y)<z.r-(m||0))return 1;return 0}
 function nearestSafe(){let b=null,bd=1e18;for(const z of safeZones()){const d=Math.hypot(z.x-R.x,z.y-R.y)-z.r;if(d<bd){bd=d;b=z}}return b}
 function placeSOS(){R.sos=[];const pads=R.m.pads.map(q=>[q[0]*T+8,q[1]*T+8]);
  const ok=(x,y)=>{if(x<32||y<32||x>WS-32||y>WS-32)return false;const i=tIdx(x,y);return R.m.reach[i]&&!R.solid[i]&&R.m.tiles[i]!==TT.WATER&&pads.every(p=>Math.hypot(p[0]-x,p[1]-y)>SAFE_G+SAFE_F+40)&&R.sos.every(f=>Math.hypot(f.x-x,f.y-y)>500)};
  const near=(r0,r1)=>{for(let k=0;k<600;k++){const a=rnd(0,6.283),d=rnd(r0,r1),x=R.x+Math.cos(a)*d,y=R.y+Math.sin(a)*d;if(ok(x,y)){R.sos.push({x,y,ph:rnd(0,6)});return}}};
  if(R.ow){near(1800,3500);if(!R.sos.length)near(900,1800);near(3500,6000)}else{near(300,900);near(900,1800)}
- for(let k=0;k<6000&&R.sos.length<(R.ow?3:6);k++){const i=owPick(),x=(i%N)*T+8,y=(i/N|0)*T+8;if(ok(x,y))R.sos.push({x,y,ph:rnd(0,6)})}
+ const sn=Math.max(1,(R.ow?3:6)-infN());for(let k=0;k<6000&&R.sos.length<sn;k++){const i=owPick(),x=(i%N)*T+8,y=(i/N|0)*T+8;if(ok(x,y))R.sos.push({x,y,ph:rnd(0,6)})}if(R.sos.length>sn)R.sos.length=sn;
  msg('SURVIVORS ARE SIGNALLING · SOS FLARES AND GARAGES WILL BE SPARED BY THE DAWN STRIKE',5)}
 function newDay(raid){R.rp0=R.ow?360:0;R.day=(R.day||1)+1;R.t=0;R.ev={};R.raidAt=0;R.sweep=null;R.heat=0;R.sweepWarn=0;R.stalker=0;R.sos=null;
+ R.bags=R.bags.filter(b=>!b.cas);
+ const open=!raid&&!R.infBroke;R.infBroke=0;
+ if(R.inf||open){const first=!R.inf;if(first)R.inf={n:0,sh:0,open:0};const I=R.inf;I.n++;if(open)I.open++;
+  const gain=open?3:1;for(let k=0;k<gain;k++)addItem(save.stash,'shard');I.sh+=gain;
+  const ms={3:'HEXAGON CHARM',5:'+5 BONUS SHARDS',7:'+10 BONUS SHARDS',10:'A CREW TALENT POINT'}[I.n];
+  if(I.n===3)addItem(save.stash,'ch4');if(I.n===5||I.n===7)for(let k=0;k<(I.n===5?5:10);k++){addItem(save.stash,'shard');I.sh++}
+  if(I.n===10){const TT=TALS(),c=driverId();if(TT[c])TT[c].pts++}
+  save.infBest=Math.max(save.infBest|0,I.n);persist();
+  R.t=Math.min(120,20*I.n)*DK();
+  if(BLIGHTS.some(b=>!(R.bl&&R.bl[b.id])&&(!b.req||b.req())))R.blPend=1;
+  msg(first?'∞ INFINITY · YOU HELD THE LINE · +3 SHARDS · EVERY DAWN GETS WORSE AND PAYS MORE':'∞ INFINITY DAY '+I.n+' · PAYOUT x'+infPay().toFixed(1)+' · +'+gain+' SHARD'+(gain>1?'S':'')+(ms?' · MILESTONE: '+ms:''),5);
+  parts(R.x,R.y,12,'#b07fff',24,110);return}
  if(!raid){msg('THE STRIKE HAS PASSED · DAY '+R.day+' · THE DEAD ARE TOUGHER',4);parts(R.x,R.y,10,'#ffe8b0',20,90)}}
 function drawSaws(back){const Z2=ZM,n=S.saws,spin=R.t*38;
  for(let i=0;i<n;i++){const a=R.sawA+i/n*6.283;if((Math.cos(a)+Math.sin(a)<0)!==back)continue;const wx=R.x+Math.cos(a)*20,wy=R.y+Math.sin(a)*20,hz=3.2;
@@ -3022,7 +3061,7 @@ function fireOnce(w,z){if(!z)return;const D=S.wDmg;
  else if(w==='cryo'){R.wCd=2;for(const q of R.zs){if(q.dead)continue;if((q.x-z.x)**2+(q.y-z.y)**2<34*34){q.frz=4;hurtZ(q,5*D,0,0)}}
   R.tracers.push({x0:R.x,y0:R.y,z0:12,x1:z.x,y1:z.y,t:.15,c:'#7fe8ff'});parts(z.x,z.y,4,'#bff4ff',22,90);R.waves.push({x:z.x,y:z.y,r:4,v:110,max:34,c:'#7fe8ff',hit:true})}}
 function rocketBoom(r){explode(r.x,r.y,36,r.own?(r.dmg||24):0,false,'#ff7a2a');if(r.own&&S.lg&&S.lg.rpg)beerFoam({x:r.x,y:r.y},56);parts(r.x,r.y,8,'#5a5a5a',10,60);
- if(!r.own&&Math.hypot(R.x-r.x,R.y-r.y)<30)hurtTruck(14);
+ if(!r.own&&Math.hypot(R.x-r.x,R.y-r.y)<30)hurtTruck(14,1);
  const cx=r.x/T|0,cy=r.y/T|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=cx+dx,y=cy+dy;if(x<1||y<1||x>=N-1||y>=N-1)continue;const i=y*N+x,sv=R.solid[i];
   if(sv===1)wreckBld(R.blAt[i]);else if(sv===2||sv===3||sv===6)breakObj(i,sv)}}
 function wreckBld(bi){if(bi==null||bi<0||R.blDead.has(bi))return false;const b=R.m.bl[bi];if(b.home)return false;R.blDead.add(bi);R.mapImg=null;
@@ -3040,7 +3079,7 @@ function spawnRaider(){const pool=Object.keys(WPN),fresh=pool.filter(w=>!owned(w
  R.zs.push(z);R.raider=z;msg('NIGHT RAIDER '+z.name+' · CARRYING A '+WPN[wp],3.5)}
 function raiderAI(z,dt){const dx=R.x-z.x,dy=R.y-z.y,d=Math.hypot(dx,dy)||1;z.aCd-=dt;
  if(z.aim>0){z.aim-=dt;if(z.aim<=0){// rifle fires after the red laser warning
-   const a=z.aa,c=Math.cos(a),sn=Math.sin(a),ex=R.x-z.x,ey=R.y-z.y;if(ex*c+ey*sn>0&&Math.abs(-ex*sn+ey*c)<10){hurtTruck(16);R.shake=4;parts(R.x,R.y,8,'#ffe08a',8,80)}
+   const a=z.aa,c=Math.cos(a),sn=Math.sin(a),ex=R.x-z.x,ey=R.y-z.y;if(ex*c+ey*sn>0&&Math.abs(-ex*sn+ey*c)<10){hurtTruck(16,1);R.shake=4;parts(R.x,R.y,8,'#ffe08a',8,80)}
    R.tracers.push({x0:z.x,y0:z.y,z0:14,x1:z.x+c*320,y1:z.y+sn*320,t:.12,c:'#fff6c8'})}return}
  if(z.aCd>0||d>240)return;const a=Math.atan2(dy,dx);
  if(z.wp==='rpg'){z.aCd=3.2;R.rockets.push({x:z.x,y:z.y,z:14,vx:Math.cos(a)*170,vy:Math.sin(a)*170,tx:R.x,ty:R.y,t:2,own:0})}
@@ -3069,6 +3108,7 @@ const SKL=[
   R.bolts.push({pts,t:.2})}},
  {n:'Mine',k:'4',cd:2.5,cost:2,ok:()=>S.mineDmg>0,use:()=>{const n=S.mineN||1,ca=Math.cos(R.ang),sa=Math.sin(R.ang);for(let k=0;k<n;k++){const lat=(k-(n-1)/2)*11+rnd(-3,3),back=13+rnd(0,10)+(k%2)*8,x=R.x-ca*back-sa*lat,y=R.y-sa*back+ca*lat;
    R.mines.push({x:R.x-ca*10,y:R.y-sa*10,tx:x,ty:y,arm:.6+k*.05,fly:.35})}while(R.mines.length>6*n)R.mines.shift()}},
+ {n:'Shield',k:'5',get cd(){return SHD[(R&&R.shR)||1].cd},cost:4,ok:()=>!!save.lv.shield,use:()=>{const d=SHD[R.shR||1];R.shU=d.t;fxRing(R.x,R.y,6,26,.4,'#9fd8ff');msg('SHIELD · '+Math.round(d.cut*100)+'% LESS DAMAGE FOR '+d.t+'s',1.6)}},
 ];
 function useSkill(i){const s=SKL[i];if(state!=='run'||!s||!s.ok()||R.cds[i]>0||R.bat<=0)return;R.bat=Math.max(0,R.bat-s.cost);R.cds[i]=s.cd*(S.lg&&S.lg.yeti?.65:1);s.use()}
 
@@ -3087,7 +3127,7 @@ addEventListener('keydown',e=>{
  if((state==='inv'||state==='rinv')&&(k==='i'||k==='b'||k==='tab'||k==='escape')){closeInv();return}
  if(state==='map'&&(k==='n'||k==='escape')){closeMap();return}
  if(state==='map'&&(k==='+'||k==='='||k==='-')){mapZoom(k==='-'?.5:2);return}
- if(state==='run'){if(k>='1'&&k<='4')useSkill(+k-1);if(k===' ')useSkill(0);if(k==='escape'||k==='p')pause(true);if(k==='i'||k==='tab'){openInv();return}if(k==='n'){openMap();return}if(k==='h'){callHeli();return}if(k==='x'){setSpeed((save.speed|0)+1);msg('SPEED '+SPEEDS[save.speed]+'x',1);return}}
+ if(state==='run'){if(k>='1'&&k<='5')useSkill(+k-1);if(k===' ')useSkill(0);if(k==='escape'||k==='p')pause(true);if(k==='i'||k==='tab'){openInv();return}if(k==='n'){openMap();return}if(k==='h'){callHeli();return}if(k==='x'){setSpeed((save.speed|0)+1);msg('SPEED '+SPEEDS[save.speed]+'x',1);return}}
  else if(state==='paused'&&(k==='escape'||k==='p'))pause(false);
  keys.add(k);
 });
@@ -3433,7 +3473,8 @@ function update(dt){if(R&&R.ow)OWF.tick();
  R.bat=clamp(R.bat,0,S.maxBat);
  if(R.bat<=0&&!R.deadBat){R.deadBat=1;msg('BATTERY DEAD · LIMPING',3)}
  if(R.bat>0)R.deadBat=0;
- for(let i=0;i<4;i++)R.cds[i]=Math.max(0,R.cds[i]-dt);
+ for(let i=0;i<5;i++)R.cds[i]=Math.max(0,R.cds[i]-dt);
+ if(R.shU>0){R.shU-=dt;R.bat-=8*dt;if(R.bat<=0)R.shU=0}if(R.flak&&(R.flak.t-=dt)<=0)R.flak=null;
 
  R.tCd-=dt;
  if(R.bat>0&&R.tCd<=0){const tg=nearest(R.x,R.y,S.tRange,S.tShots);
@@ -3469,7 +3510,7 @@ function update(dt){if(R&&R.ow)OWF.tick();
 
  // strong builds clear the screen in a blink, so Normal and Open World send more zombies the higher your OP (Hard toughens them instead)
  if(R.popM==null){let op=100;try{op=opScore()}catch(e){}R.popM=clamp((op/100)**.45,1,2.5)}const PM=R.hard?1:R.popM;
- R.spawnAcc+=R.Z.spawn*(1+rampT()/150)*(night?1.9:1)*PM*dt;
+ R.spawnAcc+=R.Z.spawn*(1+rampT()/150)*(night?1.9*(R.bl&&R.bl.horde?1.25:1):1)*PM*dt;
  while(R.spawnAcc>=1){R.spawnAcc--;if(R.zs.length<280+120*(PM-1))spawnZ('near')}
  // natural population: keep some wanderers around the truck, mostly ahead of it, so fast driving never feels empty
  if((R.popT=(R.popT||0)-dt)<=0){R.popT=.5;let near=0;for(const z of R.zs)if(!z.dead&&(z.x-R.x)**2+(z.y-R.y)**2<300*300)near++;
@@ -3516,9 +3557,9 @@ function update(dt){if(R&&R.ow)OWF.tick();
  }
  R.zs=R.zs.filter(z=>!z.dead);
 
- for(const s of R.shots){s.t-=dt;if(s.cv){const c=Math.cos(s.cv*dt),sn=Math.sin(s.cv*dt),vx=s.vx;s.vx=vx*c-s.vy*sn;s.vy=vx*sn+s.vy*c}s.x+=s.vx*dt;s.y+=s.vy*dt;if(zBlocked(s.x,s.y))s.t=0;else if(Math.hypot(s.x-R.x,s.y-R.y)<9){if(s.acid){s.hitT=1;R.acid.push({x:s.x,y:s.y,r:12,t:6})}hurtTruck(s.dmg);if(s.frost){R.frostT=2.5;msg('FROZEN · SLOWED',1.2)}parts(s.x,s.y,6,s.c,6,50);s.t=0}if(state!=='run')return}
+ for(const s of R.shots){s.t-=dt;if(s.cv){const c=Math.cos(s.cv*dt),sn=Math.sin(s.cv*dt),vx=s.vx;s.vx=vx*c-s.vy*sn;s.vy=vx*sn+s.vy*c}s.x+=s.vx*dt;s.y+=s.vy*dt;if(zBlocked(s.x,s.y))s.t=0;else if(Math.hypot(s.x-R.x,s.y-R.y)<9){if(s.acid){s.hitT=1;R.acid.push({x:s.x,y:s.y,r:12,t:6})}hurtTruck(s.dmg,1);if(s.frost){R.frostT=2.5;msg('FROZEN · SLOWED',1.2)}parts(s.x,s.y,6,s.c,6,50);s.t=0}if(state!=='run')return}
  for(const s of R.shots)if(s.acid&&s.t<=0&&!s.hitT){s.hitT=1;R.acid.push({x:s.x,y:s.y,r:12,t:6})}
- for(const a of R.acid){a.t-=dt;if((R.x-a.x)**2+(R.y-a.y)**2<a.r*a.r){hurtTruck(7*dt);if(Math.random()<dt*10)parts(R.x,R.y,2,'#9fe04a',1,30);if(state!=='run')return}}R.acid=R.acid.filter(a=>a.t>0);
+ for(const a of R.acid){a.t-=dt;if((R.x-a.x)**2+(R.y-a.y)**2<a.r*a.r){hurtTruck(7*dt,1);if(Math.random()<dt*10)parts(R.x,R.y,2,'#9fe04a',1,30);if(state!=='run')return}}R.acid=R.acid.filter(a=>a.t>0);
  for(const s of R.shots)if(s.milk&&s.t<=0&&!zBlocked(s.x,s.y)){R.puddles.push({x:s.x,y:s.y,r:rnd(10,16),t:14});decal(s.x,s.y,'rgba(250,248,236,.5)',10,10)}
  R.shots=R.shots.filter(s=>s.t>0);
  for(const r of R.rockets){r.t-=dt;r.x+=r.vx*dt;r.y+=r.vy*dt;if(Math.random()<.7)R.parts.push({x:r.x,y:r.y,z:r.z,vx:rnd(-10,10),vy:rnd(-10,10),vz:rnd(0,10),t:rnd(.3,.6),c:pickA(['#cfcfcf','#9a9a9a','#ff9a3a'])});
@@ -3526,11 +3567,11 @@ function update(dt){if(R&&R.ow)OWF.tick();
   if(sv===1||(r.own&&(sv===2||sv===6))||hitZ||hitT||r.t<=0||(r.own&&(r.x-r.tx)**2+(r.y-r.ty)**2<64)){r.t=0;rocketBoom(r)}if(state!=='run')return}
  R.rockets=R.rockets.filter(r=>r.t>0);
  for(const w of R.waves){const pr=w.r;w.r+=w.v*dt;const d=Math.hypot(R.x-w.x,R.y-w.y);
-  if(!w.hit&&d>=pr-6&&d<=w.r+6){w.hit=true;hurtTruck(w.dmg);const e=d||1;R.vx+=(R.x-w.x)/e*w.kb;R.vy+=(R.y-w.y)/e*w.kb;R.shake=5;if(state!=='run')return}}
+  if(!w.hit&&d>=pr-6&&d<=w.r+6){w.hit=true;hurtTruck(w.dmg,1);const e=d||1;R.vx+=(R.x-w.x)/e*w.kb;R.vy+=(R.y-w.y)/e*w.kb;R.shake=5;if(state!=='run')return}}
  R.waves=R.waves.filter(w=>w.r<w.max);
  if(R.fx){for(const q of R.fx)q.t-=dt;R.fx=R.fx.filter(q=>q.t>0)}
  for(const p of R.puddles)p.t-=dt;R.puddles=R.puddles.filter(p=>p.t>0);
- for(const s of R.slams){s.t-=dt;if(s.t<=0){parts(s.x,s.y,3,s.fall||'#ffd0a0',s.fall?10:20,140);if(s.kind==='milk')R.puddles.push({x:s.x,y:s.y,r:rnd(10,15),t:12});if(s.kind==='coin')for(let k=0;k<2;k++)R.picks.push({x:s.x+rnd(-6,6),y:s.y+rnd(-6,6),v:1,t:30,b:rnd(0,6)});decal(s.x,s.y,'rgba(20,16,12,.5)',16,14);R.shake=5;if(s.zd)explode(s.x,s.y,s.r,s.zd,false,'#ff6a1a');if(Math.hypot(R.x-s.x,R.y-s.y)<s.r){if(s.kind==='shell')R.sweepHit=R.t;if(s.frost){R.frostT=Math.max(R.frostT,1.2);msg('SNOWBALL · SLOWED',1)}hurtTruck(s.dmg)}if(state!=='run')return}}
+ for(const s of R.slams){s.t-=dt;if(s.t<=0){parts(s.x,s.y,3,s.fall||'#ffd0a0',s.fall?10:20,140);if(s.kind==='milk')R.puddles.push({x:s.x,y:s.y,r:rnd(10,15),t:12});if(s.kind==='coin')for(let k=0;k<2;k++)R.picks.push({x:s.x+rnd(-6,6),y:s.y+rnd(-6,6),v:1,t:30,b:rnd(0,6)});decal(s.x,s.y,'rgba(20,16,12,.5)',16,14);R.shake=5;if(s.zd)explode(s.x,s.y,s.r,s.zd,false,'#ff6a1a');if(s.kind==='shell'&&R.sweep&&Math.random()<.025&&!safeAt(s.x,s.y,0))R.bags.push({x:s.x+rnd(-4,4),y:s.y+rnd(-4,4),items:['casing'],cas:1});if(Math.hypot(R.x-s.x,R.y-s.y)<s.r){if(s.kind==='shell')R.sweepHit=R.t;if(s.frost){R.frostT=Math.max(R.frostT,1.2);msg('SNOWBALL · SLOWED',1)}hurtTruck(s.dmg,1)}if(state!=='run')return}}
  R.slams=R.slams.filter(s=>s.t>0);
 
  for(const p of R.picks){p.t-=dt;p.b+=dt*5;const dx=R.x-p.x,dy=R.y-p.y,d=Math.hypot(dx,dy)||1;
@@ -3550,14 +3591,14 @@ function update(dt){if(R&&R.ow)OWF.tick();
  R.tracers=R.tracers.filter(o=>o.t>0);R.bolts=R.bolts.filter(o=>o.t>0);R.texts=R.texts.filter(o=>o.t>0);
  R.shake=Math.max(0,R.shake-dt*12);R.hurt-=dt;R.newPart-=dt;
 
- if(!((R.pf=(R.pf|0)+1)%15)){let b=1e18;for(const q of R.m.pads){const d=(q[0]*T-R.x)**2+(q[1]*T-R.y)**2;if(d<b){b=d;R.padX=q[0]*T;R.padY=q[1]*T;R.padZ=q[2]}}}
+ if(!((R.pf=(R.pf|0)+1)%15)){let b=1e18;for(const q of R.m.pads){if(R.lockP&&R.lockP.has(q))continue;const d=(q[0]*T-R.x)**2+(q[1]*T-R.y)**2;if(d<b){b=d;R.padX=q[0]*T;R.padY=q[1]*T;R.padZ=q[2]}}}
  const pd=Math.hypot(R.x-R.padX,R.y-R.padY);if(pd>120)R.left=true;
  const p=[R.padX/T,R.padY/T],onPad=R.x>=(p[0]-2)*T&&R.x<(p[0]+2)*T&&R.y>=(p[1]-2)*T&&R.y<(p[1]+2)*T;
  if(onPad&&R.left){R.extT+=dt;if(R.extT>=3){endRun(true);return}}else R.extT=Math.max(0,R.extT-dt*2);
  R.warn=R.left&&!onPad&&R.bat>0&&R.bat<(pd/(S.maxSpeed*.5))*.8*S.drain*1.3+10;
 
  while(R.xp>=R.need){R.xp-=R.need;R.lvl++;R.need=Math.round(R.need*1.25+3);R.pend++}
- if(R.pend>0)openLevel();
+ if(R.blPend&&state==='run')openBlight();else if(R.pend>0&&state==='run')openLevel();
 }
 
 /* ================= draw ================= */
@@ -3767,6 +3808,9 @@ function draw(){
  if(R.fsd){const P=R.fsd.pts,b=(R.t*3)%1;for(let k=R.fsd.i;k<Math.min(P.length,R.fsd.i+40);k++){const x=Math.round(PX(P[k][0],P[k][1])),y=Math.round(PY(P[k][0],P[k][1],0));if(!on(x,y,4))continue;ctx.fillStyle=k===P.length-1?'#ffd34d':((k-R.fsd.i)/2+b)%1<.5?'#57d8ff':'#1f6a8a';ctx.fillRect(x-1,y,3,1)}}
  for(const f of R.flares){const x=Math.round(PX(f.x,f.y)),y=Math.round(PY(f.x,f.y,0));ctx.fillStyle='#5a1a10';ctx.fillRect(x-1,y-1,3,1);ctx.fillStyle=(R.t*10|0)%2?'#ffd34d':'#ff4a2a';ctx.fillRect(x,y-3,1,2)}
  if(R.decoy){const x=Math.round(PX(R.decoy.x,R.decoy.y)),y=Math.round(PY(R.decoy.x,R.decoy.y,0));ctx.fillStyle='#333';ctx.fillRect(x-2,y-3,4,3);ctx.fillStyle=(R.t*6|0)%2?'#ffd34d':'#ff3030';ctx.fillRect(x,y-5,1,2);ring(R.decoy.x,R.decoy.y,200*(1-R.decoy.t%1),'rgba(255,211,77,.4)',30)}
+ if(R.flak){const x=Math.round(PX(R.flak.x,R.flak.y)),y=Math.round(PY(R.flak.x,R.flak.y,0));ctx.fillStyle='#333';ctx.fillRect(x-2,y-3,4,3);ctx.fillStyle=(R.t*8|0)%2?'#ff8a3a':'#ffe08a';ctx.fillRect(x,y-6,1,3);ring(R.flak.x,R.flak.y,60*(1-R.flak.t%1),'rgba(255,138,58,.5)',30)}
+ if(R.shU>0){const a=clamp(R.shU,0,1);ring(R.x,R.y,22,`rgba(140,210,255,${.85*a})`,40);ring(R.x,R.y,19,`rgba(140,210,255,${.35*a})`,40)}
+ for(const b of R.bags)if(b.cas){const x=Math.round(PX(b.x,b.y)),y=Math.round(PY(b.x,b.y,0));ctx.fillStyle=(R.t*6|0)%2?'#ffd34d':'#b08a3a';ctx.fillRect(x-1,y-3,2,3)}
  for(const s of R.slams){const T0=s.T||1.1;ring(s.x,s.y,s.r,'#ff3030',48);ring(s.x,s.y,s.r*clamp(1-s.t/T0,0,1),'#ff9a3a',36);if(s.snow){const f=clamp(1-s.t/T0,0,1),bx=s.ox+(s.x-s.ox)*f,by=s.oy+(s.y-s.oy)*f,h=26+70*4*f*(1-f)*(1-.3*f),gx=Math.round(PX(bx,by)),gy=Math.round(PY(bx,by,0)),x=Math.round(PX(bx,by)),y=Math.round(PY(bx,by,h));
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(gx-2,gy-1,5,2);ctx.fillStyle='rgba(220,240,255,.35)';for(let k=1;k<4;k++){const g=Math.max(0,f-k*.04),qx=s.ox+(s.x-s.ox)*g,qy=s.oy+(s.y-s.oy)*g;ctx.fillRect(Math.round(PX(qx,qy)),Math.round(PY(qx,qy,26+70*4*g*(1-g)*(1-.3*g))),2,2)}
   ctx.fillStyle='#8fb8d0';ctx.fillRect(x-3,y-2,7,6);ctx.fillRect(x-2,y-3,5,8);ctx.fillStyle='#e8f6ff';ctx.fillRect(x-2,y-2,5,4);ctx.fillStyle='#ffffff';ctx.fillRect(x-1,y-2,2,2);continue}
@@ -3827,7 +3871,7 @@ function draw(){
    if(S.saws)hi(()=>drawSaws(false))}
  }
 
- const dk=DK(),dark=R.t<240*dk?0:R.t<300*dk?(R.t-240*dk)/(60*dk):R.t>ST()-30?1-(R.t-ST()+30)/60:1;
+ const dK=DK(),dark=R.t<240*dK?0:R.t<300*dK?(R.t-240*dK)/(60*dK):R.t>ST()-30?1-(R.t-ST()+30)/60:1;
  if(dark>0){
   dc.globalCompositeOperation='source-over';dc.clearRect(0,0,W,H);
   dc.fillStyle=S.nv?`rgba(2,16,6,${dark*.6})`:`rgba(4,6,16,${dark*.93})`;dc.fillRect(0,0,W,H);
@@ -3888,7 +3932,7 @@ function hud(){
  if(save.lv.stair&&state==='run'&&!((R.hf=(R.hf|0)+1)%3))drawMini();
  set('hpB','w',clamp(R.hp/S.maxHp*100,0,100)+'%');set('hpT','t',Math.max(0,Math.ceil(R.hp))+'');
  set('batB','w',clamp(R.bat/S.maxBat*100,0,100)+'%');set('batT','t',Math.ceil(R.bat)+'s');
- set('clock','t',(R.sweep?(!safeAt(R.x,R.y,0)?`OUTSIDE A SAFE ZONE · SHELLING! · PASSES IN ${fmt(R.sweep.end-R.t)}`:`DAWN STRIKE · SAFE ZONE · PASSES IN ${fmt(R.sweep.end-R.t)}`):night?`NIGHT ${fmt(ST()-R.t)} TO DAWN STRIKE${R.heat>=2?' · HEAT '+(R.t>=480*DK()?3:2):''}`:`DAY ${fmt(NT()-R.t)} TO DUSK`)+((R.day||1)>1?' · D'+R.day:''));set('clock','c',night?'night':'');set('hardb','h',!R.hard);if(R.hard){hardM();set('hardb','t','HARD · OP '+R.hOP+' · ZOMBIE HP x'+R.hM.toFixed(1)+' · SCRAP x'+R.hRew.toFixed(1))}
+ set('clock','t',(R.sweep?(!safeAt(R.x,R.y,0)?`OUTSIDE A SAFE ZONE · SHELLING! · PASSES IN ${fmt(R.sweep.end-R.t)}`:`DAWN STRIKE · SAFE ZONE · PASSES IN ${fmt(R.sweep.end-R.t)}`):night?`NIGHT ${fmt(ST()-R.t)} TO DAWN STRIKE${R.heat>=2?' · HEAT '+(R.t>=480*DK()?3:2):''}`:`DAY ${fmt(NT()-R.t)} TO DUSK`)+((R.day||1)>1?' · D'+R.day:'')+(R.inf?' · ∞'+R.inf.n+' x'+infPay().toFixed(1):''));set('clock','c',night?'night':'');set('hardb','h',!R.hard);if(R.hard){hardM();set('hardb','t','HARD · OP '+R.hOP+' · ZOMBIE HP x'+R.hM.toFixed(1)+' · SCRAP x'+R.hRew.toFixed(1))}
  {const g=Math.round(R.grade*100),show=Math.abs(g)>=3;set('grade','h',!show);if(show){set('grade','t',(g>0?'▲ ':'▼ ')+Math.abs(g)+'%');set('grade','c',g<0?'dn':'')}}
  set('scrap','t',R.scrap+'');{const qs=(R.sites||[]).filter(st=>st.q);const hq=qs.map(st=>{const ok=R.qd&&R.qd[st.q];return `<div class="${ok?'ok':''}" style="--jc:${CREW[st.qj.g].c}">${ok?'✔ ':'◆ '}${QDEF[st.qj.q].n}${ok?' · EXTRACT TO GET PAID':st.done?' · LEFT':''}</div>`}).join('');if(hq!==R.qhudS){R.qhudS=hq;$('qhud').innerHTML=qs.length?'<div style="--jc:#ffd34d">QUEST JOURNAL</div>'+hq:''}}set('bagn','t',usedCells(R.inv)+'/'+R.inv.w*R.inv.h);set('lvn','t',R.lvl+'');set('xpB','w',clamp(R.xp/R.need*100,0,100)+'%');
  set('warn','h',!R.warn);set('ext','h',!(R.extT>0));set('extB','w',clamp(R.extT/3*100,0,100)+'%');
@@ -4168,7 +4212,7 @@ function rareFront(){if(R.flamerDrop)return null;const c=FRONT_RARE.filter(id=>!
 function placeCrates(n,night){
  const m=R.m;let mx=1;for(let i=0;i<N*N;i++)if(m.dist[i]>mx)mx=m.dist[i];
  for(let i=0,tries=0;i<n&&tries<60000;tries++){
-  const k=owPick();if(!m.reach[k]||R.solid[k]||m.dist[k]<14||m.tiles[k]===TT.PAD)continue;i++;
+  const k=owPick();if(!m.reach[k]||R.solid[k]||m.dist[k]<14||m.tiles[k]===TT.PAD||(night&&R.bl&&R.bl.scorch&&m.dist[k]<mx*.45))continue;i++;
   const ZC=ZONES[m.reg?regZone(m.reg[k]):0],far=m.dist[k]/mx,cnt=1+(far>.5?1:0)+(night?1:0)+(Math.random()<.3?1:0),items=[];
   if(Math.random()<(night?.1:far>.5?.05:0)){const bp=rareBP(ZC.id);if(bp)items.push(bp)}
 
@@ -4182,7 +4226,7 @@ function startRun(owm){if(!(owm&&owm.ow))owm=null;if(!owm)OWRUN=null;
   const m=owm||composeWorld();N=Math.round(Math.sqrt(m.tiles.length));WS=N*T;OX=WS;const pd0=m.pads[zoneSel];m.pad=pd0;renderGround(m,THL[0]);ensureSprites(m,THL[0]);S=baseStats();
   R={hard:false,ow:!!owm,halo:setHalo(),get Z(){return ZONES[regAt(this.x,this.y)]},get TH(){return THL[this.m.thm[tIdx(clamp(this.x,0,WS-1),clamp(this.y,0,WS-1))]]},z0:zoneSel,padZ:zoneSel,bossK:new Set(),grade:0,m,t:0,x:pd0[0]*T,y:pd0[1]*T,padX:pd0[0]*T,padY:pd0[1]*T,vx:0,vy:0,ang:-Math.PI*.75,hp:S.maxHp,bat:S.maxBat,scrap:0,want:wantedParts(),kills:0,xp:0,lvl:1,need:6,pend:0,
    inv:{w:6,h:5+save.lv.cargo,items:takeKit()},bpOut:new Set(),scrapAcc:0,wk:null,wkT:0,sweep:null,stalker:0,flares:[],decoy:null,freeBoost:0,solid:m.sol.slice(),crushed:new Set(),wrecks:[],
-   tCd:0,tAng:-Math.PI*.75,cards:{},newPart:0,tAngs:[],tCds:[],sway:0,ohp:new Map(),ocd:new Map(),props:[],stk:{t:0,x:0,y:0},unstick:null,puddles:[],waves:[],rockets:[],wAng:null,harps:[],fCd:0,heli:null,liftZ:0,blDead:new Set(),blAt:null,blHp:new Map(),raider:null,raidAt:0,frostT:0,acid:[],wCd:0,cds:[0,0,0,0],boostT:0,droneT:0,drones:[],mines:[],bolts:[],tracers:[],parts:[],texts:[],picks:[],crates:[],bags:[],shots:[],slams:[],zs:[],
+   tCd:0,tAng:-Math.PI*.75,cards:{},newPart:0,tAngs:[],tCds:[],sway:0,ohp:new Map(),ocd:new Map(),props:[],stk:{t:0,x:0,y:0},unstick:null,puddles:[],waves:[],rockets:[],wAng:null,harps:[],fCd:0,heli:null,liftZ:0,blDead:new Set(),blAt:null,blHp:new Map(),raider:null,raidAt:0,frostT:0,acid:[],wCd:0,cds:[0,0,0,0,0],shR:save.lv.shield?1:0,shU:0,inf:null,infBroke:0,boostT:0,droneT:0,drones:[],mines:[],bolts:[],tracers:[],parts:[],texts:[],picks:[],crates:[],bags:[],shots:[],slams:[],zs:[],
    spawnAcc:0,nextHorde:50,extT:0,hurt:0,shake:0,sawA:0,wallCd:0,fullT:0,ev:{},left:false,warn:false,msgT:0,grip:1};
   owWrecks(ZONES.reduce((a,z)=>a+z.wrecks,0));
   persist();
@@ -4211,12 +4255,15 @@ function renderCards(){const n=cardOpts.length;$('cards').style.gridTemplateColu
  $('cards').innerHTML=cardOpts.map((c,i)=>`<button data-c="${i}" class="${banMode&&c!==SCRAP_CARD?'banme':''}"><kbd>${i+1}</kbd><b>${c.name}</b><span>${c.desc}</span></button>`).join('');
  const rr=R.rrLeft|0,bn=R.banLeft|0;$('lvlx').innerHTML=(save.lv.reroll?`<button data-x="rr" ${rr?'':'disabled'}>↻ Reroll <small>(R) · ${rr} left</small></button>`:'')+(save.lv.ban?`<button data-x="ban" class="${banMode?'on':''}" ${bn?'':'disabled'}>⊘ ${banMode?'Pick a card to ban':'Ban'} <small>(B) · ${bn} left</small></button>`:'')+(R.banned&&R.banned.size?`<p>Banned this run: ${[...R.banned].join(', ')}</p>`:'');
  $('lvlx').hidden=!$('lvlx').innerHTML}
-function openLevel(){state='levelup';if(R.rrLeft==null){R.rrLeft=save.lv.reroll|0;R.banLeft=save.lv.ban|0;R.banned=new Set()}banMode=false;dealCards();renderCards();$('lvl').hidden=false}
-function rerollCards(){if(state!=='levelup'||!(R.rrLeft>0))return;R.rrLeft--;banMode=false;dealCards();renderCards()}
-function toggleBan(){if(state!=='levelup'||!(R.banLeft>0))return;banMode=!banMode;renderCards()}
+function openBlight(){const pool=BLIGHTS.filter(b=>!(R.bl&&R.bl[b.id])&&(!b.req||b.req()));R.blPend=0;if(!pool.length)return;
+ cardOpts=[];while(cardOpts.length<2&&pool.length)cardOpts.push({...pool.splice(Math.random()*pool.length|0,1)[0],bl:1});
+ state='levelup';R.blPick=1;banMode=false;renderCards();$('lvlx').hidden=true;$('lvlh').textContent='∞ DAWN BLIGHT · PICK ONE';$('lvl').hidden=false}
+function openLevel(){state='levelup';$('lvlh').textContent='LEVEL UP';R.blPick=0;if(R.rrLeft==null){R.rrLeft=save.lv.reroll|0;R.banLeft=save.lv.ban|0;R.banned=new Set()}banMode=false;dealCards();renderCards();$('lvl').hidden=false}
+function rerollCards(){if(state!=='levelup'||!(R.rrLeft>0)||R.blPick)return;R.rrLeft--;banMode=false;dealCards();renderCards()}
+function toggleBan(){if(state!=='levelup'||!(R.banLeft>0)||R.blPick)return;banMode=!banMode;renderCards()}
 function banCard(i){const c=cardOpts[i];if(!c||c===SCRAP_CARD||!(R.banLeft>0))return;R.banLeft--;R.banned.add(c.name);banMode=false;
  const pool=cardPool().filter(x=>!cardOpts.includes(x));cardOpts[i]=pool.length?pickA(pool):SCRAP_CARD;renderCards()}
-function pickCard(i){const c=cardOpts[i];if(!c||state!=='levelup')return;if(banMode){banCard(i);return}c.f(S,R);R.cards[c.name]=(R.cards[c.name]||0)+1;R.newPart=.6;R.pend--;$('lvl').hidden=true;state='run';keys.clear();if(R.pend>0)openLevel()}
+function pickCard(i){const c=cardOpts[i];if(!c||state!=='levelup')return;if(c.bl){R.bl=R.bl||{};R.bl[c.id]=1;if(c.f)c.f();R.blPick=0;$('lvl').hidden=true;$('lvlh').textContent='LEVEL UP';state='run';keys.clear();msg('BLIGHT · '+c.name.toUpperCase()+' · '+c.desc.toUpperCase(),3.5);if(R.pend>0)openLevel();return}if(banMode){banCard(i);return}c.f(S,R);R.cards[c.name]=(R.cards[c.name]||0)+1;R.newPart=.6;R.pend--;$('lvl').hidden=true;state='run';keys.clear();if(R.pend>0)openLevel()}
 $('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)pickCard(+b.dataset.c)});
 $('lvlx').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b||b.disabled)return;if(b.dataset.x==='rr')rerollCards();else toggleBan()});
 function pause(on){if(on&&state!=='run')return;if(!on&&state!=='paused')return;if(on&&save.jobs)$('pzj').innerHTML=save.jobs.list.map(c=>`<p><b style="color:${CREW[c.g].c}">${CREW[c.g].n}</b> · ${esc(jobText(c))} · ${c.k==='deliver'?'at extraction':Math.min(jobProg(c),jobN(c))+'/'+jobN(c)}</p>`).join('');state=on?'paused':'run';$('pz').hidden=!on;keys.clear();last=performance.now()}
@@ -4270,7 +4317,7 @@ function mapMarks(g,sc,ox,oy){const P=(x,y)=>[(x/T-ox)*sc,(y/T-oy)*sc],z=Math.ma
   if(gr&&gr.length){let k0=0,bd=1e18;gr.forEach((p,k)=>{const d=((p[0]-W.WX)*T-E[0])**2+((p[1]-W.WY)*T-E[1])**2;if(d<bd){bd=d;k0=k}});for(let k=k0;k<gr.length;k+=2)g.lineTo(...P((gr[k][0]-W.WX)*T,(gr[k][1]-W.WY)*T))}
   g.lineTo(...a);g.stroke();g.setLineDash([]);e=a}const fs=Math.max(sc,R.ow?3:2);g.fillStyle='#fff';g.fillRect(e[0]-1,e[1]-fs*5,2,fs*5);g.fillStyle='#57d8ff';g.fillRect(e[0]+1,e[1]-fs*5,fs*3,fs*2)}
  const t=P(R.x,R.y),a=R.ang,r=Math.max(5,sc*3.5);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1;g.beginPath();g.moveTo(t[0]+Math.cos(a)*r,t[1]+Math.sin(a)*r);g.lineTo(t[0]+Math.cos(a+2.5)*r*.8,t[1]+Math.sin(a+2.5)*r*.8);g.lineTo(t[0]+Math.cos(a-2.5)*r*.8,t[1]+Math.sin(a-2.5)*r*.8);g.closePath();g.fill();g.stroke()}
-function drawMini(){const c=$('mini'),g=c.getContext('2d'),V=R.ow?192:48,ox=R.x/T-V/2,oy=R.y/T-V/2,sc=c.width/V;g.imageSmoothingEnabled=!!R.ow;g.fillStyle='#0c0a08';g.fillRect(0,0,c.width,c.height);
+function drawMini(){const c=$('mini'),g=c.getContext('2d'),V=R.ow?192:48,ox=R.x/T-V/2,oy=R.y/T-V/2,sc=c.width/V;g.imageSmoothingEnabled=!!R.ow;g.fillStyle='#0c0a08';g.fillRect(0,0,c.width,c.height);if(R.bl&&R.bl.dark&&R.t>=NT()){g.fillStyle='#5a4a6a';g.font='bold 14px monospace';g.textAlign='center';g.fillText('BLACKOUT',c.width/2,c.height/2);g.textAlign='left';return}
  g.drawImage(mapImage(),ox,oy,V,V,0,0,c.width,c.height);if(R.t>=NT()&&!S.nv){g.fillStyle='rgba(4,6,20,.55)';g.fillRect(0,0,c.width,c.height)}mapMarks(g,sc,ox,oy);g.fillStyle='#fff';g.font='9px monospace';g.fillText('N',c.width-9,10)}
 // map view: zoom 1 shows the whole world; 2, 4, 8 and 16 zoom in around a centre you can drag
 const MV={z:2,cx:0,cy:0};
@@ -4403,7 +4450,7 @@ function bagAct(a){if(state==='rinv'&&a==='unwear'){const K=PK(),B=slotBox(K,rse
  if(state==='rinv'){const k=RD.pack.items.findIndex(i=>i.u===csel);if(k<0)return;const it=RD.pack.items[k];if(a==='strip'){let n=0,f=0;for(const sl of Object.keys(it.gm||{})){const m=it.gm[sl];if(!m)continue;if(addSpec(R.inv,specOf(m))){it.gm[sl]=null;n++}else f++}rdMsg(n?'STRIPPED '+n+' MOD'+(n>1?'S':'')+' → MOLLY'+(f?' · MOLLY FULL, '+f+' LEFT ON':''):'MOLLY IS FULL',1.8);persist();renderRunInv();return}if(a==='wear'){rdWear(k);csel=null;closeCard();renderRunInv();return}if(a==='drop'){RD.pack.items.splice(k,1);if(RD.lootBox){RD.lootBox.left=(RD.lootBox.left||[]).concat([specOf(it)]);RD.lootBox.open=false;csel=null;closeCard();renderRunInv();return}const P=RD.P;RD.boxes.push({tx:P.x/RT|0,ty:P.y/RT|0,x:P.x+rnd(-4,4),y:P.y+6,k:'pile',deep:0,open:false,left:[specOf(it)]})}csel=null;closeCard();renderRunInv();return}
  const k=R.inv.items.findIndex(i=>i.u===csel);if(k<0)return;const it=R.inv.items[k];
  if(a==='use'){if(it.id==='kit')R.hp=Math.min(S.maxHp,R.hp+S.maxHp*.4);if(it.id==='pack')R.bat=Math.min(S.maxBat,R.bat+45);
-  if(it.id==='flare')R.flares.push({x:R.x,y:R.y,t:30});if(it.id==='decoy')R.decoy={x:R.x,y:R.y,t:12};if(it.id==='ocell'){R.bat=Math.min(S.maxBat,R.bat+90);R.freeBoost=20;R.boostT=20}
+  if(it.id==='flare')R.flares.push({x:R.x,y:R.y,t:30});if(it.id==='decoy')R.decoy={x:R.x,y:R.y,t:12};if(it.id==='flak'){R.flak={x:R.x,y:R.y,t:10};msg('FLAK BEACON · THE STRIKE GOES FOR IT FOR 10s',2)}if(it.id==='sandbag'){R.prB=(R.prB||0)+10;msg('SANDBAGS ON · PROJECTILE RESIST '+Math.round(pRes()*100)+'%',2)}if(it.id==='ocell'){R.bat=Math.min(S.maxBat,R.bat+90);R.freeBoost=20;R.boostT=20}
   R.inv.items.splice(k,1)}
  else{R.inv.items.splice(k,1);R.bags.push({x:R.x,y:R.y,items:[specOf(it)],nop:1,boss:ITEMS[it.id].k==='gear'?1:0})}
  csel=null;renderRunInv()}
@@ -4429,7 +4476,7 @@ function endRun(ok,why){
   for(const it of R.inv.items.filter(i=>ITEMS[i.id].k==='bp')){const k=ITEMS[it.id].bp;if(save.bp[k])sold+=ITEMS[it.id].v;else{save.bp[k]=1;bps.push(BPN(k))}}R.inv.items=R.inv.items.filter(i=>ITEMS[i.id].k!=='bp');
   for(const it of R.inv.items){got.push(ITEMS[it.id].a);if(!addSpec(save.stash,specOf(it))){sold+=gearVal(it)}}
   for(const it of (R.pack&&R.pack.items)||[]){got.push(ITEMS[it.id].a);if(!addSpec(save.stash,specOf(it))){sold+=gearVal(it)}}R.pack=null;
-  if(R.sweep){dawn=Math.round(R.scrap*.25);R.scrap+=dawn}
+  if(R.sweep){dawn=Math.round(R.scrap*.25);R.scrap+=dawn}if(R.inf){R.infB=Math.round(R.scrap*(infPay()-1));R.scrap+=R.infB}
   if(save.wreck&&save.wreck.used)save.wreck=null;
   save.bank+=R.scrap+sold;save.best=Math.max(save.best,R.scrap+R.inv.items.reduce((s,i)=>s+ITEMS[i.id].v*(i.n||1),0));for(const k of R.bossK)save.beaten[k]=1}
  else{kept=Math.floor(R.scrap/2);lost=R.scrap-kept;save.bank+=kept;
@@ -4440,7 +4487,7 @@ function endRun(ok,why){
  $('resT').textContent=ok?(why||'EXTRACTED'):why;$('resT').style.color=ok?'#9be04a':'#ff4d4d';
  const rows=[['Left from',ZONES[R.z0].home],[ok?'Extracted at':'Wrecked in',ok?ZONES[R.padZ].home:R.Z.name],['Time out',fmt(R.tt||0)],['Kills',R.kills],['Bosses',R.bossK.size?[...R.bossK].map(k=>BOSSES[ZONES.find(z=>z.id===k).boss].name+' (now LV '+(bossLv(k)+1)+')').join(', '):'none'],['Scrap',ok?'+'+R.scrap:`+${kept} kept, ${lost} lost`],
   ['Items',ok?(got.length?got.join(' '):'none'):wkMsg]];
- if(dawn)rows.push(['Made it out during the dawn strike','+'+dawn+' scrap']);if((R.day||1)>1)rows.push(['Days survived',R.day]);if(R.talPt)rows.push(['Talent point',CREW[R.talPt].n+' +1 (garage → TALENTS)']);
+ if(dawn)rows.push(['Made it out during the dawn strike','+'+dawn+' scrap']);if((R.day||1)>1)rows.push(['Days survived',R.day]);if(R.inf){rows.push(['∞ Infinity','Day '+R.inf.n+' · payout x'+infPay().toFixed(1)+(ok?' · +'+(R.infB|0)+' scrap':' · lost with the wreck')]);rows.push(['Infinity shards banked','+'+R.inf.sh+' (kept either way) · best Infinity day '+(save.infBest|0)])}if(R.talPt)rows.push(['Talent point',CREW[R.talPt].n+' +1 (garage → TALENTS)']);
  if(ok){payJobs(rows);persist()}
  if(bps.length)rows.push(['Blueprints unlocked',bps.join(', ')]);
  if(!ok&&R.inv.items.length)rows.push(['Wreck','Your next run can recover it, from any garage']);
