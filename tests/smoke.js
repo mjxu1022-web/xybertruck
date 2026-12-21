@@ -37,6 +37,9 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
  await check('shell lights the dome',`(!!R.dome&&R.dome.h.length>0)||JSON.stringify([R.dome,R.shield,state])`);
  await E(`save.lv.deflect=0;R.dome=null;R.shU=2;hurtTruck(1);'k'`);await W(300);
  await check('Shield skill lights the dome without a Deflector',`!!R.dome&&R.dome.h.length>0&&state==='run'`);
+ // Shield layers block 50%, 75%, 100%; duration and cooldown have their own cards
+ await check('Shield layers block 50/75/100%',`(()=>{const o=[R.inf,R.hp,R.shield];R.inf=null;R.shield=0;R.shU=2;const g=n=>{R.shR=n;R.hp=100;hurtTruck(10);return 100-R.hp};const v=[1,2,3].map(g).join();[R.inf,R.hp,R.shield]=o;R.shR=1;return v==='5,2.5,0'||v})()`);
+ await check('Shield cards change layers, time and cooldown',`(()=>{R.shR=1;R.shD=R.shC=0;for(const n of ['Shield layer','Shield battery','Shield capacitor'])CARDS.find(c=>c.name===n).f(S,R);const v=[shLay(),shDur(),SKL[4].cd].join();R.shR=1;R.shD=R.shC=0;return v==='2,4,28'||v})()`);
  await E(`R.shU=0;save.lv.deflect=3;'k'`);
  // strike, held outside the rings, should start Infinity
  await E(`let best=null,bd=0;for(let k=0;k<20000;k++){const i=owPick();if(!R.m.reach[i]||R.solid[i])continue;const x=(i%N)*T+8,y=(i/N|0)*T+8,d=Math.min(...R.m.pads.map(q=>Math.hypot(q[0]*T-x,q[1]*T-y)));if(d>bd){bd=d;best=[x,y]}}R.x=best[0];R.y=best[1];R.left=true;R.t=ST()-3;'k'`);

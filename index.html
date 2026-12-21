@@ -1071,7 +1071,7 @@ const UPG=[
  {id:'stair',parts:l=>[['turf',2]],name:'Stairlink mini200',max:1,show:()=>save.lv.stair>0,cost:()=>200,desc:l=>'Boss loot from the Mayor · map (N) and minimap online'},
  {id:'fsd',parts:l=>[['icecore',2],['sash',1]],name:'FSD1500',max:1,cost:()=>400,desc:l=>l?'Tap the map to self-drive there':'Self-driving: tap a spot on the map and the truck drives there, sticking to main roads',show:()=>save.lv.stair>0},
  {id:'deflect',parts:l=>DEFL_P[l-1]||[],name:'Deflector plating',max:5,cost:l=>150*l,desc:l=>l?`+${DEFL_R[l]} projectile rating (${Math.round(pResOf(DEFL_R[l])*100)}% off shells, bombs, spit, boulders and boss blasts on its own)${l>=3&&l<5?' · Mk IV and V need Infinity shards':''}`:'Projectile rating against Dawn Strike shells, bombs, spit, boulders and boss blasts. Built from Shell casings, which only drop in strike craters outside the green rings'},
- {id:'shield',parts:l=>[['casing',25],['sash',1]],name:'Shield emitter',max:1,cost:()=>500,desc:l=>l?'Skill 5 · SHIELD: a dome that cuts all damage for a few seconds. Level-up cards rank it up to 5':'Unlocks skill 5: SHIELD, a dome that cuts all damage for a few seconds. Ranks up with level-up cards'},
+ {id:'shield',parts:l=>[['casing',25],['sash',1]],name:'Shield emitter',max:1,cost:()=>500,desc:l=>l?'Skill 5 · SHIELD: an orange dome that blocks 50% of all damage for 3s. Level-up cards add layers (75%, then 100%), duration and faster cooldown':'Unlocks skill 5: SHIELD, an orange dome that blocks 50% of all damage for 3s. Level-up cards add layers (75%, then 100%), duration and faster cooldown'},
  {id:'mines',tab:'w',bp:'mines',parts:l=>upPs(l,5,2,'cowbell'),name:'Mine layer',max:5,cost:l=>80*l,desc:l=>l?`Skill 4 · drops ${1+l} mines in a spread · ${8+5*l} dmg each`:'Unlocks skill 4: proximity mines'},
 ];
 // ===== Infinity: projectile resist, shield ranks, blights =====
@@ -1079,7 +1079,8 @@ const DEFL_R=[0,10,20,30,45,60],DEFL_P=[[['casing',10]],[['casing',20]],[['casin
 // rating -> share of projectile damage blocked, diminishing, capped at 60%
 function pResOf(r){return Math.min(.6,Math.max(0,r)/(Math.max(0,r)+100))}
 function pRes(){if(!R||!S)return 0;const v=pResOf((S.pres||0)+(R.prB||0));return R.bl&&R.bl.pierce?v*.5:v}
-const SHD=[null,{cut:.30,t:3,cd:30},{cut:.38,t:4,cd:29},{cut:.46,t:5,cd:28},{cut:.54,t:6,cd:27},{cut:.62,t:8,cd:25}];
+// Shield skill: each layer blocks more (50%, 75%, 100% of all damage). Duration and cooldown are separate level-up cards
+const SHCUT=[0,.5,.75,1],SHT=3,SHCD=30,shLay=()=>clamp((R&&R.shR)||1,1,3),shDur=()=>SHT+((R&&R.shD)|0),shCd=()=>SHCD-2*((R&&R.shC)|0);
 const infN=()=>R&&R.inf?R.inf.n:0,infPay=()=>1+.4*infN();
 const BLIGHTS=[
  {id:'lock',name:'Garage lockdown',desc:'One random garage closes for the rest of the run. Extraction gets further away',req:()=>R.m.pads.filter(q=>!(R.lockP&&R.lockP.has(q))).length>1,f:()=>{R.lockP=R.lockP||new Set();const open=R.m.pads.filter(q=>!R.lockP.has(q)),q=pickA(open);R.lockP.add(q);msg('GARAGE LOCKDOWN · '+(ZONES[q[2]]?ZONES[q[2]].home.toUpperCase():'A GARAGE')+' IS CLOSED',4)}},
@@ -1130,10 +1131,12 @@ const CARDS=[
  {name:'Scrap magnet',sys:'drive',desc:'Pickup radius +60%',f:s=>s.magnet*=1.6},
  {name:'Tuned motor',sys:'drive',desc:'Top speed +12%',f:s=>s.maxSpeed*=1.12},
  {name:'Efficient drive',sys:'drive',desc:'Battery drain -15%',f:s=>s.drain*=.85},
- {name:'Shield capacitor',sys:'shield',cap:4,desc:'Shield +1 rank: cuts more damage, lasts longer, recharges faster',f:(s,r)=>{r.shR=Math.min(5,(r.shR||1)+1)}},
+ {name:'Shield layer',sys:'shield',cap:2,desc:'Adds an orange dome layer. Shield blocks +25% damage: 50%, 75%, then 100%',f:(s,r)=>{r.shR=Math.min(3,(r.shR||1)+1)}},
+ {name:'Shield battery',sys:'shield',cap:5,desc:'Shield lasts +1s (3s at the start, 8s at most)',f:(s,r)=>{r.shD=(r.shD|0)+1}},
+ {name:'Shield capacitor',sys:'shield',cap:5,desc:'Shield cooldown -2s (30s at the start, 20s at best)',f:(s,r)=>{r.shC=(r.shC|0)+1}},
 ];
 const SCRAP_CARD={name:'Scrap cache',desc:'+25 scrap',f:(s,r)=>{r.scrap+=25}};
-function sysOn(k){const L=save.lv;return k==='turret'||k==='ram'||k==='drive'?true:k==='flame'?!!S.flame:k==='front'?!!S.front&&!S.flame:k==='mines'?S.mineDmg>0:k==='weapon'?!!S.weapon:k==='drone'?S.drones>0:k==='tesla'?S.tesla>0:k==='shield'?!!save.lv.shield&&(R.shR||1)<5:false}
+function sysOn(k){const L=save.lv;return k==='turret'||k==='ram'||k==='drive'?true:k==='flame'?!!S.flame:k==='front'?!!S.front&&!S.flame:k==='mines'?S.mineDmg>0:k==='weapon'?!!S.weapon:k==='drone'?S.drones>0:k==='tesla'?S.tesla>0:k==='shield'?!!save.lv.shield:false}
 function topSys(){const L=save.lv,f=(S.fl&&S.fl.mk)||0,c=[['turret',L.turret],['ram',L.plow],['drone',S.drones?L.drone:0],['tesla',S.tesla?L.tesla:0],['mines',S.mineDmg?L.mines:0],[S.flame?'flame':'front',S.front?f*2:0],['weapon',S.weapon?((L.wpow|0)+(L.wrate|0))/2:0]];c.sort((a,b)=>b[1]-a[1]);return c[0][0]}
 
 
@@ -2490,7 +2493,7 @@ const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
 // ---- Deflector dome (Ghost shield): a faint turning honeycomb that lights up around whatever hits it. Pixel raster, no anti-aliasing; world units, same iso projection as the truck
 const DOME=(()=>{
- const RAD=21,ZS=.98,V=[.612,.612,.5],PAL={e:[120,232,255],f:[40,150,220],h:[240,254,255],x:[196,120,255]},SHP={e:[255,170,60],f:[255,116,20],h:[255,246,214]};
+ const RAD0=21,ZS=.98,V=[.612,.612,.5],PAL={e:[120,232,255],f:[40,150,220],h:[240,254,255],x:[196,120,255]},SHP={e:[255,170,60],f:[255,116,20],h:[255,246,214]};
  const nrm=v=>{const l=Math.hypot(...v);return[v[0]/l,v[1]/l,v[2]/l]},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
  const hsh=i=>{const x=Math.sin(i*127.1+11.7)*43758.5453;return x-Math.floor(x)};
  // closed tessellation: the dual of a subdivided icosahedron, so every tile is a hexagon apart from the 12 pentagons a sphere needs
@@ -2507,17 +2510,17 @@ const DOME=(()=>{
  const seg=(a,b,c,al)=>{let x=Math.round(a[0]),y=Math.round(a[1]);const X=Math.round(b[0]),Y=Math.round(b[1]),dx=Math.abs(X-x),dy=-Math.abs(Y-y),sx=x<X?1:-1,sy=y<Y?1:-1;let e=dx+dy;for(let g=0;g<400;g++){put(x,y,c,al);if(x===X&&y===Y)break;const q=2*e;if(q>=dy){e+=dy;x+=sx}if(q<=dx){e+=dx;y+=sy}}};
  const fill=(P,c,al)=>{let y0=1e9,y1=-1e9;for(const p of P){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}for(let y=Math.ceil(y0);y<=y1;y++){let a=1e9,b=-1e9;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];if((p[1]<=y)!==(q[1]<=y)){const x=p[0]+(y-p[1])/(q[1]-p[1])*(q[0]-p[0]);a=Math.min(a,x);b=Math.max(b,x)}}for(let x=Math.ceil(a);x<=b;x++)put(x,y,c,al)}};
  const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
- // o: {mk:0-5, t, hits:[{d:[x,y,z],t0,p}], sh:0-1 while the Shield skill runs (a full orange dome at any level), glow, z: size of one dome pixel}   half: 0 behind the truck, 1 in front of it
+ // o: {mk:0-5, t, hits:[{d:[x,y,z],t0,p}], sh:0-1 while the Shield skill runs (a full orange dome at any level), glow, z: size of one dome pixel, lay: 1 or 2 for an extra Shield layer outside the first}   half: 0 behind the truck, 1 in front of it
  function render(c,ox,oy,s,o,half){
-  const mk=o.mk|0,t=o.t,sh=o.sh||0,z=o.z||1;if(!mk&&!sh)return;s/=z;const pal=sh?{e:mix(PAL.e,SHP.e,mk?sh:1),f:mix(PAL.f,SHP.f,mk?sh:1),h:mix(PAL.h,SHP.h,sh)}:PAL,T=G||(G=geo(4)),hw=Math.ceil(RAD*1.6*s),up=Math.ceil(RAD*1.4*s),dn=Math.ceil(RAD*.95*s);
+  const mk=o.mk|0,t=o.t,sh=o.sh||0,z=o.z||1,ly=o.lay|0,RAD=RAD0*(1+.17*ly),yaw=t*(ly===1?-.3:ly?.38:.22)+ly*.9;if(!mk&&!sh)return;s/=z;const pal=sh?{e:mix(PAL.e,SHP.e,mk?sh:1),f:mix(PAL.f,SHP.f,mk?sh:1),h:mix(PAL.h,SHP.h,sh)}:PAL,T=G||(G=geo(4)),hw=Math.ceil(RAD0*1.95*s),up=Math.ceil(RAD0*1.66*s),dn=Math.ceil(RAD0*.98*s);
   if(CW!==hw*2||CH!==up+dn){CW=cv.width=hw*2;CH=cv.height=up+dn;im=cx.createImageData(CW,CH);D=im.data}D.fill(0);
   // Mk I is a low wall, Mk II a taller one, Mk III closes the dome, Mk IV and V are brighter with violet shard tiles
-  const top=mk===1?.42:mk===2?.74:2,ca=Math.cos(t*.22),sa=Math.sin(t*.22),ro=v=>[v[0]*ca-v[1]*sa,v[0]*sa+v[1]*ca,v[2]],pr=v=>[hw+(v[0]-v[1])*RAD*s,up+((v[0]+v[1])/2-Math.max(0,v[2])*ZS)*RAD*s],br=mk===5?1.45:mk===4?1.25:1;
+  const top=mk===1?.42:mk===2?.74:2,ca=Math.cos(yaw),sa=Math.sin(yaw),ro=v=>[v[0]*ca-v[1]*sa,v[0]*sa+v[1]*ca,v[2]],pr=v=>[hw+(v[0]-v[1])*RAD*s,up+((v[0]+v[1])/2-Math.max(0,v[2])*ZS)*RAD*s],br=mk===5?1.45:mk===4?1.25:1;
   for(const q of T){const bare=!mk||q.c[2]>top;if(bare&&!sh)continue;const n=ro(q.c),fc=dot(n,V);if((fc>0?1:0)!==half)continue;
    // hit ripple: a ring of light runs over the tiles from the point of impact
    let hit=0;for(const h of o.hits){const a=t-h.t0;if(a<0||a>1.3)continue;const e=Math.acos(Math.max(-1,Math.min(1,dot(n,h.d))));hit=Math.max(hit,h.p*Math.max(Math.exp(-(((e-a*2.6)/.2)**2))*(1-a/1.3)*Math.exp(-e*.55),e<.42?1-a/.6:0))}
    const rim=1-Math.min(1,Math.abs(fc)),on=Math.max(0,Math.sin(t*(.35+.3*q.s)+q.r*50)-.86)*5,sz=1-.45*on*(1-on);
-   let ea=(.1+.16*rim+.4*on)*br,fa=(.03*rim+.2*on)*br;if(hit<.05&&on<.02&&n[2]>.3&&rim<.6&&mk<4)ea*=.35;if(bare){ea*=sh;fa*=sh}ea+=.9*hit+sh*(.45+.2*rim);fa+=.55*hit+sh*(.2+.16*rim);if(!half){ea*=.5;fa*=.45}
+   let ea=(.1+.16*rim+.4*on)*br,fa=(.03*rim+.2*on)*br;if(hit<.05&&on<.02&&n[2]>.3&&rim<.6&&mk<4)ea*=.35;if(bare){ea*=sh;fa*=sh}ea+=.9*hit+sh*(.45+.2*rim);fa+=.55*hit+sh*(.2+.16*rim);if(ly){const m=Math.max(.12+.95*rim*rim,hit*.55);ea*=m;fa*=m*.6}if(!half){ea*=.5;fa*=.45}
    const xt=!sh&&(mk===5&&q.r<.3||mk===4&&q.r<.12),E=mix(xt?pal.x:pal.e,pal.h,Math.min(1,hit*1.1)),F=mix(xt?pal.x:pal.f,pal.h,hit*.8);
    const P=q.v.map(v=>{const r=ro(v);return pr(sz===1?r:n.map((a,i)=>a+(r[i]-a)*sz))});
    fill(P,F,Math.min(.85,fa));for(let i=0;i<P.length;i++)seg(P[i],P[(i+1)%P.length],E,Math.min(1,ea))}
@@ -2532,10 +2535,12 @@ function domeHit(v,proj){if(!(proj&&save.lv.deflect)&&!(R.shU>0))return;const D=
  if(!proj)for(const o of R.zs){if(!o.dead)c(o,6,40)}else{for(const o of R.shots)c(o,6,14);for(const o of R.slams)if(o.t<=.05)c(o,16,o.r);for(const o of R.rockets)c(o,8,32);if(R.sweep)for(const o of R.sweep.planes)if(o.done)c(o,16,26);if(!b)for(const o of R.waves)if(o.hit)c(o,Math.hypot(o.x-R.x,o.y-R.y)*.3,400);if(!b&&R.raider&&!R.raider.dead&&v>2)c(R.raider,10,320)}
  if(!b){const a=rnd(0,6.283);b=[Math.cos(a),Math.sin(a),v<2?.15:.8]}
  const l=Math.hypot(...b)||1;D.l=R.t;D.h.push({d:b.map(q=>q/l),t0:R.t,p:Math.min(1,.45+v/14)});if(D.h.length>5)D.h.shift()}
-function domeDraw(tx,ty,half){const mk=save.lv.deflect|0;if(mk||R.shU>0)hi(()=>DOME.render(ctx,tx,ty,ZM,{mk,t:R.t,hits:R.dome?R.dome.h:[],sh:clamp(R.shU||0,0,1),glow:R.t<NT()?0:.35*(1-clamp(R.shU||0,0,1))},half))}
+function domeDraw(tx,ty,half){const mk=save.lv.deflect|0,sh=clamp(R.shU||0,0,1),n=sh?shLay():1,H=R.dome?R.dome.h:[];if(!mk&&!sh)return;
+ // farthest layer first: outside in behind the truck, inside out in front of it. A hit reaches the outer layer first
+ hi(()=>{for(let i=0;i<n;i++){const l=half?i:n-1-i;DOME.render(ctx,tx,ty,ZM,{mk:l?0:mk,lay:l,t:R.t,hits:n>1?H.map(h=>({...h,t0:h.t0+.09*(n-1-l)})):H,sh,glow:R.t<NT()?0:.35*(1-sh)},half)}})}
 // the parked truck in the garage wears the same dome, with a test hit every 5s to show what it does
 function domePark(c,x,y,s,t,half){const mk=save.lv.deflect|0;if(!mk)return;const k=Math.floor(t/5),a=k*2.4;DOME.render(c,x,y,s,{mk,t,hits:[{d:[Math.cos(a)*.7,Math.sin(a)*.7,.7],t0:k*5+2,p:.9}],glow:0,z:2},half)}
-const VERSION='v0.9.99';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.9.100';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -2988,7 +2993,7 @@ function explode(x,y,r,dmg,tr,col='#ff9a3a'){
  for(const z of R.zs){if(z.dead)continue;const dx=z.x-x,dy=z.y-y,d=Math.hypot(dx,dy)||1;if(d<r)hurtZ(z,dmg,dx/d*160,dy/d*160)}
  if(tr&&Math.hypot(R.x-x,R.y-y)<r*.8)hurtTruck(dmg*.8,1);
 }
-function hurtTruck(v,proj){if(R.shield>0)return;if(proj||R.shU>0)domeHit(v,proj);if(proj)v*=1-pRes();if(R.inf)v*=1+.08*R.inf.n;if(R.shU>0)v*=1-SHD[R.shR||1].cut;R.hp-=v;R.hurt=.12;if(R.hp<=0&&S.safeRoom&&!R.safeUsed&&state==='run'){R.safeUsed=1;R.hp=S.maxHp*.35;R.shield=3;fxRing(R.x,R.y,6,60,.6,'#ffe8b0');parts(R.x,R.y,8,'#ffe8b0',20,90);R.texts.push({x:R.x,y:R.y,z:26,s:'SAFE ROOM!',t:1.5,c:'#ffe8b0'});msg('SAFE ROOM · 3s SHIELD',2.5);return}if(R.hp<=0&&state==='run')endRun(false,R.sweepHit>R.t-1?'CAUGHT IN THE DAWN STRIKE':'WRECKED')}
+function hurtTruck(v,proj){if(R.shield>0)return;if(proj||R.shU>0)domeHit(v,proj);if(proj)v*=1-pRes();if(R.inf)v*=1+.08*R.inf.n;if(R.shU>0)v*=1-SHCUT[shLay()];if(v<=0)return;R.hp-=v;R.hurt=.12;if(R.hp<=0&&S.safeRoom&&!R.safeUsed&&state==='run'){R.safeUsed=1;R.hp=S.maxHp*.35;R.shield=3;fxRing(R.x,R.y,6,60,.6,'#ffe8b0');parts(R.x,R.y,8,'#ffe8b0',20,90);R.texts.push({x:R.x,y:R.y,z:26,s:'SAFE ROOM!',t:1.5,c:'#ffe8b0'});msg('SAFE ROOM · 3s SHIELD',2.5);return}if(R.hp<=0&&state==='run')endRun(false,R.sweepHit>R.t-1?'CAUGHT IN THE DAWN STRIKE':'WRECKED')}
 function wreckUpdate(dt){const w=R.wk;if(!w)return;const d=Math.hypot(R.x-w.x,R.y-w.y),sp=Math.hypot(R.vx,R.vy);
  if(d<20&&sp<25){R.wkT+=dt;if(R.wkT>=1.5){const left=[];for(const x of w.items)if(!addSpec(R.inv,x))left.push(x);const got=w.items.length-left.length;w.items=left;R.wkT=0;
    if(got)msg('RECOVERED '+got+' ITEM'+(got>1?'S':'')+' FROM YOUR WRECK',2.5);if(left.length){if(R.fullT<=0){msg('BAG FULL · '+left.length+' LEFT IN THE WRECK',2.5);R.fullT=3}save.wreck.items=left.slice()}else{R.wk=null;save.wreck=null;parts(w.x,w.y,6,'#c080ff',14,80)}persist()}}
@@ -3184,7 +3189,7 @@ const SKL=[
   R.bolts.push({pts,t:.2})}},
  {n:'Mine',k:'4',cd:2.5,cost:2,ok:()=>S.mineDmg>0,use:()=>{const n=S.mineN||1,ca=Math.cos(R.ang),sa=Math.sin(R.ang);for(let k=0;k<n;k++){const lat=(k-(n-1)/2)*11+rnd(-3,3),back=13+rnd(0,10)+(k%2)*8,x=R.x-ca*back-sa*lat,y=R.y-sa*back+ca*lat;
    R.mines.push({x:R.x-ca*10,y:R.y-sa*10,tx:x,ty:y,arm:.6+k*.05,fly:.35})}while(R.mines.length>6*n)R.mines.shift()}},
- {n:'Shield',k:'5',get cd(){return SHD[(R&&R.shR)||1].cd},cost:4,ok:()=>!!save.lv.shield,use:()=>{const d=SHD[R.shR||1];R.shU=d.t;fxRing(R.x,R.y,6,26,.4,'#ffaa3c');msg('SHIELD · '+Math.round(d.cut*100)+'% LESS DAMAGE FOR '+d.t+'s',1.6)}},
+ {n:'Shield',k:'5',get cd(){return shCd()},cost:4,ok:()=>!!save.lv.shield,use:()=>{const n=shLay(),d=shDur();R.shU=d;fxRing(R.x,R.y,6,26,.4,'#ffaa3c');msg('SHIELD · '+(n===3?'NO DAMAGE':SHCUT[n]*100+'% LESS DAMAGE')+' FOR '+d+'s',1.6)}},
 ];
 function useSkill(i){const s=SKL[i];if(state!=='run'||!s||!s.ok()||R.cds[i]>0||R.bat<=0)return;R.bat=Math.max(0,R.bat-s.cost);R.cds[i]=s.cd*(S.lg&&S.lg.yeti?.65:1);s.use()}
 
