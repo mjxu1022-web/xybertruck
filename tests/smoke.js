@@ -35,6 +35,9 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
  await check('melee leaves the dome dark',`!R.dome`);
  await E(`R.slams.push({x:R.x+10,y:R.y,t:.1,T:.1,r:22,dmg:1,kind:'shell',zd:0,fall:'#222'});'k'`);await W(600);
  await check('shell lights the dome',`(!!R.dome&&R.dome.h.length>0)||JSON.stringify([R.dome,R.shield,state])`);
+ await E(`save.lv.deflect=0;R.dome=null;R.shU=2;hurtTruck(1);'k'`);await W(300);
+ await check('Shield skill lights the dome without a Deflector',`!!R.dome&&R.dome.h.length>0&&state==='run'`);
+ await E(`R.shU=0;save.lv.deflect=3;'k'`);
  // strike, held outside the rings, should start Infinity
  await E(`let best=null,bd=0;for(let k=0;k<20000;k++){const i=owPick();if(!R.m.reach[i]||R.solid[i])continue;const x=(i%N)*T+8,y=(i/N|0)*T+8,d=Math.min(...R.m.pads.map(q=>Math.hypot(q[0]*T-x,q[1]*T-y)));if(d>bd){bd=d;best=[x,y]}}R.x=best[0];R.y=best[1];R.left=true;R.t=ST()-3;'k'`);
  for(let i=0;i<10;i++){await E(`if(state==='levelup'&&!R.blPick)pickCard(0);R.shield=99;R.hp=S.maxHp;if(R.sos)for(const f of R.sos)if(Math.hypot(f.x-R.x,f.y-R.y)<200)f.x+=3000;'k'`);await W(400)}
