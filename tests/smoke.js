@@ -24,6 +24,10 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
  await check('drone brings a crate',`R.jc===1&&!R.crates.length&&!R.drones.some(d=>d.car)&&R.inv.items.some(i=>i.id==='obsidian')||JSON.stringify([R.jc,R.crates.length,R.drones,R.inv.items,state])`);
  await E(crate+`R.inv0=[R.inv.grow,R.inv.n];R.inv.grow=0;R.inv.n=0;R.inv.items=[];for(let y=0;y<R.inv.h;y++)for(let x=0;x<R.inv.w;x++)R.inv.items.push({id:'casing',x,y,r:false,n:1});'k'`);await tick(4);
  await check('drone leaves crates when the bag is full',`R.jc===0&&R.crates.length===1||JSON.stringify([R.jc,R.crates.length])`);
+ // same for loot bags and shell casings; something the player threw out stays out
+ await E(crate+`[R.inv.grow,R.inv.n]=R.inv0;R.inv.items=[];R.crates=[];R.bags=[{x:R.x+80,y:R.y,items:['turf']},{x:R.x,y:R.y-80,items:['casing'],cas:1},{x:R.x-80,y:R.y,items:['icecore'],drop:1}];'k'`);await tick(6);
+ await check('drones bring loot bags and casings, not dropped items',`R.inv.items.map(i=>i.id).filter(i=>i==='turf'||i==='casing'||i==='icecore').sort().join()==='casing,turf'&&R.bags.some(b=>b.drop)||JSON.stringify([R.inv.items,R.bags])`);
+ await E(`R.bags=[];'k'`);
  await E(`R.inv.items=[];[R.inv.grow,R.inv.n]=R.inv0;R.droneT=0;R.drones=[];R.crates=[];S.drones=0;'k'`);
  await E(`R.t=NT()+1;'k'`);await tick(6);await check('night draws',`R.t>NT()&&state!=='results'`);
  // strike, held outside the rings, should start Infinity
@@ -48,6 +52,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
  await E(`if(state==='levelup')pickCard(0);R.scrap=100;endRun(true);'k'`);await W(800);
  await check('extract shows results',`state==='results'&&!$('res').hidden`);
  await E(`showGarage();'k'`);await W(500);
+ await check('shell casing is legendary',`RAR[itemQ({id:'casing'})][0]==='Legendary'`);
  for(const t of ['u','w','i','c','k','j','t','g','p'])await check('garage tab '+t,`gtab='${t}';renderGarage();true`);
  await E(`asFlush()`);await W(300);
  await check('field guide ticks steps',`!!save.guide.done.r1&&!!save.guide.done.r5&&save.stat.kills>0`);

@@ -710,7 +710,7 @@ const ITEMS={
  pack:{n:'Charge pack',a:'CHG',w:1,h:1,v:24,c:'#1f9fb8',k:'use',use:'Use in a run: +45 battery.'},
  flare:{n:'Road flare',a:'FLR',w:1,h:1,v:18,c:'#ff4a2a',k:'use',use:'Use in a run: lights up the area around you for 30s, even at night.'},
  decoy:{n:'Decoy beacon',a:'DCY',w:1,h:1,v:26,c:'#e0c030',k:'use',use:'Use in a run: zombies within reach chase the beacon for 12s.'},
- casing:{n:'Shell casing',a:'SHL',w:1,h:1,v:15,c:'#b08a3a',k:'mat',use:'Endgame part. Only drops in fresh Dawn Strike craters outside the green rings, and the wind blows them away 15s after the strike passes. Pays for Deflector plating, the Shield emitter, Flak beacons and Sandbag racks.'},
+ casing:{n:'Shell casing',a:'SHL',w:1,h:1,v:15,c:'#b08a3a',k:'mat',use:'Legendary endgame part. Only drops in fresh Dawn Strike craters outside the green rings, and the wind blows them away 15s after the strike passes. Pays for Deflector plating, the Shield emitter, Flak beacons and Sandbag racks.'},
  kevlar:{n:'Kevlar hide',a:'KVL',w:1,h:1,v:400,c:'#4a3a5a',k:'mat',use:'Night Stalker trophy. Only drops from a Night Stalker killed during Infinity. Keep one in the stash: +15 projectile rating.'},
  shard:{n:'Infinity shard',a:'INF',w:1,h:1,v:150,c:'#b07fff',k:'mat',use:'Earned for every night survived in Infinity (3 for a Dawn Strike sat out in the open). Goes straight to the stash, so you keep it even if you wreck. Pays for Deflector plating Mk IV and V.'},
  flak:{n:'Flak beacon',a:'FLK',w:1,h:1,v:40,c:'#ff8a3a',k:'use',use:'Use in a run: for 10s Dawn Strike shells and bomber lines go for the beacon instead of the truck, and what hits it drops Shell casings 6x as often.'},
@@ -1060,7 +1060,7 @@ const UPG=[
  {id:'nv',parts:l=>[['turf',3]],name:'Night vision',max:1,cost:()=>250,desc:l=>l?'You can see at night':'See in the dark (night = 2x loot)'},
  {id:'motor',parts:l=>upPs(l,3,2,'antler'),name:'Motor tune',max:3,cost:l=>80*l,desc:l=>l?`Top speed +${5*l}%`:'+5% top speed per level'},
  {id:'plow',tab:'w',parts:l=>upPs(l,5,2,'cowbell'),name:'Ram plow',max:5,cost:l=>35*l,desc:l=>l>=5?'Ram damage x2.5 · smashes through buildings':`Ram damage x${(1+.3*l).toFixed(1)}`+(l===4?' · next: smash buildings':'')},
- {id:'drone',tab:'w',bp:'drone',parts:l=>upPs(l,3,2,'sash'),name:'Drone bay',max:3,cost:l=>110*l,desc:l=>l?`Skill 2 · ${1+l} drones roam the screen, shoot up close, bring you crates and scrap`:'Unlocks skill 2: drones that roam the screen, shoot up close and bring you crates and scrap'},
+ {id:'drone',tab:'w',bp:'drone',parts:l=>upPs(l,3,2,'sash'),name:'Drone bay',max:3,cost:l=>110*l,desc:l=>l?`Skill 2 · ${1+l} drones roam the screen, shoot up close, bring you crates, loot bags, shell casings and scrap`:'Unlocks skill 2: drones that roam the screen, shoot up close and bring you crates, loot bags, shell casings and scrap'},
  {id:'tesla',tab:'w',bp:'tesla',parts:l=>upPs(l,3,2,'antler'),name:'Tesla coil',max:3,cost:l=>130*l,desc:l=>l?`Skill 3 · chains ${4+3*l} zombies`:'Unlocks skill 3: chain lightning'},
  {id:'wpow',tab:'w',parts:l=>upPs(l,5,2,'antler'),name:'Weapon power',max:5,cost:l=>90*l,desc:l=>`Heavy weapon damage x${(1+.25*l).toFixed(2)} · twin mount once power + fire rate reach 4`,show:()=>!!save.equip.weapon},
  {id:'wrate',tab:'w',parts:l=>upPs(l,5,2,'sash'),name:'Weapon fire rate',max:5,cost:l=>90*l,desc:l=>`Heavy weapon fires x${(1+.2*l).toFixed(1)} as fast · twin mount once power + fire rate reach 4`,show:()=>!!save.equip.weapon},
@@ -2368,7 +2368,7 @@ function icon(id){if(icCache[id])return icCache[id];if(PMD[id])return icCache[id
  for(let k=0;k<144;k++){const ch=art[k];if(ch==='.')continue;g.fillStyle=pal[ch]||'#f0f';g.fillRect(k%12,k/12|0,1,1)}
  if(d.k==='bp'&&ICONS[d.bp]){const a2=ICONS[d.bp];g.fillStyle='#f4f1ea';for(let k=0;k<144;k++)if(a2[k]!=='.'&&(k%12)%2===0&&(k/12|0)%2===0)g.fillRect(2+(k%12)/2|0,2+(k/12|0)/2|0,1,1)}
  return icCache[id]=c.toDataURL()}
-const IRAR={ch1:0,ch2:1,ch3:2,ch4:3,ch5:4,stairkit:3,yeti:3,treads:3,rpg:3,prc:3,minigun:3,cryo:3,motor:2,watch:2,ocell:2,cowbell:3,fang:3,sash:3,antler:3,gearbox:1,decoy:1,flare:1,obsidian:0,turf:1,icecore:2},TROPHY=['cowbell','fang','sash','antler'];
+const IRAR={casing:3,ch1:0,ch2:1,ch3:2,ch4:3,ch5:4,stairkit:3,yeti:3,treads:3,rpg:3,prc:3,minigun:3,cryo:3,motor:2,watch:2,ocell:2,cowbell:3,fang:3,sash:3,antler:3,gearbox:1,decoy:1,flare:1,obsidian:0,turf:1,icecore:2},TROPHY=['cowbell','fang','sash','antler'];
 const itemQ=x=>x.q!=null?x.q:ITEMS[sid(x)].k==='bp'?2:IRAR[sid(x)]||0;
 function itype(id){const d=ITEMS[id];if(d.k==='pgun')return['GUN','Personal gun'];if(d.k==='gmod')return['MOD','Gun mod · '+d.ps.toUpperCase()];if(d.k==='pgear')return['KIT','Personal gear · '+d.ps.toUpperCase()];if(d.k==='gear')return({front:['FRONT','Front weapon'],power:['POWER','Power gear'],tracks:['TRACKS','Tracks'],weapon:['HEAVY','Heavy weapon']})[d.slot];if(d.k==='bp')return['PLAN','Blueprint'];if(d.k==='use')return['USE','Run item'];if(d.k==='charm')return['LUCK','Luck charm'];
  if(TROPHY.includes(id))return['TROPHY','Boss trophy'];if(Object.values(ZSPEC).includes(id))return['MAT','Region material'];if(id==='stairkit')return['KIT','Upgrade kit'];return['PART','Part']}
@@ -2488,7 +2488,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.96';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.9.97';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3518,13 +3518,13 @@ function update(dt){if(R&&R.ow)OWF.tick();
   if(any){R.bat-=.35*dt*S.fEco;const ring=F.a>=6.2,ox=ring?R.x:R.x+Math.cos(R.ang)*12,oy=ring?R.y:R.y+Math.sin(R.ang)*12;
    for(let i=0;i<(ring?7:3);i++){const a=R.ang+rnd(-F.a/2,F.a/2),v=F.r*rnd(1.7,2.4);R.parts.push({x:ox,y:oy,z:5,vx:Math.cos(a)*v+R.vx,vy:Math.sin(a)*v+R.vy,vz:rnd(0,12),t:rnd(.32,.42),c:pickA(['#ffd34d','#ff9a3a','#ff5a1a','#fff3b0']),ng:1,big:1})}}}
  fireWeapon(dt);heliUpdate(dt);if(state!=='run')return;
- if(R.droneT>0||R.drones.length){R.droneT-=dt;const rg=100*S.sk,room=bagRoom();
+ if(R.droneT>0||R.drones.length){R.droneT-=dt;const haul=[];for(const c of R.crates)if(canTake(c))haul.push(c);for(const b of R.bags)if(!b.drop&&!b.nop&&canTake(b))haul.push(b);
   const gun=DRONE_RANGE*S.sk,onScr=(x,y)=>Math.abs((x-y)-(R.x-R.y))<W/2-10&&Math.abs((x+y-R.x-R.y)/2)<H/2-14,claimed=new Set();
   for(const d of R.drones){d.cd-=dt;d.a+=dt*1.8;let tx,ty,pk=null,pd=1e9,ck=null,cd=1e9;
-   // 0) crates come first: fly to one, lift it, bring it to the truck (left alone while the bag is full)
-   if(d.car){tx=R.x;ty=R.y;if((R.x-d.x)**2+(R.y-d.y)**2<144){const c=d.car;d.car=null;d.got=.5;c.x=R.x;c.y=R.y;openCrate(c)}}
-   else if(room)for(const c of R.crates){if(claimed.has(c)||!onScr(c.x,c.y))continue;const q=(c.x-d.x)**2+(c.y-d.y)**2;if(q<cd){cd=q;ck=c}}
-   if(ck){claimed.add(ck);tx=ck.x;ty=ck.y;if(cd<81){d.car=ck;R.crates.splice(R.crates.indexOf(ck),1);parts(ck.x,ck.y,4,'#c89a5a',6)}}
+   // 0) loot comes first: lift a shell casing (the wind takes those), else the nearest crate or loot bag, and bring it to the truck
+   if(d.car){tx=R.x;ty=R.y;if((R.x-d.x)**2+(R.y-d.y)**2<144){const c=d.car;d.car=null;d.got=.5;c.x=R.x;c.y=R.y;if(d.box)openCrate(c);else R.bags.push(c)}}
+   else for(const c of haul){if(claimed.has(c)||!onScr(c.x,c.y)||(ck&&ck.cas&&!c.cas))continue;const q=(c.x-d.x)**2+(c.y-d.y)**2;if(q<cd||(c.cas&&!ck.cas)){cd=q;ck=c}}
+   if(ck){claimed.add(ck);tx=ck.x;ty=ck.y;if(cd<81){const bi=R.bags.indexOf(ck);d.car=ck;d.box=bi<0;if(d.box)R.crates.splice(R.crates.indexOf(ck),1);else R.bags.splice(bi,1);parts(ck.x,ck.y,4,ck.cas?'#ffd34d':'#c89a5a',6)}}
    // 1) scrap anywhere on screen that nobody else is fetching
    if(tx==null)for(const p of R.picks){if(claimed.has(p)||!onScr(p.x,p.y))continue;const q=(p.x-d.x)**2+(p.y-d.y)**2;if(q<pd){pd=q;pk=p}}
    if(pk){claimed.add(pk);tx=pk.x;ty=pk.y;if(pd<81){pk.t=0;addScrap(pk.v);d.got=.5;parts(d.x,d.y,5,'#ffe27a',8,30)}}
@@ -3614,8 +3614,8 @@ function update(dt){if(R&&R.ow)OWF.tick();
  R.crates=R.crates.filter(c=>{if(Math.hypot(R.x-c.x,R.y-c.y)<13){openCrate(c);return false}return true});
  R.fullT-=dt;
  for(const b of R.bags){const d=Math.hypot(R.x-b.x,R.y-b.y);if(b.nop){if(d>30)b.nop=0;continue}
-  if(d<13){const left=[];let sN=0,sV=0;for(const x of b.items){const id=sid(x);if(asvOn(x)){sN++;sV+=asvVal(x);continue}if(addSpec(R.inv,x)){R.texts.push({x:b.x,y:b.y,z:14+R.texts.length%3*6,s:'+'+ITEMS[id].a,t:1.3,c:ITEMS[id].k==='gear'?'#ffd34d':'#e8e0d0'});if(ITEMS[id].k==='gear'||ITEMS[id].k==='bp')msg((x.q>=2?RAR[x.q][0].toUpperCase()+' ':'')+ITEMS[id].n.toUpperCase()+' · NOW EXTRACT',3)}else left.push(x)}
-   if(sN){R.scrap+=sV;R.texts.push({x:b.x,y:b.y,z:24,s:'AUTO-SALVAGED '+sN+' +'+sV,t:1.4,c:'#a89a80'})}b.items=left;if(left.length&&R.fullT<=0){msg('BAG FULL · PRESS I TO MAKE ROOM',1.8);R.fullT=3}}}
+  if(d<13){const left=[];let sN=0,sV=0;for(const x of b.items){const id=sid(x);if(asvOn(x)){sN++;sV+=asvVal(x);continue}if(addSpec(R.inv,x)){R.texts.push({x:b.x,y:b.y,z:14+R.texts.length%3*6,s:'+'+ITEMS[id].a,t:1.3,c:id==='casing'?RAR[3][1]:ITEMS[id].k==='gear'?'#ffd34d':'#e8e0d0'});if(id==='casing')msg('LEGENDARY SHELL CASING',1.6);if(ITEMS[id].k==='gear'||ITEMS[id].k==='bp')msg((x.q>=2?RAR[x.q][0].toUpperCase()+' ':'')+ITEMS[id].n.toUpperCase()+' · NOW EXTRACT',3)}else left.push(x)}
+   if(sN){R.scrap+=sV;R.texts.push({x:b.x,y:b.y,z:24,s:'AUTO-SALVAGED '+sN+' +'+sV,t:1.4,c:'#a89a80'})}b.items=left;b.fullAt=left.length?usedCells(R.inv):null;if(left.length&&R.fullT<=0){msg('BAG FULL · PRESS I TO MAKE ROOM',1.8);R.fullT=3}}}
  R.bags=R.bags.filter(b=>b.items.length);
 
  for(const p of R.parts){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(!p.ng){p.vz-=240*dt;if(p.z<0){p.z=0;p.vx*=.5;p.vy*=.5;p.vz=0}}}
@@ -3854,10 +3854,10 @@ function draw(){
  if(R.flak){const x=Math.round(PX(R.flak.x,R.flak.y)),y=Math.round(PY(R.flak.x,R.flak.y,0));ctx.fillStyle='#333';ctx.fillRect(x-2,y-3,4,3);ctx.fillStyle=(R.t*8|0)%2?'#ff8a3a':'#ffe08a';ctx.fillRect(x,y-6,1,3);ring(R.flak.x,R.flak.y,60*(1-R.flak.t%1),'rgba(255,138,58,.5)',30)}
  if(R.shU>0){const a=clamp(R.shU,0,1);ring(R.x,R.y,22,`rgba(140,210,255,${.85*a})`,40);ring(R.x,R.y,19,`rgba(140,210,255,${.35*a})`,40)}
  for(const b of R.bags)if(b.cas){const x=Math.round(PX(b.x,b.y)),y=Math.round(PY(b.x,b.y,0));if(x<-60||x>W+60||y<-80||y>H+40)continue;const pu=.5+.5*Math.sin(R.t*6+b.x);ctx.save();
-  const g=ctx.createLinearGradient(0,y-60,0,y);g.addColorStop(0,'rgba(255,211,77,0)');g.addColorStop(1,`rgba(255,211,77,${(.25+.2*pu).toFixed(2)})`);ctx.fillStyle=g;ctx.fillRect(x-4,y-60,8,60);
-  ctx.globalAlpha=.35+.35*pu;isoPath(b.x,b.y,9+3*pu,24);ctx.fillStyle='rgba(255,211,77,.35)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#ffd34d';ctx.stroke();ctx.globalAlpha=1;
-  const by=y-3-Math.round(2*pu);ctx.fillStyle='#000';ctx.fillRect(x-3,by-10,7,12);ctx.fillStyle='#c8922a';ctx.fillRect(x-2,by-9,5,10);ctx.fillStyle='#ffd34d';ctx.fillRect(x-2,by-9,2,10);ctx.fillStyle='#fff3b0';ctx.fillRect(x-1,by-8,1,4);ctx.fillStyle='#7a5418';ctx.fillRect(x-2,by-1,5,2);
-  ctx.font='8px monospace';ctx.fillStyle='#000';ctx.fillText('SHELL',x-12,by-13);ctx.fillStyle='#ffd34d';ctx.fillText('SHELL',x-13,by-14);ctx.restore()}
+  const g=ctx.createLinearGradient(0,y-60,0,y);g.addColorStop(0,'rgba(255,176,32,0)');g.addColorStop(1,`rgba(255,176,32,${(.25+.2*pu).toFixed(2)})`);ctx.fillStyle=g;ctx.fillRect(x-4,y-60,8,60);
+  ctx.globalAlpha=.35+.35*pu;isoPath(b.x,b.y,9+3*pu,24);ctx.fillStyle='rgba(255,176,32,.35)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#ffb020';ctx.stroke();ctx.globalAlpha=1;
+  const by=y-3-Math.round(2*pu);ctx.fillStyle='#000';ctx.fillRect(x-3,by-10,7,12);ctx.fillStyle='#c8922a';ctx.fillRect(x-2,by-9,5,10);ctx.fillStyle='#ffb020';ctx.fillRect(x-2,by-9,2,10);ctx.fillStyle='#fff3b0';ctx.fillRect(x-1,by-8,1,4);ctx.fillStyle='#7a5418';ctx.fillRect(x-2,by-1,5,2);
+  ctx.font='8px monospace';ctx.fillStyle='#000';ctx.fillText('SHELL',x-12,by-13);ctx.fillStyle='#ffb020';ctx.fillText('SHELL',x-13,by-14);ctx.restore()}
  for(const s of R.slams){const T0=s.T||1.1;if(s.kind==='shell'){shellMark(s.x,s.y,s.r,clamp(1-s.t/T0,0,1),1);continue}ring(s.x,s.y,s.r,'#ff3030',48);ring(s.x,s.y,s.r*clamp(1-s.t/T0,0,1),'#ff9a3a',36);if(s.snow){const f=clamp(1-s.t/T0,0,1),bx=s.ox+(s.x-s.ox)*f,by=s.oy+(s.y-s.oy)*f,h=26+70*4*f*(1-f)*(1-.3*f),gx=Math.round(PX(bx,by)),gy=Math.round(PY(bx,by,0)),x=Math.round(PX(bx,by)),y=Math.round(PY(bx,by,h));
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(gx-2,gy-1,5,2);ctx.fillStyle='rgba(220,240,255,.35)';for(let k=1;k<4;k++){const g=Math.max(0,f-k*.04),qx=s.ox+(s.x-s.ox)*g,qy=s.oy+(s.y-s.oy)*g;ctx.fillRect(Math.round(PX(qx,qy)),Math.round(PY(qx,qy,26+70*4*g*(1-g)*(1-.3*g))),2,2)}
   ctx.fillStyle='#8fb8d0';ctx.fillRect(x-3,y-2,7,6);ctx.fillRect(x-2,y-3,5,8);ctx.fillStyle='#e8f6ff';ctx.fillRect(x-2,y-2,5,4);ctx.fillStyle='#ffffff';ctx.fillRect(x-1,y-2,2,2);continue}
@@ -3953,7 +3953,8 @@ function draw(){
  for(const b of R.bolts)for(let i=1;i<b.pts.length;i++){const a=b.pts[i-1],c=b.pts[i],x0=PX(a[0],a[1]),y0=PY(a[0],a[1],a[2]),x1=PX(c[0],c[1]),y1=PY(c[0],c[1],c[2]),mx=(x0+x1)/2+rnd(-4,4),my=(y0+y1)/2+rnd(-4,4);
   line(ctx,x0,y0,mx,my,b.sig?'#f0d8ff':'#bff4ff');line(ctx,mx,my,x1,y1,b.sig?'#f0d8ff':'#bff4ff');line(ctx,x0+1,y0,mx+1,my,b.sig?'#a04aff':'#4a7cff')}
  for(const d of R.drones){const x=Math.round(PX(d.x,d.y)),y=Math.round(PY(d.x,d.y,0));ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x-2,y,4,1);
-  if(d.car){const nt=d.car.night;ctx.fillStyle='#c8ccd2';ctx.fillRect(x,y-16,1,2);ctx.fillStyle=nt?'#3a7092':'#8a5a2b';ctx.fillRect(x-3,y-14,7,6);ctx.fillStyle=nt?'#5aa0c8':'#b07a40';ctx.fillRect(x-3,y-14,7,2)}
+  if(d.car&&!d.box){const cs=d.car.cas;ctx.fillStyle='#c8ccd2';ctx.fillRect(x,y-16,1,2);ctx.fillStyle=cs||d.car.boss?'#ffd34d':'#6a4a2a';ctx.fillRect(cs?x-1:x-3,y-14,cs?3:6,cs?5:4);ctx.fillStyle=cs?'#b08a3a':'#2a1a0a';ctx.fillRect(x-1,cs?y-10:y-14,cs?3:2,1)}
+  else if(d.car){const nt=d.car.night;ctx.fillStyle='#c8ccd2';ctx.fillRect(x,y-16,1,2);ctx.fillStyle=nt?'#3a7092':'#8a5a2b';ctx.fillRect(x-3,y-14,7,6);ctx.fillStyle=nt?'#5aa0c8':'#b07a40';ctx.fillRect(x-3,y-14,7,2)}
   ctx.fillStyle='#3a3f47';ctx.fillRect(x-2,y-18,5,2);ctx.fillStyle='#8a9099';const rp=(R.t*30|0)%2;ctx.fillRect(x-3+rp,y-19,2,1);ctx.fillRect(x+2-rp,y-19,2,1);ctx.fillStyle=(R.t*6|0)%2?'#7ff':'#1a6a6a';ctx.fillRect(x,y-19,1,1);if(d.got){ctx.fillStyle='#ffe27a';ctx.fillRect(x,y-16,1,2)}}
  for(const o of R.texts){const x=Math.round(PX(o.x,o.y)),y=Math.round(PY(o.x,o.y,o.z));ctx.fillStyle='#000';ctx.fillText(o.s,x+1,y+1);ctx.fillStyle=o.c;ctx.fillText(o.s,x,y)}
 
@@ -4455,7 +4456,9 @@ function showGarage(){closeCard();state='garage';setTimeout(()=>{try{asUI()}catc
 /* ================= run lifecycle ================= */
 // break a crate open where it stands: rolls the bonus loot and leaves a loot bag (driven over, or delivered by a drone)
 function openCrate(c){const it2=c.items.slice(),lm=1+luckNow()/50,cn=c.night||R.t>=NT();gdAdd('crates');if(cn)gdAdd('ncrates');if(Math.random()<(cn?.05:c.far>.5?.02:0)*lm){const pool=FRONTS.filter(f=>save.bp[f]).concat(['yeti','treads'].filter(owned));if(pool.length)it2.push(rollGear(pickA(pool),null,1,c.zid))}if(Math.random()<(cn||c.far>.5?.03:.006)*lm){it2.push(rollCharm());R.texts.push({x:c.x,y:c.y,z:16,s:'LUCK!',t:1.2,c:'#3ae05a'})}R.bags.push({x:c.x,y:c.y,items:it2});parts(c.x,c.y,4,'#c89a5a',10);R.jc=(R.jc||0)+1;jobTick();}
-const bagRoom=()=>{const v=R.inv;return !!v.grow||usedCells(v)<(v.n||v.w*v.h)};
+// would the truck bag take anything from this crate or loot bag? (fullAt: it was tried at that fill level and did not fit)
+function canTake(b){const v=R.inv;if(v.grow)return true;const u=usedCells(v);if(b.fullAt!=null&&u>=b.fullAt)return false;const free=(v.n||v.w*v.h)-u;
+ return b.items.some(x=>{const id=LEGACY_P[sid(x)]||sid(x),D=ITEMS[id];return asvOn(x)||D.w*D.h<=free||(STK(id)&&v.items.some(i=>i.id===id&&(i.n||1)<stCap(v,id)))})}
 function rareBP(zid){const z=zid||R.Z.id,c=Object.keys(BP).filter(k=>BP[k].z===z&&!save.bp[k]&&!R.bpOut.has(k));if(!c.length)return null;const k=pickA(c);R.bpOut.add(k);return 'bp_'+k}
 function rareFront(){if(R.flamerDrop)return null;const c=FRONT_RARE.filter(id=>!owned(id)&&!R.inv.items.some(i=>i.id===id));return c.length?pickA(c):null}
 function placeCrates(n,night){
@@ -4712,7 +4715,7 @@ function bagAct(a){if(state==='rinv'&&a==='unwear'){const K=PK(),B=slotBox(K,rse
  if(a==='use'){if(it.id==='kit')R.hp=Math.min(S.maxHp,R.hp+S.maxHp*.4);if(it.id==='pack')R.bat=Math.min(S.maxBat,R.bat+45);
   if(it.id==='flare')R.flares.push({x:R.x,y:R.y,t:30});if(it.id==='decoy')R.decoy={x:R.x,y:R.y,t:12};if(it.id==='flak'){R.flak={x:R.x,y:R.y,t:10};msg('FLAK BEACON · THE STRIKE GOES FOR IT FOR 10s',2)}if(it.id==='sandbag'){R.prB=(R.prB||0)+10;msg('SANDBAGS ON · PROJECTILE RESIST '+Math.round(pRes()*100)+'%',2)}if(it.id==='ocell'){R.bat=Math.min(S.maxBat,R.bat+90);R.freeBoost=20;R.boostT=20}
   R.inv.items.splice(k,1)}
- else{R.inv.items.splice(k,1);R.bags.push({x:R.x,y:R.y,items:[specOf(it)],nop:1,boss:ITEMS[it.id].k==='gear'?1:0})}
+ else{R.inv.items.splice(k,1);R.bags.push({x:R.x,y:R.y,items:[specOf(it)],nop:1,drop:1,boss:ITEMS[it.id].k==='gear'?1:0})}
  csel=null;renderRunInv()}
 $('icard').addEventListener('click',e=>{if(e.target.id==='icard'){closeCard();return}const b=e.target.closest('[data-ca]');if(!b)return;const a=b.dataset.ca;if(a==='close'){closeCard();return}
  if(cardMode==='g'&&a==='kit'){const k=gsel&&!gsel.slot?save.stash.items.findIndex(i=>i.u===gsel.u):-1;if(k<0)return;const it=save.stash.items[k],x=specOf(it),n0=x.n||1,take=STK(it.id)?Math.min(n0,stCap(KIT(),it.id)):1;x.n=take;const r=addSpec(KIT(),x),put=r?take:take-(x.n||0);
