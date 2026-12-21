@@ -1,5 +1,5 @@
 // Smoke test: run before every push.  node tests/smoke.js   (needs playwright with chromium)
-// Loads index.html?smoke, plays a field run through night, the Dawn Strike and a new day, a raid floor,
+// Loads index.html?smoke, plays a field run (with drones fetching a crate) through night, the Dawn Strike and a new day, a raid floor,
 // an Infinity day with a Blight, extracts, opens every garage tab, starts Open World, and fails on any page error.
 const path=require('path');const {chromium}=require('playwright');
 // served over http, because Open World fetches its map files and file:// blocks that
@@ -18,6 +18,13 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
  await E(`save.bank=50000;save.lv.shield=1;save.night=0;persist();startRun();'k'`);await W(2500);await p.keyboard.press('Enter');await W(500);
  await check('field run starts',`state==='run'&&R.zs.length>0`);
  await tick(5);await check('day plays',`R.t>1`);
+ // drones fetch crates: one 80 px away lands in the bag without the truck moving onto it, and none are touched with a full bag
+ const crate=`if(state==='levelup')pickCard(0);S.drones=2;R.jc=0;R.drones=[];R.crates=[{x:R.x+80,y:R.y,items:['obsidian'],far:0,zid:R.Z.id}];R.bat=S.maxBat;R.cds[1]=0;SKL[1].use();`;
+ await E(crate+`R.inv.items=[];'k'`);await tick(6);
+ await check('drone brings a crate',`R.jc===1&&!R.crates.length&&!R.drones.some(d=>d.car)&&R.inv.items.some(i=>i.id==='obsidian')||JSON.stringify([R.jc,R.crates.length,R.drones,R.inv.items,state])`);
+ await E(crate+`R.inv0=[R.inv.grow,R.inv.n];R.inv.grow=0;R.inv.n=0;R.inv.items=[];for(let y=0;y<R.inv.h;y++)for(let x=0;x<R.inv.w;x++)R.inv.items.push({id:'casing',x,y,r:false,n:1});'k'`);await tick(4);
+ await check('drone leaves crates when the bag is full',`R.jc===0&&R.crates.length===1||JSON.stringify([R.jc,R.crates.length])`);
+ await E(`R.inv.items=[];[R.inv.grow,R.inv.n]=R.inv0;R.droneT=0;R.drones=[];R.crates=[];S.drones=0;'k'`);
  await E(`R.t=NT()+1;'k'`);await tick(6);await check('night draws',`R.t>NT()&&state!=='results'`);
  // strike, held outside the rings, should start Infinity
  await E(`let best=null,bd=0;for(let k=0;k<20000;k++){const i=owPick();if(!R.m.reach[i]||R.solid[i])continue;const x=(i%N)*T+8,y=(i/N|0)*T+8,d=Math.min(...R.m.pads.map(q=>Math.hypot(q[0]*T-x,q[1]*T-y)));if(d>bd){bd=d;best=[x,y]}}R.x=best[0];R.y=best[1];R.left=true;R.t=ST()-3;'k'`);

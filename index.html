@@ -1060,7 +1060,7 @@ const UPG=[
  {id:'nv',parts:l=>[['turf',3]],name:'Night vision',max:1,cost:()=>250,desc:l=>l?'You can see at night':'See in the dark (night = 2x loot)'},
  {id:'motor',parts:l=>upPs(l,3,2,'antler'),name:'Motor tune',max:3,cost:l=>80*l,desc:l=>l?`Top speed +${5*l}%`:'+5% top speed per level'},
  {id:'plow',tab:'w',parts:l=>upPs(l,5,2,'cowbell'),name:'Ram plow',max:5,cost:l=>35*l,desc:l=>l>=5?'Ram damage x2.5 · smashes through buildings':`Ram damage x${(1+.3*l).toFixed(1)}`+(l===4?' · next: smash buildings':'')},
- {id:'drone',tab:'w',bp:'drone',parts:l=>upPs(l,3,2,'sash'),name:'Drone bay',max:3,cost:l=>110*l,desc:l=>l?`Skill 2 · ${1+l} drones roam the screen, shoot up close, grab scrap`:'Unlocks skill 2: drones that roam the screen, shoot up close and grab scrap'},
+ {id:'drone',tab:'w',bp:'drone',parts:l=>upPs(l,3,2,'sash'),name:'Drone bay',max:3,cost:l=>110*l,desc:l=>l?`Skill 2 · ${1+l} drones roam the screen, shoot up close, bring you crates and scrap`:'Unlocks skill 2: drones that roam the screen, shoot up close and bring you crates and scrap'},
  {id:'tesla',tab:'w',bp:'tesla',parts:l=>upPs(l,3,2,'antler'),name:'Tesla coil',max:3,cost:l=>130*l,desc:l=>l?`Skill 3 · chains ${4+3*l} zombies`:'Unlocks skill 3: chain lightning'},
  {id:'wpow',tab:'w',parts:l=>upPs(l,5,2,'antler'),name:'Weapon power',max:5,cost:l=>90*l,desc:l=>`Heavy weapon damage x${(1+.25*l).toFixed(2)} · twin mount once power + fire rate reach 4`,show:()=>!!save.equip.weapon},
  {id:'wrate',tab:'w',parts:l=>upPs(l,5,2,'sash'),name:'Weapon fire rate',max:5,cost:l=>90*l,desc:l=>`Heavy weapon fires x${(1+.2*l).toFixed(1)} as fast · twin mount once power + fire rate reach 4`,show:()=>!!save.equip.weapon},
@@ -2488,7 +2488,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.95';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.9.96';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3129,7 +3129,7 @@ function nearest(x,y,range,k){const a=[],r2=range*range;for(const z of R.zs){if(
 
 const SKL=[
  {n:'Boost',k:'1',cd:8,cost:4,ok:()=>true,use:()=>{R.boostT=2.2;parts(R.x,R.y,3,'#9fd8ff',10)}},
- {n:'Drones',k:'2',cd:22,cost:10,ok:()=>S.drones>0,use:()=>{R.droneT=15;R.drones=[];for(let i=0;i<S.drones;i++)R.drones.push({a:i/S.drones*6.283,cd:rnd(0,.4),x:R.x,y:R.y})}},
+ {n:'Drones',k:'2',cd:22,cost:10,ok:()=>S.drones>0,use:()=>{R.droneT=15;R.drones=R.drones.filter(d=>d.car);for(let i=R.drones.length;i<S.drones;i++)R.drones.push({a:i/S.drones*6.283,cd:rnd(0,.4),x:R.x,y:R.y})}},
  {n:'Tesla',k:'3',cd:6,cost:6,ok:()=>S.tesla>0,use:()=>{
   let cx=R.x,cy=R.y;const hit=new Set(),pts=[[cx,cy,10]],jr=75*S.sk;
   for(let i=0;i<S.tesla;i++){let best=null,bd=jr*jr;for(const z of R.zs){if(z.dead||hit.has(z))continue;const d=(z.x-cx)**2+(z.y-cy)**2;if(d<bd){bd=d;best=z}}
@@ -3518,20 +3518,24 @@ function update(dt){if(R&&R.ow)OWF.tick();
   if(any){R.bat-=.35*dt*S.fEco;const ring=F.a>=6.2,ox=ring?R.x:R.x+Math.cos(R.ang)*12,oy=ring?R.y:R.y+Math.sin(R.ang)*12;
    for(let i=0;i<(ring?7:3);i++){const a=R.ang+rnd(-F.a/2,F.a/2),v=F.r*rnd(1.7,2.4);R.parts.push({x:ox,y:oy,z:5,vx:Math.cos(a)*v+R.vx,vy:Math.sin(a)*v+R.vy,vz:rnd(0,12),t:rnd(.32,.42),c:pickA(['#ffd34d','#ff9a3a','#ff5a1a','#fff3b0']),ng:1,big:1})}}}
  fireWeapon(dt);heliUpdate(dt);if(state!=='run')return;
- if(R.droneT>0){R.droneT-=dt;const rg=100*S.sk;
+ if(R.droneT>0||R.drones.length){R.droneT-=dt;const rg=100*S.sk,room=bagRoom();
   const gun=DRONE_RANGE*S.sk,onScr=(x,y)=>Math.abs((x-y)-(R.x-R.y))<W/2-10&&Math.abs((x+y-R.x-R.y)/2)<H/2-14,claimed=new Set();
-  for(const d of R.drones){d.cd-=dt;d.a+=dt*1.8;let tx,ty,pk=null,pd=1e9;
+  for(const d of R.drones){d.cd-=dt;d.a+=dt*1.8;let tx,ty,pk=null,pd=1e9,ck=null,cd=1e9;
+   // 0) crates come first: fly to one, lift it, bring it to the truck (left alone while the bag is full)
+   if(d.car){tx=R.x;ty=R.y;if((R.x-d.x)**2+(R.y-d.y)**2<144){const c=d.car;d.car=null;d.got=.5;c.x=R.x;c.y=R.y;openCrate(c)}}
+   else if(room)for(const c of R.crates){if(claimed.has(c)||!onScr(c.x,c.y))continue;const q=(c.x-d.x)**2+(c.y-d.y)**2;if(q<cd){cd=q;ck=c}}
+   if(ck){claimed.add(ck);tx=ck.x;ty=ck.y;if(cd<81){d.car=ck;R.crates.splice(R.crates.indexOf(ck),1);parts(ck.x,ck.y,4,'#c89a5a',6)}}
    // 1) scrap anywhere on screen that nobody else is fetching
-   for(const p of R.picks){if(claimed.has(p)||!onScr(p.x,p.y))continue;const q=(p.x-d.x)**2+(p.y-d.y)**2;if(q<pd){pd=q;pk=p}}
+   if(tx==null)for(const p of R.picks){if(claimed.has(p)||!onScr(p.x,p.y))continue;const q=(p.x-d.x)**2+(p.y-d.y)**2;if(q<pd){pd=q;pk=p}}
    if(pk){claimed.add(pk);tx=pk.x;ty=pk.y;if(pd<81){pk.t=0;addScrap(pk.v);d.got=.5;parts(d.x,d.y,5,'#ffe27a',8,30)}}
-   else{// 2) hunt the nearest zombie on screen, hovering just inside gun range
+   else if(tx==null){// 2) hunt the nearest zombie on screen, hovering just inside gun range
     let tz=null,zd=1e9;for(const z of R.zs){if(z.dead||z.mode==='sleep'||!onScr(z.x,z.y))continue;const q=(z.x-d.x)**2+(z.y-d.y)**2;if(q<zd){zd=q;tz=z}}
     if(tz){const a=Math.atan2(d.y-tz.y,d.x-tz.x)+.6*dt;tx=tz.x+Math.cos(a)*gun*.7;ty=tz.y+Math.sin(a)*gun*.7}
     else{tx=R.x+Math.cos(d.a)*26;ty=R.y+Math.sin(d.a)*26}}
    const dx=tx-d.x,dy=ty-d.y,l=Math.hypot(dx,dy)||1,mv=Math.min(l,(160+Math.hypot(R.vx,R.vy))*dt);d.x+=dx/l*mv;d.y+=dy/l*mv;d.got=Math.max(0,(d.got||0)-dt);
    if(!onScr(d.x,d.y)){d.x+=(R.x-d.x)*Math.min(1,dt*3);d.y+=(R.y-d.y)*Math.min(1,dt*3)}
    if(d.cd<=0){const tz=nearest(d.x,d.y,gun,1)[0];if(tz){d.cd=.45;R.tracers.push({x0:d.x,y0:d.y,z0:18,x1:tz.x,y1:tz.y,t:.05,c:'#9ff'});hurtZ(tz,S.tDmg*.8*S.sk,0,0)}}}
-  if(R.droneT<=0)R.drones=[]}
+  if(R.droneT<=0)R.drones=R.drones.filter(d=>d.car)}
  if(S.saws){R.sawA+=dt*5;for(let i=0;i<S.saws;i++){const a=R.sawA+i/S.saws*6.283,sx=R.x+Math.cos(a)*20,sy=R.y+Math.sin(a)*20;
   for(const z of R.zs){if(z.dead||z.saw>0)continue;if((z.x-sx)**2+(z.y-sy)**2<70){z.saw=.3;(R.sawHit||(R.sawHit=[]))[i]=R.t+.5;parts(z.x,z.y,6,'#7a1c1c',2);parts(sx,sy,3,'#ffe08a',4,70);hurtZ(z,3,(z.x-R.x)*2,(z.y-R.y)*2)}}}}
  for(const m of R.mines){if(m.fly>0){const f=Math.min(1,dt/m.fly);m.x+=(m.tx-m.x)*f;m.y+=(m.ty-m.y)*f;m.fly-=dt}m.arm-=dt;if(m.arm<=0)for(const z of R.zs){if(!z.dead&&z.mode!=='sleep'&&(z.x-m.x)**2+(z.y-m.y)**2<110){m.boom=1;break}}}
@@ -3607,7 +3611,7 @@ function update(dt){if(R&&R.ow)OWF.tick();
   if(d<S.magnet){p.x+=dx/d*170*dt;p.y+=dy/d*170*dt}
   if(d<9){p.t=0;addScrap(p.v);parts(R.x,R.y,8,'#ffe27a',2,30)}}
  R.picks=R.picks.filter(p=>p.t>0);
- R.crates=R.crates.filter(c=>{if(Math.hypot(R.x-c.x,R.y-c.y)<13){const it2=c.items.slice(),lm=1+luckNow()/50,cn=c.night||R.t>=NT();gdAdd('crates');if(cn)gdAdd('ncrates');if(Math.random()<(cn?.05:c.far>.5?.02:0)*lm){const pool=FRONTS.filter(f=>save.bp[f]).concat(['yeti','treads'].filter(owned));if(pool.length)it2.push(rollGear(pickA(pool),null,1,c.zid))}if(Math.random()<(cn||c.far>.5?.03:.006)*lm){it2.push(rollCharm());R.texts.push({x:c.x,y:c.y,z:16,s:'LUCK!',t:1.2,c:'#3ae05a'})}R.bags.push({x:c.x,y:c.y,items:it2});parts(c.x,c.y,4,'#c89a5a',10);R.jc=(R.jc||0)+1;jobTick();return false}return true});
+ R.crates=R.crates.filter(c=>{if(Math.hypot(R.x-c.x,R.y-c.y)<13){openCrate(c);return false}return true});
  R.fullT-=dt;
  for(const b of R.bags){const d=Math.hypot(R.x-b.x,R.y-b.y);if(b.nop){if(d>30)b.nop=0;continue}
   if(d<13){const left=[];let sN=0,sV=0;for(const x of b.items){const id=sid(x);if(asvOn(x)){sN++;sV+=asvVal(x);continue}if(addSpec(R.inv,x)){R.texts.push({x:b.x,y:b.y,z:14+R.texts.length%3*6,s:'+'+ITEMS[id].a,t:1.3,c:ITEMS[id].k==='gear'?'#ffd34d':'#e8e0d0'});if(ITEMS[id].k==='gear'||ITEMS[id].k==='bp')msg((x.q>=2?RAR[x.q][0].toUpperCase()+' ':'')+ITEMS[id].n.toUpperCase()+' · NOW EXTRACT',3)}else left.push(x)}
@@ -3949,6 +3953,7 @@ function draw(){
  for(const b of R.bolts)for(let i=1;i<b.pts.length;i++){const a=b.pts[i-1],c=b.pts[i],x0=PX(a[0],a[1]),y0=PY(a[0],a[1],a[2]),x1=PX(c[0],c[1]),y1=PY(c[0],c[1],c[2]),mx=(x0+x1)/2+rnd(-4,4),my=(y0+y1)/2+rnd(-4,4);
   line(ctx,x0,y0,mx,my,b.sig?'#f0d8ff':'#bff4ff');line(ctx,mx,my,x1,y1,b.sig?'#f0d8ff':'#bff4ff');line(ctx,x0+1,y0,mx+1,my,b.sig?'#a04aff':'#4a7cff')}
  for(const d of R.drones){const x=Math.round(PX(d.x,d.y)),y=Math.round(PY(d.x,d.y,0));ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x-2,y,4,1);
+  if(d.car){const nt=d.car.night;ctx.fillStyle='#c8ccd2';ctx.fillRect(x,y-16,1,2);ctx.fillStyle=nt?'#3a7092':'#8a5a2b';ctx.fillRect(x-3,y-14,7,6);ctx.fillStyle=nt?'#5aa0c8':'#b07a40';ctx.fillRect(x-3,y-14,7,2)}
   ctx.fillStyle='#3a3f47';ctx.fillRect(x-2,y-18,5,2);ctx.fillStyle='#8a9099';const rp=(R.t*30|0)%2;ctx.fillRect(x-3+rp,y-19,2,1);ctx.fillRect(x+2-rp,y-19,2,1);ctx.fillStyle=(R.t*6|0)%2?'#7ff':'#1a6a6a';ctx.fillRect(x,y-19,1,1);if(d.got){ctx.fillStyle='#ffe27a';ctx.fillRect(x,y-16,1,2)}}
  for(const o of R.texts){const x=Math.round(PX(o.x,o.y)),y=Math.round(PY(o.x,o.y,o.z));ctx.fillStyle='#000';ctx.fillText(o.s,x+1,y+1);ctx.fillStyle=o.c;ctx.fillText(o.s,x,y)}
 
@@ -4448,6 +4453,9 @@ $('stm').addEventListener('click',e=>{if(e.target===$('stm')){stClose();return}c
 function showGarage(){closeCard();state='garage';setTimeout(()=>{try{asUI()}catch(e){}},0);['hud','res','pz','lvl','invm'].forEach(id=>$(id).hidden=true);$('gar').hidden=false;renderGarage();ctx.fillStyle='#0f0d0a';ctx.fillRect(0,0,W,H)}
 
 /* ================= run lifecycle ================= */
+// break a crate open where it stands: rolls the bonus loot and leaves a loot bag (driven over, or delivered by a drone)
+function openCrate(c){const it2=c.items.slice(),lm=1+luckNow()/50,cn=c.night||R.t>=NT();gdAdd('crates');if(cn)gdAdd('ncrates');if(Math.random()<(cn?.05:c.far>.5?.02:0)*lm){const pool=FRONTS.filter(f=>save.bp[f]).concat(['yeti','treads'].filter(owned));if(pool.length)it2.push(rollGear(pickA(pool),null,1,c.zid))}if(Math.random()<(cn||c.far>.5?.03:.006)*lm){it2.push(rollCharm());R.texts.push({x:c.x,y:c.y,z:16,s:'LUCK!',t:1.2,c:'#3ae05a'})}R.bags.push({x:c.x,y:c.y,items:it2});parts(c.x,c.y,4,'#c89a5a',10);R.jc=(R.jc||0)+1;jobTick();}
+const bagRoom=()=>{const v=R.inv;return !!v.grow||usedCells(v)<(v.n||v.w*v.h)};
 function rareBP(zid){const z=zid||R.Z.id,c=Object.keys(BP).filter(k=>BP[k].z===z&&!save.bp[k]&&!R.bpOut.has(k));if(!c.length)return null;const k=pickA(c);R.bpOut.add(k);return 'bp_'+k}
 function rareFront(){if(R.flamerDrop)return null;const c=FRONT_RARE.filter(id=>!owned(id)&&!R.inv.items.some(i=>i.id===id));return c.length?pickA(c):null}
 function placeCrates(n,night){
