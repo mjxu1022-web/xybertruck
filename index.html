@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.9.83</span></p>
+<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.9.84</span></p>
 </header>
 
 <main>
@@ -1681,15 +1681,15 @@ const hardRew=ratio=>Math.max(1,1+.6*Math.log2(Math.max(1,ratio)));
 const HARD_TA=2,HARD_TB=.75,hardMOf=op=>Math.max(1,HARD_TA*Math.pow(Math.max(1,op)/100,HARD_TB));
 function hardM(){if(!R)return 1;if(R.hM==null){let op=100;try{op=opScore()}catch(e){}R.hOP=op;R.hM=hardMOf(op);R.hRew=hardRew(R.hM)}return R.hM}
 // Run modifiers: picked like level-up cards when you enter the field or a raid. Normal and Hard for now; more slot in here later.
-const RUNMODS={field:[{id:'normal',n:'NORMAL',d:'The road as tuned. Zombies toughen with the clock and the days.'},{id:'hard',n:'HARD · TEST',hd:1,d:'Zombie HP scales to your garage truck OP. Pays more scrap and XP. Level-ups this run are all yours.',x:()=>{const op=opScore();const M=hardMOf(op);return 'OP '+op+' · ZOMBIE HP x'+M.toFixed(1)+' · SCRAP x'+hardRew(M).toFixed(1)+' · XP x'+Math.sqrt(hardRew(M)).toFixed(1)}},{id:'open',n:'OPEN WORLD · TEST',hd:1,d:'The same run on the real Boise valley at true scale: real streets and buildings around your garage, and the map keeps going as you drive. Raids, quests and the boss are close to home.',x:()=>'1:1 SCALE · MAP LOADS AS YOU DRIVE'}],
- raid:[{id:'normal',n:'NORMAL',d:'Threat follows how many raids you have cleared.'},{id:'hard',n:'HARD · TEST',hd:1,d:'Threat scales to your gun power, max HP, crew and talents. More drops, better rarity.',x:()=>{const K=PK(),ps=pkStats(),gt=gunT(K),mhp=120+10*(save.lv.armor|0)+(ps.hp|0),H=hardRaid({pw:gt,ps,mhp}),n=1+Math.floor((save.raidClr|0)/2);const hm=Math.max(rdHpM(n),H.hm),am=Math.max(rdAtkM(n),H.am),rw=hardRew(hm*am/(rdHpM(n)*rdAtkM(n)));return 'RP '+H.rp+' · MOB HP x'+hm.toFixed(1)+' · DMG x'+am.toFixed(1)+' · LOOT x'+rw.toFixed(1)+' · LUCK +'+Math.round(25*(rw-1))}}]};
+const RUNMODS={field:[{id:'normal',n:'NORMAL',d:'The road as tuned. Zombies toughen with the clock and the days.'},{id:'hard',n:'HARD',hd:1,d:'Zombie HP scales to your garage truck OP. Pays more scrap and XP. Level-ups this run are all yours.',x:()=>{const op=opScore();const M=hardMOf(op);return 'OP '+op+' · ZOMBIE HP x'+M.toFixed(1)+' · SCRAP x'+hardRew(M).toFixed(1)+' · XP x'+Math.sqrt(hardRew(M)).toFixed(1)}},{id:'open',n:'OPEN WORLD',hd:1,d:'The same run on the real Boise valley at true scale: real streets and buildings around your garage, and the map keeps going as you drive. Raids, quests and the boss are close to home.',x:()=>'1:1 SCALE · MAP LOADS AS YOU DRIVE'}],
+ raid:[{id:'normal',n:'NORMAL',d:'Threat follows how many raids you have cleared.'},{id:'hard',n:'HARD',hd:1,d:'Threat scales to your gun power, max HP, crew and talents. More drops, better rarity.',x:()=>{const K=PK(),ps=pkStats(),gt=gunT(K),mhp=120+10*(save.lv.armor|0)+(ps.hp|0),H=hardRaid({pw:gt,ps,mhp}),n=1+Math.floor((save.raidClr|0)/2);const hm=Math.max(rdHpM(n),H.hm),am=Math.max(rdAtkM(n),H.am),rw=hardRew(hm*am/(rdHpM(n)*rdAtkM(n)));return 'RP '+H.rp+' · MOB HP x'+hm.toFixed(1)+' · DMG x'+am.toFixed(1)+' · LOOT x'+rw.toFixed(1)+' · LUCK +'+Math.round(25*(rw-1))}}]};
 let modCb=null,modPrev=null,modKind=null;
 function openMode(kind,cb){modKind=kind;modCb=cb;modPrev=state;state='mode';keys.clear();const L=RUNMODS[kind],last=(save.rmod||{})[kind]||'normal';
  $('modh').textContent=kind==='raid'?'RAID ODDS':'ROAD ODDS';$('mods').textContent=kind==='raid'?'Pick a modifier for this raid':'Pick a modifier for this run';
- $('modc').innerHTML=L.map((m,i)=>{let x='';try{x=m.x?m.x():''}catch(e){}return `<button data-m="${i}" class="${m.hd?'hd':''}${m.id===last?' last':''}"><kbd>${i+1}</kbd><b>${m.n}</b><span>${m.d}</span>${x?`<em>${x}</em>`:''}</button>`}).join('')+'<button disabled><b>MORE MODIFIERS</b><span>Coming soon</span></button>';$('modm').hidden=false}
+ $('modc').innerHTML=L.map((m,i)=>{let x='';try{x=m.x?m.x():''}catch(e){}return `<button data-m="${i}" class="${m.hd?'hd':''}${m.id===last?' last':''}"><kbd>${i+1}</kbd><b>${m.n}</b><span>${m.d}</span>${x?`<em>${x}</em>`:''}</button>`}).join('');$('mods').textContent+=' · Enter or Space = '+((L.find(m=>m.id===last)||L[0]).n);$('modm').hidden=false}
 function pickMode(i){if(state!=='mode')return;const m=RUNMODS[modKind][i];if(!m)return;save.rmod=save.rmod||{};save.rmod[modKind]=m.id;persist();$('modm').hidden=true;state=modPrev;last=performance.now();const cb=modCb;modCb=null;cb(m.id)}
 $('modc').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)pickMode(+b.dataset.m)});
-addEventListener('keydown',e=>{if(state==='mode'&&/^[1-9]$/.test(e.key)){pickMode(+e.key-1);e.preventDefault()}});
+addEventListener('keydown',e=>{if(state!=='mode')return;if(/^[1-9]$/.test(e.key)){pickMode(+e.key-1);e.preventDefault()}else if(e.key==='Enter'||e.key===' '){const L=RUNMODS[modKind],last=(save.rmod||{})[modKind]||'normal';pickMode(Math.max(0,L.findIndex(m=>m.id===last)));e.preventDefault()}});
 function rdMob(t,x,y,ep=.08){const z=RZ[t]||RZ.sh,el=t!=='lodge'&&Math.random()<ep;RD.mobs.push({t,x,y,hp:z[0]*(el?2:1),mhp:z[0]*(el?2:1),sp:z[1],r:z[2],dmg:z[3]*rdAtkM(RD&&RD.tier),ang:Math.random()*6.28,awake:false,cd:0,hit:0,el,lx:x,ly:y})}
 function rdMsg(s,d){RD.msg=s;RD.msgT=d||2}
 function rdReveal(r){for(let y=r.y-1;y<=r.y+r.h;y++)for(let x=r.x-1;x<=r.x+r.w;x++)if(x>=0&&y>=0&&x<RG&&y<RG)RD.seen[y*RG+x]=1}
@@ -2470,7 +2470,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.83';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.9.84';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -5765,6 +5765,7 @@ const mvN=()=>R&&R.ow?OWF.worldN():N,mvO=()=>R&&R.ow&&OWRUN?[-OWRUN.WX,-OWRUN.WY
 function startOWRun(){if(R&&R.inv){const k=KIT();k.items=R.inv.items.concat(k.items);R.inv.items=[]}if(save.wreck)save.wreck.used=0;
  const zi=zoneSel;R=null;state='loading';$('hud').hidden=true;$('load').hidden=false;$('loadt').textContent='Loading the real map…';
  OWF.prepare(zi,t=>{$('loadt').textContent=t}).then(m=>{startRun(m)}).catch(e=>{console.error(e);$('load').hidden=true;msg2('Could not load the open world map');showGarage()})}
+if(/[?&]smoke\b/.test(location.search))window.__ev=f=>eval(f); // test hook for tests/smoke.js only
 window.__owf={OWF,get R(){return R},get OWRUN(){return OWRUN},get st(){return state},get N(){return N},mapImg:lv=>mapImage(lv==null?2:lv).toDataURL()};
 function msg2(t){try{$('loadt').textContent=t}catch(e){}}
 // back home: the garage reads the normal map, so put its size back

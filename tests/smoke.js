@@ -1,0 +1,49 @@
+// Smoke test: run before every push.  node tests/smoke.js   (needs playwright with chromium)
+// Loads index.html?smoke, plays a field run through night, the Dawn Strike and a new day, a raid floor,
+// an Infinity day with a Blight, extracts, opens every garage tab, starts Open World, and fails on any page error.
+const path=require('path');const {chromium}=require('playwright');
+// served over http, because Open World fetches its map files and file:// blocks that
+const http=require('http'),fs=require('fs'),root=path.resolve(__dirname,'..');
+const TY={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.bin':'application/octet-stream'};
+const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
+ r.writeHead(200,{'Content-Type':TY[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
+(async()=>{await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));const url='http://127.0.0.1:'+srv.address().port+'/index.html?smoke';
+ const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:720}});
+ const errs=[];p.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
+ const fails=[];const E=f=>p.evaluate(f=>window.__ev(f),f);const W=ms=>p.waitForTimeout(ms);
+ const check=async(name,expr)=>{let v;try{v=await E(expr)}catch(e){v='THREW '+e.message}const ok=v===true;console.log((ok?'ok   ':'FAIL ')+name+(ok?'':' -> '+v));if(!ok)fails.push(name)};
+ const tick=async(n,ms=400)=>{for(let i=0;i<n;i++){await E(`if(state==='levelup')pickCard(0);if(R&&state==='run'){R.shield=99;R.hp=S.maxHp}'k'`);await W(ms)}};
+ await p.goto(url);await W(2500);
+ await check('page loads, garage up',`state==='garage'&&!!save&&typeof VERSION==='string'`);
+ await E(`save.bank=50000;save.lv.shield=1;save.night=0;persist();startRun();'k'`);await W(2500);await p.keyboard.press('Enter');await W(500);
+ await check('field run starts',`state==='run'&&R.zs.length>0`);
+ await tick(5);await check('day plays',`R.t>1`);
+ await E(`R.t=NT()+1;'k'`);await tick(6);await check('night draws',`R.t>NT()&&state!=='results'`);
+ // strike, held outside the rings, should start Infinity
+ await E(`let best=null,bd=0;for(let k=0;k<20000;k++){const i=owPick();if(!R.m.reach[i]||R.solid[i])continue;const x=(i%N)*T+8,y=(i/N|0)*T+8,d=Math.min(...R.m.pads.map(q=>Math.hypot(q[0]*T-x,q[1]*T-y)));if(d>bd){bd=d;best=[x,y]}}R.x=best[0];R.y=best[1];R.left=true;R.t=ST()-3;'k'`);
+ for(let i=0;i<10;i++){await E(`if(state==='levelup'&&!R.blPick)pickCard(0);R.shield=99;R.hp=S.maxHp;if(R.sos)for(const f of R.sos)if(Math.hypot(f.x-R.x,f.y-R.y)<200)f.x+=3000;'k'`);await W(400)}
+ await check('Dawn Strike runs',`!!R.sweep`);
+ await E(`if(R.sweep)R.sweep.end=R.t+.3;'k'`);
+ for(let i=0;i<8;i++){await E(`if(state==='levelup'&&!R.blPick)pickCard(0);'k'`);await W(300)}
+ await check('new day and Infinity',`R.day===2&&!!R.inf||JSON.stringify([R.day,R.inf,R.infBroke,R.left,state,R.t,ST()])`);
+ await check('blight card offered',`state==='levelup'&&R.blPick===1`);await E(`pickCard(0);'k'`);await tick(3);
+ await check('back to driving',`state==='run'||state==='levelup'`);
+ // raid floor
+ await E(`if(state==='levelup')pickCard(0);enterRaid0(R.sites[0]);'k'`);await W(1500);
+ await check('raid starts',`state==='raid'&&!!RD`);
+ for(let i=0;i<6;i++){await E(`if(RD&&RD.P)RD.P.hp=RD.P.mhp;'k'`);await W(400)}
+ await E(`leaveRaid('back');'k'`);await W(800);
+ await check('raid exits to the road',`state==='run'||state==='levelup'`);
+ await E(`if(state==='levelup')pickCard(0);R.scrap=100;endRun(true);'k'`);await W(800);
+ await check('extract shows results',`state==='results'&&!$('res').hidden`);
+ await E(`showGarage();'k'`);await W(500);
+ for(const t of ['u','w','i','c','k','j','t'])await check('garage tab '+t,`gtab='${t}';renderGarage();true`);
+ await E(`asFlush()`);await W(300);
+ await check('auto-save mirrors',`idbGet('latest').then(j=>!!j&&JSON.parse(j).runs===save.runs)`);
+ await E(`startOWRun();'k'`);
+ for(let i=0;i<40;i++){await W(500);const st=await E(`state`);if(st!=='loading')break}
+ await W(1500);await p.keyboard.press('Enter');await tick(4);
+ await check('open world runs',`(state==='run'||state==='levelup')&&!!R&&!!R.ow||[state,$('loadt').textContent]+''`);
+ if(errs.length){console.log('PAGE ERRORS:\n'+[...new Set(errs)].slice(0,10).join('\n'));fails.push('page errors')}
+ await b.close();srv.close();
+ console.log(fails.length?`\nSMOKE FAILED: ${fails.length}`:'\nSMOKE PASSED');process.exit(fails.length?1:0)})();
