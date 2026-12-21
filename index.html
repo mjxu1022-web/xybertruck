@@ -781,7 +781,11 @@ const MKFX={flamer:['','Longer flame, 120° spread','Ring of fire: 360° spread'
 const mkFx=(x,mk)=>{const d=ITEMS[x.id],y={...x,mk},dm=+mkD(y).toFixed(2),rg=Math.round((mkR(y)-1)*100);if(d.slot==='weapon')return 'Heavy damage x'+dm+', range +'+rg+'%, '+(mk>=3?'gold-plated barrels':'braced mount');if(d.slot==='front')return 'Damage x'+dm+', reach +'+rg+'%'+(MKFX[x.id]&&MKFX[x.id][mk-1]?' · '+MKFX[x.id][mk-1]:'');return 'Base power and every bonus +'+Math.round((mk-1)*mkStep(x)*100)+'%'};
 const T_ALL=[0,30,30,20,20],T_NOSET=[0,40,40,20,0];
 const luckOf=inv=>(inv&&inv.items||[]).reduce((a,i)=>a+(ITEMS[i.id].luck||0)*(i.n||1),0);
-const KIT=()=>{if(!save.kit||!save.kit.items)save.kit={w:6,h:5,items:[]};save.kit.w=6;save.kit.h=5+(save.lv.cargo|0);return save.kit};
+const BAG_MAX=3,bagFree=()=>(save.lv.cargo|0)>=BAG_MAX;
+// rows a bag needs: its base size, or (with no limit) whatever its items reach
+function bagFit(inv){const b=5+(save.lv.cargo|0);if(!inv.grow){inv.h=b;return inv}let m=0;for(const it of inv.items){const d=ITEMS[it.id];if(!d)continue;m=Math.max(m,it.y+(it.r?d.w:d.h))}inv.h=Math.max(b,m);return inv}
+const bagCap=inv=>inv.grow?usedCells(inv)+' · NO LIMIT':usedCells(inv)+'/'+inv.w*inv.h;
+const KIT=()=>{if(!save.kit||!save.kit.items)save.kit={w:6,h:5,items:[]};save.kit.w=6;save.kit.grow=bagFree()?1:0;return bagFit(save.kit)};
 const takeKit=()=>{const k=KIT(),it=k.items.map(i=>({...i}));k.items=[];persist();return it};
 const luckNow=()=>Math.min(100,(state==='run'&&typeof R!=='undefined'&&R&&R.inf?10*R.inf.n:0)+(typeof RD!=='undefined'&&RD&&RD.hard?Math.round(25*(RD.hard.rew-1)):0)+pkLuck()+3*crewLv('xay')+(save.equip.charm&&ITEMS[save.equip.charm]?ITEMS[save.equip.charm].luck:0)+(state==='run'&&R&&R.inv?luckOf(R.inv):state!=='run'&&save.kit&&save.kit.items?luckOf(save.kit):0));
 const rollCharm=()=>{const f=luckNow()/100;return pickW([['ch1',40],['ch2',30*(1+f)],['ch3',18*(1+2*f)],['ch4',9*(1+3*f)],['ch5',3*(1+4*f)]],Math.random())};
@@ -1051,7 +1055,7 @@ const UPG=[
  {id:'turret',tab:'w',parts:l=>upPs(l,5,2,'sash'),name:'Roof turret',max:5,cost:l=>45*l,desc:l=>`${(1.2+.5*l).toFixed(1)} dmg · ${(1.6+.4*l).toFixed(1)} shots/s`},
  {id:'armor',parts:l=>upPs(l,5,3,'antler'),name:'Armor plating',max:5,cost:l=>30*l,desc:l=>`${100+25*l} armor`},
  {id:'battery',parts:l=>upPs(l,5,2,'cowbell'),name:'Battery pack',max:5,cost:l=>50*l,desc:l=>`${180+30*l}s of charge`},
- {id:'cargo',parts:l=>upPs(l,3,2,'cowbell'),name:'Holey Molly',max:3,cost:l=>60*l,desc:l=>`Truck bag 6x${5+l}`},
+ {id:'cargo',parts:l=>upPs(l,3,2,'cowbell'),name:'Holey Molly',max:3,cost:l=>60*l,desc:l=>`Truck bag 6x${5+l}${l>=3?', and at max it has no limit: it adds rows as it fills':''}`},
  {id:'solar',parts:l=>upPs(l,3,2,'sash'),name:'Solar panels',max:3,cost:l=>90*l,desc:l=>l?`+${(.4*l).toFixed(1)} charge/s in daylight`:'Recharge while the sun is up'},
  {id:'nv',parts:l=>[['turf',3]],name:'Night vision',max:1,cost:()=>250,desc:l=>l?'You can see at night':'See in the dark (night = 2x loot)'},
  {id:'motor',parts:l=>upPs(l,3,2,'antler'),name:'Motor tune',max:3,cost:l=>80*l,desc:l=>l?`Top speed +${5*l}%`:'+5% top speed per level'},
@@ -2344,7 +2348,8 @@ const STK=id=>ITEMS[id]&&(ITEMS[id].k==='mat'||ITEMS[id].k==='charm'),stCap=(inv
 function placeIt(inv,it){const d=ITEMS[it.id],o=occInv(inv);for(const r of [false,true]){if(r&&d.w===d.h)break;const w=r?d.h:d.w,h=r?d.w:d.h;for(let y=0;y+h<=inv.h;y++)for(let x=0;x+w<=inv.w;x++){let ok=true;for(let yy=0;yy<h&&ok;yy++)for(let xx=0;xx<w;xx++)if(o[(y+yy)*inv.w+x+xx]>=0){ok=false;break}if(ok){it.x=x;it.y=y;it.r=r;inv.items.push(it);return true}}}return false}
 function repackInv(inv,grow){const ar=i=>ITEMS[i.id].w*ITEMS[i.id].h,old=inv.items.slice().sort((a,b)=>ar(b)-ar(a)),lost=[];inv.items=[];for(const it of old){let ok=placeIt(inv,it),g=0;while(!ok&&grow&&g++<30){inv.h+=2;ok=placeIt(inv,it)}if(!ok)lost.push(it)}return lost}
 function stashFit(){const st=save.stash;let m=0;for(const it of st.items){const [w,h]=dims(it);m=Math.max(m,it.y+h)}st.h=Math.max(7,m+2)}
-function addItem(inv,id){if(inv===save.stash){let r=addItem0(inv,id),g=0;while(!r&&g++<20){inv.h+=2;r=addItem0(inv,id)}if(r)stashFit();return r}return addItem0(inv,id)||repackFor(inv,id)}
+function addItem(inv,id){if(inv===save.stash){let r=addItem0(inv,id),g=0;while(!r&&g++<20){inv.h+=2;r=addItem0(inv,id)}if(r)stashFit();return r}
+ if(inv.grow){let r=addItem0(inv,id)||repackFor(inv,id),g=0;while(!r&&g++<6){inv.h+=1;r=addItem0(inv,id)}return r}return addItem0(inv,id)||repackFor(inv,id)}
 // no single gap is big enough: if the free cells add up, shuffle everything round to make room (keeps the old layout if nothing works)
 function repackFor(inv,id){const d=ITEMS[id];if(!d)return null;const cap=inv.n||inv.w*inv.h,ar=i=>ITEMS[i.id].w*ITEMS[i.id].h;if(cap-usedCells(inv)<d.w*d.h)return null;
  const keep=inv.items.map(i=>[i,i.x,i.y,i.r]),it={id,x:0,y:0,r:false,u:++uid},all=inv.items.concat([it]),mx=i=>Math.max(ITEMS[i.id].w,ITEMS[i.id].h);
@@ -2483,7 +2488,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.92';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.9.93';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3835,7 +3840,11 @@ function draw(){
  if(R.decoy){const x=Math.round(PX(R.decoy.x,R.decoy.y)),y=Math.round(PY(R.decoy.x,R.decoy.y,0));ctx.fillStyle='#333';ctx.fillRect(x-2,y-3,4,3);ctx.fillStyle=(R.t*6|0)%2?'#ffd34d':'#ff3030';ctx.fillRect(x,y-5,1,2);ring(R.decoy.x,R.decoy.y,200*(1-R.decoy.t%1),'rgba(255,211,77,.4)',30)}
  if(R.flak){const x=Math.round(PX(R.flak.x,R.flak.y)),y=Math.round(PY(R.flak.x,R.flak.y,0));ctx.fillStyle='#333';ctx.fillRect(x-2,y-3,4,3);ctx.fillStyle=(R.t*8|0)%2?'#ff8a3a':'#ffe08a';ctx.fillRect(x,y-6,1,3);ring(R.flak.x,R.flak.y,60*(1-R.flak.t%1),'rgba(255,138,58,.5)',30)}
  if(R.shU>0){const a=clamp(R.shU,0,1);ring(R.x,R.y,22,`rgba(140,210,255,${.85*a})`,40);ring(R.x,R.y,19,`rgba(140,210,255,${.35*a})`,40)}
- for(const b of R.bags)if(b.cas){const x=Math.round(PX(b.x,b.y)),y=Math.round(PY(b.x,b.y,0));ctx.fillStyle=(R.t*6|0)%2?'#ffd34d':'#b08a3a';ctx.fillRect(x-1,y-3,2,3)}
+ for(const b of R.bags)if(b.cas){const x=Math.round(PX(b.x,b.y)),y=Math.round(PY(b.x,b.y,0));if(x<-60||x>W+60||y<-80||y>H+40)continue;const pu=.5+.5*Math.sin(R.t*6+b.x);ctx.save();
+  const g=ctx.createLinearGradient(0,y-60,0,y);g.addColorStop(0,'rgba(255,211,77,0)');g.addColorStop(1,`rgba(255,211,77,${(.25+.2*pu).toFixed(2)})`);ctx.fillStyle=g;ctx.fillRect(x-4,y-60,8,60);
+  ctx.globalAlpha=.35+.35*pu;isoPath(b.x,b.y,9+3*pu,24);ctx.fillStyle='rgba(255,211,77,.35)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#ffd34d';ctx.stroke();ctx.globalAlpha=1;
+  const by=y-3-Math.round(2*pu);ctx.fillStyle='#000';ctx.fillRect(x-3,by-10,7,12);ctx.fillStyle='#c8922a';ctx.fillRect(x-2,by-9,5,10);ctx.fillStyle='#ffd34d';ctx.fillRect(x-2,by-9,2,10);ctx.fillStyle='#fff3b0';ctx.fillRect(x-1,by-8,1,4);ctx.fillStyle='#7a5418';ctx.fillRect(x-2,by-1,5,2);
+  ctx.font='8px monospace';ctx.fillStyle='#000';ctx.fillText('SHELL',x-12,by-13);ctx.fillStyle='#ffd34d';ctx.fillText('SHELL',x-13,by-14);ctx.restore()}
  for(const s of R.slams){const T0=s.T||1.1;if(s.kind==='shell'){shellMark(s.x,s.y,s.r,clamp(1-s.t/T0,0,1),1);continue}ring(s.x,s.y,s.r,'#ff3030',48);ring(s.x,s.y,s.r*clamp(1-s.t/T0,0,1),'#ff9a3a',36);if(s.snow){const f=clamp(1-s.t/T0,0,1),bx=s.ox+(s.x-s.ox)*f,by=s.oy+(s.y-s.oy)*f,h=26+70*4*f*(1-f)*(1-.3*f),gx=Math.round(PX(bx,by)),gy=Math.round(PY(bx,by,0)),x=Math.round(PX(bx,by)),y=Math.round(PY(bx,by,h));
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(gx-2,gy-1,5,2);ctx.fillStyle='rgba(220,240,255,.35)';for(let k=1;k<4;k++){const g=Math.max(0,f-k*.04),qx=s.ox+(s.x-s.ox)*g,qy=s.oy+(s.y-s.oy)*g;ctx.fillRect(Math.round(PX(qx,qy)),Math.round(PY(qx,qy,26+70*4*g*(1-g)*(1-.3*g))),2,2)}
   ctx.fillStyle='#8fb8d0';ctx.fillRect(x-3,y-2,7,6);ctx.fillRect(x-2,y-3,5,8);ctx.fillStyle='#e8f6ff';ctx.fillRect(x-2,y-2,5,4);ctx.fillStyle='#ffffff';ctx.fillRect(x-1,y-2,2,2);continue}
@@ -3868,7 +3877,7 @@ function draw(){
   if(out){const z=nearestSafe();if(z){const a=Math.atan2(R.y-z.y,R.x-z.x),lx=Math.round(PX(z.x+Math.cos(a)*z.r,z.y+Math.sin(a)*z.r)),ly=Math.round(PY(z.x+Math.cos(a)*z.r,z.y+Math.sin(a)*z.r,0));
    if(on(lx,ly,-10)){const tx='▼ SAFE ZONE ▼';ctx.fillStyle='#000';ctx.fillText(tx,lx+1,ly-7);ctx.fillStyle='#5aff7a';ctx.fillText(tx,lx,ly-8)}}}}
  if(R.sweep)for(const b of R.sweep.planes){const x=Math.round(PX(b.x,b.y)),y=Math.round(PY(b.x,b.y,0));if(!on(x,y,40))continue;if(b.fly){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x-14,y-2,28,4);ctx.fillRect(x-3,y-10,6,20)}else shellMark(b.x,b.y,26,clamp(1-b.t/(b.T||1.5),0,1),0)}
- for(const b of R.bags){const x=Math.round(PX(b.x,b.y)),y=Math.round(PY(b.x,b.y,0));if(!on(x,y,10))continue;ctx.fillStyle=b.boss?'#ffd34d':'#6a4a2a';ctx.fillRect(x-3,y-4,6,4);ctx.fillStyle='#2a1a0a';ctx.fillRect(x-1,y-5,2,1)}
+ for(const b of R.bags){if(b.cas)continue;const x=Math.round(PX(b.x,b.y)),y=Math.round(PY(b.x,b.y,0));if(!on(x,y,10))continue;ctx.fillStyle=b.boss?'#ffd34d':'#6a4a2a';ctx.fillRect(x-3,y-4,6,4);ctx.fillStyle='#2a1a0a';ctx.fillRect(x-1,y-5,2,1)}
 
  const Ls=[],m=R.m;
  const VB=visIdx(m),vx0=camX-W/2,vy0=camY-H/2,c0=Math.floor((vx0-40)/VC),c1=Math.floor((vx0+W+40)/VC),r0=Math.floor((vy0-40)/VC),r1=Math.floor((vy0+H+40)/VC),bSeen=++VB.f,vTr=[];
@@ -3963,7 +3972,7 @@ function hud(){
  set('batB','w',clamp(R.bat/S.maxBat*100,0,100)+'%');set('batT','t',Math.ceil(R.bat)+'s');
  set('clock','t',(R.sweep?(!safeAt(R.x,R.y,0)?`OUTSIDE A SAFE ZONE · SHELLING! · PASSES IN ${fmt(R.sweep.end-R.t)}`:`DAWN STRIKE · SAFE ZONE · PASSES IN ${fmt(R.sweep.end-R.t)}`):night?`NIGHT ${fmt(ST()-R.t)} TO DAWN STRIKE${R.heat>=2?' · HEAT '+(R.t>=480*DK()?3:2):''}`:`DAY ${fmt(NT()-R.t)} TO DUSK`)+((R.day||1)>1?' · D'+R.day:'')+(R.inf?' · ∞'+R.inf.n+' x'+infPay().toFixed(1):''));set('clock','c',night?'night':'');set('hardb','h',!R.hard);if(R.hard){hardM();set('hardb','t','HARD · OP '+R.hOP+' · ZOMBIE HP x'+R.hM.toFixed(1)+' · SCRAP x'+R.hRew.toFixed(1))}
  {const g=Math.round(R.grade*100),show=Math.abs(g)>=3;set('grade','h',!show);if(show){set('grade','t',(g>0?'▲ ':'▼ ')+Math.abs(g)+'%');set('grade','c',g<0?'dn':'')}}
- set('scrap','t',R.scrap+'');{const qs=(R.sites||[]).filter(st=>st.q);const hq=qs.map(st=>{const ok=R.qd&&R.qd[st.q];return `<div class="${ok?'ok':''}" style="--jc:${CREW[st.qj.g].c}">${ok?'✔ ':'◆ '}${QDEF[st.qj.q].n}${ok?' · EXTRACT TO GET PAID':st.done?' · LEFT':''}</div>`}).join('');if(hq!==R.qhudS){R.qhudS=hq;$('qhud').innerHTML=qs.length?'<div style="--jc:#ffd34d">QUEST JOURNAL</div>'+hq:''}}set('bagn','t',usedCells(R.inv)+'/'+R.inv.w*R.inv.h);set('lvn','t',R.lvl+'');set('xpB','w',clamp(R.xp/R.need*100,0,100)+'%');
+ set('scrap','t',R.scrap+'');{const qs=(R.sites||[]).filter(st=>st.q);const hq=qs.map(st=>{const ok=R.qd&&R.qd[st.q];return `<div class="${ok?'ok':''}" style="--jc:${CREW[st.qj.g].c}">${ok?'✔ ':'◆ '}${QDEF[st.qj.q].n}${ok?' · EXTRACT TO GET PAID':st.done?' · LEFT':''}</div>`}).join('');if(hq!==R.qhudS){R.qhudS=hq;$('qhud').innerHTML=qs.length?'<div style="--jc:#ffd34d">QUEST JOURNAL</div>'+hq:''}}set('bagn','t',bagCap(R.inv));set('lvn','t',R.lvl+'');set('xpB','w',clamp(R.xp/R.need*100,0,100)+'%');
  set('warn','h',!R.warn);set('ext','h',!(R.extT>0));set('extB','w',clamp(R.extT/3*100,0,100)+'%');
  const boss=R.zs.find(z=>z.t==='boss'&&!z.dead&&z.mode!=='sleep');set('bossb','h',!boss);
  if(boss){const bn=BOSSES[boss.bk].name;set('bossn','t',(boss.frenzy?frenzyName(bn):bn)+bossTag(boss));set('bossB','w',clamp(boss.hp/boss.mhp*100,0,100)+'%')}
@@ -4087,7 +4096,7 @@ function drawPreview(now){
  T('OP '+OPV,466,27,'bold 18px monospace',tc,'right');T(tn,466,42,'bold 11px monospace',tc,'right');
  const f=Math.min(1,Math.log(Math.max(1,OPV)/50)/Math.log(60));pc.fillStyle='#2a241c';pc.fillRect(312,46,154,4);pc.fillStyle=tc;pc.fillRect(312,46,Math.round(154*f),4);
  const lk=luckNow(),kt=save.kit&&save.kit.items?save.kit:null;T('LUCK '+lk+(setHalo()?' · SET ON':''),14,228,'bold 11px monospace',lk>=60?'#ffd34d':'#c8bca0');
- T('TRUCK BAG '+(kt?usedCells(kt):0)+'/'+6*(5+(save.lv.cargo|0)),466,228,'bold 11px monospace','#c8bca0','right');
+ T('TRUCK BAG '+(kt?bagCap(kt):'0/'+6*(5+(save.lv.cargo|0))),466,228,'bold 11px monospace','#c8bca0','right');
 }
 function fixSets(){const fx=x=>{if(!x||typeof x!=='object')return;if((x.q|0)>=4&&PMD[sid(x)]&&!CSETS[x.set])x.set=pickA(DRIVERS);if(x.gm)for(const k in x.gm)fx(x.gm[k])};
  for(const it of (save.stash&&save.stash.items)||[])fx(it);for(const it of (save.kit&&save.kit.items)||[])fx(it);for(const c in save.pk||{}){const K=save.pk[c];if(!K)continue;for(const sl in K.m||{})fx(K.m[sl]);if(K.gun&&typeof K.gun==='object')fx(K.gun)}}
@@ -4110,7 +4119,7 @@ function renderGarage(){OPV=null;JOBS();if((save.setv|0)<1){fixSets();save.setv=
  renderInvPanel();
 }
 function renderInvPanel(){
- {const kt=KIT();$('kit').innerHTML=gridHTML(kt);$('kitn').textContent=usedCells(kt)+'/'+kt.w*kt.h+' cells'+(luckOf(kt)?' · luck +'+luckOf(kt):'')}
+ {const kt=KIT();$('kit').innerHTML=gridHTML(kt);$('kitn').textContent=bagCap(kt)+' cells'+(luckOf(kt)?' · luck +'+luckOf(kt):'')}
  $('eq').innerHTML=SLOTS.map(([k,lab])=>{const id=save.equip[k],d=id&&ITEMS[id],sel=gsel&&gsel.slot===k;
   const x=d&&eqSpec(k);return `<button class="slot${d?' full':''}${sel?' sel':''}${x&&x.q?' q'+x.q:''}" data-slot="${k}" style="${d?'--c:'+d.c:''}"><small>${lab}</small>${d?`<img src="${icon(id)}" alt="">`+esc(gearName(x)):'empty'}</button>`}).join('');
  $('sfil').innerHTML=FILS.map(([k,l])=>`<button data-f="${k}" class="${gfil===k?'on':''}">${l}</button>`).join('');
@@ -4448,7 +4457,7 @@ function startRun(owm){gdAdd('deploys');if(!(owm&&owm.ow))owm=null;if(!owm)OWRUN
  setTimeout(()=>{
   const m=owm||composeWorld();N=Math.round(Math.sqrt(m.tiles.length));WS=N*T;OX=WS;const pd0=m.pads[zoneSel];m.pad=pd0;renderGround(m,THL[0]);ensureSprites(m,THL[0]);S=baseStats();
   R={hard:false,ow:!!owm,halo:haloC(),get Z(){return ZONES[regAt(this.x,this.y)]},get TH(){return THL[this.m.thm[tIdx(clamp(this.x,0,WS-1),clamp(this.y,0,WS-1))]]},z0:zoneSel,padZ:zoneSel,bossK:new Set(),grade:0,m,t:0,x:pd0[0]*T,y:pd0[1]*T,padX:pd0[0]*T,padY:pd0[1]*T,vx:0,vy:0,ang:-Math.PI*.75,hp:S.maxHp,bat:S.maxBat,scrap:0,want:wantedParts(),kills:0,xp:0,lvl:1,need:6,pend:0,
-   inv:{w:6,h:5+save.lv.cargo,items:takeKit()},bpOut:new Set(),scrapAcc:0,wk:null,wkT:0,sweep:null,stalker:0,flares:[],decoy:null,freeBoost:0,solid:m.sol.slice(),crushed:new Set(),wrecks:[],
+   inv:bagFit({w:6,h:5+save.lv.cargo,grow:bagFree()?1:0,items:takeKit()}),bpOut:new Set(),scrapAcc:0,wk:null,wkT:0,sweep:null,stalker:0,flares:[],decoy:null,freeBoost:0,solid:m.sol.slice(),crushed:new Set(),wrecks:[],
    tCd:0,tAng:-Math.PI*.75,cards:{},newPart:0,tAngs:[],tCds:[],sway:0,ohp:new Map(),ocd:new Map(),props:[],stk:{t:0,x:0,y:0},unstick:null,puddles:[],waves:[],rockets:[],wAng:null,harps:[],fCd:0,heli:null,liftZ:0,blDead:new Set(),blAt:null,blHp:new Map(),raider:null,raidAt:0,frostT:0,acid:[],wCd:0,cds:[0,0,0,0,0],shR:save.lv.shield?1:0,shU:0,inf:null,infBroke:0,boostT:0,droneT:0,drones:[],mines:[],bolts:[],tracers:[],parts:[],texts:[],picks:[],crates:[],bags:[],shots:[],slams:[],zs:[],
    spawnAcc:0,nextHorde:50,extT:0,hurt:0,shake:0,sawA:0,wallCd:0,fullT:0,ev:{},left:false,warn:false,msgT:0,grip:1};
   owWrecks(ZONES.reduce((a,z)=>a+z.wrecks,0));
@@ -4672,7 +4681,7 @@ function renderRunInv(){renderAsv();
   if(rsel&&!csel){const x=K[rsel];$('csel').innerHTML=x?`${itemHead(x)}${gearInfo(x)}<br><span class="ud">Worn now. Tuning happens in the garage.</span><div class="row"><button data-act="unwear">Take off (into the pack)</button></div>`:`<span class="ud">${rsel.toUpperCase()} is empty. Tap crew kit in the pack that fits here to put it on.</span>`;return}}
  const it=inv.items.find(i=>i.u===csel),d=it&&ITEMS[it.id];
  $('csel').innerHTML=d?`${itemHead(it)}worth ${gearVal(it)}${gearInfo(it)}<br>${d.use?esc(d.use):'Material. Bank it by extracting.'}${rv&&WGN[it.id]?`<br><span class="ud">In hand: ${esc(gearName(PK().gun))}. Swapping puts it in the pack with its mods.</span>`:''}${rv&&PMD[it.id]?(()=>{const cur=KM(PK())[PMD[it.id].ps];return `<br><span class="ud">Wearing: ${cur?esc(pmName(cur))+' ('+pmStat(cur)+')':'nothing in '+PMD[it.id].ps}</span>`})():''}<div class="row">${rv&&(PMD[it.id]||WGN[it.id])?'<button data-act="wear">'+(WGN[it.id]?'Swap to this gun':ITEMS[it.id].k==='gmod'?'Bolt it on':'Put it on')+'</button>':''}${rv&&WGN[it.id]&&Object.values(it.gm||{}).some(Boolean)?'<button data-act="strip">Strip mods to Molly</button>':''}${d.k==='use'&&!rv?'<button data-act="use">Use</button>':''}<button class="alt" data-act="drop">Drop</button></div>`
-  :rv?`${usedCells(inv)}/${inv.n||inv.w*inv.h} cells used. Guns, crew kit and gun-mod upgrades for your current gun ride here; other mods, materials and run items go straight to Molly. A backpack you find takes no room: if it is bigger it straps on right away and the pack grows, otherwise it rides in Molly. Tap a gun to swap to it: each gun keeps its own mods. The pack stays with you all run and goes to the stash when you extract. Dropped items land on the floor where you stand. Everything in here is lost if you die.`:`${usedCells(R.inv)}/${R.inv.w*R.inv.h} cells used. Everything in here is lost if the truck is wrecked.${R.pack&&R.pack.items.length?` The backpack holds ${R.pack.items.length} more item${R.pack.items.length>1?'s':''}: it opens in raids and goes to the stash when you extract.`:''}`;
+  :rv?`${usedCells(inv)}/${inv.n||inv.w*inv.h} cells used. Guns, crew kit and gun-mod upgrades for your current gun ride here; other mods, materials and run items go straight to Molly. A backpack you find takes no room: if it is bigger it straps on right away and the pack grows, otherwise it rides in Molly. Tap a gun to swap to it: each gun keeps its own mods. The pack stays with you all run and goes to the stash when you extract. Dropped items land on the floor where you stand. Everything in here is lost if you die.`:`${bagCap(R.inv)} cells used. Everything in here is lost if the truck is wrecked.${R.pack&&R.pack.items.length?` The backpack holds ${R.pack.items.length} more item${R.pack.items.length>1?'s':''}: it opens in raids and goes to the stash when you extract.`:''}`;
 }
 let rsel=null;
 $('rslots').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(!b)return;rsel=rsel===b.dataset.rs?null:b.dataset.rs;csel=null;renderRunInv()});
