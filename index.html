@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.9.85</span></p>
+<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.9.86</span></p>
 </header>
 
 <main>
@@ -79,6 +79,11 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .gch{border:1px solid #3a3226;margin:8px 0;padding:8px 10px;background:rgba(20,17,12,.6)}.gch.done{border-color:#5a7a2a}.gch h3{margin:0 0 6px;font-size:14px;color:#ffd34d}.gch.done h3{color:#9be04a}
 .gst{display:flex;gap:8px;padding:3px 0;color:#c8bca0;font-size:13px}.gst b{width:18px;flex:none;color:#ffd34d}.gst.ok{color:#7d8a6a}.gst.ok b{color:#9be04a}.gst.cur{color:#fff}.gst span{flex:1;min-width:0}.gst i{flex:none;font-style:normal;color:#a89a80;white-space:nowrap;font-size:11px;padding-right:2px}
 .grw{font-size:12px;color:#a89a80;margin-top:4px}
+.rec{display:grid;grid-template-columns:1fr auto;gap:2px 10px;border:1px solid #3a3226;padding:7px 10px;margin:6px 0;background:rgba(20,17,12,.6);font-size:12px;color:#c8bca0}.rec h4{margin:0;font-size:13px;color:#efe6d6}.rec .rtr{grid-column:1/3;display:flex;gap:4px}.rec .rtr span{flex:1;text-align:center;padding:2px 0;border:1px solid #3a3226;color:#7d7262;font-size:11px}.rec .rtr span.on{color:#14110d;font-weight:bold}
+.cos{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 10px}.cos button{font-size:11px;padding:3px 7px}.cos button.on{outline:2px solid #ffd34d}.cos button:disabled{opacity:.35}
+.cur{border-bottom:1px solid #2a241c;padding:5px 2px;font-size:12px;color:#a89a80}.cur b{color:#efe6d6;font-weight:normal}.cur em{float:right;font-style:normal;color:#fff}.cur div{margin-top:2px}
+.ptab{width:100%;border-collapse:collapse;font-size:12px;color:#c8bca0;margin-bottom:10px}.ptab td,.ptab th{border-bottom:1px solid #2a241c;padding:4px 6px;text-align:left;vertical-align:top}.ptab th{color:#ffd34d;font-weight:normal}.ptab td.n{color:#fff;white-space:nowrap;text-align:right}
+.ph{color:#ff7a1a;font-size:14px;margin:12px 0 4px}
 #bossb{width:100%;display:grid;gap:.3em;color:#ff8a8a}
 #bossb i{display:block;height:.9em;background:#000;border:2px solid #000;box-shadow:0 0 0 1px #7a2a2a}
 #bossb b{display:block;height:100%;width:100%;background:#d8342c}
@@ -290,12 +295,12 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="bkc" class="btn">Copy</button><button id="bkf" class="btn">Download file</button><button id="bksh" class="btn">Save to cloud</button><button id="bkl" class="btn">Load file</button><select id="bksel" class="btn" style="max-width:14em"></select><button id="bkr" class="btn">Restore</button><button id="bkq" class="btn">Close</button><input id="bki" type="file" accept=".txt,.json" style="display:none"></div></div></div>
  </div>
  <div>
-  <div class="tabs"><button id="tabU" class="on">CHASSIS</button><button id="tabW">WEAPONS</button><button id="tabI">GEAR</button><button id="tabC">BENCH</button><button id="tabK">CREW</button><button id="tabJ">JOBS</button><button id="tabT">TALENTS</button><button id="tabG">GUIDE</button></div>
+  <div class="tabs"><button id="tabU" class="on">CHASSIS</button><button id="tabW">WEAPONS</button><button id="tabI">GEAR</button><button id="tabC">BENCH</button><button id="tabK">CREW</button><button id="tabJ">JOBS</button><button id="tabT">TALENTS</button><button id="tabG">GUIDE</button><button id="tabP">PROGRESS</button></div>
   <div id="upgs" class="upgs"></div>
   <div id="bench" class="upgs" hidden></div>
   <div id="jobs" class="upgs" hidden></div>
   <div id="crew" class="upgs" hidden></div>
-  <div id="tal" class="upgs" hidden></div><div id="gdp" class="upgs" hidden></div>
+  <div id="tal" class="upgs" hidden></div><div id="gdp" class="upgs" hidden></div><div id="prg" class="upgs" hidden></div>
   <div id="invp" hidden>
    <div id="eq" class="eq"></div>
    <div id="sfil" class="fil"></div><div id="stash"></div>
@@ -2476,7 +2481,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.85';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.9.86';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -2594,7 +2599,7 @@ function drawTruck(c,ox,oy,a,s,flash,tAng,o){
    if(so>=3){wing(7.2,2.8,'#1f3c6e');wing(8.2,13,'#2c4a86')}else wing(7.8,7.8,'#2c4a86')}};
  pods(false);wings(false);
  if(!frontVis)front();
- const vis=[],base=flash?[255,110,100]:[196,202,212];
+ const vis=[],base=flash?[255,110,100]:(o.nopaint?null:paintRGB())||[196,202,212];
  for(let i=0;i<TF.length;i++){
   const f=TF[i],p0=w[f[0]],p1=w[f[1]],p2=w[f[2]];
   const u=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]],v=[p2[0]-p0[0],p2[1]-p0[1],p2[2]-p0[2]];
@@ -4057,7 +4062,7 @@ function drawPreview(now){
  pc.strokeStyle='rgba(255,122,26,.07)';pc.lineWidth=1;pc.beginPath();for(let k=-12;k<=12;k++){pc.moveTo(240+k*40-240,150+(-k*20)-120);pc.lineTo(240+k*40+240,150+(-k*20)+120);pc.moveTo(240+k*40+240,150+k*20-120);pc.lineTo(240+k*40-240,150+k*20+120)}pc.stroke();
  pc.setTransform(3,0,0,3,0,0);poly(pc,[[80,30],[136,56],[80,82],[24,56]],'#ff7a1a');poly(pc,[[80,35],[125,56],[80,77],[35,56]],'#221d17');pc.setTransform(1,0,0,1,0,0);
  const E=save.equip,b=Math.max(0,bolt-now)/400,sh=b?Math.round(Math.sin(now/20)*4*b):0;
- const fl=fLv(eqSpec('front'));drawTruck(pc,240+sh,176-Math.round(b*10),now/1700,5,false,Math.sin(now/700)*1.4+now/1700,{halo:setHalo(),wmk:(save.eqx.weapon&&save.eqx.weapon.mk)||1,fmk:fl.mk||1,pmk:(save.eqx.power&&save.eqx.power.mk)||1,tmk:(save.eqx.tracks&&save.eqx.tracks.mk)||1,front:E.front,weapon:E.weapon,lv:{...save.lv,...fl},cards:{},bag:0,flameR:fl.flameR,flameA:fl.flameA,solar:save.lv.solar>0,nv:save.lv.nv>0,flame:E.front==='flamer',yeti:E.power==='yeti',treads:E.tracks==='treads',t:now/1000,turrets:1,yTrain:1});
+ const fl=fLv(eqSpec('front'));drawTruck(pc,240+sh,176-Math.round(b*10),now/1700,5,false,Math.sin(now/700)*1.4+now/1700,{halo:haloC(),wmk:(save.eqx.weapon&&save.eqx.weapon.mk)||1,fmk:fl.mk||1,pmk:(save.eqx.power&&save.eqx.power.mk)||1,tmk:(save.eqx.tracks&&save.eqx.tracks.mk)||1,front:E.front,weapon:E.weapon,lv:{...save.lv,...fl},cards:{},bag:0,flameR:fl.flameR,flameA:fl.flameA,solar:save.lv.solar>0,nv:save.lv.nv>0,flame:E.front==='flamer',yeti:E.power==='yeti',treads:E.tracks==='treads',t:now/1000,turrets:1,yTrain:1});
  const uf=upFrac(save.lv);if(OPV==null)OPV=opScore();const [tn,tc]=opTier(OPV);
  const T=(t,x,y,f,c,al)=>{pc.font=f;pc.textAlign=al||'left';pc.fillStyle='#000';pc.fillText(t,x+1,y+1);pc.fillStyle=c;pc.fillText(t,x,y)};
  pc.fillStyle='rgba(10,8,6,.72)';pc.fillRect(6,6,170,40);pc.fillRect(304,6,170,48);pc.fillRect(6,212,168,22);pc.fillRect(306,212,168,22);
@@ -4072,13 +4077,13 @@ function fixSets(){const fx=x=>{if(!x||typeof x!=='object')return;if((x.q|0)>=4&
  for(const it of (save.stash&&save.stash.items)||[])fx(it);for(const it of (save.kit&&save.kit.items)||[])fx(it);for(const c in save.pk||{}){const K=save.pk[c];if(!K)continue;for(const sl in K.m||{})fx(K.m[sl]);if(K.gun&&typeof K.gun==='object')fx(K.gun)}}
 function renderGarage(){OPV=null;JOBS();if((save.setv|0)<1){fixSets();save.setv=1;persist()}if((save.szv|0)<1){repackInv(save.stash,true);stashFit();save.szv=1;persist()}
  $('bank').textContent=save.bank;
- $('rec').textContent=save.runs?`Runs ${save.runs} · best haul ${save.best}`:'Progress saves in this browser';
+ $('rec').textContent=(COS().title?'“'+COS().title+'” · ':'')+(save.runs?`Runs ${save.runs} · best haul ${save.best}`:'Progress saves in this browser');
  $('zones').innerHTML=ZONES.map((z,i)=>`<button class="zone${i===zoneSel?' on':''}" data-z="${i}"><b>${esc(z.home)}</b><span>${z.name} ${'★'.repeat(z.stars)}${'☆'.repeat(3-z.stars)} x${z.loot}${save.beaten[z.id]?' ✓':''}</span></button>`).join('');
  const Z=ZONES[zoneSel],B=BOSSES[Z.boss];
  $('zd').textContent=`Leave from ${Z.home} in ${Z.name}. One open map: Kuna, Boise–Meridian and Warm Lake are joined by road (SH-69, then Highway 55 over the pass). Emmett, Horseshoe Bend, Star–Middleton, Swan Falls and Idaho City fill the rest of the map. Extract at any of the three garages. Danger and loot depend on the region you drive through. ${Z.name}: ${Z.desc} Boss drop: ${ITEMS[B.reward].n}. Boss level ${bossLv(Z.id)+1}: every kill makes it tougher next run, with more loot.`;
  $('msrc').textContent='Map: real OpenStreetMap data (© OpenStreetMap contributors) · elevation: Terrain Tiles on AWS (Mapzen)';
  $('osmx').hidden=true;
- $('upgs').hidden=gtab!=='u'&&gtab!=='w';$('invp').hidden=gtab!=='i';$('bench').hidden=gtab!=='c';$('jobs').hidden=gtab!=='j';$('crew').hidden=gtab!=='k';$('tal').hidden=gtab!=='t';$('tabT').classList.toggle('on',gtab==='t');{const T=TALS(),f=Object.keys(TAL).some(c=>T[c].pts>talSpent(c));$('tabT').textContent=f?'TALENTS ●':'TALENTS'}if(gtab==='t')$('tal').innerHTML=talHTML();$('tabK').classList.toggle('on',gtab==='k');$('tabG').classList.toggle('on',gtab==='g');$('gdp').hidden=gtab!=='g';if(gtab==='g')$('gdp').innerHTML=gdHTML();if(gtab==='k'){$('crew').innerHTML=petHTML()+crewHTML();petArt()}$('tabJ').classList.toggle('on',gtab==='j');if(gtab==='j')$('jobs').innerHTML=jobsHTML();$('tabU').classList.toggle('on',gtab==='u');$('tabW').classList.toggle('on',gtab==='w');$('tabI').classList.toggle('on',gtab==='i');$('tabC').classList.toggle('on',gtab==='c');
+ $('upgs').hidden=gtab!=='u'&&gtab!=='w';$('invp').hidden=gtab!=='i';$('bench').hidden=gtab!=='c';$('jobs').hidden=gtab!=='j';$('crew').hidden=gtab!=='k';$('tal').hidden=gtab!=='t';$('tabT').classList.toggle('on',gtab==='t');{const T=TALS(),f=Object.keys(TAL).some(c=>T[c].pts>talSpent(c));$('tabT').textContent=f?'TALENTS ●':'TALENTS'}if(gtab==='t')$('tal').innerHTML=talHTML();$('tabK').classList.toggle('on',gtab==='k');$('tabG').classList.toggle('on',gtab==='g');$('gdp').hidden=gtab!=='g';if(gtab==='g')$('gdp').innerHTML=gdHTML();$('tabP').classList.toggle('on',gtab==='p');$('prg').hidden=gtab!=='p';if(gtab==='p')$('prg').innerHTML=prgHTML();if(gtab==='k'){$('crew').innerHTML=petHTML()+crewHTML();petArt()}$('tabJ').classList.toggle('on',gtab==='j');if(gtab==='j')$('jobs').innerHTML=jobsHTML();$('tabU').classList.toggle('on',gtab==='u');$('tabW').classList.toggle('on',gtab==='w');$('tabI').classList.toggle('on',gtab==='i');$('tabC').classList.toggle('on',gtab==='c');
  $('upgs').innerHTML=(gtab==='w'?'<p class="ud">Weapon systems built into the truck. Levels are permanent. Run cards only boost systems you have installed.</p>':'<p class="ud">The truck itself. Levels are permanent and set your base numbers.</p>')+UPG.filter(u=>(gtab==='w')===(u.tab==='w')&&(!u.show||u.show())).map(u=>{const l=save.lv[u.id];
   if(u.bp&&!save.bp[u.bp]&&!l)return `<div class="up lock"><div class="un">${u.name}</div><div class="ud">${u.desc(0)}<br><span class="miss">Needs its blueprint · ${BPSRC[u.bp]}</span></div><button disabled>LOCKED</button></div>`;
   const mx=l>=u.max,c=mx?0:u.cost(l+1),can=!mx&&save.bank>=c;
@@ -4122,6 +4127,8 @@ $('tabJ').addEventListener('click',()=>{gtab='j';renderGarage()});
 $('tabK').addEventListener('click',()=>{gtab='k';renderGarage()});
 $('tabT').addEventListener('click',()=>{gtab='t';renderGarage()});
 $('tabG').addEventListener('click',()=>{gtab='g';renderGarage()});
+$('tabP').addEventListener('click',()=>{gtab='p';renderGarage()});
+$('prg').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b||b.disabled)return;const [k,v]=b.dataset.cs.split(':'),C=COS();C[k]=v==='-'?null:(k==='title'?v:+v);persist();renderGarage()});
 $('gdp').addEventListener('click',e=>{const b=e.target.closest('[data-gdh]');if(!b)return;save.gdHide=!save.gdHide;persist();renderGarage()});
 $('tal').addEventListener('click',e=>{const b=e.target.closest('[data-tc],[data-tt],[data-tl],[data-tu],[data-trs]');if(!b||b.disabled)return;const d=b.dataset;if(d.tc){talC=d.tc;talSel=null}else if(d.tt){const id=d.tt;if(e.shiftKey)talUn(id);else if(talSel===id)talLearn(id);talSel=id}else if(d.tl)talLearn(d.tl);else if(d.tu)talUn(d.tu);else if(d.trs!=null){const c=talC||driverId(),S=TALS()[c],cost=RESPEC[Math.min(S.rs|0,3)];if(save.bank<cost||!talSpent(c))return;save.bank-=cost;S.rs=(S.rs|0)+1;S.sp={};S.fresh={};gmsg=CREW[c].n+' TALENTS RESET'}persist();renderGarage()});
 $('crew').addEventListener('click',e=>{const pb=e.target.closest('[data-pet]');if(pb){save.pet=pb.dataset.pet==='none'?null:pb.dataset.pet;persist();renderGarage();return}const b=e.target.closest('button');if(!b){const r=e.target.closest('[data-kin]');if(r){const v=r.dataset.kin;if(v==='gun'||v==='gun2'){const w=v==='gun2'?2:1;if(kgw!==w){kgw=w;ksel=null;renderGarage();return}kcard={gun:w}}else kcard={u:+v};openCard('k')}return}if(b.disabled)return;const cid=driverId(),K=PK(cid);
@@ -4305,6 +4312,7 @@ function gdShow(){const t=gdQ.shift(),el=$('gdt');if(!t){el.classList.remove('on
 function gdCheck(quiet){const G=GD();let ch=0,pay=[];
  for(const g of GUIDE){if(G.done[g[0]])continue;const [v,n]=gdProg(g);if(v>=n){G.done[g[0]]=1;ch=1;const r=gdGive('scrap',GSTEP[g[1]]);if(quiet)pay.push(r);else gdToast('FIELD GUIDE ✓ '+g[2],r+' · garage → GUIDE')}}
  GDCH.forEach((c,i)=>{if(G.ch[i])return;if(!GUIDE.filter(g=>g[1]===i).every(g=>G.done[g[0]]))return;G.ch[i]=1;ch=1;const r=c.rw.map(([id,n])=>gdGive(id,n)).join(', ');if(quiet)pay.push(r);else gdToast('CHAPTER '+(i+1)+' · '+c.n.toUpperCase()+' COMPLETE',r+' · '+c.next)});
+ if(recCheck(quiet,pay))ch=1;
  if(ch){persist();if(state==='garage'){try{renderGarage()}catch(e){}}}
  if(quiet&&pay.length)gdToast('FIELD GUIDE: credit for what you have already done',pay.length+' rewards paid into your bank and stash')}
 function gdHUD(){const el=$('gdl');if(!el)return;const g=gdCur();if(!g||save.gdHide||!R){el.hidden=true;return}const [v,n]=gdProg(g);const t='NEXT: '+g[2].replace(/ \(.*\)$/,'').toUpperCase()+(n>1?' ('+v+'/'+n+')':'');if(el.textContent!==t)el.textContent=t;el.hidden=false}
@@ -4315,6 +4323,54 @@ function gdHTML(){const G=GD(),cur=gdCur();let h='<p class="ud">The Field Guide 
   for(const g of st){const ok=G.done[g[0]],[v,n]=gdProg(g);h+=`<div class="gst${ok?' ok':cur===g?' cur':''}"><b>${ok?'✓':cur===g?'▶':'·'}</b><span>${esc(g[2])}</span><i>${ok?'':n>1?v+'/'+n+' · ':''}+${GSTEP[i]}</i></div>`}
   h+=`<div class="grw">Chapter reward: ${c.rw.map(([id,n])=>id==='scrap'?n+' scrap':id==='title'?'title “'+n+'”':(n>1?n+'× ':'')+ITEMS[id].n).join(', ')}${all?' · paid':''}. Next: ${esc(c.next)}</div></div>`});
  return h}
+// ---------------------------------------------------------------- Records: endless goals in four tiers. Platinum pays a paint, a halo colour and a title
+const RTIER=[['Bronze','#c08050'],['Silver','#c9ced6'],['Gold','#ffd34d'],['Platinum','#bff4ff']];
+const RECS=[
+ ['kills','Zombies killed',()=>gst('kills'),[500,5000,25000,100000],['Bone white',[236,230,214]],'#f4ecd8','Undertaker'],
+ ['bank','Scrap banked',()=>gst('banked'),[1000,10000,50000,250000],['Gold leaf',[214,176,74]],'#ffd34d','Scrap Baron'],
+ ['ext','Successful extracts',()=>gst('ext'),[10,50,150,500],['Rescue orange',[240,120,40]],'#ff7a1a','Ferryman'],
+ ['boss','Highest boss level beaten',()=>Math.max(0,...Object.values(save.bossLv||{}).map(v=>v|0)),[2,4,6,10],['Blood red',[176,44,40]],'#ff3a3a','Giant Killer'],
+ ['raid','Raid floors cleared',()=>save.raidClr|0,[5,25,75,200],['Tunnel olive',[110,124,70]],'#9be04a','Delver'],
+ ['days','Most days in one run',()=>gst('daysMax'),[2,3,5,8],['Midnight blue',[56,72,130]],'#57a0ff','Nightwalker'],
+ ['inf','Best Infinity day',()=>save.infBest|0,[1,3,5,10],['Void violet',[120,70,180]],'#b07fff','Infinite']];
+const RPAY=[[['scrap',200]],[['scrap',600],['obsidian',2],['turf',1]],[['scrap',1500],['icecore',2],['ch3',1]],null];
+function COS(){if(!save.cos)save.cos={paint:null,halo:null,title:null};return save.cos}
+function paintRGB(){try{const i=COS().paint;return i!=null&&RECS[i]&&(save.rec||{})[RECS[i][0]]>=4?RECS[i][4][1]:null}catch(e){return null}}
+function haloC(){const h=setHalo();if(h)return h;try{const i=COS().halo;return i!=null&&RECS[i]&&(save.rec||{})[RECS[i][0]]>=4?RECS[i][5]:null}catch(e){return null}}
+function recCheck(quiet,pay){let first=0;if(!save.rec){save.rec={};first=1;quiet=true;pay=[]}let ch=0;
+ for(const r of RECS){let v=0;try{v=r[2]()|0}catch(e){}let t=save.rec[r[0]]|0;
+  while(t<4&&v>=r[3][t]){const T=RTIER[t][0];let got;if(t<3)got=RPAY[t].map(([id,n])=>gdGive(id,n)).join(', ');else got='paint “'+r[4][0]+'”, a halo colour and the title “'+r[6]+'” (garage → PROGRESS)';
+   t++;save.rec[r[0]]=t;ch=1;if(quiet)pay.push(got);else gdToast('RECORD · '+r[1].toUpperCase()+' · '+T.toUpperCase(),got)}}
+ if(first&&pay.length)gdToast('RECORDS: credit for what you have already done',pay.length+' tiers paid · garage → PROGRESS');
+ return ch}
+function runLog(ok,why){if(!Array.isArray(save.log))save.log=[];const md=R.ow?'Open World':R.hard?'Hard':'Normal';
+ save.log.unshift({at:Date.now(),md,ok:ok?1:0,why:ok?(why||'Extracted'):(why||'Wrecked'),d:R.day|0||1,inf:R.inf?R.inf.n:0,sc:ok?R.scrap|0:Math.floor((R.scrap|0)/2),k:R.kills|0,op:opScore(),z:ZONES[R.z0]?ZONES[R.z0].home:''});if(save.log.length>50)save.log.length=50}
+const CUR=[
+ ['Scrap',()=>save.bank,'Every run: pickups, crates, kills. Extract to keep all of it; a wreck keeps half.','Chassis and weapon upgrades, the parts trader, crafting, job rerolls.'],
+ ['Area parts',()=>['obsidian','turf','icecore'].map(id=>stashCount(id)).join(' / '),'Crates in each region: Obsidian (Kuna), Blue turf (Boise–Meridian), Ice core (Warm Lake).','Upgrade parts and bench recipes. Missing common parts can be bought from the scrapyard.'],
+ ['Boss parts',()=>['cowbell','sash','antler'].map(id=>stashCount(id)).join(' / '),'The three bosses, one part each kill. Bosses level up every time you beat them.','The last levels of big upgrades, Mk III gear, the Shield emitter.'],
+ ['Shell casings',()=>stashCount('casing'),'Shot-down shells during the Dawn Strike, outside the green rings.','Flak beacons, Sandbag racks and Deflector plating.'],
+ ['Kevlar hide',()=>stashCount('kevlar'),'The Night Stalker, in Infinity.','Adds projectile resist while it sits in your stash.'],
+ ['Infinity shards',()=>stashCount('shard'),'Each Infinity dawn: 3 if you held the night in the open, otherwise 1. Day 5 and 7 bonuses.','Deflector plating Mk IV and Mk V.'],
+ ['Blueprints',()=>Object.values(save.bp||{}).filter(Boolean).length+'/'+Object.keys(save.bp||{}).length,'Far crates, night crates and bosses.','Unlock truck weapons and front gear at the bench.'],
+ ['Talent points',()=>{const T=TALS();return Object.keys(T).reduce((a,c)=>a+Math.max(0,T[c].pts-talSpent(c)),0)+' unspent'},'One per run for the crew member who drove, plus Infinity day 10.','Talent trees on the TALENTS tab.'],
+ ['Crew rep',()=>{const r=JOBS().rep;return Object.keys(r).map(k=>r[k]|0).join(' / ')},'Crew jobs and quests from the JOBS tab.','Better jobs and crew gear from each crew member.'],
+ ['Luck',()=>luckNow(),'Charms in the charm slot or truck bag, Infinity days.','Better gear rarity and more drops.']];
+function prgHTML(){const C=COS(),RC=save.rec||{};let h='<div class="ph">RECORDS</div><p class="ud">Endless goals in four tiers: Bronze, Silver, Gold, Platinum. Bronze to Gold pay scrap and parts; Platinum unlocks a truck paint, a halo colour and a title.</p>';
+ for(const r of RECS){let v=0;try{v=r[2]()|0}catch(e){}const t=RC[r[0]]|0,nx=r[3][t];
+  h+=`<div class="rec"><h4>${r[1]}</h4><span>${v.toLocaleString()}${nx?' / '+nx.toLocaleString():' · maxed'}</span><div class="rtr">${RTIER.map((T,i)=>`<span class="${i<t?'on':''}" style="${i<t?'background:'+T[1]:''}" title="${T[0]}">${r[3][i].toLocaleString()}</span>`).join('')}</div></div>`}
+ const own=i=>(RC[RECS[i][0]]|0)>=4,G=save.guide&&save.guide.ch&&save.guide.ch[5];
+ h+='<div class="ph">COSMETICS</div><p class="ud">Each Platinum record unlocks one of each.</p>';
+ h+='<div class="ud">Truck paint</div><div class="cos"><button data-cs="paint:-" class="'+(C.paint==null?'on':'')+'">Stock steel</button>'+RECS.map((r,i)=>`<button data-cs="paint:${i}" class="${C.paint===i?'on':''}" ${own(i)?'':'disabled'} style="border-left:10px solid rgb(${r[4][1]})">${r[4][0]}</button>`).join('')+'</div>';
+ h+='<div class="ud">Halo colour (a full crew set still shows its own)</div><div class="cos"><button data-cs="halo:-" class="'+(C.halo==null?'on':'')+'">None</button>'+RECS.map((r,i)=>`<button data-cs="halo:${i}" class="${C.halo===i?'on':''}" ${own(i)?'':'disabled'} style="border-left:10px solid ${r[5]}">${r[4][0].split(' ').pop()}</button>`).join('')+'</div>';
+ const TT=RECS.map((r,i)=>[r[6],own(i)]);TT.unshift(['Road Warden',!!G]);
+ h+='<div class="ud">Title</div><div class="cos"><button data-cs="title:-" class="'+(!C.title?'on':'')+'">None</button>'+TT.map(([n,o])=>`<button data-cs="title:${esc(n)}" class="${C.title===n?'on':''}" ${o?'':'disabled'}>${esc(n)}</button>`).join('')+'</div>';
+ h+='<div class="ph">WHAT YOU HAVE, WHERE IT COMES FROM, WHAT IT BUYS</div>'+CUR.map(([n,f,a,b])=>{let v='';try{v=f()}catch(e){}return `<div class="cur"><b>${n}</b><em>${esc(String(v))}</em><div>From: ${a}</div><div>Buys: ${b}</div></div>`}).join('');
+ const L=save.log||[];h+='<div class="ph">RUN LOG</div><p class="ud">Your last '+L.length+' of up to 50 runs.</p>';
+ if(L.length){h+='<table class="ptab"><tr><th>When · mode</th><th>Result</th><th>Days</th><th>Kills</th><th>OP</th><th>Scrap</th></tr>'+L.map(x=>{const d=new Date(x.at);return `<tr><td>${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}<br>${esc(x.md)} · ${esc(x.z)}</td><td style="color:${x.ok?'#9be04a':'#ff6a5a'}">${esc(x.why)}</td><td class="n">${x.d}${x.inf?' ∞'+x.inf:''}</td><td class="n">${x.k}</td><td class="n">${x.op}</td><td class="n">${x.sc}</td></tr>`}).join('')+'</table>'}
+ return h}
+// records arrive in a later build than the guide: seed what an older save can show
+{if(!save.recv){save.recv=1;if(!save.stat)save.stat={};{save.stat.banked=Math.max(save.stat.banked|0,save.bank|0);save.stat.ext=Math.max(save.stat.ext|0,0)}}}
 // first load of a save that predates the guide: credit what it already shows, once
 {const G0=!save.guide;GD();if(G0&&(save.runs|0)>0){const S=save.stat;S.deploys=Math.max(S.deploys|0,save.runs);if((save.runs|0)>=3)for(const k of ['kills','crates','cards','ext'])S[k]=Math.max(S[k]|0,k==='kills'?25:k==='crates'?3:1);setTimeout(()=>{try{gdCheck(true)}catch(e){}},800)}}
 setInterval(gdTick,1000);
@@ -4338,7 +4394,7 @@ function startRun(owm){gdAdd('deploys');if(!(owm&&owm.ow))owm=null;if(!owm)OWRUN
  const Z=ZONES[zoneSel];$('gar').hidden=true;$('load').hidden=false;$('loadt').textContent=WORLD?'Rolling out of '+Z.home+'…':'Building the open world…';state='loading';
  setTimeout(()=>{
   const m=owm||composeWorld();N=Math.round(Math.sqrt(m.tiles.length));WS=N*T;OX=WS;const pd0=m.pads[zoneSel];m.pad=pd0;renderGround(m,THL[0]);ensureSprites(m,THL[0]);S=baseStats();
-  R={hard:false,ow:!!owm,halo:setHalo(),get Z(){return ZONES[regAt(this.x,this.y)]},get TH(){return THL[this.m.thm[tIdx(clamp(this.x,0,WS-1),clamp(this.y,0,WS-1))]]},z0:zoneSel,padZ:zoneSel,bossK:new Set(),grade:0,m,t:0,x:pd0[0]*T,y:pd0[1]*T,padX:pd0[0]*T,padY:pd0[1]*T,vx:0,vy:0,ang:-Math.PI*.75,hp:S.maxHp,bat:S.maxBat,scrap:0,want:wantedParts(),kills:0,xp:0,lvl:1,need:6,pend:0,
+  R={hard:false,ow:!!owm,halo:haloC(),get Z(){return ZONES[regAt(this.x,this.y)]},get TH(){return THL[this.m.thm[tIdx(clamp(this.x,0,WS-1),clamp(this.y,0,WS-1))]]},z0:zoneSel,padZ:zoneSel,bossK:new Set(),grade:0,m,t:0,x:pd0[0]*T,y:pd0[1]*T,padX:pd0[0]*T,padY:pd0[1]*T,vx:0,vy:0,ang:-Math.PI*.75,hp:S.maxHp,bat:S.maxBat,scrap:0,want:wantedParts(),kills:0,xp:0,lvl:1,need:6,pend:0,
    inv:{w:6,h:5+save.lv.cargo,items:takeKit()},bpOut:new Set(),scrapAcc:0,wk:null,wkT:0,sweep:null,stalker:0,flares:[],decoy:null,freeBoost:0,solid:m.sol.slice(),crushed:new Set(),wrecks:[],
    tCd:0,tAng:-Math.PI*.75,cards:{},newPart:0,tAngs:[],tCds:[],sway:0,ohp:new Map(),ocd:new Map(),props:[],stk:{t:0,x:0,y:0},unstick:null,puddles:[],waves:[],rockets:[],wAng:null,harps:[],fCd:0,heli:null,liftZ:0,blDead:new Set(),blAt:null,blHp:new Map(),raider:null,raidAt:0,frostT:0,acid:[],wCd:0,cds:[0,0,0,0,0],shR:save.lv.shield?1:0,shU:0,inf:null,infBroke:0,boostT:0,droneT:0,drones:[],mines:[],bolts:[],tracers:[],parts:[],texts:[],picks:[],crates:[],bags:[],shots:[],slams:[],zs:[],
    spawnAcc:0,nextHorde:50,extT:0,hurt:0,shake:0,sawA:0,wallCd:0,fullT:0,ev:{},left:false,warn:false,msgT:0,grip:1};
@@ -4584,7 +4640,7 @@ $('icard').addEventListener('click',e=>{if(e.target.id==='icard'){closeCard();re
  if(cardMode==='g'){if(invAct(a))closeCard();else $('cmsg').textContent=a==='uneq'?'Stash is full. Sell or move something first.':'Could not do that: the stash is full.'}
  else{bagAct(a);closeCard()}});
 $('invc').addEventListener('click',()=>{closeCard();closeInv()});
-function endRun(ok,why){
+function endRun(ok,why){const b0=save.bank;
  state='results';save.runs++;if(R.bossK.size){save.bossLv=save.bossLv||{};for(const k of R.bossK)save.bossLv[k]=(save.bossLv[k]|0)+1;R.bossUp=1}{const T=TALS(),c=driverId();if(T[c]){T[c].pts++;R.talPt=c}for(const k in T)T[k].fresh={}}let sold=0;const got=[],bps=[];let kept=0,lost=0,dawn=0,wkMsg='';
  if(ok){gdAdd('ext');if(R.scrap>=100)gdAdd('h100');if(R.z0!==R.padZ)gdAdd('cross');gdAdd('cas',R.inv.items.reduce((a,i)=>a+(i.id==='casing'?(i.n||1):0),0));
   for(const it of R.inv.items.filter(i=>i.id==='stairkit')){save.lv.stair=1;R.stairNew=1}R.inv.items=R.inv.items.filter(i=>i.id!=='stairkit');
@@ -4597,6 +4653,7 @@ function endRun(ok,why){
  else{kept=Math.floor(R.scrap/2);lost=R.scrap-kept;save.bank+=kept;
   const items=R.inv.items.map(specOf).concat(((R.pack&&R.pack.items)||[]).map(specOf));R.pack=null;let place='';try{place=roadHere().replace(/<[^>]+>/g,'').replace(/^[▲◆] /,'')}catch(e){}
   if(items.length){save.wreck={zone:R.ow?'ow':'world',w:1,x:R.x,y:R.y,gx:R.ow&&OWRUN?R.x+OWRUN.WX*T:0,gy:R.ow&&OWRUN?R.y+OWRUN.WY*T:0,items,place,used:0};wkMsg='left in wreck at '+place}else{if(save.wreck&&save.wreck.used)save.wreck=null;wkMsg='none'}}
+ try{gdAdd('banked',save.bank-b0);save.stat.daysMax=Math.max(save.stat.daysMax|0,R.day|0||1);runLog(ok,why)}catch(e){console.error(e)}
  persist();try{asSnap('after run '+save.runs)}catch(e){}
  $('msg').classList.remove('on');$('hud').hidden=true;$('lvl').hidden=true;$('invm').hidden=true;
  $('resT').textContent=ok?(why||'EXTRACTED'):why;$('resT').style.color=ok?'#9be04a':'#ff4d4d';
@@ -5067,7 +5124,7 @@ function shopScene(z){const T=TH[z];
   {id:'stash',n:'STASH SHELVES',u0:0,u1:1.3,v0:1.5,v1:8.5,h:3.2,au:2.1,av:5,tabs:['tabI'],first:'tabI',tag:'SHARED',w:'Everything you brought home. Truck slots sit here too until the lift gets its own.',draw:'shelves'},
   {id:'gun',n:'GUN BENCH',u0:16.5,u1:20.5,v0:0,v1:1.4,h:1.3,au:18.5,av:2.3,tabs:['tabK'],first:'tabK',pv:1,tag:'RAID',w:'Your two raid guns and their mods. Strip and scrap guns here.',need:'No vise on the bench: 2 OBS + 1 TURF',draw:'gun'},
   {id:'bench',n:'CRAFT BENCH',u0:21,u1:23.6,v0:6,v1:10,h:1.3,au:20.1,av:8,tabs:['tabC'],first:'tabC',tag:'SHARED',w:'Flares, decoys, repair kits, charge packs.',need:'A door on two sawhorses: 2 OBS',draw:'bench'},
-  {id:'guide',n:'FIELD GUIDE',u0:-.2,u1:.2,v0:8.75,v1:10.25,h:3,au:1.4,av:9.5,tabs:['tabG'],first:'tabG',tag:'START HERE',w:'Six chapters of steps that show you the game. Each step pays at once. It only suggests: every mode and map is open.',wallV:1,draw:'gboard'},
+  {id:'guide',n:'FIELD GUIDE',u0:-.2,u1:.2,v0:8.75,v1:10.25,h:3,au:1.4,av:9.5,tabs:['tabG','tabP'],first:'tabG',tag:'START HERE',w:'Six chapters of steps that show you the game. Each step pays at once. It only suggests: every mode and map is open.',wallV:1,draw:'gboard'},
   {id:'house',n:'INTO THE HOUSE',u0:-.2,u1:.2,v0:10.5,v1:13,h:3.4,au:1.3,av:11.75,exit:'house',spawn:[25.75,1.6],wallV:1,draw:'hdoor'}];
  const props=[];
  // reinforcement: sandbag wall along the open front, wire on top, plates on the roll-up door
@@ -5212,7 +5269,7 @@ function liftDraw(s,t){const b=!built;
  else{for(const [u,v] of [[8.8,4.2],[12.6,4.2],[8.8,7.6],[12.6,7.6]])box(u,u+.7,v,v+.7,0,.5,'#6a5030')}
  const m=pr(11,6.3,b?.5:.3);const E=save.equip,fl=fLv(eqSpec('front'));
  g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(m[0],m[1]+6,90,26,0,0,6.283);g.fill();
- drawTruck(g,m[0],m[1],-Math.PI/2+.0001,4.4,false,-Math.PI/2+Math.sin(t*.6)*.6,{halo:setHalo(),wmk:(save.eqx.weapon&&save.eqx.weapon.mk)||1,fmk:fl.mk||1,pmk:(save.eqx.power&&save.eqx.power.mk)||1,tmk:(save.eqx.tracks&&save.eqx.tracks.mk)||1,front:E.front,weapon:E.weapon,lv:{...save.lv,...fl},cards:{},bag:0,flameR:fl.flameR,flameA:fl.flameA,solar:save.lv.solar>0,nv:save.lv.nv>0,flame:E.front==='flamer',yeti:E.power==='yeti',treads:E.tracks==='treads',t,turrets:1,yTrain:1})}
+ drawTruck(g,m[0],m[1],-Math.PI/2+.0001,4.4,false,-Math.PI/2+Math.sin(t*.6)*.6,{halo:haloC(),wmk:(save.eqx.weapon&&save.eqx.weapon.mk)||1,fmk:fl.mk||1,pmk:(save.eqx.power&&save.eqx.power.mk)||1,tmk:(save.eqx.tracks&&save.eqx.tracks.mk)||1,front:E.front,weapon:E.weapon,lv:{...save.lv,...fl},cards:{},bag:0,flameR:fl.flameR,flameA:fl.flameA,solar:save.lv.solar>0,nv:save.lv.nv>0,flame:E.front==='flamer',yeti:E.power==='yeti',treads:E.tracks==='treads',t,turrets:1,yTrain:1})}
 function screen(a,b,col){P4([a,[b[0],a[1]+(b[0]-a[0])/2],b,[a[0],b[1]-(b[0]-a[0])/2]],col)}
 function propDraw(p,t){const {u0,u1,v0,v1,h}=p,top=(col)=>P4([pr(u0,v0,h),pr(u1,v0,h),pr(u1,v1,h),pr(u0,v1,h)],col);
  switch(p.draw){
@@ -5430,7 +5487,7 @@ function tableDraw(t){const W0=WT;g.fillStyle='#0c0a08';g.fillRect(0,0,CW,CH);
  for(const c of ['greg','mingjie','xay','santy']){if(c===driverId())continue;const a=tpr(hp[0]-30+k2*14,hp[1]+34+k2*10);k2++;g.save();g.translate(a[0],a[1]);g.rotate(mv?Math.sin(t*18+k2)*.18:0);g.translate(-a[0],-a[1]);try{let K;try{K=KV(PK(c))}catch(e){}drawPerson(g,Math.round(a[0]),Math.round(a[1]),.9,c,K,0,false)}catch(e){}g.restore()}
  // the toy truck
  const T0=toyPos(),q=tpr(T0[0],T0[1]);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(q[0],q[1]+2,20,6,0,0,6.283);g.fill();
- try{drawTruck(g,q[0],q[1]-(TB.drag?4:0),T0[2],1.5,false,T0[2],{halo:setHalo(),front:save.equip.front,weapon:save.equip.weapon,lv:{...save.lv},cards:{},bag:0,t,turrets:1,yTrain:1,solar:save.lv.solar>0,nv:save.lv.nv>0})}catch(e){g.fillStyle='#c3c8cf';g.fillRect(q[0]-8,q[1]-6,16,8)}
+ try{drawTruck(g,q[0],q[1]-(TB.drag?4:0),T0[2],1.5,false,T0[2],{halo:haloC(),front:save.equip.front,weapon:save.equip.weapon,lv:{...save.lv},cards:{},bag:0,t,turrets:1,yTrain:1,solar:save.lv.solar>0,nv:save.lv.nv>0})}catch(e){g.fillStyle='#c3c8cf';g.fillRect(q[0]-8,q[1]-6,16,8)}
  if(TB.msgT>0){g.font='12px monospace';const w=g.measureText(TB.msg).width+20;g.fillStyle='rgba(10,8,6,.85)';g.fillRect(CW/2-w/2,CH-40,w,22);g.fillStyle='#e8dcc0';g.textAlign='center';g.fillText(TB.msg,CW/2,CH-25);g.textAlign='left'}
  g.font='bold 13px monospace';g.fillStyle='#ff8a1a';g.fillText('MAP TABLE · '+ZONES[home].home.toUpperCase(),20,30)}
 function toyPos(){const W0=WT;if(!W0)return [0,0,0];const p=W0.m.pads[zoneSel];if(!TB.toy||TB.toy.to==null||TB.toy.f<=0)return [p[0]+.5,p[1]+.5,-Math.PI*.75];return along(route(zoneSel,TB.toy.to),TB.toy.f)}
@@ -5520,7 +5577,7 @@ function tripDraw(t){const X=TR;if(!X)return;g.fillStyle=X.reg===2?'#9ab0c0':'#0
   if(X.ride==='boomba'){box(-2.4,2.4,tv-1.1,tv+1.1,0,.35,'#5a5f66');for(const u of [-1.6,1.6]){const w=pr(u,tv+1.12,.1);g.fillStyle='#1a1a1a';g.fillRect(w[0]-4,w[1]-4,8,8)}}
   const lift=X.ride==='boomba'?.35:0,m=pr(0,tv,hz+lift);if(X.ride==='heli'){const sh=pr(0,0,0);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(sh[0],sh[1],60,18,0,0,6.283);g.fill()}
   const bounce=X.ride==='drive'?Math.round(Math.sin(t*22)*.8):0;
-  try{drawTruck(g,m[0],m[1]+bounce,X.sw*.08+.0001,3.4,false,Math.sin(t)*.4,{halo:setHalo(),front:save.equip.front,weapon:save.equip.weapon,lv:{...save.lv},cards:{},bag:0,t,turrets:1,yTrain:1,solar:save.lv.solar>0,nv:save.lv.nv>0,flame:save.equip.front==='flamer',yeti:save.equip.power==='yeti',treads:save.equip.tracks==='treads'})}catch(e){}
+  try{drawTruck(g,m[0],m[1]+bounce,X.sw*.08+.0001,3.4,false,Math.sin(t)*.4,{halo:haloC(),front:save.equip.front,weapon:save.equip.weapon,lv:{...save.lv},cards:{},bag:0,t,turrets:1,yTrain:1,solar:save.lv.solar>0,nv:save.lv.nv>0,flame:save.equip.front==='flamer',yeti:save.equip.power==='yeti',treads:save.equip.tracks==='treads'})}catch(e){}
   // crew in the bed, the pet up front when it's their gag
   let k=0;for(const c of crewOn()){const a=pr(-1.7-k*.3,tv-.55+k*.55,hz+lift+1.05);k++;g.save();const wave=X.ride==='heli'?Math.sin(t*10+k)*.25:Math.sin(t*20+k)*.05;g.translate(a[0],a[1]);g.rotate(wave);g.translate(-a[0],-a[1]);try{let K;try{K=KV(PK(c))}catch(e){}drawPerson(g,Math.round(a[0]),Math.round(a[1]),1.3,c,K,0,false)}catch(e){}g.restore()}
   if(save.pet&&PETS[save.pet]){const up=X.petUp>0,a=pr(up?1.6:-2.6,tv+(up?.9:.6),hz+lift+(up?1.5:1.1));try{petSprite(g,save.pet,Math.round(a[0]),Math.round(a[1]),0,t,{run:up,sc:PSC(save.pet)*1.3})}catch(e){}}
