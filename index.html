@@ -2488,7 +2488,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.94';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.9.95';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -4489,8 +4489,9 @@ let cardOpts=[];
 let banMode=false;
 const cardPool=()=>CARDS.filter(c=>sysOn(c.sys)&&(!c.req||c.req(S))&&(R.cards[c.name]|0)<(c.cap||3)&&!(R.banned&&R.banned.has(c.name)));
 function dealCards(){const pool=cardPool(),n=3+(save.lv.pick4?1:0);cardOpts=[];
- {const ts=topSys(),mine=pool.filter(c=>c.sys===ts);if(mine.length){const c=pickA(mine);cardOpts.push(c);pool.splice(pool.indexOf(c),1)}}
- while(cardOpts.length<n&&pool.length)cardOpts.push(pool.splice(Math.random()*pool.length|0,1)[0]);
+ // cards for your highest-level weapon system are a bit likelier, but no slot is reserved for them
+ const ts=topSys(),w=c=>c.sys===ts?1.5:1;
+ while(cardOpts.length<n&&pool.length){let r=Math.random()*pool.reduce((t,c)=>t+w(c),0),i=0;while(i<pool.length-1&&(r-=w(pool[i]))>=0)i++;cardOpts.push(pool.splice(i,1)[0])}
  while(cardOpts.length<n)cardOpts.push(SCRAP_CARD)}
 function renderCards(){const n=cardOpts.length;$('cards').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
  $('cards').innerHTML=cardOpts.map((c,i)=>`<button data-c="${i}" class="${banMode&&c!==SCRAP_CARD?'banme':''}"><kbd>${i+1}</kbd><b>${c.name}</b><span>${c.desc}</span></button>`).join('');
