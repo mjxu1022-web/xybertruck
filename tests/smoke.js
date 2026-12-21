@@ -37,8 +37,9 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
  await E(`if(state==='levelup')pickCard(0);R.scrap=100;endRun(true);'k'`);await W(800);
  await check('extract shows results',`state==='results'&&!$('res').hidden`);
  await E(`showGarage();'k'`);await W(500);
- for(const t of ['u','w','i','c','k','j','t'])await check('garage tab '+t,`gtab='${t}';renderGarage();true`);
+ for(const t of ['u','w','i','c','k','j','t','g'])await check('garage tab '+t,`gtab='${t}';renderGarage();true`);
  await E(`asFlush()`);await W(300);
+ await check('field guide ticks steps',`!!save.guide.done.r1&&!!save.guide.done.r5&&save.stat.kills>0`);
  await check('auto-save mirrors',`idbGet('latest').then(j=>!!j&&JSON.parse(j).runs===save.runs)`);
  await E(`startOWRun();'k'`);
  for(let i=0;i<40;i++){await W(500);const st=await E(`state`);if(st!=='loading')break}
