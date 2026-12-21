@@ -41,6 +41,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
  await E(`asFlush()`);await W(300);
  await check('field guide ticks steps',`!!save.guide.done.r1&&!!save.guide.done.r5&&save.stat.kills>0`);
  await check('run log and records',`Array.isArray(save.log)&&save.log.length===1&&!!save.rec&&save.stat.banked>0`);
+ await check('settings open',`stOpen();const ok=$('stm').style.display==='flex'&&$('stb').textContent.includes('Save slots');stClose();ok`);
  await check('auto-save mirrors',`idbGet('latest').then(j=>!!j&&JSON.parse(j).runs===save.runs)`);
  await E(`startOWRun();'k'`);
  for(let i=0;i<40;i++){await W(500);const st=await E(`state`);if(st!=='loading')break}
