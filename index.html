@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.9.82</span></p>
+<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.9.83</span></p>
 </header>
 
 <main>
@@ -281,7 +281,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 <div id="bkt" style="font-weight:bold;margin-bottom:6px"></div><div id="bkd" style="color:#a89a80;margin-bottom:6px"></div>
 <textarea id="bkx" style="width:100%;height:120px;background:#0e0c0a;color:#d8f0a0;border:1px solid #4a3e2a;font:11px monospace;word-break:break-all"></textarea>
 <div id="bks" style="min-height:1.2em;margin:4px 0;color:#ffd34d"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="bkc" class="btn">Copy</button><button id="bkf" class="btn">Download file</button><button id="bkl" class="btn">Load file</button><select id="bksel" class="btn" style="max-width:14em"></select><button id="bkr" class="btn">Restore</button><button id="bkq" class="btn">Close</button><input id="bki" type="file" accept=".txt,.json" style="display:none"></div></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="bkc" class="btn">Copy</button><button id="bkf" class="btn">Download file</button><button id="bksh" class="btn">Save to cloud</button><button id="bkl" class="btn">Load file</button><select id="bksel" class="btn" style="max-width:14em"></select><button id="bkr" class="btn">Restore</button><button id="bkq" class="btn">Close</button><input id="bki" type="file" accept=".txt,.json" style="display:none"></div></div></div>
  </div>
  <div>
   <div class="tabs"><button id="tabU" class="on">CHASSIS</button><button id="tabW">WEAPONS</button><button id="tabI">GEAR</button><button id="tabC">BENCH</button><button id="tabK">CREW</button><button id="tabJ">JOBS</button><button id="tabT">TALENTS</button></div>
@@ -2470,7 +2470,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.82';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.9.83';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -4194,7 +4194,7 @@ let resetArm=0;
 async function bkEncode(o){const js=JSON.stringify(o);try{if(typeof CompressionStream==='undefined')throw 0;const st=new Blob([js]).stream().pipeThrough(new CompressionStream('gzip'));const buf=new Uint8Array(await new Response(st).arrayBuffer());let b='';for(let i=0;i<buf.length;i+=8192)b+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));return'XTB1-'+btoa(b)}catch(e){return'XTB0-'+btoa(unescape(encodeURIComponent(js)))}}
 async function bkDecode(c){c=(c||'').replace(/\s+/g,'');if(c.startsWith('{'))return JSON.parse(c);if(c.startsWith('XTB0-'))return JSON.parse(decodeURIComponent(escape(atob(c.slice(5)))));if(!c.startsWith('XTB1-'))throw new Error('Not a Xybertruck backup code');
  const bin=atob(c.slice(5)),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}
-let bkMode='',bkArm=0;function bkOpen(m){bkMode=m;bkArm=0;$('bkm').style.display='flex';$('bks').textContent='';$('bkr').style.display=m==='in'?'':'none';$('bksel').style.display=m==='in'?'':'none';if(m==='in')asFillSnaps();$('bkl').style.display=m==='in'?'':'none';$('bkc').style.display=m==='out'?'':'none';$('bkf').style.display=m==='out'?'':'none';$('bkr').textContent='Restore';
+let bkMode='',bkArm=0;function bkOpen(m){bkMode=m;bkArm=0;$('bkm').style.display='flex';$('bks').textContent='';$('bkr').style.display=m==='in'?'':'none';$('bksel').style.display=m==='in'?'':'none';if(m==='in')asFillSnaps();$('bkl').style.display=m==='in'?'':'none';$('bkc').style.display=m==='out'?'':'none';$('bkf').style.display=m==='out'?'':'none';$('bksh').style.display=m==='out'&&asCanShare()?'':'none';$('bkr').textContent='Restore';
  if(m==='out'){$('bkt').textContent='BACK UP SAVE';$('bkd').textContent='This code holds your whole profile: scrap, stash, gear, blueprints, upgrades and charms. Keep it somewhere safe, like a note or a file.';$('bkx').value='Encoding…';$('bkx').readOnly=true;bkEncode(save).then(c=>{$('bkx').value=c;$('bks').textContent=c.length.toLocaleString()+' characters'})}
  else{$('bkt').textContent='RESTORE SAVE';$('bkd').textContent='Paste a backup code or load a backup file. This replaces your current profile.';$('bkx').value='';$('bkx').readOnly=false}}
 $('bkup').addEventListener('click',()=>bkOpen('out'));$('rstr').addEventListener('click',()=>bkOpen('in'));$('bkq').addEventListener('click',()=>{$('bkm').style.display='none'});
@@ -4211,13 +4211,18 @@ $('reset').addEventListener('click',()=>{if(!resetArm){resetArm=1;$('reset').tex
 // Layer 2: 1.5 s later the same save is mirrored to IndexedDB, and a fresh browser profile with an empty localStorage restores from it.
 // Layer 3: the last 10 runs (plus every reset and restore) are kept as snapshots you can roll back to from RESTORE SAVE.
 // Layer 4: an optional save file on disk (Chrome and Edge on a computer) is rewritten after every change; other browsers get a backup reminder every 10 runs.
-const AS={db:null,fh:null,perm:'none',t:0,busy:0,last:0};
+const AS={db:null,fh:null,perm:'none',t:0,busy:0,last:0,code:''};
+// Safari and phones: no file access, so the share sheet carries a backup to iCloud Drive, Google Drive or Dropbox. The code is kept ready so the share runs inside the tap.
+const asCanShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.txt',{type:'text/plain'})]}))}catch(e){return false}};
+const asSafari=()=>/^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent),asStandalone=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+function asShare(){const d=new Date(),f=new File([AS.code||JSON.stringify(save)],'xybertruck-save-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.txt',{type:'text/plain'});
+ navigator.share({files:[f],title:'Xybertruck save'}).then(()=>{save.bkRuns=save.runs|0;persist();asUI()}).catch(()=>{})}
 function asDB(){if(!AS.db)AS.db=new Promise((ok,no)=>{try{const r=indexedDB.open('xybertruck',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});return AS.db}
 async function idbGet(k){const d=await asDB();return new Promise((ok,no)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
 async function idbPut(k,v){const d=await asDB();return new Promise((ok,no)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})}
 function asQ(){clearTimeout(AS.t);AS.t=setTimeout(asFlush,1500)}
 async function asFlush(){if(AS.busy){asQ();return}AS.busy=1;
- try{await idbPut('latest',JSON.stringify(save))}catch(e){}
+ try{await idbPut('latest',JSON.stringify(save))}catch(e){}try{AS.code=await bkEncode(save)}catch(e){}
  if(AS.fh&&AS.perm==='granted'){try{const w=await AS.fh.createWritable();await w.write(await bkEncode(save));await w.close();AS.last=Date.now()}catch(e){AS.perm='prompt'}}
  AS.busy=0;asUI()}
 async function asSnap(why){try{const L=(await idbGet('snaps'))||[];L.unshift({at:Date.now(),why,runs:save.runs|0,bank:save.bank|0,js:JSON.stringify(save)});if(L.length>10)L.length=10;await idbPut('snaps',L)}catch(e){}}
@@ -4225,19 +4230,19 @@ async function asFillSnaps(){const sel=$('bksel');sel.innerHTML='<option value="
  L.forEach((x,i)=>{const o=document.createElement('option');o.value=i;const d=new Date(x.at);o.textContent=d.toLocaleDateString()+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+x.why+' · '+x.bank.toLocaleString()+' scrap';sel.appendChild(o)});
  sel.onchange=async()=>{const x=L[+sel.value];if(!x)return;$('bkx').value=await bkEncode(JSON.parse(x.js));$('bks').textContent='Autosave loaded into the box. Tap Restore to use it.'}}
 async function asDownload(){const a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(new Blob([await bkEncode(save)],{type:'text/plain'}));a.download='xybertruck-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.txt';document.body.appendChild(a);a.click();a.remove();save.bkRuns=save.runs|0;persist();asUI()}
-async function asLink(){if(!window.showSaveFilePicker){asDownload();return}
+async function asLink(){if(!window.showSaveFilePicker){if(asCanShare())asShare();else asDownload();return}
  try{const h=await showSaveFilePicker({suggestedName:'xybertruck-save.txt',types:[{description:'Xybertruck save',accept:{'text/plain':['.txt']}}]});AS.fh=h;AS.perm='granted';await idbPut('fh',h);save.bkRuns=save.runs|0;persist();await asFlush()}catch(e){}}
 async function asReconnect(){if(!AS.fh)return;try{AS.perm=await AS.fh.requestPermission({mode:'readwrite'});if(AS.perm!=='granted'){asUI();return}
   const txt=(await (await AS.fh.getFile()).text()).trim();if(txt){const o=await bkDecode(txt);if(o&&o.lv&&o.stash&&(o.at|0)>(save.at|0)+5000){await asSnap('before loading the save file');localStorage.setItem(KEY,JSON.stringify(o));location.reload();return}}
   await asFlush()}catch(e){asUI()}}
 async function asUnlink(){AS.fh=null;AS.perm='none';try{await idbPut('fh',null)}catch(e){}asUI()}
-function asUI(){const v=$('asv'),p=$('asp');if(!v||!p)return;const api=!!window.showSaveFilePicker,since=(save.runs|0)-(save.bkRuns|0);
+function asUI(){const v=$('asv'),p=$('asp');if(!v||!p)return;const api=!!window.showSaveFilePicker,sh=!api&&asCanShare(),since=(save.runs|0)-(save.bkRuns|0),hs=asSafari()&&!asStandalone()&&!save.hsTip;
  if(AS.fh&&AS.perm==='granted')v.innerHTML='Auto-save on · browser + file <button id="asx">unlink</button>';
  else if(AS.fh)v.innerHTML='Auto-save on · browser · <button id="asr">reconnect save file</button>';
- else v.innerHTML='Auto-save on · browser · <button id="asl">'+(api?'link a save file':'download a backup')+'</button>';
- const need=AS.fh&&AS.perm!=='granted'?'r':!AS.fh&&since>=10?'b':'';
- p.hidden=!need||state!=='garage';p.textContent=need==='r'?'💾 Tap to reconnect your save file':need==='b'?'💾 '+since+' runs since your last backup · tap to '+(api?'link a save file':'download one'):'';p.dataset.k=need}
-document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='asl')asLink();else if(t.id==='asr')asReconnect();else if(t.id==='asx')asUnlink();else if(t.id==='asp'){t.dataset.k==='r'?asReconnect():asLink()}});
+ else v.innerHTML='Auto-save on · browser · <button id="asl">'+(api?'link a save file':sh?'save to cloud (iCloud, Drive…)':'download a backup')+'</button>';
+ const need=AS.fh&&AS.perm!=='granted'?'r':!AS.fh&&since>=10?'b':hs?'h':'';
+ p.hidden=!need||state!=='garage';p.textContent=need==='r'?'💾 Tap to reconnect your save file':need==='b'?'💾 '+since+' runs since your last backup · tap to '+(api?'link a save file':sh?'save it to iCloud Drive or another cloud':'download one'):need==='h'?'📱 Safari tip: Share → Add to Home Screen and play from there, so Safari never clears your save. Tap to hide':'';p.dataset.k=need}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='asl')asLink();else if(t.id==='asr')asReconnect();else if(t.id==='asx')asUnlink();else if(t.id==='asp'){const k=t.dataset.k;if(k==='r')asReconnect();else if(k==='h'){save.hsTip=1;persist();asUI()}else asLink()}else if(t.id==='bksh')asShare()});
 (async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
  if(asFresh&&!sessionStorage.getItem('xt.asr')){const js=await idbGet('latest');if(js){const o=JSON.parse(js);if(o&&o.lv&&(o.runs|0)>0){sessionStorage.setItem('xt.asr','1');localStorage.setItem(KEY,js);location.reload();return}}}
  AS.fh=(await idbGet('fh'))||null;if(AS.fh&&AS.fh.queryPermission)AS.perm=await AS.fh.queryPermission({mode:'readwrite'});else AS.fh=null;
