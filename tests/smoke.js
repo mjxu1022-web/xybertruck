@@ -24,7 +24,11 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
  for(let i=0;i<10;i++){await E(`if(state==='levelup'&&!R.blPick)pickCard(0);R.shield=99;R.hp=S.maxHp;if(R.sos)for(const f of R.sos)if(Math.hypot(f.x-R.x,f.y-R.y)<200)f.x+=3000;'k'`);await W(400)}
  await check('Dawn Strike runs',`!!R.sweep`);
  await E(`if(R.sweep)R.sweep.end=R.t+.3;'k'`);
+ for(let i=0;i<30;i++){if(await E(`if(state==='levelup'&&!R.blPick)pickCard(0);!!(R.sweep&&R.sweep.wind)`))break;await W(300)}
+ await check('strike wind-down holds casings',`(dropCas(R.x+60,R.y),!!(R.sweep&&R.sweep.wind)&&(R.day||1)===1&&R.bags.some(b=>b.cas))||JSON.stringify([!!R.sweep,R.sweep&&R.sweep.wind,R.t,R.day,state])`);
+ await E(`if(R.sweep&&R.sweep.wind)R.sweep.wind=R.t+.2;'k'`);
  for(let i=0;i<8;i++){await E(`if(state==='levelup'&&!R.blPick)pickCard(0);'k'`);await W(300)}
+ await check('wind clears casings',`!R.bags.some(b=>b.cas)`);
  await check('new day and Infinity',`R.day===2&&!!R.inf||JSON.stringify([R.day,R.inf,R.infBroke,R.left,state,R.t,ST()])`);
  await check('blight card offered',`state==='levelup'&&R.blPick===1`);await E(`pickCard(0);'k'`);await tick(3);
  await check('back to driving',`state==='run'||state==='levelup'`);

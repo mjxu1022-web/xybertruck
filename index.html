@@ -710,10 +710,10 @@ const ITEMS={
  pack:{n:'Charge pack',a:'CHG',w:1,h:1,v:24,c:'#1f9fb8',k:'use',use:'Use in a run: +45 battery.'},
  flare:{n:'Road flare',a:'FLR',w:1,h:1,v:18,c:'#ff4a2a',k:'use',use:'Use in a run: lights up the area around you for 30s, even at night.'},
  decoy:{n:'Decoy beacon',a:'DCY',w:1,h:1,v:26,c:'#e0c030',k:'use',use:'Use in a run: zombies within reach chase the beacon for 12s.'},
- casing:{n:'Shell casing',a:'SHL',w:1,h:1,v:15,c:'#b08a3a',k:'mat',use:'Endgame part. Only drops in fresh Dawn Strike craters outside the green rings, and the strike wind blows them away at sunrise. Pays for Deflector plating, the Shield emitter, Flak beacons and Sandbag racks.'},
+ casing:{n:'Shell casing',a:'SHL',w:1,h:1,v:15,c:'#b08a3a',k:'mat',use:'Endgame part. Only drops in fresh Dawn Strike craters outside the green rings, and the wind blows them away 15s after the strike passes. Pays for Deflector plating, the Shield emitter, Flak beacons and Sandbag racks.'},
  kevlar:{n:'Kevlar hide',a:'KVL',w:1,h:1,v:400,c:'#4a3a5a',k:'mat',use:'Night Stalker trophy. Only drops from a Night Stalker killed during Infinity. Keep one in the stash: +15 projectile rating.'},
  shard:{n:'Infinity shard',a:'INF',w:1,h:1,v:150,c:'#b07fff',k:'mat',use:'Earned for every night survived in Infinity (3 for a Dawn Strike sat out in the open). Goes straight to the stash, so you keep it even if you wreck. Pays for Deflector plating Mk IV and V.'},
- flak:{n:'Flak beacon',a:'FLK',w:1,h:1,v:40,c:'#ff8a3a',k:'use',use:'Use in a run: for 10s Dawn Strike shells and bomber lines go for the beacon instead of the truck.'},
+ flak:{n:'Flak beacon',a:'FLK',w:1,h:1,v:40,c:'#ff8a3a',k:'use',use:'Use in a run: for 10s Dawn Strike shells and bomber lines go for the beacon instead of the truck, and what hits it drops Shell casings 6x as often.'},
  sandbag:{n:'Sandbag rack',a:'SND',w:1,h:1,v:30,c:'#a8925a',k:'use',use:'Use in a run: +10 projectile rating for the rest of the run.'},
  ocell:{n:'Overcharge cell',a:'OVR',w:1,h:1,v:60,c:'#7fe0ff',k:'use',use:'Use in a run: +90 battery and 20s of free boost.'},
  obsidian:{n:'Obsidian',a:'OBS',w:1,h:1,v:20,c:'#3d2f45',k:'mat',use:'Kuna part · common (★). Drops from Kuna crates, wrecks and brutes, and the scrapyard sells it. Pays for early garage levels, Mk II on Kuna gear and most run items.'},
@@ -1046,7 +1046,7 @@ const SHOP=[['obsidian',30,8],['turf',75,4],['icecore',160,2]];
 const DISM={};
 function shopStock(){if(!save.shop||save.shop.run!==save.runs)save.shop={run:save.runs,left:Object.fromEntries(SHOP.map(([id,,n])=>[id,n]))};return save.shop.left}
 const LOOT=[['ap',12],['kit',2],['pack',2]];// 'ap' = the area part of wherever it drops
-const RECIPES=[['g_light',[['obsidian',2]]],['g_grip',[['obsidian',2]]],['g_mag',[['turf',1]]],['g_scope',[['turf',2]]],['p_helm',[['obsidian',3]]],['p_pack',[['obsidian',2],['turf',1]]],['kit',[['obsidian',3]]],['pack',[['obsidian',2]]],['flare',[['obsidian',2]]],['decoy',[['turf',1]]],['ocell',[['icecore',1]]],['flak',[['casing',5],['turf',1]]],['sandbag',[['casing',3],['obsidian',2]]]];
+const RECIPES=[['g_light',[['obsidian',2]]],['g_grip',[['obsidian',2]]],['g_mag',[['turf',1]]],['g_scope',[['turf',2]]],['p_helm',[['obsidian',3]]],['p_pack',[['obsidian',2],['turf',1]]],['kit',[['obsidian',3]]],['pack',[['obsidian',2]]],['flare',[['obsidian',2]]],['decoy',[['turf',1]]],['ocell',[['icecore',1]]],['flak',[['casing',3],['turf',1]]],['sandbag',[['casing',3],['obsidian',2]]]];
 const SLOTS=[['front','FRONT'],['power','POWER'],['tracks','TRACKS'],['weapon','WEAPON'],['charm','CHARM']];
 const BPSRC={flamer:'Kuna: far or night crates, or the Moo-tant\'s first kill',buzz:'Kuna: far or night crates',mines:'Kuna: far or night crates',boom:'Boise: far or night crates, or the Mayor\'s first kill',harpoon:'Boise: far or night crates',drone:'Boise: far or night crates',snow:'Warm Lake: far or night crates, or the Bull Elk\'s first kill',shock:'Warm Lake: far or night crates',tesla:'Warm Lake: far or night crates'};
 const BZR=l=>5+1.5*(l|0),FRONT_RARE=['flamer','buzz','boom','harpoon'];
@@ -1075,7 +1075,7 @@ const UPG=[
  {id:'mines',tab:'w',bp:'mines',parts:l=>upPs(l,5,2,'cowbell'),name:'Mine layer',max:5,cost:l=>80*l,desc:l=>l?`Skill 4 · drops ${1+l} mines in a spread · ${8+5*l} dmg each`:'Unlocks skill 4: proximity mines'},
 ];
 // ===== Infinity: projectile resist, shield ranks, blights =====
-const DEFL_R=[0,10,20,30,45,60],DEFL_P=[[['casing',10]],[['casing',25]],[['casing',50]],[['casing',30],['shard',8]],[['casing',40],['shard',20]]];
+const DEFL_R=[0,10,20,30,45,60],DEFL_P=[[['casing',10]],[['casing',20]],[['casing',35]],[['casing',30],['shard',8]],[['casing',40],['shard',20]]];
 // rating -> share of projectile damage blocked, diminishing, capped at 60%
 function pResOf(r){return Math.min(.6,Math.max(0,r)/(Math.max(0,r)+100))}
 function pRes(){if(!R||!S)return 0;const v=pResOf((S.pres||0)+(R.prB||0));return R.bl&&R.bl.pierce?v*.5:v}
@@ -2488,7 +2488,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.93';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.9.94';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -2948,28 +2948,37 @@ function wreckUpdate(dt){const w=R.wk;if(!w)return;const d=Math.hypot(R.x-w.x,R.
  else R.wkT=Math.max(0,R.wkT-dt*2)}
 // ---- night ending: heat stages, then the Guard's dawn firebomb sweep closing in on the garage ----
 function sweepUpdate(dt){const t=R.t,K=DK(),S0=ST(),warn=R.ow?60:30,rg=R.bl&&R.bl.stalk;
- if(R.sos&&!R.infBroke&&safeAt(R.x,R.y,0)){R.infBroke=1;if(!R.inf)msg('INFINITY ATTEMPT CANCELLED · YOU ENTERED A SAFE ZONE',3)}
+ if(R.sos&&!R.infBroke&&!(R.sweep&&t>=R.sweep.end)&&safeAt(R.x,R.y,0)){R.infBroke=1;if(!R.inf)msg('INFINITY ATTEMPT CANCELLED · YOU ENTERED A SAFE ZONE',3)}
  if(t>=(rg?420:480)*K&&!R.stalker){R.stalker=1;spawnRaider();const z=R.raider;if(z){z.stalker=1;z.name='NIGHT STALKER';z.hp=z.mhp=z.mhp*(rg?2.8:1.4)*(R.inf?Math.pow(1.1,R.inf.n):1);z.shirt='#1a1420';msg('A NIGHT STALKER IS HUNTING YOU',3.5)}}
  if(t>=S0-(R.ow?90:60)&&!R.sos)placeSOS();
  if(t>=S0-warn&&!R.sweepWarn){R.sweepWarn=1;msg('SIREN · DAWN STRIKE IN '+warn+'s · GET TO A GARAGE OR AN SOS FLARE (GREEN RINGS)'+(R.inf||R.infBroke?'':' · OR HOLD THE LINE OUTSIDE THEM FOR INFINITY'),6)}
  if(t<S0)return;
  if(!R.sweep){R.sweep={end:S0+STRIKE_T+Math.min(60,10*infN()),bombT:0,amb:0,fly:4,planes:[]};msg('DAWN STRIKE · GARAGES AND SOS FLARES ARE SAFE · WAIT IT OUT',5)}
  const W2=R.sweep;
- if(t>=W2.end){newDay();return}
- const out=!safeAt(R.x,R.y,0);
+ // wind-down: the shelling stops, and casings stay on the ground for WIND_T seconds before the sunrise wind takes them
+ const calm=t>=W2.end;if(calm){if(!W2.wind){W2.wind=W2.end+WIND_T;W2.planes=W2.planes.filter(b=>!b.boom||b.done);if(R.bags.some(b=>b.cas))msg('THE STRIKE HAS PASSED · GRAB THE CASINGS · THE WIND TAKES THEM IN '+WIND_T+'s',4)}if(t>=W2.wind){newDay();return}}
+ const out=!calm&&!safeAt(R.x,R.y,0);
  // bomber runs: a line of bombs across your path every 12s while you are outside a safe zone
- W2.fly-=dt;if(W2.fly<=0){W2.fly=12;if(R.flak){const F=R.flak;for(let k=-4;k<=4;k++)W2.planes.push({x:F.x+k*20,y:F.y+rnd(-8,8),t:(k+4)*.12+.6,boom:1})}else if(out){const a0=Math.atan2(R.vy,R.vx)||rnd(0,6.283),ca=Math.cos(a0+1.57),sa=Math.sin(a0+1.57);
-  for(let k=-4;k<=4;k++){const x=R.x+R.vx*.6+ca*k*26,y=R.y+R.vy*.6+sa*k*26;if(!safeAt(x,y,26))W2.planes.push({x,y,t:(k+4)*.12+.6,T:(k+4)*.12+.6,boom:1})}
+ if(!calm)W2.fly-=dt;if(W2.fly<=0){W2.fly=12;if(R.flak){const F=R.flak;for(let k=-4;k<=4;k++)W2.planes.push({x:F.x+k*20,y:F.y+rnd(-8,8),t:(k+4)*.12+.6,boom:1,fk:1})}else if(out){const a0=Math.atan2(R.vy,R.vx)||rnd(0,6.283),ca=Math.cos(a0+1.57),sa=Math.sin(a0+1.57);
+  for(let k=-4;k<=4;k++){const x=R.x+R.vx*.6+ca*k*26,y=R.y+R.vy*.6+sa*k*26;if(!safeAt(x,y,-26))W2.planes.push({x,y,t:(k+4)*.12+.6,T:(k+4)*.12+.6,boom:1})}
   W2.planes.push({fly:1,x:R.x-300,y:R.y+rnd(-60,60),t:2.2});msg('BOMBER RUN · GET TO A SAFE ZONE',2)}}
- for(const b of W2.planes){if(b.boom){b.t-=dt;if(b.t<=0&&!b.done){b.done=1;explode(b.x,b.y,30,40,false,'#ff6a1a');if(Math.hypot(R.x-b.x,R.y-b.y)<26){R.sweepHit=R.t;hurtTruck(S.maxHp*.16,1)}}}else{b.t-=dt;b.x+=dt*260}}
+ for(const b of W2.planes){if(b.boom){b.t-=dt;if(b.t<=0&&!b.done){b.done=1;explode(b.x,b.y,30,40,false,'#ff6a1a');if(Math.hypot(R.x-b.x,R.y-b.y)<26){R.sweepHit=R.t;hurtTruck(BOMB_DMG,1)}if(b.fk&&!safeAt(b.x,b.y,0)&&Math.random()<FLAK_CAS)dropCas(b.x,b.y)}}else{b.t-=dt;b.x+=dt*260}}
  W2.planes=W2.planes.filter(b=>b.boom?!b.done:b.t>0);
- const shell=(x,y,tt)=>R.slams.push({x,y,t:tt,T:tt,r:22,dmg:S.maxHp*.12,fall:'#2b2f36',kind:'shell',zd:40});
+ const shell=(x,y,tt,fk)=>R.slams.push({x,y,t:tt,T:tt,r:22,dmg:SHELL_DMG,fall:'#2b2f36',kind:'shell',zd:40,fk});
  // artillery: shells rain on everything outside the safe zones around you, and walk onto you when you are outside one
- W2.amb-=dt;while(W2.amb<=0){W2.amb+=.11;const a=rnd(0,6.283),rr=rnd(20,240),x=R.x+Math.cos(a)*rr,y=R.y+Math.sin(a)*rr;if(!safeAt(x,y,24))shell(x,y,rnd(.9,1.4))}
- if(out||R.flak){W2.bombT-=dt;if(W2.bombT<=0){W2.bombT=Math.max(.6,1.1*Math.pow(.92,infN()));const F=R.flak,x=F?F.x+rnd(-16,16):R.x+R.vx*.8+rnd(-10,10),y=F?F.y+rnd(-16,16):R.y+R.vy*.8+rnd(-10,10);if(!safeAt(x,y,24)){shell(x,y,.9);R.texts.push({x:R.x,y:R.y,z:24,s:'INCOMING!',t:.6,c:'#ff4d4d'})}}}
- for(const z of R.zs)if(!z.dead&&z.t!=='boss'&&Math.random()<dt*.5&&!safeAt(z.x,z.y,0))z.burn=Math.max(z.burn||0,2)}
+ if(!calm)W2.amb-=dt;while(W2.amb<=0){W2.amb+=.11;const a=rnd(0,6.283),rr=rnd(20,240),x=R.x+Math.cos(a)*rr,y=R.y+Math.sin(a)*rr;if(!safeAt(x,y,-22))shell(x,y,rnd(.9,1.4))}
+ if(!calm&&(out||R.flak)){W2.bombT-=dt;if(W2.bombT<=0){W2.bombT=Math.max(.6,1.1*Math.pow(.92,infN()));const F=R.flak,x=F?F.x+rnd(-16,16):R.x+R.vx*.8+rnd(-10,10),y=F?F.y+rnd(-16,16):R.y+R.vy*.8+rnd(-10,10);if(!safeAt(x,y,-22)){shell(x,y,.9,!!F);R.texts.push({x:R.x,y:R.y,z:24,s:'INCOMING!',t:.6,c:'#ff4d4d'})}}}
+ if(!calm)for(const z of R.zs)if(!z.dead&&z.t!=='boss'&&Math.random()<dt*.5&&!safeAt(z.x,z.y,0))z.burn=Math.max(z.burn||0,2)}
 // ---- SOS flares: survivors light them before the dawn strike; they and every garage are spared that night
-const STRIKE_T=75,SAFE_G=150,SAFE_F=110;
+const STRIKE_T=75,SAFE_G=150,SAFE_F=110,WIND_T=15;
+// strike damage is flat HP, so Armor plating helps; Deflector plating cuts it further
+const SHELL_DMG=12,BOMB_DMG=16;
+// Shell casings: 2.5% per shell outside the rings, 15% for shells and bombs drawn to a Flak beacon
+const CAS_P=.025,FLAK_CAS=.15;
+// a casing that would land on a building, water or an unreachable tile goes to the nearest open tile instead
+function dropCas(x,y){const ok=(px,py)=>{if(px<8||py<8||px>WS-8||py>WS-8)return false;const i=tIdx(px,py);return R.m.reach[i]&&!R.solid[i]&&R.m.tiles[i]!==TT.WATER&&!safeAt(px,py,0)};
+ if(!ok(x,y)){let f=null;for(let r=1;r<=6&&!f;r++)for(let k=0;k<8*r&&!f;k++){const a=k/(8*r)*6.283,px=x+Math.cos(a)*r*T,py=y+Math.sin(a)*r*T;if(ok(px,py))f=[px,py]}if(!f)return;x=f[0];y=f[1]}
+ R.bags.push({x,y,items:['casing'],cas:1})}
 // Open World: the map is 4x the field, so its day and night each last 1.5x as long (7:30 + 7:30). DK scales every clock time.
 function DK(){return R&&R.ow?1.5:1}
 function NT(){return 300*DK()}
@@ -3591,7 +3600,7 @@ function update(dt){if(R&&R.ow)OWF.tick();
  R.waves=R.waves.filter(w=>w.r<w.max);
  if(R.fx){for(const q of R.fx)q.t-=dt;R.fx=R.fx.filter(q=>q.t>0)}
  for(const p of R.puddles)p.t-=dt;R.puddles=R.puddles.filter(p=>p.t>0);
- for(const s of R.slams){s.t-=dt;if(s.t<=0){parts(s.x,s.y,3,s.fall||'#ffd0a0',s.fall?10:20,140);if(s.kind==='milk')R.puddles.push({x:s.x,y:s.y,r:rnd(10,15),t:12});if(s.kind==='coin')for(let k=0;k<2;k++)R.picks.push({x:s.x+rnd(-6,6),y:s.y+rnd(-6,6),v:1,t:30,b:rnd(0,6)});decal(s.x,s.y,'rgba(20,16,12,.5)',16,14);R.shake=5;if(s.zd)explode(s.x,s.y,s.r,s.zd,false,'#ff6a1a');if(s.kind==='shell'&&R.sweep&&Math.random()<.025&&!safeAt(s.x,s.y,0))R.bags.push({x:s.x+rnd(-4,4),y:s.y+rnd(-4,4),items:['casing'],cas:1});if(Math.hypot(R.x-s.x,R.y-s.y)<s.r){if(s.kind==='shell')R.sweepHit=R.t;if(s.frost){R.frostT=Math.max(R.frostT,1.2);msg('SNOWBALL · SLOWED',1)}hurtTruck(s.dmg,1)}if(state!=='run')return}}
+ for(const s of R.slams){s.t-=dt;if(s.t<=0){parts(s.x,s.y,3,s.fall||'#ffd0a0',s.fall?10:20,140);if(s.kind==='milk')R.puddles.push({x:s.x,y:s.y,r:rnd(10,15),t:12});if(s.kind==='coin')for(let k=0;k<2;k++)R.picks.push({x:s.x+rnd(-6,6),y:s.y+rnd(-6,6),v:1,t:30,b:rnd(0,6)});decal(s.x,s.y,'rgba(20,16,12,.5)',16,14);R.shake=5;if(s.zd)explode(s.x,s.y,s.r,s.zd,false,'#ff6a1a');if(s.kind==='shell'&&R.sweep&&R.t<R.sweep.end&&Math.random()<(s.fk?FLAK_CAS:CAS_P)&&!safeAt(s.x,s.y,0))dropCas(s.x+rnd(-4,4),s.y+rnd(-4,4));if(Math.hypot(R.x-s.x,R.y-s.y)<s.r){if(s.kind==='shell')R.sweepHit=R.t;if(s.frost){R.frostT=Math.max(R.frostT,1.2);msg('SNOWBALL · SLOWED',1)}hurtTruck(s.dmg,1)}if(state!=='run')return}}
  R.slams=R.slams.filter(s=>s.t>0);
 
  for(const p of R.picks){p.t-=dt;p.b+=dt*5;const dx=R.x-p.x,dy=R.y-p.y,d=Math.hypot(dx,dy)||1;
@@ -3970,7 +3979,7 @@ function hud(){
  if(save.lv.stair&&state==='run'&&!((R.hf=(R.hf|0)+1)%3))drawMini();
  set('hpB','w',clamp(R.hp/S.maxHp*100,0,100)+'%');set('hpT','t',Math.max(0,Math.ceil(R.hp))+'');
  set('batB','w',clamp(R.bat/S.maxBat*100,0,100)+'%');set('batT','t',Math.ceil(R.bat)+'s');
- set('clock','t',(R.sweep?(!safeAt(R.x,R.y,0)?`OUTSIDE A SAFE ZONE · SHELLING! · PASSES IN ${fmt(R.sweep.end-R.t)}`:`DAWN STRIKE · SAFE ZONE · PASSES IN ${fmt(R.sweep.end-R.t)}`):night?`NIGHT ${fmt(ST()-R.t)} TO DAWN STRIKE${R.heat>=2?' · HEAT '+(R.t>=480*DK()?3:2):''}`:`DAY ${fmt(NT()-R.t)} TO DUSK`)+((R.day||1)>1?' · D'+R.day:'')+(R.inf?' · ∞'+R.inf.n+' x'+infPay().toFixed(1):''));set('clock','c',night?'night':'');set('hardb','h',!R.hard);if(R.hard){hardM();set('hardb','t','HARD · OP '+R.hOP+' · ZOMBIE HP x'+R.hM.toFixed(1)+' · SCRAP x'+R.hRew.toFixed(1))}
+ set('clock','t',(R.sweep&&R.sweep.wind?`STRIKE OVER · CASINGS BLOW AWAY IN ${fmt(R.sweep.wind-R.t)}`:R.sweep?(!safeAt(R.x,R.y,0)?`OUTSIDE A SAFE ZONE · SHELLING! · PASSES IN ${fmt(R.sweep.end-R.t)}`:`DAWN STRIKE · SAFE ZONE · PASSES IN ${fmt(R.sweep.end-R.t)}`):night?`NIGHT ${fmt(ST()-R.t)} TO DAWN STRIKE${R.heat>=2?' · HEAT '+(R.t>=480*DK()?3:2):''}`:`DAY ${fmt(NT()-R.t)} TO DUSK`)+((R.day||1)>1?' · D'+R.day:'')+(R.inf?' · ∞'+R.inf.n+' x'+infPay().toFixed(1):''));set('clock','c',night?'night':'');set('hardb','h',!R.hard);if(R.hard){hardM();set('hardb','t','HARD · OP '+R.hOP+' · ZOMBIE HP x'+R.hM.toFixed(1)+' · SCRAP x'+R.hRew.toFixed(1))}
  {const g=Math.round(R.grade*100),show=Math.abs(g)>=3;set('grade','h',!show);if(show){set('grade','t',(g>0?'▲ ':'▼ ')+Math.abs(g)+'%');set('grade','c',g<0?'dn':'')}}
  set('scrap','t',R.scrap+'');{const qs=(R.sites||[]).filter(st=>st.q);const hq=qs.map(st=>{const ok=R.qd&&R.qd[st.q];return `<div class="${ok?'ok':''}" style="--jc:${CREW[st.qj.g].c}">${ok?'✔ ':'◆ '}${QDEF[st.qj.q].n}${ok?' · EXTRACT TO GET PAID':st.done?' · LEFT':''}</div>`}).join('');if(hq!==R.qhudS){R.qhudS=hq;$('qhud').innerHTML=qs.length?'<div style="--jc:#ffd34d">QUEST JOURNAL</div>'+hq:''}}set('bagn','t',bagCap(R.inv));set('lvn','t',R.lvl+'');set('xpB','w',clamp(R.xp/R.need*100,0,100)+'%');
  set('warn','h',!R.warn);set('ext','h',!(R.extT>0));set('extB','w',clamp(R.extT/3*100,0,100)+'%');
