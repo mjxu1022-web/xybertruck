@@ -2483,7 +2483,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.91';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.9.92';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -2954,7 +2954,7 @@ function sweepUpdate(dt){const t=R.t,K=DK(),S0=ST(),warn=R.ow?60:30,rg=R.bl&&R.b
  const out=!safeAt(R.x,R.y,0);
  // bomber runs: a line of bombs across your path every 12s while you are outside a safe zone
  W2.fly-=dt;if(W2.fly<=0){W2.fly=12;if(R.flak){const F=R.flak;for(let k=-4;k<=4;k++)W2.planes.push({x:F.x+k*20,y:F.y+rnd(-8,8),t:(k+4)*.12+.6,boom:1})}else if(out){const a0=Math.atan2(R.vy,R.vx)||rnd(0,6.283),ca=Math.cos(a0+1.57),sa=Math.sin(a0+1.57);
-  for(let k=-4;k<=4;k++){const x=R.x+R.vx*.6+ca*k*26,y=R.y+R.vy*.6+sa*k*26;if(!safeAt(x,y,26))W2.planes.push({x,y,t:(k+4)*.12+.6,boom:1})}
+  for(let k=-4;k<=4;k++){const x=R.x+R.vx*.6+ca*k*26,y=R.y+R.vy*.6+sa*k*26;if(!safeAt(x,y,26))W2.planes.push({x,y,t:(k+4)*.12+.6,T:(k+4)*.12+.6,boom:1})}
   W2.planes.push({fly:1,x:R.x-300,y:R.y+rnd(-60,60),t:2.2});msg('BOMBER RUN · GET TO A SAFE ZONE',2)}}
  for(const b of W2.planes){if(b.boom){b.t-=dt;if(b.t<=0&&!b.done){b.done=1;explode(b.x,b.y,30,40,false,'#ff6a1a');if(Math.hypot(R.x-b.x,R.y-b.y)<26){R.sweepHit=R.t;hurtTruck(S.maxHp*.16,1)}}}else{b.t-=dt;b.x+=dt*260}}
  W2.planes=W2.planes.filter(b=>b.boom?!b.done:b.t>0);
@@ -3799,6 +3799,16 @@ const VC=128;function visIdx(m){if(m._vb)return m._vb;const g=new Map(),cell=k=>
  for(const tr of m.treeP){const x=tr.x-tr.y+OX,y=(tr.x+tr.y)/2-liftAt(tr.x,tr.y);cell(Math.floor(x/VC)*65536+Math.floor(y/VC)).t.push(tr)}
  return m._vb={g,f:0,st:new Int32Array(m.spr.length)}}
 const fxRing=(x,y,r0,r1,T,c,k)=>{(R.fx||(R.fx=[])).push({x,y,r0,r1,t:T,T,c,k:k||''})};
+function shellMark(x,y,r,f,fall){const gx=Math.round(PX(x,y)),gy=Math.round(PY(x,y,0));{const m=r*2+40;if(gx<-m||gx>W+m||gy<-m||gy>H+m)return}ctx.save();
+ isoPath(x,y,r,40);ctx.fillStyle=`rgba(255,30,10,${(.14+.3*f).toFixed(3)})`;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.stroke();
+ ctx.lineWidth=1.5;ctx.strokeStyle=f>.75&&(R.t*16|0)%2?'#ffffff':'#ff2a1a';ctx.stroke();
+ if(f>0){isoPath(x,y,r*f,32);ctx.fillStyle='rgba(255,170,40,.45)';ctx.fill()}
+ ctx.fillStyle='#000';ctx.fillRect(gx-4,gy,9,1);ctx.fillRect(gx,gy-2,1,5);ctx.fillStyle='#ffd34d';ctx.fillRect(gx-3,gy,7,1);ctx.fillRect(gx,gy-1,1,3);
+ if(fall){const h=(1-f)*150,sy=Math.round(PY(x,y,h)),k=1-f;ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(gx,gy,2+4*f,1+2*f,0,0,6.283);ctx.fill();
+  ctx.fillStyle='rgba(255,140,40,.5)';ctx.fillRect(gx-1,sy-10-Math.round(k*10),3,10+Math.round(k*10));
+  ctx.fillStyle='#000';ctx.fillRect(gx-3,sy-6,7,9);ctx.fillStyle='#ffd34d';ctx.fillRect(gx-2,sy-5,5,7);ctx.fillStyle='#fff';ctx.fillRect(gx-1,sy+1,3,1);ctx.fillStyle='#c84a1a';ctx.fillRect(gx-2,sy-5,5,2)}
+ ctx.restore()}
+function isoPath(x,y,r,n){ctx.beginPath();for(let i=0;i<=n;i++){const a=i/n*6.283,wx=x+Math.cos(a)*r,wy=y+Math.sin(a)*r,sx=PX(wx,wy),sy=PY(wx,wy,0);i?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy)}ctx.closePath()}
 function ring(x,y,r,col,n=40){ctx.fillStyle=col;const k=6.283/n;for(let i=0;i<n;i++){const a=i*k,wx=x+Math.cos(a)*r,wy=y+Math.sin(a)*r,sx=PX(wx,wy);if(sx<-2||sx>W+2)continue;const sy=PY(wx,wy,0);if(sy<-2||sy>H+2)continue;ctx.fillRect(Math.round(sx),Math.round(sy),1,1)}}
 const EAL=[];let FRN=0;function edgeArrow(wx,wy,col,label){const gx=PX(wx,wy),gy=PY(wx,wy,0);if(gx>-10&&gx<W+10&&gy>-10&&gy<H+10)return;
  const dx=gx-W/2,dy=gy-H/2,k=Math.min((W/2-16)/Math.abs(dx||1e-3),(H/2-16)/Math.abs(dy||1e-3)),px=W/2+dx*k,py=clamp(H/2+dy*k,40,H-42),a=Math.atan2(dy,dx);
@@ -3826,7 +3836,7 @@ function draw(){
  if(R.flak){const x=Math.round(PX(R.flak.x,R.flak.y)),y=Math.round(PY(R.flak.x,R.flak.y,0));ctx.fillStyle='#333';ctx.fillRect(x-2,y-3,4,3);ctx.fillStyle=(R.t*8|0)%2?'#ff8a3a':'#ffe08a';ctx.fillRect(x,y-6,1,3);ring(R.flak.x,R.flak.y,60*(1-R.flak.t%1),'rgba(255,138,58,.5)',30)}
  if(R.shU>0){const a=clamp(R.shU,0,1);ring(R.x,R.y,22,`rgba(140,210,255,${.85*a})`,40);ring(R.x,R.y,19,`rgba(140,210,255,${.35*a})`,40)}
  for(const b of R.bags)if(b.cas){const x=Math.round(PX(b.x,b.y)),y=Math.round(PY(b.x,b.y,0));ctx.fillStyle=(R.t*6|0)%2?'#ffd34d':'#b08a3a';ctx.fillRect(x-1,y-3,2,3)}
- for(const s of R.slams){const T0=s.T||1.1;ring(s.x,s.y,s.r,'#ff3030',48);ring(s.x,s.y,s.r*clamp(1-s.t/T0,0,1),'#ff9a3a',36);if(s.snow){const f=clamp(1-s.t/T0,0,1),bx=s.ox+(s.x-s.ox)*f,by=s.oy+(s.y-s.oy)*f,h=26+70*4*f*(1-f)*(1-.3*f),gx=Math.round(PX(bx,by)),gy=Math.round(PY(bx,by,0)),x=Math.round(PX(bx,by)),y=Math.round(PY(bx,by,h));
+ for(const s of R.slams){const T0=s.T||1.1;if(s.kind==='shell'){shellMark(s.x,s.y,s.r,clamp(1-s.t/T0,0,1),1);continue}ring(s.x,s.y,s.r,'#ff3030',48);ring(s.x,s.y,s.r*clamp(1-s.t/T0,0,1),'#ff9a3a',36);if(s.snow){const f=clamp(1-s.t/T0,0,1),bx=s.ox+(s.x-s.ox)*f,by=s.oy+(s.y-s.oy)*f,h=26+70*4*f*(1-f)*(1-.3*f),gx=Math.round(PX(bx,by)),gy=Math.round(PY(bx,by,0)),x=Math.round(PX(bx,by)),y=Math.round(PY(bx,by,h));
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(gx-2,gy-1,5,2);ctx.fillStyle='rgba(220,240,255,.35)';for(let k=1;k<4;k++){const g=Math.max(0,f-k*.04),qx=s.ox+(s.x-s.ox)*g,qy=s.oy+(s.y-s.oy)*g;ctx.fillRect(Math.round(PX(qx,qy)),Math.round(PY(qx,qy,26+70*4*g*(1-g)*(1-.3*g))),2,2)}
   ctx.fillStyle='#8fb8d0';ctx.fillRect(x-3,y-2,7,6);ctx.fillRect(x-2,y-3,5,8);ctx.fillStyle='#e8f6ff';ctx.fillRect(x-2,y-2,5,4);ctx.fillStyle='#ffffff';ctx.fillRect(x-1,y-2,2,2);continue}
  if(s.fall){const x=Math.round(PX(s.x,s.y)),y=Math.round(PY(s.x,s.y,s.t*120));ctx.fillStyle=s.fall;ctx.fillRect(x-2,y-2,5,5);ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(x-1,y-2,2,1)}}
@@ -3845,7 +3855,11 @@ function draw(){
  if(R.sos){const zs=safeZones(),out=!safeAt(R.x,R.y,0),ph=R.t*6|0;
   if(R.sweep&&out){ctx.fillStyle=`rgba(255,40,10,${(.07+.05*Math.sin(R.t*7)).toFixed(3)})`;ctx.fillRect(0,0,W,H)}
   for(const z of zs){if(Math.abs(z.x-R.x)>z.r+W&&Math.abs(z.y-R.y)>z.r+H)continue;const n=Math.max(48,z.r*6.283/6|0);
-   for(let k=0;k<n;k++){const a=k/n*6.283,x=Math.round(PX(z.x+Math.cos(a)*z.r,z.y+Math.sin(a)*z.r)),y=Math.round(PY(z.x+Math.cos(a)*z.r,z.y+Math.sin(a)*z.r,0));if(!on(x,y,6))continue;ctx.fillStyle=((k+ph)%6)<3?SZC()[0]:SZC()[1];ctx.fillRect(x-1,y-1,3,2)}}
+   const C=SZC(),pu=.5+.5*Math.sin(R.t*6);isoPath(z.x,z.y,z.r,Math.max(64,n));ctx.save();
+   ctx.globalAlpha=R.sweep?.9+.5*pu:.75;ctx.fillStyle=C[2];ctx.fill();ctx.globalAlpha=1;
+   ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.55)';ctx.stroke();
+   ctx.lineWidth=2.5;ctx.strokeStyle=C[0];ctx.globalAlpha=R.sweep?.8+.2*pu:1;ctx.stroke();ctx.globalAlpha=1;
+   ctx.setLineDash([5,5]);ctx.lineDashOffset=-(R.t*18)%10;ctx.lineWidth=1;ctx.strokeStyle=C[1];ctx.stroke();ctx.restore()}
   for(const f of R.sos){const x=Math.round(PX(f.x,f.y)),y=Math.round(PY(f.x,f.y,0));if(!on(x,y,60))continue;const fl=(R.t*12+f.ph)|0;
    ctx.fillStyle='rgba(255,60,30,.18)';ctx.beginPath();ctx.ellipse(x,y,16,8,0,0,6.283);ctx.fill();
    for(let i=0;i<9;i++){const k=(R.t*.8+i/9+f.ph)%1,sx=x+Math.sin(k*9+f.ph+i)*(2+k*8),sy=y-6-k*48;ctx.fillStyle=`rgba(${i%2?'255,90,70':'200,190,190'},${(.55*(1-k)).toFixed(2)})`;const sz=2+k*5|0;ctx.fillRect(sx-sz/2|0,sy-sz/2|0,sz,sz)}
@@ -3853,7 +3867,7 @@ function draw(){
    ctx.fillStyle='#000';ctx.fillText('SOS',x-8,y-13);ctx.fillStyle='#ff5a3a';ctx.fillText('SOS',x-9,y-14)}
   if(out){const z=nearestSafe();if(z){const a=Math.atan2(R.y-z.y,R.x-z.x),lx=Math.round(PX(z.x+Math.cos(a)*z.r,z.y+Math.sin(a)*z.r)),ly=Math.round(PY(z.x+Math.cos(a)*z.r,z.y+Math.sin(a)*z.r,0));
    if(on(lx,ly,-10)){const tx='▼ SAFE ZONE ▼';ctx.fillStyle='#000';ctx.fillText(tx,lx+1,ly-7);ctx.fillStyle='#5aff7a';ctx.fillText(tx,lx,ly-8)}}}}
- if(R.sweep)for(const b of R.sweep.planes){const x=Math.round(PX(b.x,b.y)),y=Math.round(PY(b.x,b.y,0));if(!on(x,y,40))continue;if(b.fly){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x-14,y-2,28,4);ctx.fillRect(x-3,y-10,6,20)}else if((R.t*10|0)%2){ctx.fillStyle='#ff4d1a';ctx.fillRect(x-2,y-2,4,4)}}
+ if(R.sweep)for(const b of R.sweep.planes){const x=Math.round(PX(b.x,b.y)),y=Math.round(PY(b.x,b.y,0));if(!on(x,y,40))continue;if(b.fly){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x-14,y-2,28,4);ctx.fillRect(x-3,y-10,6,20)}else shellMark(b.x,b.y,26,clamp(1-b.t/(b.T||1.5),0,1),0)}
  for(const b of R.bags){const x=Math.round(PX(b.x,b.y)),y=Math.round(PY(b.x,b.y,0));if(!on(x,y,10))continue;ctx.fillStyle=b.boss?'#ffd34d':'#6a4a2a';ctx.fillRect(x-3,y-4,6,4);ctx.fillStyle='#2a1a0a';ctx.fillRect(x-1,y-5,2,1)}
 
  const Ls=[],m=R.m;
