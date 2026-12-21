@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.9.102</span></p>
+<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.10.0</span></p>
 </header>
 
 <main>
@@ -120,6 +120,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 #helib{right:auto;left:1.6cqw;width:8cqw;color:#9fd8ff}
 #helib.used{opacity:.35}
 #flyb{right:auto;left:10.6cqw;width:8cqw;color:#9fe8ff}#flyb.on{box-shadow:inset 0 0 0 2px #7fe0ff;color:#fff}
+#autob{right:auto;left:19.6cqw;width:8cqw;color:#ffd34d}#hud.sky .tc,#hud.sky #qhud,#hud.sky #abar,#hud.sky #mini,#hud.sky #helib,#hud.sky #warn{display:none}
 #spdb.on{box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
 #mini{position:absolute;right:1.6cqw;bottom:9.6cqw;width:13cqw;aspect-ratio:1;image-rendering:pixelated;border:2px solid #000;box-shadow:0 0 0 2px var(--edge);pointer-events:auto;cursor:pointer;background:#0c0a08}
 #mapm .box{width:auto;max-width:94cqw;display:grid;grid-template-columns:46cqw minmax(0,26cqw);gap:1.6cqw;align-items:start;text-align:left}
@@ -149,6 +150,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
  <button id="mapb" class="bagb" hidden><kbd>N</kbd><span>MAP</span></button>
  <button id="helib" class="bagb" hidden><kbd>H</kbd><span>HELI</span></button>
  <button id="flyb" class="bagb" hidden><kbd>F</kbd><span id="flyt">FLY</span></button>
+ <button id="autob" class="bagb" hidden><kbd>E</kbd><span>AUTO</span></button>
  <button id="spdb" class="bagb"><kbd>X</kbd><span id="spdt">1x</span></button>
 </div>
 
@@ -339,7 +341,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .info b{color:var(--ink)}
 </style>
 <div class="zinfo"><h2 id="zinfoT">Zone</h2><ul><li id="zinfoD"></li><li id="zinfoM"></li></ul></div>
-<div><h2>Controls</h2><ul><li><b>Move</b> WASD or arrows. On a phone, drag anywhere on the game</li><li><b>Skills</b> keys 1–5 (Space = boost, 5 = Shield once you own the emitter)</li><li><b>Bag</b> I or Tab · <b>Map</b> N · <b>Pause</b> Esc</li><li><b>Fly</b> F, in Open World once the solar panels are maxed. F again to belly flop</li><li><b>Chopper</b> H, once you own Heli extraction</li><li><b>Raid map</b> M or tap the minimap to see the whole dungeon</li><li><b>Marksman shot</b> in a raid, stand still and hold your aim steady (right mouse, or hold the aim stick inside its ring) until the sight turns gold, then click or let go: longer reach, double damage, dead on. A scope reaches further, steadies faster and pulls the view back</li><li><b>Flashlight</b> L or the LIGHT button switches it off: harder to spot, and with night goggles on your head you see in green. Zombies caught in the beam are dazzled</li><li><b>Stealth</b> a suppressor makes hits on unaware zombies land extra hard, and zombies that lose sight of you give up and doze off sooner</li><li><b>Abandon a raid</b> Esc or P inside a raid (on a phone, the red ✕ QUIT button under the minimap)</li><li><b>Night run</b> the ☾ button next to Deploy</li><li><b>Game speed</b> X or the speed button: 1x, 1.5x, 2x, 5x</li><li><b>Settings</b> ⚙ in the garage or SETTINGS on the pause screen: three save slots, rebind any key, safe-zone colour (blue or white for red-green colour blindness)</li><li><b>Field Guide</b> the notice board by the house door, or the GUIDE tab: steps that show you the game and pay as you go. PROGRESS has Records, every currency and your run log</li><li><b>Bench</b> in the garage crafts flares, decoys and more</li><li>North points up-right on screen</li></ul></div>
+<div><h2>Controls</h2><ul><li><b>Move</b> WASD or arrows. On a phone, drag anywhere on the game</li><li><b>Skills</b> keys 1–5 (Space = boost, 5 = Shield once you own the emitter)</li><li><b>Bag</b> I or Tab · <b>Map</b> N · <b>Pause</b> Esc</li><li><b>Fly</b> F, in Open World once the solar panels are maxed. In the sky: left and right turn, up boosts, E flies itself, F lands</li><li><b>Chopper</b> H, once you own Heli extraction</li><li><b>Raid map</b> M or tap the minimap to see the whole dungeon</li><li><b>Marksman shot</b> in a raid, stand still and hold your aim steady (right mouse, or hold the aim stick inside its ring) until the sight turns gold, then click or let go: longer reach, double damage, dead on. A scope reaches further, steadies faster and pulls the view back</li><li><b>Flashlight</b> L or the LIGHT button switches it off: harder to spot, and with night goggles on your head you see in green. Zombies caught in the beam are dazzled</li><li><b>Stealth</b> a suppressor makes hits on unaware zombies land extra hard, and zombies that lose sight of you give up and doze off sooner</li><li><b>Abandon a raid</b> Esc or P inside a raid (on a phone, the red ✕ QUIT button under the minimap)</li><li><b>Night run</b> the ☾ button next to Deploy</li><li><b>Game speed</b> X or the speed button: 1x, 1.5x, 2x, 5x</li><li><b>Settings</b> ⚙ in the garage or SETTINGS on the pause screen: three save slots, rebind any key, safe-zone colour (blue or white for red-green colour blindness)</li><li><b>Field Guide</b> the notice board by the house door, or the GUIDE tab: steps that show you the game and pay as you go. PROGRESS has Records, every currency and your run log</li><li><b>Bench</b> in the garage crafts flares, decoys and more</li><li>North points up-right on screen</li></ul></div>
 <div><h2>Zones and bosses</h2><ul><li><b>Kuna</b> ★ · the Moo-tant at Kuna Cave → Blue-Yeti5000</li><li><b>Boise–Meridian</b> · the Mayor on the blue turf → Stairlink mini200 (map)</li><li><b>Warm Lake</b> · the Mutant Bull Elk on the frozen lake → Inferno Treads</li><li><b>After dark</b> · bosses frenzy and drop extra loot, and a night raider brings a heavy weapon. From 7:00 elites join in, at 8:00 a Night Stalker hunts you, and at 9:00 survivors light SOS FLARES around the map. Every SOS flare and every garage is a safe zone (green ring, also on the map). At 9:30 a siren warns you and at 10:00 the DAWN STRIKE starts: for 75 s artillery and bombers hit everything outside the safe zones. Wait it out in one and the run carries on into the next day (zombies 25% tougher each day). Or HOLD THE LINE: stay outside every green ring from 9:00 until the strike passes and the run turns into ∞ INFINITY, where every dawn adds a Blight, longer strikes and fewer flares, and pays a bigger scrap multiplier plus Infinity shards you keep even if you wreck. Shells, bombs, spit, boulders and boss blasts are projectiles: Deflector plating (garage, built from Shell casings found in strike craters) and the Shield skill (5) cut them, or extract at a garage during the strike for +25% scrap</li><li><b>Front weapons</b> · flamethrower, Buzzsaw ram, Nail cannon, Whale harpoon, Snow blower and Shock grille. Find a blueprint in far or night crates, extract, then craft it at the BENCH. A boss killed at night always drops its own weapon, Rare or Epic</li><li><b>Luck charms</b> · five tiers: Triangle (+10 luck), Square (+20), Pentagon (+35), Hexagon (+60), Heptagon (+100). Put one in the CHARM slot; charms you pick up during a run add their luck while they ride in the truck bag. Luck caps at 100 and raises gear drop chances, pushes rarity up (at 100 every gear drop is Legendary or Set), improves bonus rolls, crafting and Mk upgrades. Fuse 3 of a tier into the next one from the charm's card. Every boss drops a charm, its tier rolled with your luck</li><li><b>Gear rarity</b> · every roll is Rare 30%, Epic 30%, Legendary 20% or Set 20% (heavy weapons have no sets: Rare 40%, Epic 40%, Legendary 20%). Rare (blue, 1 bonus), Epic (purple, 2), Legendary (gold, each with its own crew name such as Greg's Taser Grid, Mingjie's Plasma Cutter, Xay's Keg Launcher or Santy's Elk Stopper, 3 stronger bonuses, 4 on power and tracks, plus a legendary effect named for the crew member, like Greg's Taser Grid paying 3x scrap or Xay's Keg Launcher spraying beer foam). Bonuses scale with rarity: an Epic bonus is 1.4x a Rare one, a Legendary 1.9x and a Set piece 1.6x, and Mk upgrades add more on rarer gear. <b>Crew sets</b> (green): Greg's PPM (Kuna), Mingjie's Small House Inside (Boise–Meridian), Xay's Flowering Buds (Warm Lake) and Santy's Chopped Barrel (anywhere, rarest). Two pieces give a stat bonus; all three unlock a unique power: PAYDAY, SAFE ROOM, HAPPY HOUR or DOUBLE BARREL. Sets drop from bosses and far or night crates. Tap any gear to open its card: upgrade it Mk I to Mk III (fronts gain damage, reach and a special such as a wider snow cone or longer zap chains; power and tracks gear gain 15% to 40% per Mk, more on rarer gear), or salvage it</li><li><b>Parts</b> · one per area and one per boss. Kuna obsidian (★, common, the scrapyard sells it), Boise–Meridian blue turf (★★), Warm Lake ice core (★★★), plus the Moo-tant's cowbell, the Mayor's sash and the Bull Elk's antler from boss kills. Low garage levels cost obsidian, mid levels turf, top levels ice core, and the last level of a big upgrade also needs a boss part. Mk II on gear costs its own area part, Mk III the next rarer part plus that area's boss part</li><li><b>Open world</b> · one map. Kuna (★) and Boise–Meridian (★★) touch, SH-69 links Greg's place to Mingjie's place, and Highway 55 climbs a mountain pass to Warm Lake (★★★). Leave from any garage and extract at any garage. Danger and loot follow the region you are in</li><li><b>Hills</b> · real elevation. Climbing slows you and drains the battery, rolling downhill is quicker and trickle-charges. Snow and ice slide downhill. Grades over 3% show under the road name. Kuna's relief is exaggerated, Boise–Meridian is mostly flat, the pass is gentle</li><li><b>Dying</b> · you keep half the run's scrap. Your bag waits in a wreck for your next run: park next to it to load it back</li><li>Loot only counts once you extract with it</li><li>Ram cars, trees and roadside junk. A max-level ram plow or rockets flatten buildings</li></ul></div>
 <div><h2>Real maps</h2><ul><li>Streets and buildings are baked from real OpenStreetMap data (© OpenStreetMap contributors), with roads widened for driving</li><li>Heights come from Terrain Tiles on AWS (Mapzen), sampled at about 30 m</li><li>Each boss waits at its real landmark. Emmett, Horseshoe Bend, Star–Middleton, Swan Falls and Idaho City fill the rest of the map from Overture Maps data (© OpenStreetMap contributors, Overture Maps Foundation). The mountain pass is made up</li></ul></div>
 </section>
@@ -2570,7 +2572,7 @@ function domeDraw(tx,ty,half){const mk=save.lv.deflect|0,sh=clamp(R.shU||0,0,1),
  hi(()=>{for(let i=0;i<n;i++){const l=half?i:n-1-i;DOME.render(ctx,tx,ty,ZM,{mk:l?0:mk,lay:l,t:R.t,hits:n>1?H.map(h=>({...h,t0:h.t0+.09*(n-1-l)})):H,sh,glow:R.t<NT()?0:.35*(1-sh)},half)}})}
 // the parked truck in the garage wears the same dome, with a test hit every 5s to show what it does
 function domePark(c,x,y,s,t,half){const mk=save.lv.deflect|0;if(!mk)return;const k=Math.floor(t/5),a=k*2.4;DOME.render(c,x,y,s,{mk,t,hits:[{d:[Math.cos(a)*.7,Math.sin(a)*.7,.7],t0:k*5+2,p:.9}],glow:0,z:2},half)}
-const VERSION='v0.9.102';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.10.0';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3237,7 +3239,7 @@ function useSkill(i){const s=SKL[i];if(state!=='run'||!s||!s.ok()||R.cds[i]>0||R
 /* ================= input ================= */
 const keys=new Set(),joy={on:false,id:null,ox:0,oy:0,dx:0,dy:0};
 const cpt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
-cv.addEventListener('pointerdown',e=>{if(state!=='run')return;const p=cpt(e);Object.assign(joy,{on:true,id:e.pointerId,ox:p[0],oy:p[1],dx:0,dy:0});try{cv.setPointerCapture(e.pointerId)}catch(err){}});
+cv.addEventListener('pointerdown',e=>{if(state!=='run')return;const p=cpt(e);if(R.sky&&SKY.tap(p[0]*ZM,p[1]*ZM))return;Object.assign(joy,{on:true,id:e.pointerId,ox:p[0],oy:p[1],dx:0,dy:0});try{cv.setPointerCapture(e.pointerId)}catch(err){}});
 cv.addEventListener('pointermove',e=>{if(!joy.on||e.pointerId!==joy.id)return;const p=cpt(e);let dx=p[0]-joy.ox,dy=p[1]-joy.oy;const l=Math.hypot(dx,dy),m=22;if(l>m){dx*=m/l;dy*=m/l}joy.dx=dx/m;joy.dy=dy/m});
 const jend=e=>{if(e.pointerId===joy.id){joy.on=false;joy.dx=joy.dy=0}};
 cv.addEventListener('pointerup',jend);cv.addEventListener('pointercancel',jend);
@@ -3249,7 +3251,7 @@ addEventListener('keydown',e=>{
  if((state==='inv'||state==='rinv')&&(k==='i'||k==='b'||k==='tab'||k==='escape')){closeInv();return}
  if(state==='map'&&(k==='n'||k==='escape')){closeMap();return}
  if(state==='map'&&(k==='+'||k==='='||k==='-')){mapZoom(k==='-'?.5:2);return}
- if(state==='run'){if(k>='1'&&k<='5')useSkill(+k-1);if(k===' ')useSkill(0);if(k==='escape'||k==='p')pause(true);if(k==='i'||k==='tab'){openInv();return}if(k==='n'){openMap();return}if(k==='h'){callHeli();return}if(k==='f'){flyKey();return}if(k==='x'){setSpeed((save.speed|0)+1);msg('SPEED '+SPEEDS[save.speed]+'x',1);return}}
+ if(state==='run'){if(k>='1'&&k<='5')useSkill(+k-1);if(k===' ')useSkill(0);if(k==='escape'||k==='p')pause(true);if(k==='i'||k==='tab'){openInv();return}if(k==='n'){openMap();return}if(k==='h'){callHeli();return}if(k==='f'){flyKey();return}if(k==='e'&&R.sky){SKY.auto();return}if(k==='x'){setSpeed((save.speed|0)+1);msg('SPEED '+SPEEDS[save.speed]+'x',1);return}}
  else if(state==='paused'&&(k==='escape'||k==='p'))pause(false);
  keys.add(k);
 });
@@ -3327,11 +3329,12 @@ function hopUpdate(dt){if(!R.hop)return;R.hop.t+=dt;const sp=Math.hypot(R.vx,R.v
  if(R.hop.t>=R.hop.T){R.hop=null;if(R.solid[tIdx(R.x,R.y)]===4&&save.lv.solar>=3)startHop();else{parts(R.x,R.y,2,'#c8b89a',8,50);R.shake=Math.max(R.shake,1.5)}}}
 function hopZ(){if(!R||!R.hop)return 0;const f=R.hop.t/R.hop.T;return 13*4*f*(1-f)}
 /* ================= low flight (Open World, maxed solar panels) ================= */
-// F takes off on the solar wings and comes down again as a belly flop. In the air nothing on the ground touches the truck and it
-// touches nothing on the ground: no loot, raids or extraction until it lands. Speed builds up on a straight line; too slow and it stalls.
-const FLYZ=38,FLY_SLOW=1.8,FLY_FAST=4;
+// F takes off on the solar wings and climbs into the high flight view (SKY). Landing there drops the truck back onto the ground
+// as a belly flop. Between the two the truck touches nothing on the ground: no loot, raids or extraction until it lands.
+const FLYZ=150;// height where the ground view hands over to the sky
+
 const flyHow=w=>matchMedia('(pointer:coarse)').matches?'TAP '+w:'F TO '+w;
-const canFly=()=>save.lv.solar>=3,airborne=()=>!!(R&&R.fly),flyZ=()=>R&&R.fly?R.fly.z:0;
+const canFly=()=>save.lv.solar>=3,flyZ=()=>R&&R.fly?R.fly.z:0;
 // nearest clear, reachable tile: where the truck comes down
 function landSpot(x,y,mr){const n=N,cx=clamp(x/T|0,2,n-3),cy=clamp(y/T|0,2,n-3),sol=R.solid,rc=R.m.reach;
  const ok=(a,b)=>{if(a<2||b<2||a>=n-2||b>=n-2)return false;const i=b*n+a;return !sol[i]&&rc[i]&&!sol[i+1]&&!sol[i-1]&&!sol[i+n]&&!sol[i-n]};
@@ -3339,42 +3342,39 @@ function landSpot(x,y,mr){const n=N,cx=clamp(x/T|0,2,n-3),cy=clamp(y/T|0,2,n-3),
  for(let q=1;q<=mr;q++){let b=null,bd=1e9;const t=(a,c)=>{if(ok(a,c)){const d=(a-cx)**2+(c-cy)**2;if(d<bd){bd=d;b=[a,c]}}};
   for(let k=-q;k<=q;k++){t(cx+k,cy-q);t(cx+k,cy+q);t(cx-q,cy+k);t(cx+q,cy+k)}if(b)return{x:b[0]*T+8,y:b[1]*T+8}}
  return null}
-const gSpot=()=>R.fly?R.fly.spot||landSpot(R.x,R.y,250)||R:R;
-function flyKey(){if(state!=='run'||!R)return;const F=R.fly;
- if(F){if(F.mode!=='down')flyDown();return}
+const gSpot=()=>R.sky?R.sky.ret:R.fly?R.fly.spot||landSpot(R.x,R.y,250)||R:R;
+function flyKey(){if(state!=='run'||!R)return;
+ if(R.sky){SKY.land();return}if(R.fly||R.flyCd>0)return;
  if(!R.ow){if(canFly())msg('THE WINGS NEED REAL SKY · FLY IN OPEN WORLD',2);return}
  if(!canFly()){msg('MAX THE SOLAR PANELS TO FLY',2);return}
- if(R.heli||R.flyCd>0)return;
+ if(R.heli)return;
+ if(!SKY.ready()){msg('WINGS WARMING UP · TRY AGAIN IN A MOMENT',1.6);return}
  if(R.bat<5){msg('NOT ENOUGH BATTERY TO FLAP',1.6);return}
  if(R.zs.some(z=>z.t==='boss'&&!z.dead&&z.mode!=='sleep'&&Math.hypot(z.x-R.x,z.y-R.y)<420)){msg('NOT WHILE THE BOSS IS LOOKING',1.8);return}
- flyUp(0)}
-function flyUp(chain){const first=!R.flyN&&!chain;R.flyN=(R.flyN||0)+1;if(!chain)gdAdd('flights');R.hop=null;R.fsd=null;R.unstick=null;
- R.fly={mode:'up',z:1,t:0,cap:chain?2.4:FLY_SLOW,slow:0,chain,spot:null,sT:0};const sp=Math.hypot(R.vx,R.vy);if(sp<90){R.vx=Math.cos(R.ang)*90;R.vy=Math.sin(R.ang)*90}
- parts(R.x,R.y,2,'#c8b89a',16,90);parts(R.x,R.y,3,'#bfe8ff',14,80);R.shake=Math.max(R.shake,2.5);
- if(first)msg('HOLEY MOLLY, SHE FLIES! · '+flyHow('FLOP'),3);flyBtn()}
-function flyDown(why){const F=R.fly;if(!F||F.mode==='down')return;const to=landSpot(R.x+R.vx*.35,R.y+R.vy*.35,250);if(!to){msg('NOWHERE TO LAND',1.5);return}
- F.mode='down';F.d=0;F.z0=F.z;F.from={x:R.x,y:R.y};F.to=to;F.spot=to;const far=Math.hypot(to.x-R.x,to.y-R.y);F.T=Math.max(.42,far/420);if(far>8)R.ang=Math.atan2(to.y-R.y,to.x-R.x);if(why)msg(why,1.8);flyBtn()}
-function flyStep(dt,il){const F=R.fly;if(!F)return false;F.t+=dt;const sp=Math.hypot(R.vx,R.vy);
- if(F.mode==='up'){F.z=Math.min(FLYZ,F.z+dt*75);if(F.z>=FLYZ)F.mode='air'}
- if(F.mode!=='down'){
-  F.cap=il>.5?Math.min(FLY_FAST,F.cap+dt*.6):Math.max(FLY_SLOW,F.cap-dt*2);
-  F.slow=sp<45?F.slow+dt:0;if(F.slow>2.2)flyDown('STALLED · WINGS NEED WIND');else if(R.bat<=0)flyDown('BATTERY DEAD · THIS IS YOUR CAPTAIN HONKING');
-  if((F.sT-=dt)<=0){F.sT=.1;F.spot=landSpot(R.x+R.vx*.35,R.y+R.vy*.35,30)}
-  if(Math.random()<dt*24)R.parts.push({x:R.x+rnd(-8,8),y:R.y+rnd(-8,8),z:F.z+2,vx:-R.vx*.15+rnd(-8,8),vy:-R.vy*.15+rnd(-8,8),vz:-24,t:rnd(.2,.4),c:Math.random()<.5?'#7fe0ff':'#ffffff',ng:1});
-  if(Math.random()<dt*.7){const c=R.zs.filter(z=>!z.dead&&!z.sub&&z.mode!=='sleep'&&Math.abs(z.x-R.x)<130&&Math.abs(z.y-R.y)<130);if(c.length){const z=pickA(c);R.texts.push({x:z.x,y:z.y,z:18,s:pickA(['HEY!','NO FAIR!','COME BACK!','CHEATER!','I HAD LEGS ONCE','TAXI!','SNACK! COME DOWN!']),t:1,c:'#b8d890'})}}}
- return true}
+ flyUp()}
+function flyUp(){gdAdd('flights');R.hop=null;R.fsd=null;R.unstick=null;R.fly={mode:'up',z:1,t:0};
+ const sp=Math.hypot(R.vx,R.vy);if(sp<90){R.vx=Math.cos(R.ang)*90;R.vy=Math.sin(R.ang)*90}
+ parts(R.x,R.y,2,'#c8b89a',16,90);parts(R.x,R.y,3,'#bfe8ff',14,80);R.shake=Math.max(R.shake,2.5);flyBtn()}
+// come down from height z on the clear spot nearest to x,y; a bounce is the same move with an arc
+function flyDrop(x,y,z,T0,chain,arc){const to=landSpot(x,y,380);if(!to)return false;R.fly={mode:'down',z,z0:z,t:0,d:0,T:T0,from:{x:R.x,y:R.y},to,spot:to,chain,arc:arc||0};flyBtn();return true}
+function flyStep(dt){const F=R.fly;if(!F)return false;F.t+=dt;
+ if(F.mode==='up'){F.z+=dt*(40+F.t*330);if(Math.random()<dt*40)R.parts.push({x:R.x+rnd(-8,8),y:R.y+rnd(-8,8),z:F.z,vx:0,vy:0,vz:-40,t:rnd(.2,.5),c:Math.random()<.5?'#7fe0ff':'#ffffff',ng:1});if(F.z>=FLYZ)SKY.enter()}
+ return !!R.fly}
 // the truck's own movement in the air: straight over everything, held inside the loaded map
-function flyMove(dt){const F=R.fly,e=10*T;
- if(F.mode==='down'){F.d+=dt;const k=Math.min(1,F.d/F.T);R.x=F.from.x+(F.to.x-F.from.x)*k;R.y=F.from.y+(F.to.y-F.from.y)*k;F.z=F.z0*(1-k*k);R.vx*=.96;R.vy*=.96;if(k>=1)flyFlop();return}
+function flyMove(dt){const F=R.fly,e=10*T;if(!F)return;
+ if(F.mode==='down'){F.d+=dt;const k=Math.min(1,F.d/F.T);R.x=F.from.x+(F.to.x-F.from.x)*k;R.y=F.from.y+(F.to.y-F.from.y)*k;F.z=F.z0*(1-k*k)+F.arc*4*k*(1-k);R.vx*=.96;R.vy*=.96;if(k>=1)flyFlop();return}
  R.x=clamp(R.x+R.vx*dt,e,WS-e);R.y=clamp(R.y+R.vy*dt,e,WS-e);R.stk.t=0;R.stk.x=R.x;R.stk.y=R.y}
-function flyFlop(){const F=R.fly,ch=F.chain,rad=34+Math.min(14,F.t*2)+ch*5,dmg=8+S.ram*2.5+ch*3;R.fly=null;R.flyCd=.35;R.stk.t=0;R.stk.x=R.x;R.stk.y=R.y;let n=0;
+function flyFlop(){const F=R.fly,ch=F.chain,rad=44+ch*5,dmg=8+S.ram*2.5+ch*3;R.fly=null;R.flyCd=.35;R.stk.t=0;R.stk.x=R.x;R.stk.y=R.y;let n=0;
  for(const z of R.zs){if(z.dead||z.mode==='sleep'||z.sub)continue;const dx=z.x-R.x,dy=z.y-R.y,d=Math.hypot(dx,dy)||1;if(d>rad)continue;n++;hurtZ(z,dmg,dx/d*200,dy/d*200);parts(z.x,z.y,6,'#7a1c1c',5,90)}
  const q=Math.ceil(rad/T);for(let j=-q;j<=q;j++)for(let i=-q;i<=q;i++){const x=(R.x/T|0)+i,y=(R.y/T|0)+j;if(x<0||y<0||x>=N||y>=N||Math.hypot(x*T+8-R.x,y*T+8-R.y)>rad)continue;const k=y*N+x,v=R.solid[k];if(v===2||v===3||v===6)breakObj(k,v)}
  parts(R.x,R.y,2,'#c8b89a',26,130);fxRing(R.x,R.y,6,rad,.4,'#ffe8b0');fxRing(R.x,R.y,4,rad*.7,.3,'#ffffff');R.shake=Math.max(R.shake,n?6:3);if(n){gdAdd('flops');gdAdd('flopped',n)}
- if(n>=5&&R.bat>0&&state==='run'){R.texts.push({x:R.x,y:R.y,z:30,s:(ch?'BOUNCE x'+(ch+1)+'! ':'BOUNCY! ')+n+' SQUASHED',t:1.2,c:'#ffd34d'});flyUp(ch+1);return}
+ // a good flop bounces the truck on toward the next crowd, three times at most
+ if(n>=5&&ch<3&&state==='run'){const c=R.zs.filter(z=>!z.dead&&!z.sub&&z.mode!=='sleep'&&Math.abs(z.x-R.x)<130&&Math.abs(z.y-R.y)<130),z=c.length?pickA(c):null,a=z?Math.atan2(z.y-R.y,z.x-R.x):R.ang,d=z?Math.hypot(z.x-R.x,z.y-R.y):70;
+  R.texts.push({x:R.x,y:R.y,z:30,s:(ch?'BOUNCE x'+(ch+1)+'! ':'BOUNCY! ')+n+' SQUASHED',t:1.2,c:'#ffd34d'});if(flyDrop(R.x+Math.cos(a)*d,R.y+Math.sin(a)*d,0,.7,ch+1,34))return}
  R.texts.push({x:R.x,y:R.y,z:24,s:n?pickA(['BELLY FLOP!','KER-SPLAT!','INCOMING!','NAILED IT!'])+(n>1?' x'+n:''):pickA(['PERFECT LANDING. MOSTLY.','ANY LANDING COUNTS','*CLUNK*','WE MEANT THAT']),t:1.1,c:n?'#ffd34d':'#e8e0d0'});flyBtn()}
-function flyBtn(){const b=$('flyb');if(!b)return;b.hidden=!(R&&R.ow&&canFly());$('flyt').textContent=R&&R.fly?'FLOP':'FLY';b.classList.toggle('on',!!(R&&R.fly))}
+function flyBtn(){const b=$('flyb'),k=!!(R&&R.sky);if(!b)return;b.hidden=!(R&&R.ow&&canFly());$('flyt').textContent=k?'LAND':'FLY';$('autob').hidden=!k;$('hud').classList.toggle('sky',k)}
 $('flyb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();flyKey()});
+$('autob').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state==='run'&&R&&R.sky)SKY.auto()});
 function drawFlyGround(){const F=R.fly;if(!F)return;const f=clamp(F.z/FLYZ,0,1),q=F.spot;ctx.fillStyle=`rgba(0,0,0,${(.42-.14*f).toFixed(2)})`;ctx.beginPath();ctx.ellipse(PX(R.x,R.y),PY(R.x,R.y,0),17-4*f,8-2*f,0,0,6.283);ctx.fill();
  if(q){const p=1+.08*Math.sin(R.t*10);ring(q.x,q.y,15*p,'#ffd34d',28);ring(q.x,q.y,10*p,'rgba(255,255,255,.45)',20)}}
 
@@ -3593,7 +3593,8 @@ function drawBeast(z,sx,sy,kind){
 }
 
 /* ================= update ================= */
-function update(dt){if(R&&R.ow)OWF.tick();
+function update(dt){if(R.sky){if(R.msgT>0&&(R.msgT-=dt)<=0)$('msg').classList.remove('on');SKY.step(dt);return}
+ if(R.skyFade>0)R.skyFade-=dt*1.6;if(R.ow)OWF.tick();
  R.t+=dt;R.tt=(R.tt||0)+dt;const K=DK(),night=R.t>=NT(),t=R.t;
  const ev=(at,f)=>{if(!R.ev[at]&&t>=at){R.ev[at]=1;f()}};
  ev(240*K,()=>msg('SUN IS SETTING'));
@@ -3608,12 +3609,12 @@ function update(dt){if(R&&R.ow)OWF.tick();
  if(joy.on){ix=joy.dx;iy=joy.dy}
  let il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il;il=1}
  if(R.fsd){if(il>.15){R.fsd=null;msg('FSD OFF · MANUAL')}else{const d=fsdSteer(dt);if(d){ix=d[0];iy=d[1];il=Math.hypot(ix,iy)}}}
- const boost=R.boostT>0;R.boostT-=dt;if(R.flyCd>0)R.flyCd-=dt;const air=flyStep(dt,il);if(air){R.fsd=null;if(R.fly.mode==='down')il=0}
+ const boost=R.boostT>0;R.boostT-=dt;if(R.flyCd>0)R.flyCd-=dt;const air=flyStep(dt);if(R.sky)return;if(air){R.fsd=null;if(R.fly.mode==='down')il=0}
  const ti=tileAt(R.x,R.y);let grip=R.TH.grip[ti]??1,sf=R.TH.spd[ti]??1;
  {const rcl=R.m.rc?R.m.rc[tIdx(R.x,R.y)]:0;if(rcl===3){sf*=1.35;grip=Math.max(grip,1)}else if(rcl===2){sf*=1.15;grip=Math.max(grip,.97)}}
  if(S.treads){grip=Math.max(grip,1);sf=Math.max(sf,1)}
  if(S.gripM){if(grip<1)grip=Math.min(1,grip*(1+S.gripM));if(sf<1)sf=Math.min(1,sf*(1+S.gripM))}
- if(air){grip=.6;sf=R.fly.cap}else for(const p of R.puddles)if((R.x-p.x)**2+(R.y-p.y)**2<p.r*p.r){grip=Math.min(grip,S.treads?.5:.22);break}
+ if(air){grip=.6;sf=1.8}else for(const p of R.puddles)if((R.x-p.x)**2+(R.y-p.y)**2<p.r*p.r){grip=Math.min(grip,S.treads?.5:.22);break}
  R.grip=grip;
  let sp=Math.hypot(R.vx,R.vy);
  // hills: gravity pulls downhill, climbing caps top speed and drains the battery, rolling downhill is quicker and trickle-charges
@@ -3633,7 +3634,7 @@ function update(dt){if(R&&R.ow)OWF.tick();
  if(state!=='run')return;
 
  const spf=Math.min(1,sp/S.maxSpeed);
- if(R.freeBoost>0)R.freeBoost-=dt;else if(R.bat>0)R.bat-=(.4+.6*spf)*S.drain*dt*(air?night?2:0:1)*(1+4*Math.max(0,R.grade)*hcl());
+ if(R.freeBoost>0)R.freeBoost-=dt;else if(R.bat>0)R.bat-=(.4+.6*spf)*S.drain*dt*(air?0:1)*(1+4*Math.max(0,R.grade)*hcl());
  if(R.grade<-.03&&sp>20&&R.bat>0)R.bat=Math.min(S.maxBat,R.bat+.3*dt);
  for(const f of R.flares)f.t-=dt;R.flares=R.flares.filter(f=>f.t>0);if(R.decoy&&(R.decoy.t-=dt)<=0)R.decoy=null;
  if(!night&&S.solar)R.bat+=S.solar*dt*(t<270*K?1:(300*K-t)/(30*K));
@@ -3982,10 +3983,11 @@ const EAL=[];let FRN=0;function edgeArrow(wx,wy,col,label){const gx=PX(wx,wy),gy
  // stack labels that would overlap another arrow's label this frame
  const x0=al==='center'?lx-tw/2:lx,L=EAL.f===FRN?EAL:(EAL.length=0,EAL.f=FRN,EAL),dir=ly>H/2?-1:1;for(let k=0;k<8&&L.some(b=>x0<b[0]+b[2]+4&&b[0]<x0+tw+4&&Math.abs(b[1]-ly)<10);k++)ly+=dir*11;L.push([x0,ly,tw]);
  ctx.fillStyle='#000';ctx.fillText(s,lx+1,ly+1);ctx.fillStyle=col;ctx.fillText(s,lx,ly)}
-function draw(){
+const truckOpts=()=>({halo:R.halo,wmk:S.wMk,fmk:S.fl.mk||1,pmk:S.pMk,tmk:S.tMk,front:S.front,weapon:S.weapon,wAng:R.wAng,fsdOn:!!R.fsd,lv:{...save.lv,...S.fl},cards:R.cards,bag:R.inv.items.length,drones:R.droneT>0,boost:R.boostT>0,flameR:S.fl.flameR,flameA:S.fl.flameA,solar:save.lv.solar>0,nv:S.nv,flame:!!S.flame,fOn:!!R.flameOn,mallow:R.mallow||0,yeti:S.sk>1,treads:S.treads,t:R.t*Math.hypot(R.vx,R.vy)/60,turrets:S.tShots,tAngs:R.tAngs,sway:R.sway});
+function draw(){if(R.sky){SKY.draw();return}
  FRN++;const night=R.t>=NT();
  camX=Math.round(R.x-R.y+OX+(R.shake?rnd(-R.shake,R.shake):0));camY=Math.round((R.x+R.y)/2-6-liftAt(R.x,R.y)+(R.shake?rnd(-R.shake,R.shake):0));
- {const F=R.fly,k=F&&F.mode!=='down'?.3:0,L=R.flyCam||(R.flyCam=[0,0]);L[0]+=(clamp((R.vx-R.vy)*k,-105,105)-L[0])*.05;L[1]+=(clamp((R.vx+R.vy)/2*k,-48,48)-flyZ()*.45-L[1])*.05;if(!F&&Math.abs(L[0])+Math.abs(L[1])<.6)L[0]=L[1]=0;camX+=Math.round(L[0]);camY+=Math.round(L[1])}// in the air the camera looks ahead
+ {const F=R.fly,k=0,L=R.flyCam||(R.flyCam=[0,0]);L[0]+=(clamp((R.vx-R.vy)*k,-105,105)-L[0])*.05;L[1]+=(clamp((R.vx+R.vy)/2*k,-48,48)-flyZ()*.45-L[1])*.05;if(!F&&Math.abs(L[0])+Math.abs(L[1])<.6)L[0]=L[1]=0;camX+=Math.round(L[0]);camY+=Math.round(L[1])}// in the air the camera looks ahead
  const sx0=camX-W/2,sy0=camY-H/2;
  ctx.fillStyle='#0c0a08';ctx.fillRect(0,0,W,H);
  drawGround(sx0,sy0);
@@ -4064,7 +4066,7 @@ function draw(){
   else if(e[1]===2){const c=e[2];boxAt(ctx,ox,oy-liftAt(c.x,c.y),c.x-3,c.y-3,c.x+3,c.y+3,0,5,c.night?'#5aa0c8':'#b07a40',c.night?'#3a7092':'#8a5a2b',c.night?'#2a5470':'#6a4220')}
   else if(e[1]===7){const pd=e[2],pv=pd.i?R.ypods[pd.i-1]:null,X=PX(pd.x,pd.y)*ZM,Y=PY(pd.x,pd.y,0)*ZM;hi(()=>{const fx=pv?pv.x+Math.cos(pv.an)*-4:R.x-Math.cos(R.ang)*11,fy=pv?pv.y+Math.sin(pv.an)*-4:R.y-Math.sin(R.ang)*11,fz=pv?pv.hz+2:3.5+flyZ(),A=[PX(fx,fy)*ZM,PY(fx,fy,fz)*ZM],bx=pd.x+Math.cos(pd.an)*4,by=pd.y+Math.sin(pd.an)*4,B=[PX(bx,by)*ZM,PY(bx,by,pd.hz+2)*ZM];line(ctx,A[0],A[1],B[0],B[1],'#3fb8ff');drawYetiPod(ctx,X,Y,pd.an,ZM,pd.hz,false)})}
   else if(e[1]===3)hi(()=>{drawZ(e[2],e[3]*ZM,e[4]*ZM);if(e[2].t==='nboss')drawRaider(e[2],e[3]*ZM,e[4]*ZM)});
-  else{const hz=hopZ(),tx=PX(R.x,R.y)*ZM,ty=PY(R.x,R.y,(R.liftZ||0)+hz+flyZ())*ZM;if(hz>0)hi(()=>{const gx=PX(R.x,R.y)*ZM,gy=PY(R.x,R.y,0)*ZM;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(gx,gy,16*ZM*(1-hz/30),7*ZM*(1-hz/30),0,0,6.283);ctx.fill();for(const sg of [-1,1]){const bx=gx+sg*7*ZM;ctx.fillStyle=(R.t*20|0)%2?'#9fe8ff':'#3fb8ff';ctx.fillRect(Math.round(bx-ZM),Math.round(ty+2*ZM),2*ZM,Math.max(2,Math.round(gy-ty-2*ZM)))}});domeDraw(tx,ty,0);if(S.saws)hi(()=>drawSaws(true));hi(()=>drawTruck(ctx,tx,ty,R.ang,ZM,R.hurt>0,R.tAng,{halo:R.halo,wmk:S.wMk,fmk:S.fl.mk||1,pmk:S.pMk,tmk:S.tMk,front:S.front,weapon:S.weapon,wAng:R.wAng,fsdOn:!!R.fsd,lv:{...save.lv,...S.fl},cards:R.cards,bag:R.inv.items.length,drones:R.droneT>0,boost:R.boostT>0,flameR:S.fl.flameR,flameA:S.fl.flameA,solar:save.lv.solar>0,nv:S.nv,flame:!!S.flame,fOn:!!R.flameOn,mallow:R.mallow||0,yeti:S.sk>1,treads:S.treads,t:R.t*Math.hypot(R.vx,R.vy)/60,turrets:S.tShots,tAngs:R.tAngs,sway:R.sway}));
+  else{const hz=hopZ(),tx=PX(R.x,R.y)*ZM,ty=PY(R.x,R.y,(R.liftZ||0)+hz+flyZ())*ZM;if(hz>0)hi(()=>{const gx=PX(R.x,R.y)*ZM,gy=PY(R.x,R.y,0)*ZM;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(gx,gy,16*ZM*(1-hz/30),7*ZM*(1-hz/30),0,0,6.283);ctx.fill();for(const sg of [-1,1]){const bx=gx+sg*7*ZM;ctx.fillStyle=(R.t*20|0)%2?'#9fe8ff':'#3fb8ff';ctx.fillRect(Math.round(bx-ZM),Math.round(ty+2*ZM),2*ZM,Math.max(2,Math.round(gy-ty-2*ZM)))}});domeDraw(tx,ty,0);if(S.saws)hi(()=>drawSaws(true));hi(()=>drawTruck(ctx,tx,ty,R.ang,ZM,R.hurt>0,R.tAng,truckOpts()));
    if(S.saws)hi(()=>drawSaws(false));domeDraw(tx,ty,1)}
  }
 
@@ -4113,6 +4115,7 @@ function draw(){
  if(R.sos&&!safeAt(R.x,R.y,0)){const z=nearestSafe();if(z&&!z.g)edgeArrow(z.x,z.y,'#5aff7a','SOS SAFE')}
  if(R.raider&&!R.raider.dead)edgeArrow(R.raider.x,R.raider.y,'#ff8a8a',R.raider.stalker?'STALKER':'RAIDER')
  if(R.hp<S.maxHp*.3){ctx.fillStyle=`rgba(255,40,40,${.18+.12*Math.sin(R.t*8)})`;ctx.fillRect(0,0,W,3);ctx.fillRect(0,H-3,W,3);ctx.fillRect(0,0,3,H);ctx.fillRect(W-3,0,3,H)}
+ {const w=Math.max(R.skyFade||0,R.fly&&R.fly.mode==='up'?(R.fly.z/FLYZ-.45)*1.8:0);if(w>0){ctx.fillStyle=`rgba(236,246,252,${Math.min(1,w).toFixed(3)})`;ctx.fillRect(0,0,W,H)}}
  if(joy.on){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(joy.ox,joy.oy,22,0,6.283);ctx.stroke();ctx.fillStyle='rgba(255,122,26,.7)';ctx.fillRect(Math.round(joy.ox+joy.dx*22)-3,Math.round(joy.oy+joy.dy*22)-3,6,6)}
 }
 const dk=document.createElement('canvas');dk.width=W;dk.height=H;const dc=dk.getContext('2d');
@@ -4127,7 +4130,7 @@ $('bagb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagatio
 const sbtn=[...$('abar').children];
 function hud(){
  const night=R.t>=NT();
- if(!((R.hr=(R.hr|0)+1)%8)){const r=roadHere();if(r!==R.roadT){R.roadT=r;$('road').innerHTML=r;$('road').className=R.roadC===3?'hw':''}}
+ if(!((R.hr=(R.hr|0)+1)%8)){const r=R.sky?'':roadHere();if(r!==R.roadT){R.roadT=r;$('road').innerHTML=r;$('road').className=R.roadC===3?'hw':''}}
  if(save.lv.stair&&state==='run'&&!((R.hf=(R.hf|0)+1)%3))drawMini();
  set('hpB','w',clamp(R.hp/S.maxHp*100,0,100)+'%');set('hpT','t',Math.max(0,Math.ceil(R.hp))+'');
  set('batB','w',clamp(R.bat/S.maxBat*100,0,100)+'%');set('batT','t',Math.ceil(R.bat)+'s');
@@ -4502,7 +4505,7 @@ function gdToast(a,b){gdQ.push([a,b]);if(!gdTT)gdShow()}
 // pop-ups wait while a menu is open, so they never sit on a title or a button
 let gdNow=null;const gdOK=()=>state==='garage'||state==='run'||state==='raid';
 function gdGate(){if(gdNow&&!gdOK()){$('gdt').classList.remove('on');clearTimeout(gdTT);gdQ.unshift(gdNow);gdNow=null;gdTT=setTimeout(gdShow,400)}}
-function gdShow(){if(!$('gdt')||gdQ.length&&!gdOK()){gdTT=setTimeout(gdShow,400);return}const t=gdQ.shift(),el=$('gdt');gdNow=t||null;if(!t){el.classList.remove('on');gdTT=0;return}el.innerHTML=esc(t[0])+'<small>'+esc(t[1])+'</small>';el.classList.add('on');gdTT=setTimeout(()=>{gdNow=null;el.classList.remove('on');gdTT=setTimeout(gdShow,300)},3200)}
+function gdShow(){if(!$('gdt')||gdQ.length&&(!gdOK()||state==='run'&&R&&R.sky)){gdTT=setTimeout(gdShow,400);return}const t=gdQ.shift(),el=$('gdt');gdNow=t||null;if(!t){el.classList.remove('on');gdTT=0;return}el.innerHTML=esc(t[0])+'<small>'+esc(t[1])+'</small>';el.classList.add('on');gdTT=setTimeout(()=>{gdNow=null;el.classList.remove('on');gdTT=setTimeout(gdShow,300)},3200)}
 function gdCheck(quiet){const G=GD();let ch=0,pay=[];
  for(const g of GUIDE){if(G.done[g[0]])continue;const [v,n]=gdProg(g);if(v>=n){G.done[g[0]]=1;ch=1;const r=gdGive('scrap',GSTEP[g[1]]);if(quiet)pay.push(r);else gdToast('FIELD GUIDE ✓ '+g[2],r+' · garage → GUIDE')}}
  GDCH.forEach((c,i)=>{if(G.ch[i])return;if(!GUIDE.filter(g=>g[1]===i).every(g=>G.done[g[0]]))return;G.ch[i]=1;ch=1;const r=c.rw.map(([id,n])=>gdGive(id,n)).join(', ');if(quiet)pay.push(r);else gdToast('CHAPTER '+(i+1)+' · '+c.n.toUpperCase()+' COMPLETE',r+' · '+c.next)});
@@ -4817,7 +4820,7 @@ function fsdSteer(dt){{const f=R.fsd;if(f.gg&&!f.fin&&!f.tried&&f.pts.length-f.i
  let il=df>1.3?.55:df>.6?.75:1;if(left<64&&f.fin!==0)il=Math.min(il,.65);
  const u=Math.cos(a),v=Math.sin(a),k=il*Math.SQRT1_2;return [(u-v)*k,(u+v)*k]}
 const mapXY=(cx,cy)=>{const r=$('mapc').getBoundingClientRect(),V=mvN()/MV.z;return [MV.cx-V/2+(cx-r.left)/r.width*V,MV.cy-V/2+(cy-r.top)/r.height*V]};
-function mapTap(e){if(state!=='map')return;R.fsdAv=null;if(!save.lv.fsd){msg('INSTALL FSD1500 TO SELF-DRIVE');return}
+function mapTap(e){if(state!=='map')return;if(R.sky){const q=mapXY(e.clientX,e.clientY);SKY.auto({n:'the pin',x:(q[0]+OWRUN.WX)*OWF.TM/1000,y:(q[1]+OWRUN.WY)*OWF.TM/1000,c:'#ffffff'});closeMap();return}R.fsdAv=null;if(!save.lv.fsd){msg('INSTALL FSD1500 TO SELF-DRIVE');return}
  const q=mapXY(e.clientX,e.clientY),x=Math.floor(q[0]),y=Math.floor(q[1]);
  if(R.ow&&OWRUN){const M=OWF.worldN(),gg=[clamp(x+OWRUN.WX,2,M-3)+.5,clamp(y+OWRUN.WY,2,M-3)+.5];if(fsdGoW(gg)){drawMap();msg('FSD ENGAGED');setTimeout(()=>{if(state==='map')closeMap()},450)}else drawMap();return}
  const G=fsdSnap(clamp(x,1,N-2),clamp(y,1,N-2));if(G<0)return;
@@ -4890,7 +4893,7 @@ $('icard').addEventListener('click',e=>{if(e.target.id==='icard'){closeCard();re
  if(cardMode==='g'){if(invAct(a))closeCard();else $('cmsg').textContent=a==='uneq'?'Stash is full. Sell or move something first.':'Could not do that: the stash is full.'}
  else{bagAct(a);closeCard()}});
 $('invc').addEventListener('click',()=>{closeCard();closeInv()});
-function endRun(ok,why){if(R.fly){const q=gSpot();R.x=q.x;R.y=q.y;R.fly=null}const b0=save.bank;
+function endRun(ok,why){if(R.fly||R.sky){const q=gSpot();R.x=q.x;R.y=q.y;R.fly=R.sky=null;flyBtn()}const b0=save.bank;
  state='results';tripEnd();save.runs++;if(R.bossK.size){save.bossLv=save.bossLv||{};for(const k of R.bossK)save.bossLv[k]=(save.bossLv[k]|0)+1;R.bossUp=1}{const T=TALS(),c=driverId();if(T[c]&&(why!=='ABANDONED'||(R.tt||0)>=60)){T[c].pts++;R.talPt=c}/* backing straight out teaches nobody anything */for(const k in T)T[k].fresh={}}let sold=0;const got=[],bps=[];let kept=0,lost=0,dawn=0,wkMsg='';
  if(ok){gdAdd('ext');if(R.scrap>=100)gdAdd('h100');if(R.z0!==R.padZ)gdAdd('cross');gdAdd('cas',R.inv.items.reduce((a,i)=>a+(i.id==='casing'?(i.n||1):0),0));
   for(const it of R.inv.items.filter(i=>i.id==='stairkit')){save.lv.stair=1;R.stairNew=1}R.inv.items=R.inv.items.filter(i=>i.id!=='stairkit');
@@ -5942,7 +5945,7 @@ function roadAt(C,x,y,m){const G=GG,cx=Math.floor((x-C.ox)/50),cy=Math.floor((y-
  const l=C.rg[cy*G+cx],xy=C.road.xy;for(let q=0;q<l.length;q+=2){const k=l[q],f=l[q+1],x0=xy[2*k],y0=xy[2*k+1],dx=xy[2*k+2]-x0,dy=xy[2*k+3]-y0,L2=dx*dx+dy*dy||1,t=cl(((x-x0)*dx+(y-y0)*dy)/L2,0,1);
   if(Math.hypot(x-x0-dx*t,y-y0-dy*t)-RW[C.road.cls[f]]<m)return true}return false}
 async function decode(i,j){const k=i*1000+j;if(CH.has(k))return;const [o,l]=HEAD.chunks[i*NY+j];const u8=await gunzip(WB.subarray(BLOB0+o,BLOB0+o+l));const g=parseChunk(i,j,u8);if(state!=='run'){CH.set(k,drain(g));return}
- for(;;){const t0=performance.now();while(performance.now()-t0<3){const q=g.next();if(q.done){CH.set(k,q.value);return}}await new Promise(ok=>setTimeout(ok,12))}}
+ for(;;){const t0=performance.now();while(performance.now()-t0<(R&&R.sky?9:3)){const q=g.next();if(q.done){CH.set(k,q.value);return}}await new Promise(ok=>setTimeout(ok,R&&R.sky?6:12))}}
 // chunks a cell needs: its own and any within 25 m (roads near an edge spill over it)
 function cellChunks(cx,cy){const x0=cx*CT*TM,x1=x0+CT*TM,yT=YM-cy*CT*TM,yB=yT-CT*TM,o=[];
  for(let i=Math.floor((x0-25)/S);i<=Math.floor((x1+25)/S);i++)for(let j=Math.floor((yB-25)/S);j<=Math.floor((yT+25)/S);j++)if(i>=0&&j>=0&&i<NX&&j<NY)o.push(i*1000+j);return o}
@@ -6024,6 +6027,7 @@ function* buildG(WX,WY,seed){
   for(const b of C.bl){const x=b[0]-WX,y=b[1]-WY;if(x<0||y<0||x+b[2]>n||y+b[3]>n)continue;bl.push({x,y,w:b[2],h:b[3],z:b[4],dome:false,home:false})}
   for(const i of C.trees)trees.push((by+(i/CT|0))*n+bx+i%CT)}
  for(const [xm,ym,s2,rk] of HEAD.labels){if(rk>2)continue;const x=xm/TM-WX,y=(YM-ym)/TM-WY;if(x>8&&y>8&&x<n-8&&y<n-8)labels.push([x,y,s2.toUpperCase()])}
+ for(const p of SKY.PLACES){if(p.town)continue;const x=p.x*1000/TM-WX,y=p.y*1000/TM-WY;if(x>8&&y>8&&x<n-8&&y<n-8)labels.push([x,y,p.n.toUpperCase()])}
  // the three garages: a pad, a driveway and the house, cleared of whatever the map had there
  const pads=wGarages(WX,WY);
  for(const [px,py,zi] of pads){if(px<-14||py<-14||px>=n+14||py>=n+14)continue;
@@ -6054,7 +6058,14 @@ function* buildG(WX,WY,seed){
  return {tiles,rc,rn,names:NAMES,reg,thm,ht,sh,lf,bl,trees,labels,props:[],pads,bosses:[],slots:[],off:null,mpt:TM,sol,reach,dist,nb:bl.length,km:'112',ow:1,
   treeP:trees.map(i=>({i,x:(i%n)*T+8,y:(i/n|0)*T+8})),spr:null,_vb:null}}
 // ---------------------------------------------------------------- start: load the map around the chosen garage and hand it to the field run
-async function prepare(zi,onStep){await load();
+// the ground at another place: read it in the background, then hand back a function that slides the run over there
+async function goTo(gx,gy){const nWX=cl(Math.floor(gx/CT)-1,0,NX*CPC-3)*CT,nWY=cl(Math.floor(gy/CT)-1,0,NY*CPC-3)*CT,ks=new Set(),rest=()=>new Promise(ok=>setTimeout(ok,8));
+ for(let cy=0;cy<3;cy++)for(let cx=0;cx<3;cx++)for(const k of cellChunks(nWX/CT+cx,nWY/CT+cy))ks.add(k);
+ for(const k of CH.keys())if(CH.size>30&&!ks.has(k))CH.delete(k);want.clear();JOB=null;
+ await need(ks);
+ for(let cy=0;cy<3;cy++)for(let cx=0;cx<3;cx++){const a=nWX/CT+cx,b=nWY/CT+cy,key=a*100000+b;if(CELL.has(key))continue;const g=raster(a,b);for(;;){const t0=performance.now();let r;while(performance.now()-t0<9&&!(r=g.next()).done);if(r.done){cellPut(key,r.value);break}await rest()}}
+ return()=>{R.x=(gx-OWRUN.WX)*T;R.y=(gy-OWRUN.WY)*T;if(nWX!==OWRUN.WX||nWY!==OWRUN.WY)shift(nWX,nWY)}}
+async function prepare(zi,onStep){await load();SKY.load();
  const g=garages()[zi],WX=Math.floor(g.gx/CT)*CT-CT,WY=Math.floor(g.gy/CT)*CT-CT;PRE=null;onStep&&onStep('Reading the real map…');
  const keys=new Set();for(let cy=-1;cy<4;cy++)for(let cx=-1;cx<4;cx++)for(const k of cellChunks(WX/CT+cx,WY/CT+cy))keys.add(k);
  const core=new Set();for(let cy=0;cy<3;cy++)for(let cx=0;cx<3;cx++)for(const k of cellChunks(WX/CT+cx,WY/CT+cy))core.add(k);
@@ -6173,7 +6184,106 @@ function route(ax,ay,bx,by){const Q=roadMask();if(!Q)return null;const {W,m,k}=Q
    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X<x0||Y<y0||X>x1||Y>y1)continue;const j=L(X,Y);if(dn[j])continue;const ng=gs[i]+m[Y*W+X]*(dx&&dy?1.414:1);if(ng<gs[j]){gs[j]=ng;fr[j]=i;push(j,ng+hh(j))}}}
   if(fr[G]<0&&G!==S0)continue;const out=[];for(let i=G;i!==-1;i=fr[i])out.push([((i%bw)+x0+.5)/k,((i/bw|0)+y0+.5)/k]);return out.reverse()}
  return null}
-return{prepare,tick,global,TM,worldN,mapBase,route,get head(){return HEAD},cells:CELL,chunks:CH}})();
+return{prepare,tick,global,goTo,garages,bossAt,height:(x,y)=>bil(TZ,x,y),TM,worldN,mapBase,route,get head(){return HEAD},cells:CELL,chunks:CH}})();
+
+// ===== HIGH FLIGHT: the whole real valley from a chase camera =====
+// The run on the ground waits while the truck is up. Units here are km from the north-west corner of the map, y pointing south.
+// The land is the painted map (openworld/sky.jpg) draped over the real heights, drawn column by column from near to far.
+const SKY=(()=>{
+const KM=112,TS=2048,HS=1024,PK=TS/KM,VW=384,VH=216,CW=768,CH2=432,HZ=62,F=300,VEX=1.7,HR=2.2/255;
+const PLACES=[
+ {id:'micron',n:'Micron',x:56.1,y:89.3,c:'#5ad0ff',j:'MEMORY UNLOCKED. IT REMEMBERS WHAT YOU DID.'},
+ {id:'costco',n:'Costco',x:45.9,y:83,c:'#ff6a6a',j:'THE ZOMBIES ONLY COME IN PACKS OF 48.'},
+ {id:'bestbuy',n:'Best Buy',x:45,y:80.9,c:'#ffd34d',j:'EXTENDED WARRANTY: STILL DECLINED.'},
+ {id:'downtown',n:'Downtown',x:51.72,y:79.8,c:'#c9a2ff',j:'FREE PARKING AT LAST.'},
+ {id:'meridian',n:'Meridian',x:36.4,y:80.4,c:'#7dff9a',town:1,j:'TRAFFIC IS FINALLY MOVING. SLOWLY. GROANING.'},
+ {id:'nampa',n:'Nampa',x:22.7,y:83.8,c:'#7dff9a',town:1,j:'SMELLS LIKE SUGAR BEETS AND VICTORY.'},
+ {id:'kuna',n:'Kuna',x:34.1,y:93.4,c:'#7dff9a',town:1,j:'MORE COWS THAN ZOMBIES. BARELY.'},
+ {id:'horseshoe',n:'Horseshoe Bend',x:52.05,y:46.5,c:'#7dff9a',town:1,j:'YOU BENT THE HORSESHOE.'},
+ {id:'idahocity',n:'Idaho City',x:81.3,y:56.1,c:'#7dff9a',town:1,j:'GOLD RUSH IS OVER. BRAIN RUSH IS ON.'},
+ {id:'cascade',n:'Cascade',x:56.55,y:20.7,c:'#8fe3ff',j:'BIG LAKE. BIGGER MOSQUITOES.'},
+ {id:'warmlake',n:'Warm Lake',x:86.2,y:5.3,c:'#8fe3ff',j:'IT IS LUKEWARM AT BEST.'}];
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),seen=()=>save.places||(save.places={});
+let TX=null,HT=null,IMG=null,loading=null,scr=null,sg=null,buf=null,clouds=[],spots=[];
+function load(){if(loading)return loading;return loading=(async()=>{const r=await fetch('openworld/sky.jpg');if(!r.ok)throw Error('sky '+r.status);const im=await createImageBitmap(await r.blob());
+ const k=document.createElement('canvas');k.width=k.height=TS;const g=k.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);TX=new Uint32Array(g.getImageData(0,0,TS,TS).data.buffer);
+ HT=new Uint8Array(HS*HS);for(let y=0;y<HS;y++){for(let x=0;x<HS;x++)HT[y*HS+x]=clamp((OWF.height((x+.5)/HS*KM*1000,(1-(y+.5)/HS)*KM*1000)-600)/2200*255,0,255);if(y%128===127)await new Promise(ok=>setTimeout(ok,0))}
+ const v=document.createElement('canvas');v.width=VW;v.height=VH;sg=v.getContext('2d');scr=sg.createImageData(VW,VH);buf=new Uint32Array(scr.data.buffer);
+ clouds=Array.from({length:150},()=>({x:rnd(0,KM),y:rnd(0,KM),h:rnd(1.6,3.1),s:rnd(1,2.6),k:rnd(0,9)}));IMG=im})().catch(e=>{loading=null;console.warn(e)})}
+const ready=()=>!!IMG||(load(),false);
+const hAt=(x,y)=>HT[clamp(y/KM*HS|0,0,HS-1)*HS+clamp(x/KM*HS|0,0,HS-1)]*HR*VEX;
+const wet=(x,y)=>{const q=TX[clamp(y*PK|0,0,TS-1)*TS+clamp(x*PK|0,0,TS-1)];return (q>>16&255)>(q&255)+45};
+const kmX=()=>(R.x/T+OWRUN.WX)*OWF.TM/1000,kmY=()=>(R.y/T+OWRUN.WY)*OWF.TM/1000;
+function enter(){const ret={...(landSpot(R.x,R.y,250)||{x:R.x,y:R.y})},g=OWF.garages(),t2k=v=>v*OWF.TM/1000,home=g[OWRUN.zi],first=!save.skyN;save.skyN=(save.skyN|0)+1;R.fly=null;R.hop=null;
+ const L=PLACES.map(p=>({...p,got:!!seen()[p.id]}));L.push({id:'home',n:'Home',x:t2k(home.gx),y:t2k(home.gy),c:'#ff7a1a',home:1});
+ for(let zi=0;zi<3;zi++)if(!OWRUN.done[zi]&&!R.zs.some(z=>z.t==='boss'&&z.zi===zi&&z.dead)){const b=OWF.bossAt(zi);L.push({id:'boss'+zi,n:BOSSES[ZONES[zi].boss].name,x:t2k(b[0]),y:t2k(b[1]),c:'#ff4a4a',boss:1})}
+ const x=kmX(),y=kmY();R.sky={ret,L,x,y,a:R.ang,v:1,bank:0,ca:R.ang,ch:hAt(x,y)+.5,t:0,fade:1,near:null,to:null,dive:null};spots=[];joy.on=false;joy.dx=joy.dy=0;flyBtn();
+ msg(first?'HOLEY MOLLY, SHE FLIES! · GO FIND A BEACON':'PICK A BEACON, ANY BEACON',3)}
+function auto(q){const P=R.sky;if(!P||P.dive)return;if(!q){let b=1e9;for(const p of P.L){if(p.got||p.boss||p.home||p===P.near)continue;const dx=p.x-P.x,dy=p.y-P.y,d=Math.hypot(dx,dy)*(1+1.2*Math.abs(wrap(Math.atan2(dy,dx)-P.a))/Math.PI);if(d<b){b=d;q=p}}if(!q)q=P.L.find(p=>p.home)}
+ P.to=q;msg('AUTOPILOT · '+q.n.toUpperCase(),1.6)}
+function tap(x,y){const P=R.sky;if(!P||P.dive)return false;let b=null,bd=1e9;for(const[q,X,Y,r]of spots){const d=Math.hypot((X-x)*.8,(Y-y)*.6);if(d<r&&d<bd){bd=d;b=q}}if(b)auto(b);return !!b}
+// landing: the camera dives into cloud while the ground there loads, then the truck drops out of it
+function land(q){const P=R.sky;if(!P||P.dive)return;q=q||P.near;const x=q?q.x:P.x,y=q?q.y:P.y;
+ if(!q&&[[0,0],[1,0],[-1,0],[0,1],[0,-1]].every(([a,b])=>wet(P.x+a,P.y+b))){msg('TOO MUCH LAKE · TRUCK DOES NOT FLOAT',2);return}
+ const D=P.dive={q,t:0,go:null},run=R;P.to=null;msg('GOING DOWN · '+(q?q.n.toUpperCase():'BRACE FOR FLOP'),2);
+ OWF.goTo(Math.round(x*1000/OWF.TM),Math.round(y*1000/OWF.TM)).then(f=>{if(R===run)D.go=f}).catch(e=>{console.error(e);if(R===run&&R.sky){R.sky.dive=null;msg('CLOUDS TOO THICK · TRY AGAIN',2)}})}
+function arrive(){const P=R.sky,D=P.dive,q=D.q;R.sky=null;R.fly={mode:'hold',z:FLYZ,t:0,chain:0,arc:0};D.go();R.ang=wrap(P.a);R.vx=Math.cos(R.ang)*50;R.vy=Math.sin(R.ang)*50;R.stk.t=0;R.skyFade=1;R.flyCam=null;
+ if(!flyDrop(R.x,R.y,FLYZ,.95,0)){R.fly=null;R.sky=P;P.dive=null;P.ret={x:R.x,y:R.y};msg('NOWHERE TO LAND · HEADING HOME',2);land(P.L.find(p=>p.home));return}
+ const to=R.fly.to;R.x=to.x-R.vx*.3;R.y=to.y-R.vy*.3;R.fly.from={x:R.x,y:R.y};
+ if(!q||q.home||q.boss||!q.id)return;
+ // a welcome party under the ring
+ for(let i=0;i<9;i++)spawnZ('at',to.x,to.y,'walk' in ZT?'walk':'sh');
+ if(seen()[q.id]){msg('BACK AT '+q.n.toUpperCase(),2);return}
+ seen()[q.id]=1;const n=PLACES.filter(p=>seen()[p.id]).length,all=n===PLACES.length,pay=all?500:60;R.scrap+=pay;persist();
+ msg('FOUND '+q.n.toUpperCase()+' · '+q.j,4.5);gdToast('PLACE FOUND: '+q.n+' ('+n+'/'+PLACES.length+')','+'+pay+' scrap'+(all?' · you have seen it all':' · crates nearby'));
+ for(let i=0,k=0;i<60&&k<3;i++){const a=rnd(0,6.283),d=rnd(40,110),c=landSpot(to.x+Math.cos(a)*d,to.y+Math.sin(a)*d,3);if(!c)continue;k++;const o=R.crates.length?pickA(R.crates):null;if(o)R.crates.push({...o,items:o.items.slice(),x:c.x,y:c.y})}}
+function step(dt){const P=R.sky,D=P.dive;P.t+=dt;P.fade=Math.max(0,P.fade-dt*1.3);
+ let ix=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),iy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);if(joy.on){ix=joy.dx;iy=joy.dy}
+ let turn=0,want=1.6;if(D){D.t+=dt;want=.4}
+ else{if(Math.hypot(ix,iy)>.25)P.to=null;
+  if(P.to){const q=P.to,d=Math.hypot(q.x-P.x,q.y-P.y);turn=clamp(wrap(Math.atan2(q.y-P.y,q.x-P.x)-P.a)*2.5,-1,1);want=d<2.5?.5:Math.abs(turn)>.8?1:2.8;if(d<.5){P.to=null;P.v=.3}}
+  else{turn=ix;want=iy<-.4?3.2:iy>.4?.5:P.near&&!P.near.got?.8:1.6}}
+ P.a=wrap(P.a+turn*1.25*dt);P.v+=(want-P.v)*Math.min(1,dt*1.6);P.bank+=(turn-P.bank)*Math.min(1,dt*5);P.x=clamp(P.x+Math.cos(P.a)*P.v*dt,2,KM-2);P.y=clamp(P.y+Math.sin(P.a)*P.v*dt,2,KM-2);P.ca+=wrap(P.a-P.ca)*Math.min(1,dt*3.2);
+ let g=0;const cx=P.x-Math.cos(P.ca)*2.6,cy=P.y-Math.sin(P.ca)*2.6;for(let d=0;d<8;d++)g=Math.max(g,hAt(cx+Math.cos(P.ca)*d,cy+Math.sin(P.ca)*d));P.ch+=(g+(D?.9:2.3)-P.ch)*Math.min(1,dt*3);
+ R.x=(P.x*1000/OWF.TM-OWRUN.WX)*T;R.y=(P.y*1000/OWF.TM-OWRUN.WY)*T;R.ang=P.a;
+ P.near=null;let b=1.3;for(const p of P.L){const d=Math.hypot(p.x-P.x,p.y-P.y);if(d<b){b=d;P.near=p}}
+ if(R.t>=NT()){R.bat=Math.max(0,R.bat-1.2*S.drain*dt);if(R.bat<=0&&!D){msg('BATTERY DEAD · THIS IS YOUR CAPTAIN HONKING',2);land(P.near)}}else R.bat=Math.min(S.maxBat,R.bat+3*dt);
+ if(D&&D.go&&D.t>.9)arrive()}
+// ---- drawing, in canvas pixels
+const label=(s,x,y,col,px)=>{ctx.font=px+'px "Press Start 2P",monospace';ctx.textAlign='center';const w=s.length*px/2+6;x=clamp(x,w,CW-w);ctx.fillStyle='#000';ctx.fillText(s,x+2,y+2);ctx.fillStyle=col;ctx.fillText(s,x,y)};
+function beam(x,y,h,w,col,got,t){const g=ctx.createLinearGradient(0,y-h,0,y);g.addColorStop(0,col+'00');g.addColorStop(1,col+(got?'50':'e0'));ctx.fillStyle=g;ctx.fillRect(Math.round(x-w/2),Math.round(y-h),Math.max(2,Math.round(w)),Math.round(h));ctx.fillStyle=col+'70';ctx.beginPath();ctx.ellipse(x,y,w*2.2*(1+.15*Math.sin(t*4)),w*.9,0,0,6.29);ctx.fill()}
+function puff(x,y,s,k){ctx.fillStyle='#fff';for(let i=0;i<6;i++){const a=Math.sin(k*9+i*2.1),b=Math.sin(k*5+i*3.7);ctx.beginPath();ctx.ellipse(x+a*s*.5,y+b*s*.12,s*(.28+.1*b),s*.17,0,0,6.29);ctx.fill()}}
+function terrain(P,cx,cy,ca,sa,h,nt){buf.fill(0);const yb=new Int16Array(VW).fill(VH),fr=nt?26:196,fg=nt?34:218,fb=nt?62:226,m=nt?.42:1,mb=nt?.6:1;
+ for(let z=.9,dz;z<62;z+=dz){dz=.03+z*.011;const f=clamp((z-14)/46,0,1),fi=(1-f)*m,fj=(1-f)*mb,hw=z*VW/2/F,sx=-sa*hw*2/VW,sy=ca*hw*2/VW,k=F/z;let x=cx+ca*z+sa*hw,y=cy+sa*z-ca*hw;
+  for(let i=0;i<VW;i++,x+=sx,y+=sy){if(x<0||y<0||x>=KM||y>=KM)continue;const Y=Math.max(0,HZ+(h-HT[(y*HS/KM|0)*HS+(x*HS/KM|0)]*HR*VEX)*k|0);if(Y>=yb[i])continue;
+   const q=TX[(y*PK|0)*TS+(x*PK|0)],c=0xff000000|((q>>16&255)*fj+fb*f|0)<<16|((q>>8&255)*fi+fg*f|0)<<8|((q&255)*fi+fr*f|0);for(let Yy=Y,o=Y*VW+i;Yy<yb[i];Yy++,o+=VW)buf[o]=c;yb[i]=Y}}
+ sg.putImageData(scr,0,0)}
+function draw(){hi(()=>{const P=R.sky,D=P.dive,t=P.t,nt=R.t>=NT(),ca=Math.cos(P.ca),sa=Math.sin(P.ca),cx=P.x-ca*2.6,cy=P.y-sa*2.6,h=Math.max(P.ch,hAt(cx,cy)+.5);
+ terrain(P,cx,cy,ca,sa,h,nt);const bg=ctx.createLinearGradient(0,0,0,HZ*2+30);bg.addColorStop(0,nt?'#080c22':'#5aa9e0');bg.addColorStop(1,nt?'#1a223e':'#c4dae2');ctx.fillStyle=bg;ctx.fillRect(0,0,CW,CH2);
+ if(nt){ctx.fillStyle='#fff';for(let i=0;i<60;i++){const x=((i*197.3-P.ca*230)%CW+CW)%CW,y=(i*53.7)%120;ctx.fillRect(x|0,y|0,2,2)}}
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(sg.canvas,0,0,CW,CH2);
+ const pj=(X,Y,Z)=>{const dx=X-cx,dy=Y-cy,z=dx*ca+dy*sa;return[CW/2+(-dx*sa+dy*ca)/z*F*2,(HZ+(h-Z)*F/z)*2,z]};
+ spots=[];const tags=[];for(const[q,[x,y,z]]of P.L.map(p=>[p,pj(p.x,p.y,hAt(p.x,p.y))]).sort((a,b)=>b[1][2]-a[1][2])){if(z<.8||x<-60||x>CW+60)continue;const s=clamp(7/z,.35,2.2),y2=clamp(y,HZ*2-6,CH2+100),bh=60+90*s;beam(x,y2,bh,8*s+2,q.c,q.got,t);tags.push([q,x,y2-bh-6,z]);spots.push([q,x,y2-bh/2,34])}
+ for(const k of clouds){const[x,y,z]=pj(k.x,k.y,k.h+h*.4);if(z<1.5||z>40)continue;const s=k.s*F*2/z;if(x<-s||x>CW+s)continue;ctx.globalAlpha=Math.min(.75,(z-1.5)*.25)*(1-z/42)*(nt?.3:1);puff(x,y,s,k.k)}ctx.globalAlpha=1;
+ const used=[];for(const[q,x,y,z]of tags.sort((a,b)=>a[3]-b[3])){const s=q.n+' '+Math.round(Math.hypot(q.x-P.x,q.y-P.y)),px=z<12?14:12,w=s.length*px+8;let Y=Math.max(78,y);for(let n=0;n<6&&used.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2&&Math.abs(b[1]-Y)<17);n++)Y-=17;if(Y<70||used.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2&&Math.abs(b[1]-Y)<17))continue;used.push([x,Y,w]);label(s,x,Y,q.got?'#c8c0b0':q.c,px)}
+ // the truck, seen from behind
+ const tx=CW/2+P.bank*20,ty=CH2*.64+Math.sin(t*2.2)*4;ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(tx,CH2*.84,34,9,0,0,6.29);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.4)';for(const sd of[-1,1])for(let i=0;i<3;i++)ctx.fillRect(tx+sd*(80+i*11),ty-20+((t*220*P.v+i*30)%90),2,14);
+ ctx.save();ctx.translate(tx,ty);ctx.rotate(P.bank*.3);drawTruck(ctx,0,0,-Math.PI*.75+P.bank*.45,3,false,-Math.PI*.75,truckOpts());ctx.restore();
+ // compass
+ const X0=292,X1=560,mx=(X0+X1)/2;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(X0,10,X1-X0,24);for(const[n,a]of[['N',-Math.PI/2],['E',0],['S',Math.PI/2],['W',Math.PI]]){const x=mx+wrap(a-P.ca)*100;if(x>X0+10&&x<X1-10)label(n,x,29,'#fff',12)}
+ for(const q of P.L){const x=mx+wrap(Math.atan2(q.y-P.y,q.x-P.x)-P.ca)*100;if(x>X0+4&&x<X1-4){ctx.fillStyle=q.got?'#8a8478':q.c;ctx.fillRect(x-3,13,6,6)}}
+ label('PLACES '+PLACES.filter(p=>seen()[p.id]).length+'/'+PLACES.length,mx,52,'#ffd34d',10);
+ mini(P);
+ if(P.near&&!D&&!(R.msgT>0)){const s=(matchMedia('(pointer:coarse)').matches?'TAP LAND · ':'F TO LAND · ')+P.near.n.toUpperCase();ctx.fillStyle='rgba(20,17,13,.8)';ctx.fillRect(CW/2-s.length*7-14,CH2*.36-22,s.length*14+28,32);label(s,CW/2,CH2*.36,P.near.c,14)}
+ const w=Math.max(P.fade,D?D.t/.8:0);if(w>0){ctx.fillStyle=`rgba(236,246,252,${Math.min(1,w).toFixed(3)})`;ctx.fillRect(0,0,CW,CH2)}
+ if(D&&D.t>1.4)label('LANDING'+'.'.repeat(1+(D.t*3|0)%3),CW/2,CH2/2,'#ff7a1a',16);
+ if(joy.on){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(joy.ox*2,joy.oy*2,44,0,6.29);ctx.stroke();ctx.fillStyle='rgba(255,122,26,.8)';ctx.fillRect((joy.ox+joy.dx*22)*2-6,(joy.oy+joy.dy*22)*2-6,12,12)}
+ ctx.textAlign='left'})}
+function mini(P){const s=100,x0=CW-s-12,y0=CH2-s-66,k=s/40;ctx.save();ctx.beginPath();ctx.rect(x0,y0,s,s);ctx.clip();ctx.fillStyle='#222';ctx.fillRect(x0,y0,s,s);ctx.imageSmoothingEnabled=true;ctx.drawImage(IMG,(P.x-20)*PK,(P.y-20)*PK,40*PK,40*PK,x0,y0,s,s);ctx.imageSmoothingEnabled=false;
+ for(const q of P.L){const x=x0+(q.x-P.x+20)*k,y=y0+(q.y-P.y+20)*k;ctx.fillStyle='#000';ctx.fillRect(x-3,y-3,7,7);ctx.fillStyle=q.got?'#8a8478':q.c;ctx.fillRect(x-2,y-2,5,5)}
+ ctx.translate(x0+s/2,y0+s/2);ctx.rotate(P.a);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-5);ctx.lineTo(-5,5);ctx.fill();ctx.restore();ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeRect(x0,y0,s,s)}
+return{PLACES,load,ready,enter,auto,tap,land,step,draw}})();
 
 const mvN=()=>R&&R.ow?OWF.worldN():N,mvO=()=>R&&R.ow&&OWRUN?[-OWRUN.WX,-OWRUN.WY]:[0,0];
 // open world: load the real map around the garage you picked, then start the same run on it

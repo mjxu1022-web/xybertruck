@@ -64,25 +64,27 @@ const KEY='xybertruck.save.v1';
   await p.E(`while(state==='levelup')pickCard(0);'k'`);await p.waitForTimeout(900);await p.check('and come back afterwards',`$('gdt').classList.contains('on')||state`);
   no('pop-up stays off the run message',await hit('#gdt','#msg'));await c.close()};
 
- // flying: Open World only, maxed solar, nothing on the ground counts while the truck is up
- const FL=`const fs=(n,each)=>{for(let i=0;i<n;i++){while(state==='levelup')pickCard(0);if(state!=='run')return;R.hp=S.maxHp;R.xp=0;update(1/60);if(each)each()}},up=()=>{R.bat=S.maxBat;R.flyCd=0;R.zs=[];if(!R.fly)flyKey();fs(45)},land=()=>{R.zs=[];if(R.fly&&R.fly.mode!=='down')flyKey();for(let i=0;i<900&&R.fly;i++){R.zs=[];fs(1)}},clear=()=>{const i=tIdx(R.x,R.y);return !R.solid[i]&&!!R.m.reach[i]};`;
- const fly=async()=>{const c=await ctx(),p=await open(c),T=(n,f)=>p.check('flying: '+n,`(()=>{${FL}${f}})()`);
+// flying: Open World only, maxed solar; the sky view waits on its own, landing puts the truck on clear ground anywhere on the map
+ const fly=async()=>{const c=await ctx(),p=await open(c),T=(n,f)=>p.check('flying: '+n,`(()=>{${f}})()`);
   await p.E(`save.lv.solar=3;save.night=0;persist();'k'`);await p.run();await T('stays off on the normal map',`flyKey();return !R.fly&&$('flyb').hidden`);await p.E(`endRun(false,'WRECKED');showGarage();save.lv.solar=2;'k'`);
   await p.run('open');await T('needs maxed solar panels',`flyKey();return !R.fly`);await p.E(`endRun(false,'WRECKED');showGarage();save.lv.solar=3;save.bank=1000;persist();'k'`);
-  await p.run('open');await T('takes off and climbs',`up();return !!R.fly&&R.fly.z===FLYZ||JSON.stringify(R.fly)`);
-  await T('passes over walls and lands on clear ground',`const b=R.m.bl.find(b=>!b.home&&b.x>20&&b.y>20&&b.x<N-20&&b.y<N-20&&Math.hypot(b.x*16-R.x,b.y*16-R.y)<2400);if(!b)return 'no building';R.x=(b.x+b.w/2)*16;R.y=(b.y+b.h/2)*16;R.vx=60;R.vy=0;fs(2);if(!R.fly)return 'fell';land();return !R.fly&&clear()||JSON.stringify([R.fly,clear()])`);
-  await T('zombies, crates and scrap are out of reach',`up();const h=()=>R.scrap;R.hp=S.maxHp;const s0=h(),k0=R.kills;for(let i=0;i<12;i++)spawnZ('at',R.x,R.y);let low=1e9;for(let i=0;i<40;i++){while(state==='levelup')pickCard(0);for(const z of R.zs){z.x=R.x;z.y=R.y}update(1/60);low=Math.min(low,R.hp)}return low>=S.maxHp-.01&&h()===s0||JSON.stringify([low,S.maxHp,s0,h()])`);
-  await T('a belly flop on a crowd squashes it and bounces',`if(!R.fly)up();R.zs=[];const k=save.stat.flops|0;const t=landSpot(R.x,R.y,250);R.x=t.x;R.y=t.y;R.vx=R.vy=0;flyKey();const q=R.fly.to;for(let i=0;i<14;i++)spawnZ('at',q.x,q.y,'sh');for(const z of R.zs){z.x=q.x+rnd(-12,12);z.y=q.y+rnd(-12,12);z.hp=1}let b=0;for(let i=0;i<90&&!b;i++){while(state==='levelup')pickCard(0);update(1/60);if(R.fly&&R.fly.chain===1)b=1}return b===1||JSON.stringify([R.fly,R.zs.length,state])`);
-  await T('stalls and lands without speed',`up();R.zs=[];for(let i=0;i<400&&R.fly;i++){R.vx=R.vy=0;R.zs=[];fs(1)}return !R.fly&&clear()`);
-  await T('comes down when the battery dies',`up();R.t=NT()+1;R.bat=.01;for(let i=0;i<500&&R.fly;i++){R.zs=[];R.vx=150;fs(1)}return !R.fly&&clear()||JSON.stringify([R.fly,R.bat])`);
-  await T('is free by day and costs battery at night',`const T0=R.t,B=S.maxBat;keys.add('w');const run=t=>{R.t=t;up();R.t=t;R.bat=B*.6;fs(90,()=>{R.zs=[];R.nextHorde=1e9});return R.bat-B*.6};const d=run(100);land();const n=run(NT()+5);keys.delete('w');land();R.t=T0;return d>=-.01&&n<-.5||'day '+d.toFixed(2)+' night '+n.toFixed(2)`);
-  await T('a truck lost in the air leaves its wreck on reachable ground',`up();return !!R.fly&&(()=>{const g=gSpot(),i=tIdx(g.x,g.y);return !R.solid[i]&&!!R.m.reach[i]})()`);
-  await p.E(`R.scrap=900;R.inv.items=[];addItem(R.inv,'icecore');save.bank=1000;tripSave();persist();'k'`);await p.reload();await p.until(`state==='garage'`);await p.check('flying: closing the tab in the air brings the loot home',`save.stash.items.concat(KIT().items).some(i=>i.id==='icecore')&&save.bank===1450||save.bank`);
-  // cross a map edge in the air: the window slides, the truck keeps flying
-  await p.run('open');await p.E(`window.w0=[OWRUN.WX,OWRUN.WY].join();R.bat=S.maxBat;flyKey();window.fk=setInterval(()=>{if(state==='levelup')pickCard(0);if(state!=='run')return;R.hp=S.maxHp;R.zs=R.zs.filter(z=>z.t!=='boss');R.bat=S.maxBat;if(!R.fly)flyKey();R.vx=Math.max(R.vx,300)},16);keys.add('d');keys.add('s');'k'`);
-  const ok=await p.until(`[OWRUN.WX,OWRUN.WY].join()!==window.w0`,20000);await p.E(`clearInterval(window.fk);keys.clear();'k'`);await p.check('flying: the map slides along underneath',ok?`!!R.fly&&R.x>0&&R.x<WS`:`'map never slid '+[R.x,R.y,state]`);
-  await T('and landing after that is on clear ground',`land();return !R.fly&&clear()`);
-  await c.close()};
+  await p.run('open');await p.until(`SKY.ready()`);await T('stays grounded next to an awake boss',`const o=R.zs;R.zs=[{t:'boss',x:R.x+100,y:R.y,mode:'chase',hp:9,mhp:9}];flyKey();const ok=!R.fly;R.zs=o;return ok`);
+  const up=async()=>{await p.E(`while(state==='levelup')pickCard(0);R.zs=R.zs.filter(z=>z.t!=='boss');R.flyCd=0;R.bat=S.maxBat;R.hp=S.maxHp;R.fly=null;flyKey();'k'`);return p.until(`!!R.sky`,8000)};
+  const down=async(id)=>{await p.E(`(()=>{const q=${id?`R.sky.L.find(p=>p.id==='${id}')`:'null'};if(q){R.sky.x=q.x;R.sky.y=q.y}SKY.land(q);return 1})()`);const t=Date.now();while(Date.now()-t<15000){if(await p.E(`while(state==='levelup')pickCard(0);!R.sky&&!R.fly`)===true)return true;await p.waitForTimeout(60)}return false};
+  const clear=`const i=tIdx(R.x,R.y);return !R.solid[i]&&!!R.m.reach[i]&&R.x>0&&R.y>0&&R.x<WS&&R.y<WS||JSON.stringify([R.x,R.y,R.solid[i],state])`;
+  await up();await p.check('flying: takes off into the sky view',`!!R.sky&&!$('autob').hidden&&R.sky.L.length>=SKY.PLACES.length+1`);
+  await T('the run on the ground waits',`const t=R.t,h=R.hp,n=R.zs.length;for(let i=0;i<120;i++)update(1/60);return R.t===t&&R.hp===h&&R.zs.length===n&&!!R.sky`);
+  await T('autopilot reaches the nearest new place',`SKY.auto();const q=R.sky.to;for(let i=0;i<60*70&&R.sky.to;i++)update(1/60);return R.sky.near===q||JSON.stringify([q&&q.n,R.sky.near&&R.sky.near.n])`);
+  await T('is free by day and costs battery at night',`const t=R.t;R.bat=50;update(.5);const d=R.bat;R.t=NT()+5;R.bat=50;update(.5);const n=R.bat;R.t=t;R.bat=S.maxBat;return d>=50&&n<50||d+' '+n`);
+  const s0=await p.E(`R.scrap`);await down('costco');await T('landing at a new place marks it and pays',`return !!save.places.costco&&R.scrap>=${s0}+60`);await T('landing puts the truck on clear ground',clear);
+  await up();await down('warmlake');await T('landing across the map works too',`return OWF.global().ym>100000||OWF.global().ym`);await T('and is on clear ground',clear);
+  await up();const s1=await p.E(`R.scrap`);await down('costco');await T('a second visit pays nothing',`return R.scrap-${s1}<60||R.scrap-${s1}`);
+  await T('a flop on a crowd squashes it and bounces',`R.zs=[];const k=save.stat.flopped|0;flyDrop(R.x,R.y,60,.5,0);const q=R.fly.to;for(let i=0;i<14;i++)spawnZ('at',q.x,q.y,'sh');for(const z of R.zs){z.x=q.x+rnd(-12,12);z.y=q.y+rnd(-12,12);z.hp=1}let b=0;for(let i=0;i<90&&!b;i++){while(state==='levelup')pickCard(0);R.hp=S.maxHp;update(1/60);if(R.fly&&R.fly.chain===1)b=1}return b===1&&(save.stat.flopped|0)>k||JSON.stringify([R.fly,R.zs.length,state])`);
+  await up();await p.E(`R.t=NT()+5;R.bat=.2;'k'`);await p.until(`!R.sky`,15000);await T('a dead battery at night brings it down',`R.t=100;R.bat=S.maxBat;return !R.sky`);
+  await up();await down('home');await T('flying home lands by the garage',`return Math.hypot(R.x-R.padX,R.y-R.padY)<200||Math.hypot(R.x-R.padX,R.y-R.padY)`);
+  await up();await p.E(`R.scrap=900;R.inv.items=[];addItem(R.inv,'icecore');save.bank=1000;tripSave();persist();'k'`);await p.reload();await p.until(`state==='garage'`);await p.check('flying: closing the tab in the sky brings the loot home',`save.stash.items.concat(KIT().items).some(i=>i.id==='icecore')&&save.bank===1450||save.bank`);
+  await p.check('flying: found places are saved',`!!save.places.costco&&!!save.places.warmlake`);
+  await p.run('open');await p.until(`SKY.ready()`);await up();await p.E(`endRun(false,'ABANDONED');'k'`);await p.check('flying: quitting in the sky ends the run cleanly',`state==='results'&&!R.sky&&R.x>0&&R.x<WS`);await c.close()};
 
  await Promise.all([saves(),hordes(),night(),fly()].map(x=>x.catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')})));
  await phone().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')});
