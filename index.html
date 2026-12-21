@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.9.88</span></p>
+<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.9.89</span></p>
 </header>
 
 <main>
@@ -2483,7 +2483,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.88';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.9.89';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -4550,10 +4550,15 @@ function fsdCost(){if(R.fcost)return R.fcost;const t=R.m.tiles,c=new Float32Arra
 const D8=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 // where FSD can get to from the truck: like the planner, through trees and wrecks it can ram, never through water, walls or cliffs
 function fsdReach(){if(R.freach)return R.freach;const NN=N*N,rc=new Uint8Array(NN),q=new Int32Array(NN);let h=0,t=0;const s0=clamp(R.y/T|0,1,N-2)*N+clamp(R.x/T|0,1,N-2);rc[s0]=1;q[t++]=s0;
- while(h<t){const i=q[h++],x=i%N,y=i/N|0;for(const [dx,dy] of D8){const X=x+dx,Y=y+dy;if(X<1||Y<1||X>=N-1||Y>=N-1)continue;const j=Y*N+X;if(rc[j]||fsdHard(j))continue;if(dx&&dy&&(fsdHard(y*N+X)||fsdHard(Y*N+x)))continue;rc[j]=1;q[t++]=j}}return R.freach=rc}
+ // hard tiles worked out once up front: this runs over the whole 3 km window, so it has to be quick
+ const hd=new Uint8Array(NN),so=R.solid,av=R.fsdAv;for(let i=0;i<NN;i++){const v=so[i];hd[i]=v===1||v===4||v===5||(v&&av&&av.has(i))?1:0}
+ while(h<t){const i=q[h++],x=i%N,y=i/N|0;if(x<1||y<1||x>=N-1||y>=N-1)continue;const l=hd[i-1],r=hd[i+1],u=hd[i-N],d=hd[i+N];
+  if(!l&&!rc[i-1]){rc[i-1]=1;q[t++]=i-1}if(!r&&!rc[i+1]){rc[i+1]=1;q[t++]=i+1}if(!u&&!rc[i-N]){rc[i-N]=1;q[t++]=i-N}if(!d&&!rc[i+N]){rc[i+N]=1;q[t++]=i+N}
+  if(!l&&!u&&!hd[i-N-1]&&!rc[i-N-1]){rc[i-N-1]=1;q[t++]=i-N-1}if(!r&&!u&&!hd[i-N+1]&&!rc[i-N+1]){rc[i-N+1]=1;q[t++]=i-N+1}
+  if(!l&&!d&&!hd[i+N-1]&&!rc[i+N-1]){rc[i+N-1]=1;q[t++]=i+N-1}if(!r&&!d&&!hd[i+N+1]&&!rc[i+N+1]){rc[i+N+1]=1;q[t++]=i+N+1}}return R.freach=rc}
 function fsdHard(i){const s=R.solid[i];return s===1||s===4||s===5||!!(s&&R.fsdAv&&R.fsdAv.has(i))}
 function fsdSnap(x,y){let best=-1,bd=1e9;for(let r=0;r<=14&&best<0;r++)for(let j=-r;j<=r;j++)for(let k=-r;k<=r;k++){if(Math.max(Math.abs(j),Math.abs(k))!==r)continue;const xx=x+k,yy=y+j;if(xx<1||yy<1||xx>=N-1||yy>=N-1)continue;const i=yy*N+xx;
-  if(R.solid[i]||!(R.ow?fsdReach():R.m.reach)[i])continue;const d=k*k+j*j;if(d<bd){bd=d;best=i}}return best}
+  if(R.solid[i]||!R.m.reach[i]&&!(R.ow&&fsdReach()[i]))continue;const d=k*k+j*j;if(d<bd){bd=d;best=i}}return best}
 function fsdPlan(G,hw){hw=hw||.7;const NN=N*N,sx=R.x/T|0,sy=R.y/T|0,S0=sy*N+sx,gx=G%N,gy=G/N|0,c=fsdCost(),sol=R.solid;
  const g=new Float32Array(NN).fill(1e9),from=new Int32Array(NN).fill(-1),done=new Uint8Array(NN),H=[],F=[];
  const push=(i,f)=>{H.push(i);F.push(f);let k=H.length-1;while(k){const p=(k-1)>>1;if(F[p]<=f)break;H[k]=H[p];F[k]=F[p];k=p}H[k]=i;F[k]=f};
@@ -4575,8 +4580,13 @@ function fsdGo(G,quiet,hw){const p=fsdPlan(G,hw);if(!p){if(!quiet)msg('FSD · NO
 // the goal is further, and is planned again every time the map slides, so the truck keeps going until it gets there.
 function fsdLocal(gg){const W=OWRUN,M=12,lx=gg[0]-W.WX,ly=gg[1]-W.WY,out=[];
  if(lx>=M&&ly>=M&&lx<N-M&&ly<N-M){const G=fsdSnap(Math.round(lx),Math.round(ly));if(G>=0)out.push({G,fin:1})}
- if(!out.length){const gr=OWF.route(R.x/T+W.WX,R.y/T+W.WY,gg[0],gg[1]);R.fsdGR=gr;
-  if(gr){let last=null;for(const q of gr){const x=q[0]-W.WX,y=q[1]-W.WY;if(x<M||y<M||x>=N-M||y>=N-M){if(last)break;continue}last=[x,y]}
+ if(!out.length){
+  // the whole-map route is planned once per goal and reused (planning it costs up to half a second on a long trip, which froze
+  // the game at every stretch, worst at 5x); only if the truck has wandered over 500 m off it is it planned again
+  const tx=R.x/T+W.WX,ty=R.y/T+W.WY;let gr=R.fsdGRg===gg?R.fsdGR:null,k0=0;
+  if(gr){let bd=1e18;for(let k=0;k<gr.length;k++){const d=(gr[k][0]-tx)**2+(gr[k][1]-ty)**2;if(d<bd){bd=d;k0=k}}if(bd>128*128){gr=null;k0=0}}
+  if(!gr){gr=OWF.route(tx,ty,gg[0],gg[1]);R.fsdGR=gr;R.fsdGRg=gg}
+  if(gr){let last=null;for(let k=k0;k<gr.length;k++){const q=gr[k];const x=q[0]-W.WX,y=q[1]-W.WY;if(x<M||y<M||x>=N-M||y>=N-M){if(last)break;continue}last=[x,y]}
    if(last){const G=fsdSnap(Math.round(last[0]),Math.round(last[1]));if(G>=0&&Math.hypot(G%N-R.x/T,(G/N|0)-R.y/T)>8)out.push({G,fin:0})}}}
  if(out.length<2&&!out.some(c=>c.fin)){const sx=R.x/T,sy=R.y/T,dx=lx-sx,dy=ly-sy,L=Math.hypot(dx,dy)||1;let t=1;
   if(dx>0)t=Math.min(t,(N-1-M-sx)/dx);else if(dx<0)t=Math.min(t,(M-sx)/dx);if(dy>0)t=Math.min(t,(N-1-M-sy)/dy);else if(dy<0)t=Math.min(t,(M-sy)/dy);
@@ -5924,7 +5934,7 @@ function route(ax,ay,bx,by){const Q=roadMask();if(!Q)return null;const {W,m,k}=Q
   const gs=new Float32Array(NB).fill(1e9),fr=new Int32Array(NB).fill(-1),dn=new Uint8Array(NB),H=[],F=[],L=(x,y)=>(y-y0)*bw+(x-x0);
   const push=(i,f)=>{H.push(i);F.push(f);let q=H.length-1;while(q){const pp=(q-1)>>1;if(F[pp]<=f)break;H[q]=H[pp];F[q]=F[pp];q=pp}H[q]=i;F[q]=f};
   const pop=()=>{const top=H[0],li=H.pop(),lf=F.pop(),n=H.length;if(n){let q=0;for(;;){const l=2*q+1,r=l+1;let mm=-1,mf=lf;if(l<n&&F[l]<mf){mm=l;mf=F[l]}if(r<n&&F[r]<mf){mm=r;mf=F[r]}if(mm<0)break;H[q]=H[mm];F[q]=F[mm];q=mm}H[q]=li;F[q]=lf}return top};
-  const S0=L(sx,sy),G=L(gx,gy),hh=i=>{const dx=Math.abs(i%bw+x0-gx),dy=Math.abs((i/bw|0)+y0-gy);return Math.max(dx,dy)+.414*Math.min(dx,dy)};gs[S0]=0;push(S0,hh(S0));
+  const S0=L(sx,sy),G=L(gx,gy),hh=i=>{const dx=Math.abs(i%bw+x0-gx),dy=Math.abs((i/bw|0)+y0-gy);return 1.2*(Math.max(dx,dy)+.414*Math.min(dx,dy))};gs[S0]=0;push(S0,hh(S0));
   while(H.length){const i=pop();if(dn[i])continue;dn[i]=1;if(i===G)break;const x=i%bw+x0,y=(i/bw|0)+y0;
    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X<x0||Y<y0||X>x1||Y>y1)continue;const j=L(X,Y);if(dn[j])continue;const ng=gs[i]+m[Y*W+X]*(dx&&dy?1.414:1);if(ng<gs[j]){gs[j]=ng;fr[j]=i;push(j,ng+hh(j))}}}
   if(fr[G]<0&&G!==S0)continue;const out=[];for(let i=G;i!==-1;i=fr[i])out.push([((i%bw)+x0+.5)/k,((i/bw|0)+y0+.5)/k]);return out.reverse()}
