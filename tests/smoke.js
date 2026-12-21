@@ -1,4 +1,4 @@
-// Smoke test: run before every push.  node tests/smoke.js   (needs playwright with chromium)
+// Smoke test: run before every push, together with tests/regress.js.  node tests/smoke.js   (needs playwright with chromium)
 // Loads index.html?smoke, plays a field run (with drones fetching a crate) through night, the Dawn Strike and a new day, a raid floor,
 // an Infinity day with a Blight, extracts, opens every garage tab, starts Open World, and fails on any page error.
 const path=require('path');const {chromium}=require('playwright');
@@ -15,7 +15,8 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
  const tick=async(n,ms=400)=>{for(let i=0;i<n;i++){await E(`if(state==='levelup')pickCard(0);if(R&&state==='run'){R.shield=99;R.hp=S.maxHp}'k'`);await W(ms)}};
  await p.goto(url);await W(2500);
  await check('page loads, garage up',`state==='garage'&&!!save&&typeof VERSION==='string'`);
- await E(`save.bank=50000;save.lv.shield=1;save.night=0;persist();startRun();'k'`);await W(2500);await p.keyboard.press('Enter');await W(500);
+ await E(`save.bank=50000;save.lv.shield=1;save.night=0;persist();startRun();'k'`);await W(300);
+ await check('mode picker opens before the map is built',`state==='mode'&&!R`);await p.keyboard.press('Enter');for(let i=0;i<40&&!(await E(`state==='run'`));i++)await W(250);await W(500);
  await check('field run starts',`state==='run'&&R.zs.length>0`);
  await tick(5);await check('day plays',`R.t>1`);
  // drones fetch crates: one 80 px away lands in the bag without the truck moving onto it, and none are touched with a full bag

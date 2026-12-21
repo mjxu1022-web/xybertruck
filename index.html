@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.9.89</span></p>
+<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.9.101</span></p>
 </header>
 
 <main>
@@ -74,8 +74,9 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 #clock{padding:.4em .8em;background:rgba(0,0,0,.6);border:2px solid #000;box-shadow:0 0 0 1px var(--edge);white-space:nowrap}
 #clock.night{color:#9fb6ff}
 #gdl{margin-top:4px;padding:.25em .7em;background:rgba(0,0,0,.55);border:1px solid #000;color:#ffd34d;font-size:.78em;white-space:nowrap;text-align:center}
-#gdt{position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:60;background:#14110c;border:2px solid #ffd34d;color:#ffd34d;padding:.6em 1.1em;font:bold 14px monospace;box-shadow:0 0 0 2px #000,0 8px 30px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .25s;text-align:center;max-width:90vw}
-#gdt.on{opacity:1}#gdt small{display:block;color:#c8bca0;font-weight:normal;margin-top:3px}
+#tabx{position:fixed;inset:0;z-index:200;background:rgba(10,8,6,.96);color:#e8dcc0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;padding:1.5em;text-align:center;font:14px monospace}#tabx b{color:#ffd34d;font-size:1.3em}#tabx p{max-width:34em;margin:0}#tabx button{font:bold 14px monospace;background:#ff7a1a;color:#1a0f05;border:2px solid #000;padding:.8em 1.2em;cursor:pointer}
+#gdt{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:60;background:#14110c;border:2px solid #ffd34d;color:#ffd34d;padding:.6em 1.1em;font:bold 14px monospace;box-shadow:0 0 0 2px #000,0 8px 30px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .25s;text-align:center;max-width:90vw}
+#gdt.on{opacity:1}@media (max-height:500px){#gdt{font-size:11px;padding:.45em .9em;width:max-content;max-width:30vw;left:46%;bottom:15%}#asp{top:auto!important;bottom:8px;max-width:50vw;font-size:10px!important}}#gdt small{display:block;color:#c8bca0;font-weight:normal;margin-top:3px}
 .gch{border:1px solid #3a3226;margin:8px 0;padding:8px 10px;background:rgba(20,17,12,.6)}.gch.done{border-color:#5a7a2a}.gch h3{margin:0 0 6px;font-size:14px;color:#ffd34d}.gch.done h3{color:#9be04a}
 .gst{display:flex;gap:8px;padding:3px 0;color:#c8bca0;font-size:13px}.gst b{width:18px;flex:none;color:#ffd34d}.gst.ok{color:#7d8a6a}.gst.ok b{color:#9be04a}.gst.cur{color:#fff}.gst span{flex:1;min-width:0}.gst i{flex:none;font-style:normal;color:#a89a80;white-space:nowrap;font-size:11px;padding-right:2px}
 .grw{font-size:12px;color:#a89a80;margin-top:4px}
@@ -1701,15 +1702,18 @@ const hardRew=ratio=>Math.max(1,1+.6*Math.log2(Math.max(1,ratio)));
 const HARD_TA=2,HARD_TB=.75,hardMOf=op=>Math.max(1,HARD_TA*Math.pow(Math.max(1,op)/100,HARD_TB));
 function hardM(){if(!R)return 1;if(R.hM==null){let op=100;try{op=opScore()}catch(e){}R.hOP=op;R.hM=hardMOf(op);R.hRew=hardRew(R.hM)}return R.hM}
 // Run modifiers: picked like level-up cards when you enter the field or a raid. Normal and Hard for now; more slot in here later.
-const RUNMODS={field:[{id:'normal',n:'NORMAL',d:'The road as tuned. Zombies toughen with the clock and the days.'},{id:'hard',n:'HARD',hd:1,d:'Zombie HP scales to your garage truck OP. Pays more scrap and XP. Level-ups this run are all yours.',x:()=>{const op=opScore();const M=hardMOf(op);return 'OP '+op+' · ZOMBIE HP x'+M.toFixed(1)+' · SCRAP x'+hardRew(M).toFixed(1)+' · XP x'+Math.sqrt(hardRew(M)).toFixed(1)}},{id:'open',n:'OPEN WORLD',hd:1,d:'The same run on the real Boise valley at true scale: real streets and buildings around your garage, and the map keeps going as you drive. Raids, quests and the boss are close to home.',x:()=>'1:1 SCALE · MAP LOADS AS YOU DRIVE'}],
+const RUNMODS={field:[{id:'normal',n:'NORMAL',d:'The road as tuned. Zombies toughen with the clock and the days.'},{id:'hard',n:'HARD',hd:1,d:'Zombie HP scales to your garage truck OP. Pays more scrap and XP. Level-ups this run are all yours.',x:()=>{const op=opScore();const M=hardMOf(op);return 'OP '+op+' · ZOMBIE HP x'+M.toFixed(1)+' · SCRAP x'+hardRew(M).toFixed(1)+' · XP x'+Math.sqrt(hardRew(M)).toFixed(1)}},{id:'open',n:'OPEN WORLD',hd:1,d:'The same run on the real Boise valley: real streets and buildings around your garage, and the map keeps going as you drive. Raids, quests and the boss are close to home.',x:()=>'1:2 SCALE · MAP LOADS AS YOU DRIVE'}],
  raid:[{id:'normal',n:'NORMAL',d:'Threat follows how many raids you have cleared.'},{id:'hard',n:'HARD',hd:1,d:'Threat scales to your gun power, max HP, crew and talents. More drops, better rarity.',x:()=>{const K=PK(),ps=pkStats(),gt=gunT(K),mhp=120+10*(save.lv.armor|0)+(ps.hp|0),H=hardRaid({pw:gt,ps,mhp}),n=1+Math.floor((save.raidClr|0)/2);const hm=Math.max(rdHpM(n),H.hm),am=Math.max(rdAtkM(n),H.am),rw=hardRew(hm*am/(rdHpM(n)*rdAtkM(n)));return 'RP '+H.rp+' · MOB HP x'+hm.toFixed(1)+' · DMG x'+am.toFixed(1)+' · LOOT x'+rw.toFixed(1)+' · LUCK +'+Math.round(25*(rw-1))}}]};
 let modCb=null,modPrev=null,modKind=null;
 function openMode(kind,cb){modKind=kind;modCb=cb;modPrev=state;state='mode';keys.clear();const L=RUNMODS[kind],last=(save.rmod||{})[kind]||'normal';
- $('modh').textContent=kind==='raid'?'RAID ODDS':'ROAD ODDS';$('mods').textContent=kind==='raid'?'Pick a modifier for this raid':'Pick a modifier for this run';
- $('modc').innerHTML=L.map((m,i)=>{let x='';try{x=m.x?m.x():''}catch(e){}return `<button data-m="${i}" class="${m.hd?'hd':''}${m.id===last?' last':''}"><kbd>${i+1}</kbd><b>${m.n}</b><span>${m.d}</span>${x?`<em>${x}</em>`:''}</button>`}).join('');$('mods').textContent+=' · Enter or Space = '+((L.find(m=>m.id===last)||L[0]).n);$('modm').hidden=false}
+ $('modh').textContent=kind==='raid'?'RAID ODDS':'ROAD ODDS';$('mods').textContent=kind==='raid'?'Pick a modifier for this raid':'Pick a modifier for this run'+(rin.touch||matchMedia('(pointer:coarse)').matches?' · tap outside to go back':' · Esc = back');
+ $('modc').innerHTML=L.map((m,i)=>{let x='';try{x=m.x?m.x():''}catch(e){}return `<button data-m="${i}" class="${m.hd?'hd':''}${m.id===last?' last':''}"><kbd>${i+1}</kbd><b>${m.n}</b><span>${m.d}</span>${x?`<em>${x}</em>`:''}</button>`}).join('');$('mods').textContent+=' · Enter or Space = '+((L.find(m=>m.id===last)||L[0]).n);$('modm').hidden=false;asUI()}
 function pickMode(i){if(state!=='mode')return;const m=RUNMODS[modKind][i];if(!m)return;save.rmod=save.rmod||{};save.rmod[modKind]=m.id;persist();$('modm').hidden=true;state=modPrev;last=performance.now();const cb=modCb;modCb=null;cb(m.id)}
 $('modc').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)pickMode(+b.dataset.m)});
-addEventListener('keydown',e=>{if(state!=='mode')return;if(/^[1-9]$/.test(e.key)){pickMode(+e.key-1);e.preventDefault()}else if(e.key==='Enter'||e.key===' '){const L=RUNMODS[modKind],last=(save.rmod||{})[modKind]||'normal';pickMode(Math.max(0,L.findIndex(m=>m.id===last)));e.preventDefault()}});
+// from the garage you can still change your mind: Esc, or a tap outside the box
+function modeBack(){if(state!=='mode'||modPrev!=='garage')return;$('modm').hidden=true;modCb=null;state='garage';asUI()}
+$('modm').addEventListener('click',e=>{if(e.target===$('modm'))modeBack()});
+addEventListener('keydown',e=>{if(state!=='mode')return;if(e.key==='Escape'){modeBack();return}if(/^[1-9]$/.test(e.key)){pickMode(+e.key-1);e.preventDefault()}else if(e.key==='Enter'||e.key===' '){const L=RUNMODS[modKind],last=(save.rmod||{})[modKind]||'normal';pickMode(Math.max(0,L.findIndex(m=>m.id===last)));e.preventDefault()}});
 function rdMob(t,x,y,ep=.08){const z=RZ[t]||RZ.sh,el=t!=='lodge'&&Math.random()<ep;RD.mobs.push({t,x,y,hp:z[0]*(el?2:1),mhp:z[0]*(el?2:1),sp:z[1],r:z[2],dmg:z[3]*rdAtkM(RD&&RD.tier),ang:Math.random()*6.28,awake:false,cd:0,hit:0,el,lx:x,ly:y})}
 function rdMsg(s,d){RD.msg=s;RD.msgT=d||2}
 function rdReveal(r){for(let y=r.y-1;y<=r.y+r.h;y++)for(let x=r.x-1;x<=r.x+r.w;x++)if(x>=0&&y>=0&&x<RG&&y<RG)RD.seen[y*RG+x]=1}
@@ -2181,7 +2185,7 @@ function rdHudExtra(near){const P=RD.P,Z=2;
  for(const [s,c,lab] of [[rin.mv,L.mv,'MOVE'],[rin.am,L.am,'AIM · FIRE']]){if(RD.fps&&s===rin.am){fpBar(s,c);continue}disc(c,RSR,'rgba(10,14,16,.45)');ring(c,RSR,s.id!=null?'rgba(220,235,240,.6)':'rgba(200,215,220,.28)',2);if(s===rin.am){const mk=RD.mkT>0;ring(c,RSR*(RD.mkThr||.55),mk?'rgba(255,211,77,.6)':'rgba(255,90,74,.35)',1);if(mk){ctx.strokeStyle=RD.mkT>=1?'#ffd34d':'rgba(255,211,77,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(c[0]*Z,c[1]*Z,(RSR+3)*Z,-Math.PI/2,-Math.PI/2+6.283*RD.mkT);ctx.stroke()}}
   disc([c[0]+s.dx*RSR,c[1]+s.dy*RSR],11,s.id!=null?'rgba(230,240,245,.7)':'rgba(200,215,220,.35)');ctx.fillStyle='rgba(220,230,235,.75)';ctx.fillText(lab,c[0]*Z,(c[1]+RSR+9)*Z)}
  {const hp=L.hand;disc(hp,10,'rgba(10,14,16,.55)');ring(hp,10,'rgba(200,215,220,.4)',2);ctx.fillStyle='#c8d4d8';ctx.font='7px "Press Start 2P",monospace';ctx.fillText(save.lefty?'L':'R',hp[0]*Z,hp[1]*Z+1);ctx.fillText('HAND',hp[0]*Z,hp[1]*Z+30)}
- {const qp=L.quit;disc(qp,10,'rgba(40,12,10,.6)');ring(qp,10,'rgba(255,110,80,.55)',2);ctx.strokeStyle='#ff8a70';ctx.lineWidth=3;const X=qp[0]*Z,Y=qp[1]*Z;ctx.beginPath();ctx.moveTo(X-6,Y-6);ctx.lineTo(X+6,Y+6);ctx.moveTo(X+6,Y-6);ctx.lineTo(X-6,Y+6);ctx.stroke();ctx.fillStyle='#ff8a70';ctx.fillText('QUIT',X,Y+30)}
+ {const qp=L.quit;disc(qp,10,'rgba(40,12,10,.6)');ring(qp,10,'rgba(255,110,80,.55)',2);ctx.strokeStyle='#ff8a70';ctx.lineWidth=3;const X=qp[0]*Z,Y=qp[1]*Z;ctx.beginPath();ctx.moveTo(X-6,Y-6);ctx.lineTo(X+6,Y+6);ctx.moveTo(X+6,Y-6);ctx.lineTo(X-6,Y+6);ctx.stroke();ctx.fillStyle='#ff8a70';}
  const lab={view:RD.fps===1?'3RD':RD.fps===2?'2D':'3D',swap:'SWAP',use:near?(near.stairs?'UP':near.keg?'LIFT':near.juke?'PLAY':near.valve?(near.valve.st==='breaker'?'FLIP '+near.valve.lab:near.valve.st==='printer'?'UNPLUG':'FIX'):near.node?'MOUNT':near.tur?'GRAB':near.exit?'LEAVE':near.gen?'POWER':near.door?(RD.key?'OPEN':driverId()==='greg'?'HOTWIRE':'LOCKED'):near.box.locked?(near.box.lock?(gregOpens(near.box.lock)?'HOTWIRE':near.box.lock==='rust'||near.box.lock==='timer'&&near.box.tl==null||near.box.lock==='fuse'&&RD.fuses>=2||near.box.known?'OPEN':'LOCKED'):RD.Zr.goal==='gen'&&driverId()==='greg'?'HOTWIRE':'LOCKED'):RD.search?'…':'SEARCH'):'USE',dodge:P.drunk>0?'NOPE':'ROLL',rl:P.rl>0?'…':P.mag+'',med:P.beer?'DRINK':'MED',nade:P.beer?'THROW':driverId()==='greg'?'ZAP':'NADE',pet:RD.pet?PETS[RD.pet.k].key:'',lamp:RD.P.loff?(RD.P.ps.nv?'NV':'DARK'):'LIGHT'};
  for(const b of L.btn){const on=b.k==='swap'?P.guns.length>1:b.k==='use'?!!near:b.k==='dodge'?P.dcd<=0:b.k==='rl'?(P.mag<magCap(P.w)||driverId()==='mingjie'&&P.w===P.pw)&&P.ammo>0&&P.rl<=0:b.k==='med'?P.med>0&&(P.beer||P.hp<P.mhp):b.k==='dodge'?P.dcd<=0&&!(P.drunk>0):b.k==='pet'?!!(RD.pet&&!(RD.pet.ko>0)&&RD.pet.cd<=0&&!(RD.pet.cmd>0)):b.k==='lamp'?!P.loff:b.k==='view'?1:P.gren>0;
   disc(b.p,b.r,on?(b.k==='use'?'rgba(255,211,77,.3)':'rgba(20,26,30,.7)'):'rgba(10,12,14,.45)');ring(b.p,b.r,on?(b.k==='use'?'#ffd34d':'rgba(220,235,240,.65)'):'rgba(140,150,155,.3)',2);
@@ -2219,7 +2223,7 @@ let RMM=null,RMMt=0;function rdMini(force){if(RD.mapBig&&!force)return;const big
  {let [X,Y]=M(RD.exit.x,RD.exit.y);const out=X<x0+4||X>x0+MW-4||Y<y0+4||Y>y0+MH-4;if(out){const cx=x0+MW/2,cy=y0+MH/2,a=Math.atan2(Y-cy,X-cx),k=Math.min((MW/2-6)/Math.abs(Math.cos(a)||1e-3),(MH/2-6)/Math.abs(Math.sin(a)||1e-3));X=cx+Math.cos(a)*k;Y=cy+Math.sin(a)*k;ctx.fillStyle='#9be04a';ctx.beginPath();ctx.moveTo(X+Math.cos(a)*5,Y+Math.sin(a)*5);ctx.lineTo(X+Math.cos(a+2.4)*4,Y+Math.sin(a+2.4)*4);ctx.lineTo(X+Math.cos(a-2.4)*4,Y+Math.sin(a-2.4)*4);ctx.fill()}else{ctx.fillStyle='#000';ctx.fillRect(X-4,Y-4,8,8);ctx.fillStyle='#9be04a';ctx.fillRect(X-3,Y-3,6,6);ctx.fillStyle='#000';ctx.fillRect(X-1,Y-2,2,4)}}
  // the player: an arrow pointing where you aim
  {const [X,Y]=M(P.x,P.y),a=P.ang;ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(X+Math.cos(a)*7,Y+Math.sin(a)*7);ctx.lineTo(X+Math.cos(a+2.4)*5.5,Y+Math.sin(a+2.4)*5.5);ctx.lineTo(X+Math.cos(a-2.4)*5.5,Y+Math.sin(a-2.4)*5.5);ctx.fill();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(X+Math.cos(a)*5.5,Y+Math.sin(a)*5.5);ctx.lineTo(X+Math.cos(a+2.4)*4,Y+Math.sin(a+2.4)*4);ctx.lineTo(X+Math.cos(a-2.4)*4,Y+Math.sin(a-2.4)*4);ctx.fill()}
- ctx.restore();ctx.font='8px "Press Start 2P",monospace';ctx.textAlign='right';ctx.fillStyle='#6a7a80';ctx.fillText(big?'M / TAP · CLOSE':'M · MAP',x0+MW,y0+MH+14);if(!big){ctx.fillStyle='#ffd34d';ctx.fillText('V · VIEW: '+(RD.fps===1?'1ST':RD.fps===2?'3RD':'2D'),x0+MW,y0+MH+30)}
+ ctx.restore();ctx.font='8px "Press Start 2P",monospace';ctx.textAlign='right';ctx.fillStyle='#6a7a80';ctx.fillText(big?'M / TAP · CLOSE':'M · MAP',x0+MW,y0+MH+14);if(!big&&!rin.touch){ctx.fillStyle='#ffd34d';ctx.fillText('V · VIEW: '+(RD.fps===1?'1ST':RD.fps===2?'3RD':'2D'),x0+MW,y0+MH+30)}
  if(big){ctx.textAlign='left';ctx.font='8px "Press Start 2P",monospace';const leg=[['#9be04a','EXIT'],['#ffd34d','VAULT / ITEMS'],['#ff5a3a','TO DO'],['#7fd0ff','NODE / TRAP']];leg.forEach(([c,t2],i)=>{ctx.fillStyle=c;ctx.fillRect(x0+6,y0+8+i*12,6,6);ctx.fillStyle='#c8d4d8';ctx.fillText(t2,x0+16,y0+14+i*12)})}}
 // visibility polygon from the player (rays stop a little inside walls so the wall faces get lit)
 function rdVis(x0,y0,ox,oy,maxd=250){const pts=[],n=200;for(let i=0;i<n;i++){const a=i/n*6.2832,ca=Math.cos(a),sa=Math.sin(a);let d=4;for(;d<maxd;d+=3)if(rdSolid(x0+ca*d,y0+sa*d))break;if(d<maxd)d+=Math.abs(sa)>.5&&sa<0?14:4;pts.push(x0+ca*d+ox,y0+sa*d+oy)}return pts}
@@ -2324,7 +2328,13 @@ function setSpeed(i){save.speed=i%SPEEDS.length;persist();const b=$('spdb');if(b
 const DEF={mig:4,wreck:null,bp:{flamer:0,buzz:0,boom:0,harpoon:0,snow:0,shock:0,drone:0,tesla:0,mines:0},eqx:{front:null,power:null,tracks:null,weapon:null,charm:null},night:0,speed:0,bank:0,lv:{motor:0,turret:1,armor:0,battery:0,solar:0,nv:0,plow:0,drone:0,tesla:0,mines:0,cargo:0,flameR:0,flameA:0,stair:0,fsd:0,wpow:0,wrate:0,heli:0,bzR:0,bzD:0,sgP:0,sgR:0,hpN:0,hpD:0,pick4:0,reroll:0,ban:0,deflect:0,shield:0},runs:0,best:0,zone:0,
  stash:{w:10,h:7,items:[]},equip:{front:null,power:null,tracks:null,weapon:null,charm:null},beaten:{}};
 let save=JSON.parse(JSON.stringify(DEF));
+// Only the newest tab may save: opening the game again claims it here, and an older tab stops instead of overwriting (see freezeTab).
+const TABK='xybertruck.tab',TAB=Math.random().toString(36).slice(2);try{localStorage.setItem(TABK,TAB)}catch(e){}
+const ownTab=()=>{try{const t=localStorage.getItem(TABK);return !t||t===TAB}catch(e){return true}};
 const asFresh=(()=>{try{return !localStorage.getItem(KEY)}catch(e){return true}})();
+// a save that is there but can't be read: keep the raw text aside and hold all saving until the backups have been tried
+const asBad=(()=>{try{const t=localStorage.getItem(KEY);if(!t)return false;try{const o=JSON.parse(t);if(o&&o.lv)return false}catch(e){}try{localStorage.setItem(KEY+'.bad',t)}catch(e){}return true}catch(e){return false}})();
+let asHold=asFresh||asBad;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.lv){save={...save,...s,lv:{...DEF.lv,...s.lv},stash:s.stash||save.stash,equip:{...DEF.equip,...(s.equip||{})},beaten:s.beaten||{},bp:{...DEF.bp,...(s.bp||{})},eqx:{...DEF.eqx,...(s.eqx||{})}};if(!s.mig)save.mig=0}}catch(e){}
 // 0.4 migration: garage weapon lines and owned front weapons turn into blueprints; owned front weapons become tiered items
 if((save.mig|0)<4){const L=save.lv;for(const k of ['drone','tesla','mines'])if(L[k]>0)save.bp[k]=1;
@@ -2332,7 +2342,25 @@ if((save.mig|0)<4){const L=save.lv;for(const k of ['drone','tesla','mines'])if(L
  const conv=o=>{if(!FRONTS.includes(o.id))return;save.bp[o.id]=1;const l=old[o.id]|0;o.q=1;o.m=[rollMod('front',1)];o.mk=l>=3?3:l>=1||o.id==='flamer'?2:1};
  for(const it of save.stash.items)conv(it);if(save.equip.front){const o={id:save.equip.front};conv(o);save.eqx.front=o}save.mig=4}
 let uid=0;for(const it of save.stash.items)uid=Math.max(uid,it.u|0);
-const persist=()=>{save.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}try{asQ()}catch(e){}};
+let asFull=0;
+const persist=()=>{if(asBad&&asHold)return;if(!ownTab()){freezeTab();return}save.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(save));asFull=0}catch(e){if(!asFull){asFull=1;setTimeout(()=>{try{gdToast('SAVE FAILED · BROWSER STORAGE IS FULL','back up your save in the garage, then free some space');asUI()}catch(e){}},0)}}try{asQ()}catch(e){}};
+// this tab lost the save to a newer one: stop the game here and offer to take it back
+function freezeTab(){if($('tabx'))return;state='frozen';try{window.XyberBGM.setVolume(0)}catch(e){}const d=document.createElement('div');d.id='tabx';d.innerHTML='<b>XYBERTRUCK IS OPEN IN ANOTHER TAB</b><p>Two Xybertrucks in one timeline would cross the streams. This one is parked so your save stays safe.</p><button>PLAY HERE INSTEAD</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
+addEventListener('storage',e=>{if(e.key===TABK&&!ownTab())freezeTab()});addEventListener('pageshow',e=>{if(e.persisted&&!ownTab())freezeTab()});
+// ---- trip log: what a run carries, rewritten every few seconds, so a closed tab or a crash never eats the truck bag.
+// save.trip holds the id of the run in progress; endRun clears it. If it is still set when the game loads, tripBack brings the cargo home.
+const TRIPK='xybertruck.trip.v1';let tripT=0;
+function tripStart(items){save.trip=TAB+Date.now();try{localStorage.setItem(TRIPK,JSON.stringify({id:save.trip,items,scrap:0}))}catch(e){}return save.trip}
+function tripSave(){if(!save.trip||!R||R.trip!==save.trip||!ownTab())return;try{localStorage.setItem(TRIPK,JSON.stringify({id:save.trip,items:R.inv.items.concat((R.pack&&R.pack.items)||[]).map(specOf),scrap:R.scrap|0}))}catch(e){}}
+function tripEnd(){save.trip=0;try{localStorage.removeItem(TRIPK)}catch(e){}}
+function tripBack(){if(!save.trip||asBad)return;let t=null;try{t=JSON.parse(localStorage.getItem(TRIPK))}catch(e){}if(!t||t.id!==save.trip){tripEnd();persist();return}
+ let n=0,sold=0;for(const x of t.items||[]){const d=x&&ITEMS[x.id];if(!d)continue;
+  if(x.id==='stairkit'){save.lv.stair=1;n++;continue}
+  if(d.k==='bp'){if(save.bp[d.bp])sold+=d.v;else save.bp[d.bp]=1;n++;continue}
+  if(addSpec(save.stash,x)||addSpec(KIT(),x))n++;else sold+=gearVal(x)}
+ const sc=Math.floor((t.scrap|0)/2)+sold;save.bank+=sc;tripEnd();persist();
+ gdToast(pickA(['GREG TOWED YOU HOME','XAY FOUND YOUR TRUCK BEHIND THE BREWERY','SANTY DRAGGED THE TRUCK BACK WITH THE WOLF','MINGJIE REMOTE-DROVE THE TRUCK HOME']),n+' item'+(n===1?'':'s')+' back in the stash'+(sc?' · +'+sc+' scrap':'')+' · the game closed mid-run')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)tripSave()});addEventListener('pagehide',tripSave);
 const stashCount=id=>save.stash.items.reduce((a,i)=>a+(i.id===id?(i.n||1):0),0);
 const hasParts=ps=>ps.every(([id,n])=>stashCount(id)>=n);
 const takeParts=ps=>{for(const [id,n] of ps)for(let k=0;k<n;k++){const j=save.stash.items.findIndex(i=>i.id===id);if(j<0)continue;const it=save.stash.items[j];if((it.n||1)>1)it.n--;else save.stash.items.splice(j,1)}};
@@ -2540,7 +2568,7 @@ function domeDraw(tx,ty,half){const mk=save.lv.deflect|0,sh=clamp(R.shU||0,0,1),
  hi(()=>{for(let i=0;i<n;i++){const l=half?i:n-1-i;DOME.render(ctx,tx,ty,ZM,{mk:l?0:mk,lay:l,t:R.t,hits:n>1?H.map(h=>({...h,t0:h.t0+.09*(n-1-l)})):H,sh,glow:R.t<NT()?0:.35*(1-sh)},half)}})}
 // the parked truck in the garage wears the same dome, with a test hit every 5s to show what it does
 function domePark(c,x,y,s,t,half){const mk=save.lv.deflect|0;if(!mk)return;const k=Math.floor(t/5),a=k*2.4;DOME.render(c,x,y,s,{mk,t,hits:[{d:[Math.cos(a)*.7,Math.sin(a)*.7,.7],t0:k*5+2,p:.9}],glow:0,z:2},half)}
-const VERSION='v0.9.100';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.9.101';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3046,7 +3074,7 @@ function placeSOS(){R.sos=[];const pads=R.m.pads.map(q=>[q[0]*T+8,q[1]*T+8]);
  if(R.ow){near(1800,3500);if(!R.sos.length)near(900,1800);near(3500,6000)}else{near(300,900);near(900,1800)}
  const sn=Math.max(1,(R.ow?3:6)-infN());for(let k=0;k<6000&&R.sos.length<sn;k++){const i=owPick(),x=(i%N)*T+8,y=(i/N|0)*T+8;if(ok(x,y))R.sos.push({x,y,ph:rnd(0,6)})}if(R.sos.length>sn)R.sos.length=sn;
  msg('SURVIVORS ARE SIGNALLING · SOS FLARES AND GARAGES WILL BE SPARED BY THE DAWN STRIKE',5)}
-function newDay(raid){gdAdd('strikes');R.rp0=R.ow?360:0;R.day=(R.day||1)+1;R.t=0;R.ev={};R.raidAt=0;R.sweep=null;R.heat=0;R.sweepWarn=0;R.stalker=0;R.sos=null;
+function newDay(raid){gdAdd('strikes');R.rp0=R.ow?360:0;R.day=(R.day||1)+1;R.t=0;R.ev={};R.raidAt=0;R.sweep=null;R.heat=0;R.sweepWarn=0;R.stalker=0;R.sos=null;R.nextHorde=50;R.sweepHit=-9;R.cheersT=0;
  R.bags=R.bags.filter(b=>!b.cas);
  const open=!raid&&!R.infBroke;R.infBroke=0;
  if(R.inf||open){const first=!R.inf;if(first)R.inf={n:0,sh:0,open:0};const I=R.inf;I.n++;if(open)I.open++;
@@ -3055,7 +3083,7 @@ function newDay(raid){gdAdd('strikes');R.rp0=R.ow?360:0;R.day=(R.day||1)+1;R.t=0
   if(I.n===3)addItem(save.stash,'ch4');if(I.n===5||I.n===7)for(let k=0;k<(I.n===5?5:10);k++){addItem(save.stash,'shard');I.sh++}
   if(I.n===10){const TT=TALS(),c=driverId();if(TT[c])TT[c].pts++}
   save.infBest=Math.max(save.infBest|0,I.n);persist();
-  R.t=Math.min(120,20*I.n)*DK();
+  R.t=Math.min(120,20*I.n)*DK();R.nextHorde=R.t+50;
   if(BLIGHTS.some(b=>!(R.bl&&R.bl[b.id])&&(!b.req||b.req())))R.blPend=1;
   msg(first?'∞ INFINITY · YOU HELD THE LINE · +3 SHARDS · EVERY DAWN GETS WORSE AND PAYS MORE':'∞ INFINITY DAY '+I.n+' · PAYOUT x'+infPay().toFixed(1)+' · +'+gain+' SHARD'+(gain>1?'S':'')+(ms?' · MILESTONE: '+ms:''),5);
   parts(R.x,R.y,12,'#b07fff',24,110);return}
@@ -4327,7 +4355,7 @@ function asDB(){if(!AS.db)AS.db=new Promise((ok,no)=>{try{const r=indexedDB.open
 async function idbGet(k){const d=await asDB();return new Promise((ok,no)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
 async function idbPut(k,v){const d=await asDB();return new Promise((ok,no)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})}
 function asQ(){clearTimeout(AS.t);AS.t=setTimeout(asFlush,1500)}
-async function asFlush(){if(AS.busy){asQ();return}AS.busy=1;
+async function asFlush(){if(!ownTab())return;if(asHold||AS.busy){asQ();return}AS.busy=1;
  try{await idbPut('latest',JSON.stringify(save))}catch(e){}try{AS.code=await bkEncode(save)}catch(e){}
  if(AS.fh&&AS.perm==='granted'){try{const w=await AS.fh.createWritable();await w.write(await bkEncode(save));await w.close();AS.last=Date.now()}catch(e){AS.perm='prompt'}}
  AS.busy=0;asUI()}
@@ -4349,10 +4377,15 @@ function asUI(){const v=$('asv'),p=$('asp');if(!v||!p)return;const api=!!window.
  const need=AS.fh&&AS.perm!=='granted'?'r':!AS.fh&&since>=10?'b':hs?'h':'';
  p.hidden=!need||state!=='garage';p.textContent=need==='r'?'💾 Tap to reconnect your save file':need==='b'?'💾 '+since+' runs since your last backup · tap to '+(api?'link a save file':sh?'save it to iCloud Drive or another cloud':'download one'):need==='h'?'📱 Safari tip: Share → Add to Home Screen and play from there, so Safari never clears your save. Tap to hide':'';p.dataset.k=need}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='asl')asLink();else if(t.id==='asr')asReconnect();else if(t.id==='asx')asUnlink();else if(t.id==='asp'){const k=t.dataset.k;if(k==='r')asReconnect();else if(k==='h'){save.hsTip=1;persist();asUI()}else asLink()}else if(t.id==='bksh')asShare()});
-(async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+(async()=>{setTimeout(()=>{asHold=false},5000);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ if(asBad){let js=null;const ok=x=>{try{const o=JSON.parse(x);return !!(o&&o.lv&&o.stash)}catch(e){return false}};
+  try{js=await idbGet('latest');if(!ok(js))js=((await idbGet('snaps'))||[]).map(x=>x.js).find(ok)}catch(e){}
+  if(js&&ok(js)&&asHold){localStorage.setItem(KEY,js);sessionStorage.setItem('xt.fixed','1');location.reload();return}
+  asHold=false;gdToast('YOUR SAVE WAS DAMAGED','no automatic backup was found here · try Restore save in the garage');persist()}
+ if(sessionStorage.getItem('xt.fixed')){sessionStorage.removeItem('xt.fixed');setTimeout(()=>gdToast('SAVE REPAIRED','your save was damaged, so the automatic backup was loaded'),0)}
  if(asFresh&&!sessionStorage.getItem('xt.asr')){const js=await idbGet('latest');if(js){const o=JSON.parse(js);if(o&&o.lv&&(o.runs|0)>0){sessionStorage.setItem('xt.asr','1');localStorage.setItem(KEY,js);location.reload();return}}}
- AS.fh=(await idbGet('fh'))||null;if(AS.fh&&AS.fh.queryPermission)AS.perm=await AS.fh.queryPermission({mode:'readwrite'});else AS.fh=null;
- if(!asFresh)asQ()}catch(e){}asUI()})();
+ asHold=false;AS.fh=(await idbGet('fh'))||null;if(AS.fh&&AS.fh.queryPermission)AS.perm=await AS.fh.queryPermission({mode:'readwrite'});else AS.fh=null;
+ if(!asFresh)asQ()}catch(e){}asHold=false;asUI()})();
 // ---------------------------------------------------------------- Field Guide: six chapters that walk a new player through the game.
 // It only suggests: nothing is locked. Each step pays a little at once, each chapter pays a charm and points at what to try next.
 function gdAdd(k,n){const S=save.stat||(save.stat={});S[k]=(S[k]|0)+(n==null?1:n)}
@@ -4399,7 +4432,10 @@ function gdGive(id,n){if(id==='scrap'){save.bank+=n;return '+'+n+' scrap'}if(id=
 function gdCur(){const G=GD();return GUIDE.find(g=>!G.done[g[0]])}
 let gdQ=[],gdTT=0;
 function gdToast(a,b){gdQ.push([a,b]);if(!gdTT)gdShow()}
-function gdShow(){const t=gdQ.shift(),el=$('gdt');if(!t){el.classList.remove('on');gdTT=0;return}el.innerHTML=esc(t[0])+'<small>'+esc(t[1])+'</small>';el.classList.add('on');gdTT=setTimeout(()=>{el.classList.remove('on');gdTT=setTimeout(gdShow,300)},3200)}
+// pop-ups wait while a menu is open, so they never sit on a title or a button
+let gdNow=null;const gdOK=()=>state==='garage'||state==='run'||state==='raid';
+function gdGate(){if(gdNow&&!gdOK()){$('gdt').classList.remove('on');clearTimeout(gdTT);gdQ.unshift(gdNow);gdNow=null;gdTT=setTimeout(gdShow,400)}}
+function gdShow(){if(!$('gdt')||gdQ.length&&!gdOK()){gdTT=setTimeout(gdShow,400);return}const t=gdQ.shift(),el=$('gdt');gdNow=t||null;if(!t){el.classList.remove('on');gdTT=0;return}el.innerHTML=esc(t[0])+'<small>'+esc(t[1])+'</small>';el.classList.add('on');gdTT=setTimeout(()=>{gdNow=null;el.classList.remove('on');gdTT=setTimeout(gdShow,300)},3200)}
 function gdCheck(quiet){const G=GD();let ch=0,pay=[];
  for(const g of GUIDE){if(G.done[g[0]])continue;const [v,n]=gdProg(g);if(v>=n){G.done[g[0]]=1;ch=1;const r=gdGive('scrap',GSTEP[g[1]]);if(quiet)pay.push(r);else gdToast('FIELD GUIDE ✓ '+g[2],r+' · garage → GUIDE')}}
  GDCH.forEach((c,i)=>{if(G.ch[i])return;if(!GUIDE.filter(g=>g[1]===i).every(g=>G.done[g[0]]))return;G.ch[i]=1;ch=1;const r=c.rw.map(([id,n])=>gdGive(id,n)).join(', ');if(quiet)pay.push(r);else gdToast('CHAPTER '+(i+1)+' · '+c.n.toUpperCase()+' COMPLETE',r+' · '+c.next)});
@@ -4523,11 +4559,14 @@ function placeCrates(n,night){
   R.crates.push({x:(k%N)*T+8,y:(k/N|0)*T+8,items,night,far,zid:ZC.id});
  }
 }
-function startRun(owm){gdAdd('deploys');if(!(owm&&owm.ow))owm=null;if(!owm)OWRUN=null;
+function startRun(owm,mode){if(!(owm&&owm.ow))owm=null;
+ if(!owm&&!mode){if(state!=='mode')openMode('field',id=>id==='open'?startOWRun():startRun(null,id));return}// ask first, so only the map you picked gets built
+ gdAdd('deploys');if(!owm)OWRUN=null;
  const Z=ZONES[zoneSel];$('gar').hidden=true;$('load').hidden=false;$('loadt').textContent=WORLD?'Rolling out of '+Z.home+'…':'Building the open world…';state='loading';
  setTimeout(()=>{
+  const trip=tripStart(KIT().items.map(specOf));
   const m=owm||composeWorld();N=Math.round(Math.sqrt(m.tiles.length));WS=N*T;OX=WS;const pd0=m.pads[zoneSel];m.pad=pd0;renderGround(m,THL[0]);ensureSprites(m,THL[0]);S=baseStats();
-  R={hard:false,ow:!!owm,halo:haloC(),get Z(){return ZONES[regAt(this.x,this.y)]},get TH(){return THL[this.m.thm[tIdx(clamp(this.x,0,WS-1),clamp(this.y,0,WS-1))]]},z0:zoneSel,padZ:zoneSel,bossK:new Set(),grade:0,m,t:0,x:pd0[0]*T,y:pd0[1]*T,padX:pd0[0]*T,padY:pd0[1]*T,vx:0,vy:0,ang:-Math.PI*.75,hp:S.maxHp,bat:S.maxBat,scrap:0,want:wantedParts(),kills:0,xp:0,lvl:1,need:6,pend:0,
+  R={trip,hard:false,ow:!!owm,halo:haloC(),get Z(){return ZONES[regAt(this.x,this.y)]},get TH(){return THL[this.m.thm[tIdx(clamp(this.x,0,WS-1),clamp(this.y,0,WS-1))]]},z0:zoneSel,padZ:zoneSel,bossK:new Set(),grade:0,m,t:0,x:pd0[0]*T,y:pd0[1]*T,padX:pd0[0]*T,padY:pd0[1]*T,vx:0,vy:0,ang:-Math.PI*.75,hp:S.maxHp,bat:S.maxBat,scrap:0,want:wantedParts(),kills:0,xp:0,lvl:1,need:6,pend:0,
    inv:bagFit({w:6,h:5+save.lv.cargo,grow:bagFree()?1:0,items:takeKit()}),bpOut:new Set(),scrapAcc:0,wk:null,wkT:0,sweep:null,stalker:0,flares:[],decoy:null,freeBoost:0,solid:m.sol.slice(),crushed:new Set(),wrecks:[],
    tCd:0,tAng:-Math.PI*.75,cards:{},newPart:0,tAngs:[],tCds:[],sway:0,ohp:new Map(),ocd:new Map(),props:[],stk:{t:0,x:0,y:0},unstick:null,puddles:[],waves:[],rockets:[],wAng:null,harps:[],fCd:0,heli:null,liftZ:0,blDead:new Set(),blAt:null,blHp:new Map(),raider:null,raidAt:0,frostT:0,acid:[],wCd:0,cds:[0,0,0,0,0],shR:save.lv.shield?1:0,shU:0,inf:null,infBroke:0,boostT:0,droneT:0,drones:[],mines:[],bolts:[],tracers:[],parts:[],texts:[],picks:[],crates:[],bags:[],shots:[],slams:[],zs:[],
    spawnAcc:0,nextHorde:50,extT:0,hurt:0,shake:0,sawA:0,wallCd:0,fullT:0,ev:{},left:false,warn:false,msgT:0,grip:1};
@@ -4540,8 +4579,8 @@ function startRun(owm){gdAdd('deploys');if(!(owm&&owm.ow))owm=null;if(!owm)OWRUN
   R.blAt=new Int32Array(N*N).fill(-1);m.bl.forEach((b,bi)=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)R.blAt[y*N+x]=bi});R.sites=placeSites(m);if(save.jobs)for(const c of JOBS().list)if(c.k==='quest'&&c.acc&&c.g!==driverId()){const st=questSite(m,c.z,R.sites);if(st){st.q=c.id;st.qj=c;R.sites.push(st)}}if(!owm)R.sites.push(...farmSites(R.sites));
   R.fsd=null;R.fcost=null;R.freach=null;R.mapImg=null;R.roadLab=null;R.roadT=null;R.roadSet=null;$('mapb').hidden=$('mini').hidden=!save.lv.stair;$('helib').hidden=!save.lv.heli;$('helib').classList.remove('used');
   $('load').hidden=true;$('hud').hidden=false;state='run';last=performance.now();cv.focus();
-  if(owm){R.hard=false;cv.focus()}else openMode('field',id=>{if(id==='open'){startOWRun();return}R.hard=id==='hard';if(R.hard){const M=hardM();for(const z of R.zs)if(!z.dead&&z.t!=='boss'&&z.t!=='nboss'&&ZT[z.t]){const v=ZT[z.t].hp*M*(z.elite?2.2:1);if(v>z.mhp){z.mhp=v;z.hp=v}}}cv.focus()});
-  if(save.night){const K=DK();R.t=R.t0=NT();R.ev[240*K]=R.ev[300*K]=1;placeCrates(R.ow?Math.round(70*N*N/(384*384)):70,true);msg(Z.home.toUpperCase()+' · NIGHT RUN · LOOT x2',3)}else msg(Z.home.toUpperCase()+' · OPEN ROAD · EXTRACT AT ANY GARAGE',3);
+  R.hard=mode==='hard';if(R.hard){const M=hardM();for(const z of R.zs)if(!z.dead&&z.t!=='boss'&&z.t!=='nboss'&&ZT[z.t]){const v=ZT[z.t].hp*M*(z.elite?2.2:1);if(v>z.mhp){z.mhp=v;z.hp=v}}}cv.focus();
+  if(save.night){const K=DK();R.t=R.t0=NT();R.nextHorde=R.t+30;R.ev[240*K]=R.ev[300*K]=1;placeCrates(R.ow?Math.round(70*N*N/(384*384)):70,true);msg(Z.home.toUpperCase()+' · NIGHT RUN · LOOT x2',3)}else msg(Z.home.toUpperCase()+' · OPEN ROAD · EXTRACT AT ANY GARAGE',3);
  },40);
 }
 $('go').addEventListener('click',startRun);
@@ -4785,7 +4824,7 @@ $('icard').addEventListener('click',e=>{if(e.target.id==='icard'){closeCard();re
  else{bagAct(a);closeCard()}});
 $('invc').addEventListener('click',()=>{closeCard();closeInv()});
 function endRun(ok,why){const b0=save.bank;
- state='results';save.runs++;if(R.bossK.size){save.bossLv=save.bossLv||{};for(const k of R.bossK)save.bossLv[k]=(save.bossLv[k]|0)+1;R.bossUp=1}{const T=TALS(),c=driverId();if(T[c]){T[c].pts++;R.talPt=c}for(const k in T)T[k].fresh={}}let sold=0;const got=[],bps=[];let kept=0,lost=0,dawn=0,wkMsg='';
+ state='results';tripEnd();save.runs++;if(R.bossK.size){save.bossLv=save.bossLv||{};for(const k of R.bossK)save.bossLv[k]=(save.bossLv[k]|0)+1;R.bossUp=1}{const T=TALS(),c=driverId();if(T[c]&&(why!=='ABANDONED'||(R.tt||0)>=60)){T[c].pts++;R.talPt=c}/* backing straight out teaches nobody anything */for(const k in T)T[k].fresh={}}let sold=0;const got=[],bps=[];let kept=0,lost=0,dawn=0,wkMsg='';
  if(ok){gdAdd('ext');if(R.scrap>=100)gdAdd('h100');if(R.z0!==R.padZ)gdAdd('cross');gdAdd('cas',R.inv.items.reduce((a,i)=>a+(i.id==='casing'?(i.n||1):0),0));
   for(const it of R.inv.items.filter(i=>i.id==='stairkit')){save.lv.stair=1;R.stairNew=1}R.inv.items=R.inv.items.filter(i=>i.id!=='stairkit');
   for(const it of R.inv.items.filter(i=>ITEMS[i.id].k==='bp')){const k=ITEMS[it.id].bp;if(save.bp[k])sold+=ITEMS[it.id].v;else{save.bp[k]=1;bps.push(BPN(k))}}R.inv.items=R.inv.items.filter(i=>ITEMS[i.id].k!=='bp');
@@ -4825,9 +4864,10 @@ let bgmCur='';function bgmPick(){const B=window.XyberBGM;if(!B||!B.use)return;if
 let last=performance.now();
 function frame(now){
  requestAnimationFrame(frame);// schedule first so one bad frame can't freeze the game
- const dt=Math.min(.1,(now-last)/1000);last=now;const w0=performance.now();try{bgmPick()}catch(e){}
+ if(now-tripT>3000){tripT=now;tripSave()}gdGate();
+ const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;const w0=performance.now();try{bgmPick()}catch(e){}
  if(state==='run'){const k=SPEEDS[save.speed|0]||1,tot=dt*k,n=Math.min(Math.ceil(k)+2,Math.max(Math.ceil(k),Math.ceil(tot/.04)));for(let i=0;i<n&&state==='run';i++)update(tot/n)}
- if(R&&gm&&['run','levelup','paused','results','inv','map','mode'].includes(state)){draw();if(state!=='results')hud()}
+ if(R&&gm&&['run','levelup','paused','results','inv','map'].includes(state)){draw();if(state!=='results')hud()}
  if(state==='run'){const w=performance.now()-w0;FT=FT*.95+w*.05;// auto quality: thin out cosmetic particles when a frame gets heavy
   if(FT>16){PQ=.35;PCAP=300}else if(FT>11){PQ=.6;PCAP=550}else if(FT<7){PQ=1;PCAP=900}}
  if(state==='cut'){cutUpdate(dt);if(state==='cut'){draw();drawCut()}}
@@ -4850,7 +4890,7 @@ if((save.mig|0)<5){sortInv(save.stash);save.mig=5;persist()}if((save.mig|0)<6){c
   const rs=x=>{if(!x||typeof x!=='object'||!ITEMS[x.id]||!ITEMS[x.id].slot||!Array.isArray(x.m)||ITEMS[x.id].k!=='gear')return;const q=x.q|0,f=(RQF[q]||1)/(q>=3?1.2:1);if(Math.abs(f-1)>1e-6)x.m=x.m.map(([k,v])=>[k,Math.round(v*f)])};
   save.stash.items.forEach(rs);for(const k in save.eqx){const e=save.eqx[k];if(e&&save.equip[k]&&e.m){const y={...e,id:save.equip[k]};rs(y);e.m=y.m}}if(save.kit&&save.kit.items)save.kit.items.forEach(rs);if(save.wreck&&save.wreck.items)save.wreck.items.forEach(rs);
   save.mig=8;persist()}
- showGarage();requestAnimationFrame(frame);
+ showGarage();tripBack();requestAnimationFrame(frame);
 // ===== FIRST-PERSON RAID VIEW (test build) =====
 // V (or the 3D button on touch) swaps the raid camera to a Wolfenstein-style raycast view.
 // Game logic is untouched: raids are already a 56x56 tile grid, so only the camera, the drawing
@@ -6041,7 +6081,7 @@ return{prepare,tick,global,TM,worldN,mapBase,route,get head(){return HEAD},cells
 
 const mvN=()=>R&&R.ow?OWF.worldN():N,mvO=()=>R&&R.ow&&OWRUN?[-OWRUN.WX,-OWRUN.WY]:[0,0];
 // open world: load the real map around the garage you picked, then start the same run on it
-function startOWRun(){if(R&&R.inv){const k=KIT();k.items=R.inv.items.concat(k.items);R.inv.items=[]}if(save.wreck)save.wreck.used=0;
+function startOWRun(){$('gar').hidden=true;
  const zi=zoneSel;R=null;state='loading';$('hud').hidden=true;$('load').hidden=false;$('loadt').textContent='Loading the real map…';
  OWF.prepare(zi,t=>{$('loadt').textContent=t}).then(m=>{startRun(m)}).catch(e=>{console.error(e);$('load').hidden=true;msg2('Could not load the open world map');showGarage()})}
 if(/[?&]smoke\b/.test(location.search))window.__ev=f=>eval(f); // test hook for tests/smoke.js only
