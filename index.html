@@ -2483,7 +2483,7 @@ function makeSprite(x0,y0,x1,y1,zt,draw){
 const TV=[[11,-5.5,0],[11,5.5,0],[-11,5.5,0],[-11,-5.5,0],[11,-5.5,5],[11,5.5,5],[-11,5.5,6.5],[-11,-5.5,6.5],[1,-4.6,11.5],[1,4.6,11.5]];
 const TF=[[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5],[4,5,9,8],[8,9,6,7],[4,8,7],[5,6,9]];
 const LD=(()=>{const v=[-.35,.55,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
-const VERSION='v0.9.90';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.9.91';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -5419,7 +5419,10 @@ function step(dt){const sp=5.2*dt;let sx=0,sy=0;
  if(!openS){if(keysD.has('a')||keysD.has('arrowleft'))sx-=1;if(keysD.has('d')||keysD.has('arrowright'))sx+=1;if(keysD.has('w')||keysD.has('arrowup'))sy-=1;if(keysD.has('s')||keysD.has('arrowdown'))sy+=1;if(GJ.on&&Math.hypot(GJ.dx,GJ.dy)>.2){sx+=GJ.dx;sy+=GJ.dy}}
  if(sx||sy){P.path=null;P.goal=null;const l=Math.hypot(sx,sy);sx/=l;sy/=l;let du=sx/2+sy,dv=-sx/2+sy;const m=Math.hypot(du,dv);du/=m;dv/=m;if(!blocked(P.u+du*sp,P.v))P.u+=du*sp;if(!blocked(P.u,P.v+dv*sp))P.v+=dv*sp;if(Math.abs(du-dv)>.05)P.face=du-dv>0?1:-1;P.walk=1}
  else if(P.path){if(!follow(P,5.2,dt)||!P.path.length){P.path=null;P.walk=0;const g0=P.goal;P.goal=null;if(g0)openSt(g0)}else P.walk=1}else P.walk=0;
- let best=null,bd=1.6;for(const s of cur.stations){const d=Math.hypot(P.u-s.au,P.v-s.av);if(d<bd){bd=d;best=s}}near=best;
+ let best=null,bd=1.6;for(const s of cur.stations){let d=Math.hypot(P.u-s.au,P.v-s.av);
+  // standing beside any side of a station (the truck is big) counts, not only at its use spot
+  if(s.u0!=null&&s.v1!=null&&!s.exit){const du=Math.max(s.u0-P.u,0,P.u-s.u1),dv=Math.max(s.v0-P.v,0,P.v-s.v1);d=Math.min(d,Math.hypot(du,dv)+.8)}
+  if(d<bd){bd=d;best=s}}near=best;
  {const ub=$('gbuse');ub.style.display=mode==='walk'&&!openS?'block':'none';ub.classList.toggle('on',!!near);ub.textContent=near?(near.exit?'GO':'USE'):'USE'}
  const pp=$('gbp');if(near&&!openS){pp.style.display='block';pp.textContent=near.exit?'E · GO '+(near.exit==='house'?'INTO THE HOUSE':'TO THE SHOP'):(!built&&near.need?'E · BUILD ':'E · ')+near.n}else pp.style.display='none';
  const rm=cur.rooms.find(r=>P.u>=r.u0&&P.u<r.u1&&P.v>=r.v0&&P.v<r.v1);$('gbr').textContent=rm?rm.n:cur.n;
