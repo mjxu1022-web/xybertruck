@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.9.101</span></p>
+<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.9.102</span></p>
 </header>
 
 <main>
@@ -119,6 +119,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 #spdb{right:21.6cqw;width:7cqw}
 #helib{right:auto;left:1.6cqw;width:8cqw;color:#9fd8ff}
 #helib.used{opacity:.35}
+#flyb{right:auto;left:10.6cqw;width:8cqw;color:#9fe8ff}#flyb.on{box-shadow:inset 0 0 0 2px #7fe0ff;color:#fff}
 #spdb.on{box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
 #mini{position:absolute;right:1.6cqw;bottom:9.6cqw;width:13cqw;aspect-ratio:1;image-rendering:pixelated;border:2px solid #000;box-shadow:0 0 0 2px var(--edge);pointer-events:auto;cursor:pointer;background:#0c0a08}
 #mapm .box{width:auto;max-width:94cqw;display:grid;grid-template-columns:46cqw minmax(0,26cqw);gap:1.6cqw;align-items:start;text-align:left}
@@ -147,6 +148,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
  <button id="bagb" class="bagb"><kbd>I</kbd><span>BAG</span></button>
  <button id="mapb" class="bagb" hidden><kbd>N</kbd><span>MAP</span></button>
  <button id="helib" class="bagb" hidden><kbd>H</kbd><span>HELI</span></button>
+ <button id="flyb" class="bagb" hidden><kbd>F</kbd><span id="flyt">FLY</span></button>
  <button id="spdb" class="bagb"><kbd>X</kbd><span id="spdt">1x</span></button>
 </div>
 
@@ -337,7 +339,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
 .info b{color:var(--ink)}
 </style>
 <div class="zinfo"><h2 id="zinfoT">Zone</h2><ul><li id="zinfoD"></li><li id="zinfoM"></li></ul></div>
-<div><h2>Controls</h2><ul><li><b>Move</b> WASD or arrows. On a phone, drag anywhere on the game</li><li><b>Skills</b> keys 1–5 (Space = boost, 5 = Shield once you own the emitter)</li><li><b>Bag</b> I or Tab · <b>Map</b> N · <b>Pause</b> Esc</li><li><b>Chopper</b> H, once you own Heli extraction</li><li><b>Raid map</b> M or tap the minimap to see the whole dungeon</li><li><b>Marksman shot</b> in a raid, stand still and hold your aim steady (right mouse, or hold the aim stick inside its ring) until the sight turns gold, then click or let go: longer reach, double damage, dead on. A scope reaches further, steadies faster and pulls the view back</li><li><b>Flashlight</b> L or the LIGHT button switches it off: harder to spot, and with night goggles on your head you see in green. Zombies caught in the beam are dazzled</li><li><b>Stealth</b> a suppressor makes hits on unaware zombies land extra hard, and zombies that lose sight of you give up and doze off sooner</li><li><b>Abandon a raid</b> Esc or P inside a raid (on a phone, the red ✕ QUIT button under the minimap)</li><li><b>Night run</b> the ☾ button next to Deploy</li><li><b>Game speed</b> X or the speed button: 1x, 1.5x, 2x, 5x</li><li><b>Settings</b> ⚙ in the garage or SETTINGS on the pause screen: three save slots, rebind any key, safe-zone colour (blue or white for red-green colour blindness)</li><li><b>Field Guide</b> the notice board by the house door, or the GUIDE tab: steps that show you the game and pay as you go. PROGRESS has Records, every currency and your run log</li><li><b>Bench</b> in the garage crafts flares, decoys and more</li><li>North points up-right on screen</li></ul></div>
+<div><h2>Controls</h2><ul><li><b>Move</b> WASD or arrows. On a phone, drag anywhere on the game</li><li><b>Skills</b> keys 1–5 (Space = boost, 5 = Shield once you own the emitter)</li><li><b>Bag</b> I or Tab · <b>Map</b> N · <b>Pause</b> Esc</li><li><b>Fly</b> F, in Open World once the solar panels are maxed. F again to belly flop</li><li><b>Chopper</b> H, once you own Heli extraction</li><li><b>Raid map</b> M or tap the minimap to see the whole dungeon</li><li><b>Marksman shot</b> in a raid, stand still and hold your aim steady (right mouse, or hold the aim stick inside its ring) until the sight turns gold, then click or let go: longer reach, double damage, dead on. A scope reaches further, steadies faster and pulls the view back</li><li><b>Flashlight</b> L or the LIGHT button switches it off: harder to spot, and with night goggles on your head you see in green. Zombies caught in the beam are dazzled</li><li><b>Stealth</b> a suppressor makes hits on unaware zombies land extra hard, and zombies that lose sight of you give up and doze off sooner</li><li><b>Abandon a raid</b> Esc or P inside a raid (on a phone, the red ✕ QUIT button under the minimap)</li><li><b>Night run</b> the ☾ button next to Deploy</li><li><b>Game speed</b> X or the speed button: 1x, 1.5x, 2x, 5x</li><li><b>Settings</b> ⚙ in the garage or SETTINGS on the pause screen: three save slots, rebind any key, safe-zone colour (blue or white for red-green colour blindness)</li><li><b>Field Guide</b> the notice board by the house door, or the GUIDE tab: steps that show you the game and pay as you go. PROGRESS has Records, every currency and your run log</li><li><b>Bench</b> in the garage crafts flares, decoys and more</li><li>North points up-right on screen</li></ul></div>
 <div><h2>Zones and bosses</h2><ul><li><b>Kuna</b> ★ · the Moo-tant at Kuna Cave → Blue-Yeti5000</li><li><b>Boise–Meridian</b> · the Mayor on the blue turf → Stairlink mini200 (map)</li><li><b>Warm Lake</b> · the Mutant Bull Elk on the frozen lake → Inferno Treads</li><li><b>After dark</b> · bosses frenzy and drop extra loot, and a night raider brings a heavy weapon. From 7:00 elites join in, at 8:00 a Night Stalker hunts you, and at 9:00 survivors light SOS FLARES around the map. Every SOS flare and every garage is a safe zone (green ring, also on the map). At 9:30 a siren warns you and at 10:00 the DAWN STRIKE starts: for 75 s artillery and bombers hit everything outside the safe zones. Wait it out in one and the run carries on into the next day (zombies 25% tougher each day). Or HOLD THE LINE: stay outside every green ring from 9:00 until the strike passes and the run turns into ∞ INFINITY, where every dawn adds a Blight, longer strikes and fewer flares, and pays a bigger scrap multiplier plus Infinity shards you keep even if you wreck. Shells, bombs, spit, boulders and boss blasts are projectiles: Deflector plating (garage, built from Shell casings found in strike craters) and the Shield skill (5) cut them, or extract at a garage during the strike for +25% scrap</li><li><b>Front weapons</b> · flamethrower, Buzzsaw ram, Nail cannon, Whale harpoon, Snow blower and Shock grille. Find a blueprint in far or night crates, extract, then craft it at the BENCH. A boss killed at night always drops its own weapon, Rare or Epic</li><li><b>Luck charms</b> · five tiers: Triangle (+10 luck), Square (+20), Pentagon (+35), Hexagon (+60), Heptagon (+100). Put one in the CHARM slot; charms you pick up during a run add their luck while they ride in the truck bag. Luck caps at 100 and raises gear drop chances, pushes rarity up (at 100 every gear drop is Legendary or Set), improves bonus rolls, crafting and Mk upgrades. Fuse 3 of a tier into the next one from the charm's card. Every boss drops a charm, its tier rolled with your luck</li><li><b>Gear rarity</b> · every roll is Rare 30%, Epic 30%, Legendary 20% or Set 20% (heavy weapons have no sets: Rare 40%, Epic 40%, Legendary 20%). Rare (blue, 1 bonus), Epic (purple, 2), Legendary (gold, each with its own crew name such as Greg's Taser Grid, Mingjie's Plasma Cutter, Xay's Keg Launcher or Santy's Elk Stopper, 3 stronger bonuses, 4 on power and tracks, plus a legendary effect named for the crew member, like Greg's Taser Grid paying 3x scrap or Xay's Keg Launcher spraying beer foam). Bonuses scale with rarity: an Epic bonus is 1.4x a Rare one, a Legendary 1.9x and a Set piece 1.6x, and Mk upgrades add more on rarer gear. <b>Crew sets</b> (green): Greg's PPM (Kuna), Mingjie's Small House Inside (Boise–Meridian), Xay's Flowering Buds (Warm Lake) and Santy's Chopped Barrel (anywhere, rarest). Two pieces give a stat bonus; all three unlock a unique power: PAYDAY, SAFE ROOM, HAPPY HOUR or DOUBLE BARREL. Sets drop from bosses and far or night crates. Tap any gear to open its card: upgrade it Mk I to Mk III (fronts gain damage, reach and a special such as a wider snow cone or longer zap chains; power and tracks gear gain 15% to 40% per Mk, more on rarer gear), or salvage it</li><li><b>Parts</b> · one per area and one per boss. Kuna obsidian (★, common, the scrapyard sells it), Boise–Meridian blue turf (★★), Warm Lake ice core (★★★), plus the Moo-tant's cowbell, the Mayor's sash and the Bull Elk's antler from boss kills. Low garage levels cost obsidian, mid levels turf, top levels ice core, and the last level of a big upgrade also needs a boss part. Mk II on gear costs its own area part, Mk III the next rarer part plus that area's boss part</li><li><b>Open world</b> · one map. Kuna (★) and Boise–Meridian (★★) touch, SH-69 links Greg's place to Mingjie's place, and Highway 55 climbs a mountain pass to Warm Lake (★★★). Leave from any garage and extract at any garage. Danger and loot follow the region you are in</li><li><b>Hills</b> · real elevation. Climbing slows you and drains the battery, rolling downhill is quicker and trickle-charges. Snow and ice slide downhill. Grades over 3% show under the road name. Kuna's relief is exaggerated, Boise–Meridian is mostly flat, the pass is gentle</li><li><b>Dying</b> · you keep half the run's scrap. Your bag waits in a wreck for your next run: park next to it to load it back</li><li>Loot only counts once you extract with it</li><li>Ram cars, trees and roadside junk. A max-level ram plow or rockets flatten buildings</li></ul></div>
 <div><h2>Real maps</h2><ul><li>Streets and buildings are baked from real OpenStreetMap data (© OpenStreetMap contributors), with roads widened for driving</li><li>Heights come from Terrain Tiles on AWS (Mapzen), sampled at about 30 m</li><li>Each boss waits at its real landmark. Emmett, Horseshoe Bend, Star–Middleton, Swan Falls and Idaho City fill the rest of the map from Overture Maps data (© OpenStreetMap contributors, Overture Maps Foundation). The mountain pass is made up</li></ul></div>
 </section>
@@ -1057,7 +1059,7 @@ const UPG=[
  {id:'armor',parts:l=>upPs(l,5,3,'antler'),name:'Armor plating',max:5,cost:l=>30*l,desc:l=>`${100+25*l} armor`},
  {id:'battery',parts:l=>upPs(l,5,2,'cowbell'),name:'Battery pack',max:5,cost:l=>50*l,desc:l=>`${180+30*l}s of charge`},
  {id:'cargo',parts:l=>upPs(l,3,2,'cowbell'),name:'Holey Molly',max:3,cost:l=>60*l,desc:l=>`Truck bag 6x${5+l}${l>=3?', and at max it has no limit: it adds rows as it fills':''}`},
- {id:'solar',parts:l=>upPs(l,3,2,'sash'),name:'Solar panels',max:3,cost:l=>90*l,desc:l=>l?`+${(.4*l).toFixed(1)} charge/s in daylight`:'Recharge while the sun is up'},
+ {id:'solar',parts:l=>upPs(l,3,2,'sash'),name:'Solar panels',max:3,cost:l=>90*l,desc:l=>l?`+${(.4*l).toFixed(1)} charge/s in daylight${l>=3?' · solar wings: hop over water, and FLY in Open World (F)':''}`:'Recharge while the sun is up. Max it to hop over water and fly in Open World'},
  {id:'nv',parts:l=>[['turf',3]],name:'Night vision',max:1,cost:()=>250,desc:l=>l?'You can see at night':'See in the dark (night = 2x loot)'},
  {id:'motor',parts:l=>upPs(l,3,2,'antler'),name:'Motor tune',max:3,cost:l=>80*l,desc:l=>l?`Top speed +${5*l}%`:'+5% top speed per level'},
  {id:'plow',tab:'w',parts:l=>upPs(l,5,2,'cowbell'),name:'Ram plow',max:5,cost:l=>35*l,desc:l=>l>=5?'Ram damage x2.5 · smashes through buildings':`Ram damage x${(1+.3*l).toFixed(1)}`+(l===4?' · next: smash buildings':'')},
@@ -1702,7 +1704,7 @@ const hardRew=ratio=>Math.max(1,1+.6*Math.log2(Math.max(1,ratio)));
 const HARD_TA=2,HARD_TB=.75,hardMOf=op=>Math.max(1,HARD_TA*Math.pow(Math.max(1,op)/100,HARD_TB));
 function hardM(){if(!R)return 1;if(R.hM==null){let op=100;try{op=opScore()}catch(e){}R.hOP=op;R.hM=hardMOf(op);R.hRew=hardRew(R.hM)}return R.hM}
 // Run modifiers: picked like level-up cards when you enter the field or a raid. Normal and Hard for now; more slot in here later.
-const RUNMODS={field:[{id:'normal',n:'NORMAL',d:'The road as tuned. Zombies toughen with the clock and the days.'},{id:'hard',n:'HARD',hd:1,d:'Zombie HP scales to your garage truck OP. Pays more scrap and XP. Level-ups this run are all yours.',x:()=>{const op=opScore();const M=hardMOf(op);return 'OP '+op+' · ZOMBIE HP x'+M.toFixed(1)+' · SCRAP x'+hardRew(M).toFixed(1)+' · XP x'+Math.sqrt(hardRew(M)).toFixed(1)}},{id:'open',n:'OPEN WORLD',hd:1,d:'The same run on the real Boise valley: real streets and buildings around your garage, and the map keeps going as you drive. Raids, quests and the boss are close to home.',x:()=>'1:2 SCALE · MAP LOADS AS YOU DRIVE'}],
+const RUNMODS={field:[{id:'normal',n:'NORMAL',d:'The road as tuned. Zombies toughen with the clock and the days.'},{id:'hard',n:'HARD',hd:1,d:'Zombie HP scales to your garage truck OP. Pays more scrap and XP. Level-ups this run are all yours.',x:()=>{const op=opScore();const M=hardMOf(op);return 'OP '+op+' · ZOMBIE HP x'+M.toFixed(1)+' · SCRAP x'+hardRew(M).toFixed(1)+' · XP x'+Math.sqrt(hardRew(M)).toFixed(1)}},{id:'open',n:'OPEN WORLD',hd:1,d:'The same run on the real Boise valley: real streets and buildings around your garage, and the map keeps going as you drive. Raids, quests and the boss are close to home.',x:()=>'1:2 SCALE · '+(canFly()?'SOLAR WINGS READY · '+flyHow('FLY'):'MAX SOLAR PANELS TO FLY HERE')}],
  raid:[{id:'normal',n:'NORMAL',d:'Threat follows how many raids you have cleared.'},{id:'hard',n:'HARD',hd:1,d:'Threat scales to your gun power, max HP, crew and talents. More drops, better rarity.',x:()=>{const K=PK(),ps=pkStats(),gt=gunT(K),mhp=120+10*(save.lv.armor|0)+(ps.hp|0),H=hardRaid({pw:gt,ps,mhp}),n=1+Math.floor((save.raidClr|0)/2);const hm=Math.max(rdHpM(n),H.hm),am=Math.max(rdAtkM(n),H.am),rw=hardRew(hm*am/(rdHpM(n)*rdAtkM(n)));return 'RP '+H.rp+' · MOB HP x'+hm.toFixed(1)+' · DMG x'+am.toFixed(1)+' · LOOT x'+rw.toFixed(1)+' · LUCK +'+Math.round(25*(rw-1))}}]};
 let modCb=null,modPrev=null,modKind=null;
 function openMode(kind,cb){modKind=kind;modCb=cb;modPrev=state;state='mode';keys.clear();const L=RUNMODS[kind],last=(save.rmod||{})[kind]||'normal';
@@ -2568,7 +2570,7 @@ function domeDraw(tx,ty,half){const mk=save.lv.deflect|0,sh=clamp(R.shU||0,0,1),
  hi(()=>{for(let i=0;i<n;i++){const l=half?i:n-1-i;DOME.render(ctx,tx,ty,ZM,{mk:l?0:mk,lay:l,t:R.t,hits:n>1?H.map(h=>({...h,t0:h.t0+.09*(n-1-l)})):H,sh,glow:R.t<NT()?0:.35*(1-sh)},half)}})}
 // the parked truck in the garage wears the same dome, with a test hit every 5s to show what it does
 function domePark(c,x,y,s,t,half){const mk=save.lv.deflect|0;if(!mk)return;const k=Math.floor(t/5),a=k*2.4;DOME.render(c,x,y,s,{mk,t,hits:[{d:[Math.cos(a)*.7,Math.sin(a)*.7,.7],t0:k*5+2,p:.9}],glow:0,z:2},half)}
-const VERSION='v0.9.101';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.9.102';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -2911,15 +2913,25 @@ function slopeAt(x,y){const d=1.5*(R.m.mpt||40);return [(hAt(x+12,y)-hAt(x-12,y)
 const GCH=512,GCAP=48;let gm=null,gth=null,gcache=new Map();
 function renderGround(m,TH){gm=m;gth=TH;gcache=new Map()}
 function groundChunk(cx,cy){const key=cx*1000+cy;let c=gcache.get(key);if(c){gcache.delete(key);gcache.set(key,c);return c}
- c=document.createElement('canvas');c.width=c.height=GCH;const g=c.getContext('2d');
+ const j=GJ&&GJ.key===key&&GJ.m===gm&&GJ.gc===gcache?GJ.g:paintChunk(cx,cy);if(GJ&&GJ.key===key)GJ=null;for(;;){const q=j.next();if(q.done){c=q.value;break}}
+ gcache.set(key,c);if(gcache.size>GCAP)gcache.delete(gcache.keys().next().value);return c}
+// the chunk the camera is heading for gets painted a few rows per frame, so it is ready on arrival
+let GJ=null,gvx=0,gvy=0,glx=0,gly=0;
+function groundAhead(sx,sy){let dx=sx-glx,dy=sy-gly;glx=sx;gly=sy;if(Math.abs(dx)+Math.abs(dy)>400)dx=dy=0;gvx+=(dx-gvx)*.1;gvy+=(dy-gvy)*.1;
+ const t0=performance.now();if(GJ&&(GJ.m!==gm||GJ.gc!==gcache))GJ=null;
+ if(!GJ){const px=clamp(gvx*70,-460,460),py=clamp(gvy*70,-460,460),mx=WS*2/GCH-1,my=WS/GCH,x0=Math.max(0,Math.floor((sx+Math.min(px,0)-60)/GCH)),x1=Math.min(mx,Math.floor((sx+W+Math.max(px,0)+60)/GCH)),y0=Math.max(-1,Math.floor((sy+Math.min(py,0)-60)/GCH)),y1=Math.min(my,Math.floor((sy+H+Math.max(py,0)+60)/GCH));let bd=1e9,b=null;
+  for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){if(gcache.has(cx*1000+cy))continue;const d=Math.hypot((cx+.5)*GCH-sx-W/2-gvx*25,(cy+.5)*GCH-sy-H/2-gvy*25);if(d<bd){bd=d;b=[cx,cy]}}
+  if(!b)return;GJ={key:b[0]*1000+b[1],m:gm,gc:gcache,g:paintChunk(b[0],b[1])}}
+ while(performance.now()-t0<4){const q=GJ.g.next();if(q.done){gcache.set(GJ.key,q.value);GJ=null;if(gcache.size>GCAP)gcache.delete(gcache.keys().next().value);return}}}
+function* paintChunk(cx,cy){const c=document.createElement('canvas');c.width=c.height=GCH;const g=c.getContext('2d');
  const m=gm,img=g.createImageData(GCH,GCH),d=img.data,tl=m.tiles,TL=m.thm,SH=m.sh,X0=cx*GCH,Y0=cy*GCH,PDS=m.pads||[m.pad];
  // hillshade: light from the north-west, blended between tile centres
  const sA=(ix,iy)=>{const fx=ix/16-.5,fy=iy/16-.5,x0=fx|0,y0=fy|0,ax=fx-x0,ay=fy-y0,k=y0*N+x0;if(x0<0||y0<0||x0>=N-1||y0>=N-1)return 0;return (SH[k]*(1-ax)+SH[k+1]*ax)*(1-ay)+(SH[k+N]*(1-ax)+SH[k+N+1]*ax)*ay};
- const LA=m.lf,lfa=(x,y)=>{const fx=clamp(x/16-.5,0,N-1.001),fy=clamp(y/16-.5,0,N-1.001),i=fx|0,j=fy|0,ax=fx-i,ay=fy-j,k=j*N+i;return (LA[k]*(1-ax)+LA[k+1]*ax)*(1-ay)+(LA[k+N]*(1-ax)+LA[k+N+1]*ax)*ay};let Lp=0;
- for(let yy=0;yy<GCH;yy++){const sy=Y0+yy,row=yy*GCH;for(let xx=0;xx<GCH;xx++){const sx=X0+xx;
-  const hx=(sx-OX)/2;let L=Lp;if(LA){for(let q=0;q<3;q++)L=lfa(sy+L+hx,sy+L-hx);Lp=L}const wx=sy+L+hx,wy=sy+L-hx,i=(row+xx)*4;d[i+3]=255;
+ const LA=m.lf,lfa=(x,y)=>{const fx=clamp(x/16-.5,0,N-1.001),fy=clamp(y/16-.5,0,N-1.001),i=fx|0,j=fy|0,ax=fx-i,ay=fy-j,k=j*N+i;return (LA[k]*(1-ax)+LA[k+1]*ax)*(1-ay)+(LA[k+N]*(1-ax)+LA[k+N+1]*ax)*ay};let Lp=0,sv=0;
+ for(let yy=0;yy<GCH;yy++){if((yy&7)===7)yield;const sy=Y0+yy,row=yy*GCH;for(let xx=0;xx<GCH;xx++){const sx=X0+xx;
+  const hx=(sx-OX)/2;let L=Lp;if(LA&&!(xx&1)){for(let q=0;q<3;q++)L=lfa(sy+L+hx,sy+L-hx);Lp=L}const wx=sy+L+hx,wy=sy+L-hx,i=(row+xx)*4;d[i+3]=255;
   if(wx<0||wy<0||wx>=WS||wy>=WS){d[i]=12;d[i+1]=10;d[i+2]=8;continue}
-  const ix=wx|0,iy=wy|0,ti=(iy>>4)*N+(ix>>4),t=tl[ti],h=hash(ix>>1,iy>>1),TH=TL?THL[TL[ti]]:gth,col=TH.col;let n=(h&15)-7+(SH?Math.round(sA(ix,iy)):0),cc=col[t]||col[0];
+  const ix=wx|0,iy=wy|0,ti=(iy>>4)*N+(ix>>4),t=tl[ti],h=hash(ix>>1,iy>>1),TH=TL?THL[TL[ti]]:gth,col=TH.col;let n=(h&15)-7+(SH?(xx&1?sv:sv=Math.round(sA(ix,iy))):0),cc=col[t]||col[0];
   switch(t){
    case 12:{const pp=PDS.find(q=>Math.abs((ix>>4)-q[0]+.5)<=2&&Math.abs((iy>>4)-q[1]+.5)<=2)||PDS[0],P0x=(pp[0]-2)*T,P1x=(pp[0]+2)*T,P0y=(pp[1]-2)*T,P1y=(pp[1]+2)*T,e=Math.min(ix-P0x,P1x-1-ix,iy-P0y,P1y-1-iy);cc=e<4?((((ix+iy)>>2)&1)?[255,122,26]:[30,26,22]):(((ix&15)===0||(iy&15)===0)?[58,54,50]:[74,70,64]);n=0;break}
    case 2:if((ix&7)===0||(iy&7)===0)n-=16;break;
@@ -2935,9 +2947,10 @@ function groundChunk(cx,cy){const key=cx*1000+cy;let c=gcache.get(key);if(c){gca
  g.putImageData(img,0,0);
  g.font='bold 12px monospace';g.textAlign='center';g.textBaseline='middle';
  for(const [x,y,s2] of m.labels){const px=(x-y)*T+OX-X0,py=(x+y)*T/2-(LA?lfa(x*T,y*T):0)-Y0;if(px<-200||px>GCH+200||py<-20||py>GCH+20)continue;g.fillStyle='rgba(0,0,0,.6)';g.fillText(s2,px+1,py+1);g.fillStyle='rgba(255,255,255,.85)';g.fillText(s2,px,py)}
- gcache.set(key,c);if(gcache.size>GCAP)gcache.delete(gcache.keys().next().value);return c}
+ return c}
 function drawGround(sx0,sy0){if(!gm)return;const cx0=Math.max(0,Math.floor(sx0/GCH)),cy0=Math.max(-1,Math.floor(sy0/GCH)),cx1=Math.min(WS*2/GCH-1,Math.floor((sx0+W)/GCH)),cy1=Math.min(WS/GCH,Math.floor((sy0+H)/GCH));
- for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++)ctx.drawImage(groundChunk(cx,cy),cx*GCH-sx0,cy*GCH-sy0)}
+ for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++)ctx.drawImage(groundChunk(cx,cy),cx*GCH-sx0,cy*GCH-sy0);
+ if(state==='run')groundAhead(sx0,sy0)}
 const PX=(x,y)=>x-y+OX-camX+W/2,PY=(x,y,z)=>(x+y)/2-(z||0)-liftAt(x,y)-camY+H/2;
 const tIdx=(x,y)=>(y>>4)*N+(x>>4);
 function solidAt(x,y){if(x<0||y<0||x>=WS||y>=WS)return true;return R.solid[tIdx(x,y)]>0}
@@ -3021,7 +3034,7 @@ function explode(x,y,r,dmg,tr,col='#ff9a3a'){
  for(const z of R.zs){if(z.dead)continue;const dx=z.x-x,dy=z.y-y,d=Math.hypot(dx,dy)||1;if(d<r)hurtZ(z,dmg,dx/d*160,dy/d*160)}
  if(tr&&Math.hypot(R.x-x,R.y-y)<r*.8)hurtTruck(dmg*.8,1);
 }
-function hurtTruck(v,proj){if(R.shield>0)return;if(proj||R.shU>0)domeHit(v,proj);if(proj)v*=1-pRes();if(R.inf)v*=1+.08*R.inf.n;if(R.shU>0)v*=1-SHCUT[shLay()];if(v<=0)return;R.hp-=v;R.hurt=.12;if(R.hp<=0&&S.safeRoom&&!R.safeUsed&&state==='run'){R.safeUsed=1;R.hp=S.maxHp*.35;R.shield=3;fxRing(R.x,R.y,6,60,.6,'#ffe8b0');parts(R.x,R.y,8,'#ffe8b0',20,90);R.texts.push({x:R.x,y:R.y,z:26,s:'SAFE ROOM!',t:1.5,c:'#ffe8b0'});msg('SAFE ROOM · 3s SHIELD',2.5);return}if(R.hp<=0&&state==='run')endRun(false,R.sweepHit>R.t-1?'CAUGHT IN THE DAWN STRIKE':'WRECKED')}
+function hurtTruck(v,proj){if(R.shield>0||R.fly&&!proj)return;if(proj||R.shU>0)domeHit(v,proj);if(proj)v*=1-pRes();if(R.inf)v*=1+.08*R.inf.n;if(R.shU>0)v*=1-SHCUT[shLay()];if(v<=0)return;R.hp-=v;R.hurt=.12;if(R.hp<=0&&S.safeRoom&&!R.safeUsed&&state==='run'){R.safeUsed=1;R.hp=S.maxHp*.35;R.shield=3;fxRing(R.x,R.y,6,60,.6,'#ffe8b0');parts(R.x,R.y,8,'#ffe8b0',20,90);R.texts.push({x:R.x,y:R.y,z:26,s:'SAFE ROOM!',t:1.5,c:'#ffe8b0'});msg('SAFE ROOM · 3s SHIELD',2.5);return}if(R.hp<=0&&state==='run')endRun(false,R.sweepHit>R.t-1?'CAUGHT IN THE DAWN STRIKE':'WRECKED')}
 function wreckUpdate(dt){const w=R.wk;if(!w)return;const d=Math.hypot(R.x-w.x,R.y-w.y),sp=Math.hypot(R.vx,R.vy);
  if(d<20&&sp<25){R.wkT+=dt;if(R.wkT>=1.5){const left=[];for(const x of w.items)if(!addSpec(R.inv,x))left.push(x);const got=w.items.length-left.length;w.items=left;R.wkT=0;
    if(got)msg('RECOVERED '+got+' ITEM'+(got>1?'S':'')+' FROM YOUR WRECK',2.5);if(left.length){if(R.fullT<=0){msg('BAG FULL · '+left.length+' LEFT IN THE WRECK',2.5);R.fullT=3}save.wreck.items=left.slice()}else{R.wk=null;save.wreck=null;parts(w.x,w.y,6,'#c080ff',14,80)}persist()}}
@@ -3138,7 +3151,7 @@ function frontWeapon(dt){const f=S.front,L=S.fl,mk=L.mk||1,FD=S.fDmg,FE=S.fEco,p
  if(f==='harpoon'){if(!R.zs.some(z=>!z.dead&&z.mode!=='sleep'&&inCone(z,220*S.fReach,.45)))return;R.fCd=1.8/S.fRate;const n=1+(L.hpN|0);
   for(let k=0;k<n;k++){const a=R.ang+(k-(n-1)/2)*.14;R.harps.push({x:R.x+ca*12,y:R.y+sa*12,vx:Math.cos(a)*340+R.vx,vy:Math.sin(a)*340+R.vy,t:.75*S.fReach,hit:[],max:(3+(L.hpD|0))*(S.sig?2:1),dmg:30*FD})}R.bat-=.4*FE}}
 const hcl=()=>(S.treads?.5:1)*Math.max(.35,1-(S.climbM||0)),DRONE_RANGE=48,HELI_ETA=[0,20,10];
-function callHeli(){if(state!=='run'||!save.lv.heli||R.heli)return;R.heli={eta:HELI_ETA[save.lv.heli],x:R.x,y:R.y,h:160,hook:0,lift:0};msg('CHOPPER INBOUND · '+HELI_ETA[save.lv.heli]+'s',2.5);$('helib').classList.add('used')}
+function callHeli(){if(state!=='run'||!save.lv.heli||R.heli)return;if(R.fly){msg('LAND FIRST · THE CHOPPER PILOT IS SCARED OF YOU',2);return}R.heli={eta:HELI_ETA[save.lv.heli],x:R.x,y:R.y,h:160,hook:0,lift:0};msg('CHOPPER INBOUND · '+HELI_ETA[save.lv.heli]+'s',2.5);$('helib').classList.add('used')}
 function heliUpdate(dt){const H=R.heli;if(!H)return;
  if(H.eta>0){H.eta-=dt;if(H.eta<=0)msg('CHOPPER OVERHEAD · STAY UNDER IT',2.5);return}
  if(H.lift>0){H.lift+=dt;H.h+=dt*50;R.liftZ=Math.min(H.h-18,H.lift*40);R.vx=R.vy=0;R.x+=(H.x-R.x)*Math.min(1,dt*6);R.y+=(H.y-R.y)*Math.min(1,dt*6);if(H.lift>1.8){endRun(true,'AIRLIFTED')}return}
@@ -3236,7 +3249,7 @@ addEventListener('keydown',e=>{
  if((state==='inv'||state==='rinv')&&(k==='i'||k==='b'||k==='tab'||k==='escape')){closeInv();return}
  if(state==='map'&&(k==='n'||k==='escape')){closeMap();return}
  if(state==='map'&&(k==='+'||k==='='||k==='-')){mapZoom(k==='-'?.5:2);return}
- if(state==='run'){if(k>='1'&&k<='5')useSkill(+k-1);if(k===' ')useSkill(0);if(k==='escape'||k==='p')pause(true);if(k==='i'||k==='tab'){openInv();return}if(k==='n'){openMap();return}if(k==='h'){callHeli();return}if(k==='x'){setSpeed((save.speed|0)+1);msg('SPEED '+SPEEDS[save.speed]+'x',1);return}}
+ if(state==='run'){if(k>='1'&&k<='5')useSkill(+k-1);if(k===' ')useSkill(0);if(k==='escape'||k==='p')pause(true);if(k==='i'||k==='tab'){openInv();return}if(k==='n'){openMap();return}if(k==='h'){callHeli();return}if(k==='f'){flyKey();return}if(k==='x'){setSpeed((save.speed|0)+1);msg('SPEED '+SPEEDS[save.speed]+'x',1);return}}
  else if(state==='paused'&&(k==='escape'||k==='p'))pause(false);
  keys.add(k);
 });
@@ -3260,7 +3273,7 @@ function bossAI0(z,dt,dx,dy,d){
   if(z.st<=0){z.lh=0;z.mode='chase';z.st=1.6;R.shake=7;parts(z.x,z.y,3,'#bff4ff',26,160);R.waves.push({x:z.x,y:z.y,r:8,max:90,v:220,dmg:10,kb:240,c:'#bff4ff',hit:false})}return[0,0]}
  if(z.spiral){const sp=z.spiral;sp.t-=dt;sp.e-=dt;sp.a+=dt*2.6;if(sp.e<=0){sp.e=.09;for(let k=0;k<3;k++){const g=sp.a+k*2.094;R.shots.push({x:z.x,y:z.y,vx:Math.cos(g)*105,vy:Math.sin(g)*105,t:2.6,dmg:5,c:'#fffdf2',milk:1})}}
   if(sp.t<=0){z.spiral=null;z.st=1.4}return[0,0]}
- if(z.mode==='sleep'){if(d<150||z.wake){z.mode='chase';z.st=2;R.bossOn=true;msg(B.name+' AWAKENS',2.5)}return[0,0]}
+ if(z.mode==='sleep'){if(d<150&&!R.fly||z.wake){z.mode='chase';z.st=2;R.bossOn=true;msg(B.name+' AWAKENS',2.5)}return[0,0]}
  if(z.mode==='stun'){if(z.st<=0){z.mode='chase';z.st=1.5}return[0,0]}
  if(z.mode==='act'){if(z.st<=0){z.mode='chase';z.st=1.8}return[z.cx*B.sp*4.2*en,z.cy*B.sp*4.2*en]}
  if(z.mode==='tele'){z.hit=(z.st*10|0)%2?.05:0;if(z.st>0)return[0,0];
@@ -3313,7 +3326,60 @@ function hopUpdate(dt){if(!R.hop)return;R.hop.t+=dt;const sp=Math.hypot(R.vx,R.v
  if(Math.random()<dt*30)R.parts.push({x:R.x+rnd(-5,5),y:R.y+rnd(-5,5),z:hopZ()-2,vx:rnd(-8,8),vy:rnd(-8,8),vz:-30,t:.3,c:Math.random()<.5?'#7fe0ff':'#ffffff',ng:1});
  if(R.hop.t>=R.hop.T){R.hop=null;if(R.solid[tIdx(R.x,R.y)]===4&&save.lv.solar>=3)startHop();else{parts(R.x,R.y,2,'#c8b89a',8,50);R.shake=Math.max(R.shake,1.5)}}}
 function hopZ(){if(!R||!R.hop)return 0;const f=R.hop.t/R.hop.T;return 13*4*f*(1-f)}
+/* ================= low flight (Open World, maxed solar panels) ================= */
+// F takes off on the solar wings and comes down again as a belly flop. In the air nothing on the ground touches the truck and it
+// touches nothing on the ground: no loot, raids or extraction until it lands. Speed builds up on a straight line; too slow and it stalls.
+const FLYZ=38,FLY_SLOW=1.8,FLY_FAST=4;
+const flyHow=w=>matchMedia('(pointer:coarse)').matches?'TAP '+w:'F TO '+w;
+const canFly=()=>save.lv.solar>=3,airborne=()=>!!(R&&R.fly),flyZ=()=>R&&R.fly?R.fly.z:0;
+// nearest clear, reachable tile: where the truck comes down
+function landSpot(x,y,mr){const n=N,cx=clamp(x/T|0,2,n-3),cy=clamp(y/T|0,2,n-3),sol=R.solid,rc=R.m.reach;
+ const ok=(a,b)=>{if(a<2||b<2||a>=n-2||b>=n-2)return false;const i=b*n+a;return !sol[i]&&rc[i]&&!sol[i+1]&&!sol[i-1]&&!sol[i+n]&&!sol[i-n]};
+ if(ok(cx,cy))return{x:cx*T+8,y:cy*T+8};
+ for(let q=1;q<=mr;q++){let b=null,bd=1e9;const t=(a,c)=>{if(ok(a,c)){const d=(a-cx)**2+(c-cy)**2;if(d<bd){bd=d;b=[a,c]}}};
+  for(let k=-q;k<=q;k++){t(cx+k,cy-q);t(cx+k,cy+q);t(cx-q,cy+k);t(cx+q,cy+k)}if(b)return{x:b[0]*T+8,y:b[1]*T+8}}
+ return null}
+const gSpot=()=>R.fly?R.fly.spot||landSpot(R.x,R.y,250)||R:R;
+function flyKey(){if(state!=='run'||!R)return;const F=R.fly;
+ if(F){if(F.mode!=='down')flyDown();return}
+ if(!R.ow){if(canFly())msg('THE WINGS NEED REAL SKY · FLY IN OPEN WORLD',2);return}
+ if(!canFly()){msg('MAX THE SOLAR PANELS TO FLY',2);return}
+ if(R.heli||R.flyCd>0)return;
+ if(R.bat<5){msg('NOT ENOUGH BATTERY TO FLAP',1.6);return}
+ if(R.zs.some(z=>z.t==='boss'&&!z.dead&&z.mode!=='sleep'&&Math.hypot(z.x-R.x,z.y-R.y)<420)){msg('NOT WHILE THE BOSS IS LOOKING',1.8);return}
+ flyUp(0)}
+function flyUp(chain){const first=!R.flyN&&!chain;R.flyN=(R.flyN||0)+1;if(!chain)gdAdd('flights');R.hop=null;R.fsd=null;R.unstick=null;
+ R.fly={mode:'up',z:1,t:0,cap:chain?2.4:FLY_SLOW,slow:0,chain,spot:null,sT:0};const sp=Math.hypot(R.vx,R.vy);if(sp<90){R.vx=Math.cos(R.ang)*90;R.vy=Math.sin(R.ang)*90}
+ parts(R.x,R.y,2,'#c8b89a',16,90);parts(R.x,R.y,3,'#bfe8ff',14,80);R.shake=Math.max(R.shake,2.5);
+ if(first)msg('HOLEY MOLLY, SHE FLIES! · '+flyHow('FLOP'),3);flyBtn()}
+function flyDown(why){const F=R.fly;if(!F||F.mode==='down')return;const to=landSpot(R.x+R.vx*.35,R.y+R.vy*.35,250);if(!to){msg('NOWHERE TO LAND',1.5);return}
+ F.mode='down';F.d=0;F.z0=F.z;F.from={x:R.x,y:R.y};F.to=to;F.spot=to;const far=Math.hypot(to.x-R.x,to.y-R.y);F.T=Math.max(.42,far/420);if(far>8)R.ang=Math.atan2(to.y-R.y,to.x-R.x);if(why)msg(why,1.8);flyBtn()}
+function flyStep(dt,il){const F=R.fly;if(!F)return false;F.t+=dt;const sp=Math.hypot(R.vx,R.vy);
+ if(F.mode==='up'){F.z=Math.min(FLYZ,F.z+dt*75);if(F.z>=FLYZ)F.mode='air'}
+ if(F.mode!=='down'){
+  F.cap=il>.5?Math.min(FLY_FAST,F.cap+dt*.6):Math.max(FLY_SLOW,F.cap-dt*2);
+  F.slow=sp<45?F.slow+dt:0;if(F.slow>2.2)flyDown('STALLED · WINGS NEED WIND');else if(R.bat<=0)flyDown('BATTERY DEAD · THIS IS YOUR CAPTAIN HONKING');
+  if((F.sT-=dt)<=0){F.sT=.1;F.spot=landSpot(R.x+R.vx*.35,R.y+R.vy*.35,30)}
+  if(Math.random()<dt*24)R.parts.push({x:R.x+rnd(-8,8),y:R.y+rnd(-8,8),z:F.z+2,vx:-R.vx*.15+rnd(-8,8),vy:-R.vy*.15+rnd(-8,8),vz:-24,t:rnd(.2,.4),c:Math.random()<.5?'#7fe0ff':'#ffffff',ng:1});
+  if(Math.random()<dt*.7){const c=R.zs.filter(z=>!z.dead&&!z.sub&&z.mode!=='sleep'&&Math.abs(z.x-R.x)<130&&Math.abs(z.y-R.y)<130);if(c.length){const z=pickA(c);R.texts.push({x:z.x,y:z.y,z:18,s:pickA(['HEY!','NO FAIR!','COME BACK!','CHEATER!','I HAD LEGS ONCE','TAXI!','SNACK! COME DOWN!']),t:1,c:'#b8d890'})}}}
+ return true}
+// the truck's own movement in the air: straight over everything, held inside the loaded map
+function flyMove(dt){const F=R.fly,e=10*T;
+ if(F.mode==='down'){F.d+=dt;const k=Math.min(1,F.d/F.T);R.x=F.from.x+(F.to.x-F.from.x)*k;R.y=F.from.y+(F.to.y-F.from.y)*k;F.z=F.z0*(1-k*k);R.vx*=.96;R.vy*=.96;if(k>=1)flyFlop();return}
+ R.x=clamp(R.x+R.vx*dt,e,WS-e);R.y=clamp(R.y+R.vy*dt,e,WS-e);R.stk.t=0;R.stk.x=R.x;R.stk.y=R.y}
+function flyFlop(){const F=R.fly,ch=F.chain,rad=34+Math.min(14,F.t*2)+ch*5,dmg=8+S.ram*2.5+ch*3;R.fly=null;R.flyCd=.35;R.stk.t=0;R.stk.x=R.x;R.stk.y=R.y;let n=0;
+ for(const z of R.zs){if(z.dead||z.mode==='sleep'||z.sub)continue;const dx=z.x-R.x,dy=z.y-R.y,d=Math.hypot(dx,dy)||1;if(d>rad)continue;n++;hurtZ(z,dmg,dx/d*200,dy/d*200);parts(z.x,z.y,6,'#7a1c1c',5,90)}
+ const q=Math.ceil(rad/T);for(let j=-q;j<=q;j++)for(let i=-q;i<=q;i++){const x=(R.x/T|0)+i,y=(R.y/T|0)+j;if(x<0||y<0||x>=N||y>=N||Math.hypot(x*T+8-R.x,y*T+8-R.y)>rad)continue;const k=y*N+x,v=R.solid[k];if(v===2||v===3||v===6)breakObj(k,v)}
+ parts(R.x,R.y,2,'#c8b89a',26,130);fxRing(R.x,R.y,6,rad,.4,'#ffe8b0');fxRing(R.x,R.y,4,rad*.7,.3,'#ffffff');R.shake=Math.max(R.shake,n?6:3);if(n){gdAdd('flops');gdAdd('flopped',n)}
+ if(n>=5&&R.bat>0&&state==='run'){R.texts.push({x:R.x,y:R.y,z:30,s:(ch?'BOUNCE x'+(ch+1)+'! ':'BOUNCY! ')+n+' SQUASHED',t:1.2,c:'#ffd34d'});flyUp(ch+1);return}
+ R.texts.push({x:R.x,y:R.y,z:24,s:n?pickA(['BELLY FLOP!','KER-SPLAT!','INCOMING!','NAILED IT!'])+(n>1?' x'+n:''):pickA(['PERFECT LANDING. MOSTLY.','ANY LANDING COUNTS','*CLUNK*','WE MEANT THAT']),t:1.1,c:n?'#ffd34d':'#e8e0d0'});flyBtn()}
+function flyBtn(){const b=$('flyb');if(!b)return;b.hidden=!(R&&R.ow&&canFly());$('flyt').textContent=R&&R.fly?'FLOP':'FLY';b.classList.toggle('on',!!(R&&R.fly))}
+$('flyb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();flyKey()});
+function drawFlyGround(){const F=R.fly;if(!F)return;const f=clamp(F.z/FLYZ,0,1),q=F.spot;ctx.fillStyle=`rgba(0,0,0,${(.42-.14*f).toFixed(2)})`;ctx.beginPath();ctx.ellipse(PX(R.x,R.y),PY(R.x,R.y,0),17-4*f,8-2*f,0,0,6.283);ctx.fill();
+ if(q){const p=1+.08*Math.sin(R.t*10);ring(q.x,q.y,15*p,'#ffd34d',28);ring(q.x,q.y,10*p,'rgba(255,255,255,.45)',20)}}
+
 function moveTruck(dt,sp,boost,il){
+ if(R.fly){flyMove(dt);return}
  const rr=7,steps=Math.max(1,Math.ceil(sp*dt/3)),hov=save.lv.solar>=3;
  hopUpdate(dt);
  R.wallCd-=dt;
@@ -3534,7 +3600,7 @@ function update(dt){if(R&&R.ow)OWF.tick();
  ev(300*K,()=>{msg(S.nv?'NIGHT · LOOT x2':'NIGHT · NO NIGHT VISION!',3);placeCrates(R.ow?Math.round(70*N*N/(384*384)):70,true)});
  ev(420*K,()=>{R.heat=2;msg('GUARD COMMAND: ALL UNITS CLEAR THE AREA BY SUNRISE',3.5)});
  if(!R.raidAt)R.raidAt=rnd(315,370)*K;ev(R.raidAt|0,spawnRaider);
- if(R.sites&&!R.heli)for(const st of R.sites)if(!st.done&&Math.hypot(R.x-st.x,R.y-st.y)<14){startCut(st);return}
+ if(R.sites&&!R.heli&&!R.fly)for(const st of R.sites)if(!st.done&&Math.hypot(R.x-st.x,R.y-st.y)<14){startCut(st);return}
  if(R.msgT>0&&(R.msgT-=dt)<=0)$('msg').classList.remove('on');
 
  let ix=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
@@ -3542,24 +3608,24 @@ function update(dt){if(R&&R.ow)OWF.tick();
  if(joy.on){ix=joy.dx;iy=joy.dy}
  let il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il;il=1}
  if(R.fsd){if(il>.15){R.fsd=null;msg('FSD OFF · MANUAL')}else{const d=fsdSteer(dt);if(d){ix=d[0];iy=d[1];il=Math.hypot(ix,iy)}}}
- const boost=R.boostT>0;R.boostT-=dt;
+ const boost=R.boostT>0;R.boostT-=dt;if(R.flyCd>0)R.flyCd-=dt;const air=flyStep(dt,il);if(air){R.fsd=null;if(R.fly.mode==='down')il=0}
  const ti=tileAt(R.x,R.y);let grip=R.TH.grip[ti]??1,sf=R.TH.spd[ti]??1;
  {const rcl=R.m.rc?R.m.rc[tIdx(R.x,R.y)]:0;if(rcl===3){sf*=1.35;grip=Math.max(grip,1)}else if(rcl===2){sf*=1.15;grip=Math.max(grip,.97)}}
  if(S.treads){grip=Math.max(grip,1);sf=Math.max(sf,1)}
  if(S.gripM){if(grip<1)grip=Math.min(1,grip*(1+S.gripM));if(sf<1)sf=Math.min(1,sf*(1+S.gripM))}
- for(const p of R.puddles)if((R.x-p.x)**2+(R.y-p.y)**2<p.r*p.r){grip=Math.min(grip,S.treads?.5:.22);break}
+ if(air){grip=.6;sf=R.fly.cap}else for(const p of R.puddles)if((R.x-p.x)**2+(R.y-p.y)**2<p.r*p.r){grip=Math.min(grip,S.treads?.5:.22);break}
  R.grip=grip;
  let sp=Math.hypot(R.vx,R.vy);
  // hills: gravity pulls downhill, climbing caps top speed and drains the battery, rolling downhill is quicker and trickle-charges
- const SL=slopeAt(R.x,R.y),hx=Math.cos(R.ang),hy=Math.sin(R.ang),hm=S.treads?.5:1,hc=Math.max(.35,1-(S.climbM||0));R.grade=SL[0]*hx+SL[1]*hy;R.slope=Math.hypot(SL[0],SL[1]);
+ const SL=air?[0,0]:slopeAt(R.x,R.y),hx=Math.cos(R.ang),hy=Math.sin(R.ang),hm=S.treads?.5:1,hc=Math.max(.35,1-(S.climbM||0));R.grade=SL[0]*hx+SL[1]*hy;R.slope=Math.hypot(SL[0],SL[1]);
  if(il>.15||sp>15||grip<.5){const g=300*hm*hc*(grip<.5?1.6:1);R.vx-=SL[0]*g*dt;R.vy-=SL[1]*g*dt}
  if(il>.15){const ta=Math.atan2(iy-ix,ix+iy);let df=ta-R.ang;df=Math.atan2(Math.sin(df),Math.cos(df));
   const tr=S.turn*(.45+.55*Math.min(1,sp/40))*dt;R.ang+=clamp(df,-tr,tr);
-  const acc=S.accel*(boost?1.8:1)*il*(.35+.65*grip);R.vx+=Math.cos(R.ang)*acc*dt;R.vy+=Math.sin(R.ang)*acc*dt}
+  const acc=S.accel*(air?1.5:1)*(boost?1.8:1)*il*(.35+.65*grip);R.vx+=Math.cos(R.ang)*acc*dt;R.vy+=Math.sin(R.ang)*acc*dt}
  const fx=Math.cos(R.ang),fy=Math.sin(R.ang);let fs=R.vx*fx+R.vy*fy,ls=-R.vx*fy+R.vy*fx;
  ls*=Math.exp(-(boost?3:5.5)*grip*dt);if(il<=.15)fs*=Math.exp(-1.6*grip*dt);
  R.vx=fx*fs-fy*ls;R.vy=fy*fs+fx*ls;
- if(R.frostT>0)R.frostT-=dt;const gu=R.grade,cap=S.maxSpeed*sf*(boost?1.6:1)*(R.bat>0?1:.3)*(R.frostT>0?.55:1)*(gu>0?Math.max(.22,1-2.5*gu*hm*hc):Math.min(1.25,1-1.5*gu));sp=Math.hypot(R.vx,R.vy);
+ if(R.frostT>0)R.frostT-=dt;const gu=R.grade,cap=S.maxSpeed*sf*(boost?air?1.25:1.6:1)*(R.bat>0?1:.3)*(R.frostT>0?.55:1)*(gu>0?Math.max(.22,1-2.5*gu*hm*hc):Math.min(1.25,1-1.5*gu));sp=Math.hypot(R.vx,R.vy);
  if(sp>cap){const f=Math.max(cap/sp,Math.exp(-3*dt));R.vx*=f;R.vy*=f;sp*=f}
  if(grip<.5&&sp>40&&Math.abs(ls)>25&&Math.random()<.5)parts(R.x,R.y,1,R.TH.frozen?'#ffffff':'#d8c8a0',1,20);
  {const pa=R.pang??R.ang;let da=R.ang-pa;da=Math.atan2(Math.sin(da),Math.cos(da));R.pang=R.ang;R.sway+=((-da/Math.max(dt,1e-3))*.35-R.sway)*Math.min(1,dt*6);R.sway=clamp(R.sway,-1.4,1.4)}
@@ -3567,7 +3633,7 @@ function update(dt){if(R&&R.ow)OWF.tick();
  if(state!=='run')return;
 
  const spf=Math.min(1,sp/S.maxSpeed);
- if(R.freeBoost>0)R.freeBoost-=dt;else if(R.bat>0)R.bat-=(.4+.6*spf)*S.drain*dt*(1+4*Math.max(0,R.grade)*hcl());
+ if(R.freeBoost>0)R.freeBoost-=dt;else if(R.bat>0)R.bat-=(.4+.6*spf)*S.drain*dt*(air?night?2:0:1)*(1+4*Math.max(0,R.grade)*hcl());
  if(R.grade<-.03&&sp>20&&R.bat>0)R.bat=Math.min(S.maxBat,R.bat+.3*dt);
  for(const f of R.flares)f.t-=dt;R.flares=R.flares.filter(f=>f.t>0);if(R.decoy&&(R.decoy.t-=dt)<=0)R.decoy=null;
  if(!night&&S.solar)R.bat+=S.solar*dt*(t<270*K?1:(300*K-t)/(30*K));
@@ -3589,9 +3655,9 @@ function update(dt){if(R&&R.ow)OWF.tick();
  if(R.bat>0&&R.tCd<=0){const tg=nearest(R.x,R.y,S.tRange,S.tShots);
   if(tg.length){R.tCd=1/S.tRate;R.tAng=Math.atan2(tg[0].y-R.y,tg[0].x-R.x);const ms=turretMounts(S.tShots),ca=Math.cos(R.ang),sa=Math.sin(R.ang);
    for(let i=0;i<ms.length;i++){const z=tg[i%tg.length],[l,q,h]=ms[i],mx=R.x+l*ca-q*sa,my=R.y+l*sa+q*ca;R.tAngs[i]=Math.atan2(z.y-my,z.x-mx);
-    if(i>=tg.length)continue;const d=Math.hypot(z.x-mx,z.y-my)||1;R.tracers.push({x0:mx,y0:my,z0:h+1,x1:z.x,y1:z.y,t:.06,c:'#ffe27a'});parts(z.x,z.y,6,'#ffe9a8',2,40);hurtZ(z,S.tDmg,(z.x-mx)/d*40,(z.y-my)/d*40)}}}
- frontWeapon(dt);wreckUpdate(dt);sweepUpdate(dt);if(state!=='run')return;
- if(S.flame&&R.bat>0){const F=S.flame;let any=false;
+    if(i>=tg.length)continue;const d=Math.hypot(z.x-mx,z.y-my)||1;R.tracers.push({x0:mx,y0:my,z0:h+1+flyZ(),x1:z.x,y1:z.y,t:.06,c:'#ffe27a'});parts(z.x,z.y,6,'#ffe9a8',2,40);hurtZ(z,S.tDmg,(z.x-mx)/d*40,(z.y-my)/d*40)}}}
+ if(!R.fly){frontWeapon(dt);wreckUpdate(dt)}sweepUpdate(dt);if(state!=='run')return;
+ if(R.fly)R.flameOn=false;else if(S.flame&&R.bat>0){const F=S.flame;let any=false;
   for(const z of R.zs){if(z.dead||z.mode==='sleep')continue;const ex=z.x-R.x,ey=z.y-R.y,d=Math.hypot(ex,ey);if(d<1||d>F.r+ZT[z.t].r)continue;
    let df=Math.atan2(ey,ex)-R.ang;df=Math.atan2(Math.sin(df),Math.cos(df));if(F.a<6.2&&Math.abs(df)>F.a/2)continue;any=true;z.burn=Math.max(z.burn,S.sig?6:2);if(S.sig&&Math.random()<dt*3)fxRing(z.x,z.y,5,5,1.4,'#ff6a1a','fire');hurtZ(z,F.dps*dt*(S.lg&&S.lg.flamer&&bigZ(z)?2.5:1),ex/d*40*dt,ey/d*40*dt,true)}
   R.flameOn=any;if(any){R.mallow=(R.mallow||0)+dt*.12;if(R.mallow>1.35){R.mallow=0;R.texts.push({x:R.x,y:R.y,z:20,s:'FRESH MALLOW!',t:1,c:'#fffaf0'})}}
@@ -3616,7 +3682,7 @@ function update(dt){if(R&&R.ow)OWF.tick();
    if(!onScr(d.x,d.y)){d.x+=(R.x-d.x)*Math.min(1,dt*3);d.y+=(R.y-d.y)*Math.min(1,dt*3)}
    if(d.cd<=0){const tz=nearest(d.x,d.y,gun,1)[0];if(tz){d.cd=.45;R.tracers.push({x0:d.x,y0:d.y,z0:18,x1:tz.x,y1:tz.y,t:.05,c:'#9ff'});hurtZ(tz,S.tDmg*.8*S.sk,0,0)}}}
   if(R.droneT<=0)R.drones=R.drones.filter(d=>d.car)}
- if(S.saws){R.sawA+=dt*5;for(let i=0;i<S.saws;i++){const a=R.sawA+i/S.saws*6.283,sx=R.x+Math.cos(a)*20,sy=R.y+Math.sin(a)*20;
+ if(S.saws&&!R.fly){R.sawA+=dt*5;for(let i=0;i<S.saws;i++){const a=R.sawA+i/S.saws*6.283,sx=R.x+Math.cos(a)*20,sy=R.y+Math.sin(a)*20;
   for(const z of R.zs){if(z.dead||z.saw>0)continue;if((z.x-sx)**2+(z.y-sy)**2<70){z.saw=.3;(R.sawHit||(R.sawHit=[]))[i]=R.t+.5;parts(z.x,z.y,6,'#7a1c1c',2);parts(sx,sy,3,'#ffe08a',4,70);hurtZ(z,3,(z.x-R.x)*2,(z.y-R.y)*2)}}}}
  for(const m of R.mines){if(m.fly>0){const f=Math.min(1,dt/m.fly);m.x+=(m.tx-m.x)*f;m.y+=(m.ty-m.y)*f;m.fly-=dt}m.arm-=dt;if(m.arm<=0)for(const z of R.zs){if(!z.dead&&z.mode!=='sleep'&&(z.x-m.x)**2+(z.y-m.y)**2<110){m.boom=1;break}}}
  R.mines=R.mines.filter(m=>{if(m.boom){explode(m.x,m.y,34*S.sk,S.mineDmg*S.sk,false);return false}return true});
@@ -3659,7 +3725,7 @@ function update(dt){if(R&&R.ow)OWF.tick();
   if(z.t==='nboss')raiderAI(z,dt);
   z.an+=dt*(4+(isB?BOSSES[z.bk].sp:zt.sp)*.15);z.hit-=dt;z.ram-=dt;z.saw-=dt;z.fx=(dx-dy)>0?1:-1;
   const ex=z.x-R.x,ey=z.y-R.y,e=Math.hypot(ex,ey)||1,rr2=8+zt.r;
-  if(e<rr2&&z.mode!=='sleep'&&!z.sub&&!z.leap){if(z.t==='wolf')R.frostT=Math.max(R.frostT,.8);
+  if(!R.fly&&e<rr2&&z.mode!=='sleep'&&!z.sub&&!z.leap){if(z.t==='wolf')R.frostT=Math.max(R.frostT,.8);
    if(isB&&z.mode==='act'&&!z.hitTruck){z.hitTruck=true;hurtTruck(25);R.vx-=ex/e*220;R.vy-=ey/e*220;R.shake=6}
    else if(sp>42&&z.ram<=0){z.ram=.35;
     hurtZ(z,S.ram*(sp/S.maxSpeed)*(boost?1.5:1),R.vx*1.2+ex/e*60,R.vy*1.2+ey/e*60);parts(z.x,z.y,6,'#7a1c1c',4,80);if(S.jugg){fxRing(z.x,z.y,3,22,.3,'#ff7a2a');parts(z.x,z.y,6,'#ffb060',6,90)}if(S.lg&&S.lg.treads&&z.dead&&R.hp<S.maxHp){R.hp=Math.min(S.maxHp,R.hp+2);parts(R.x,R.y,8,'#ffd34d',3,40)}
@@ -3672,7 +3738,7 @@ function update(dt){if(R&&R.ow)OWF.tick();
 
  for(const s of R.shots){s.t-=dt;if(s.cv){const c=Math.cos(s.cv*dt),sn=Math.sin(s.cv*dt),vx=s.vx;s.vx=vx*c-s.vy*sn;s.vy=vx*sn+s.vy*c}s.x+=s.vx*dt;s.y+=s.vy*dt;if(zBlocked(s.x,s.y))s.t=0;else if(Math.hypot(s.x-R.x,s.y-R.y)<9){if(s.acid){s.hitT=1;R.acid.push({x:s.x,y:s.y,r:12,t:6})}hurtTruck(s.dmg,1);if(s.frost){R.frostT=2.5;msg('FROZEN · SLOWED',1.2)}parts(s.x,s.y,6,s.c,6,50);s.t=0}if(state!=='run')return}
  for(const s of R.shots)if(s.acid&&s.t<=0&&!s.hitT){s.hitT=1;R.acid.push({x:s.x,y:s.y,r:12,t:6})}
- for(const a of R.acid){a.t-=dt;if((R.x-a.x)**2+(R.y-a.y)**2<a.r*a.r){hurtTruck(7*dt,1);if(Math.random()<dt*10)parts(R.x,R.y,2,'#9fe04a',1,30);if(state!=='run')return}}R.acid=R.acid.filter(a=>a.t>0);
+ for(const a of R.acid){a.t-=dt;if(!R.fly&&(R.x-a.x)**2+(R.y-a.y)**2<a.r*a.r){hurtTruck(7*dt,1);if(Math.random()<dt*10)parts(R.x,R.y,2,'#9fe04a',1,30);if(state!=='run')return}}R.acid=R.acid.filter(a=>a.t>0);
  for(const s of R.shots)if(s.milk&&s.t<=0&&!zBlocked(s.x,s.y)){R.puddles.push({x:s.x,y:s.y,r:rnd(10,16),t:14});decal(s.x,s.y,'rgba(250,248,236,.5)',10,10)}
  R.shots=R.shots.filter(s=>s.t>0);
  for(const r of R.rockets){r.t-=dt;r.x+=r.vx*dt;r.y+=r.vy*dt;if(Math.random()<.7)R.parts.push({x:r.x,y:r.y,z:r.z,vx:rnd(-10,10),vy:rnd(-10,10),vz:rnd(0,10),t:rnd(.3,.6),c:pickA(['#cfcfcf','#9a9a9a','#ff9a3a'])});
@@ -3680,20 +3746,20 @@ function update(dt){if(R&&R.ow)OWF.tick();
   if(sv===1||(r.own&&(sv===2||sv===6))||hitZ||hitT||r.t<=0||(r.own&&(r.x-r.tx)**2+(r.y-r.ty)**2<64)){r.t=0;rocketBoom(r)}if(state!=='run')return}
  R.rockets=R.rockets.filter(r=>r.t>0);
  for(const w of R.waves){const pr=w.r;w.r+=w.v*dt;const d=Math.hypot(R.x-w.x,R.y-w.y);
-  if(!w.hit&&d>=pr-6&&d<=w.r+6){w.hit=true;hurtTruck(w.dmg,1);const e=d||1;R.vx+=(R.x-w.x)/e*w.kb;R.vy+=(R.y-w.y)/e*w.kb;R.shake=5;if(state!=='run')return}}
+  if(!w.hit&&!R.fly&&d>=pr-6&&d<=w.r+6){w.hit=true;hurtTruck(w.dmg,1);const e=d||1;R.vx+=(R.x-w.x)/e*w.kb;R.vy+=(R.y-w.y)/e*w.kb;R.shake=5;if(state!=='run')return}}
  R.waves=R.waves.filter(w=>w.r<w.max);
  if(R.fx){for(const q of R.fx)q.t-=dt;R.fx=R.fx.filter(q=>q.t>0)}
  for(const p of R.puddles)p.t-=dt;R.puddles=R.puddles.filter(p=>p.t>0);
- for(const s of R.slams){s.t-=dt;if(s.t<=0){parts(s.x,s.y,3,s.fall||'#ffd0a0',s.fall?10:20,140);if(s.kind==='milk')R.puddles.push({x:s.x,y:s.y,r:rnd(10,15),t:12});if(s.kind==='coin')for(let k=0;k<2;k++)R.picks.push({x:s.x+rnd(-6,6),y:s.y+rnd(-6,6),v:1,t:30,b:rnd(0,6)});decal(s.x,s.y,'rgba(20,16,12,.5)',16,14);R.shake=5;if(s.zd)explode(s.x,s.y,s.r,s.zd,false,'#ff6a1a');if(s.kind==='shell'&&R.sweep&&R.t<R.sweep.end&&Math.random()<(s.fk?FLAK_CAS:CAS_P)&&!safeAt(s.x,s.y,0))dropCas(s.x+rnd(-4,4),s.y+rnd(-4,4));if(Math.hypot(R.x-s.x,R.y-s.y)<s.r){if(s.kind==='shell')R.sweepHit=R.t;if(s.frost){R.frostT=Math.max(R.frostT,1.2);msg('SNOWBALL · SLOWED',1)}hurtTruck(s.dmg,1)}if(state!=='run')return}}
+ for(const s of R.slams){s.t-=dt;if(s.t<=0){parts(s.x,s.y,3,s.fall||'#ffd0a0',s.fall?10:20,140);if(s.kind==='milk')R.puddles.push({x:s.x,y:s.y,r:rnd(10,15),t:12});if(s.kind==='coin')for(let k=0;k<2;k++)R.picks.push({x:s.x+rnd(-6,6),y:s.y+rnd(-6,6),v:1,t:30,b:rnd(0,6)});decal(s.x,s.y,'rgba(20,16,12,.5)',16,14);R.shake=5;if(s.zd)explode(s.x,s.y,s.r,s.zd,false,'#ff6a1a');if(s.kind==='shell'&&R.sweep&&R.t<R.sweep.end&&Math.random()<(s.fk?FLAK_CAS:CAS_P)&&!safeAt(s.x,s.y,0))dropCas(s.x+rnd(-4,4),s.y+rnd(-4,4));if((!R.fly||s.kind==='shell'||s.snow)&&Math.hypot(R.x-s.x,R.y-s.y)<s.r){if(s.kind==='shell')R.sweepHit=R.t;if(s.frost){R.frostT=Math.max(R.frostT,1.2);msg('SNOWBALL · SLOWED',1)}hurtTruck(s.dmg,1)}if(state!=='run')return}}
  R.slams=R.slams.filter(s=>s.t>0);
 
- for(const p of R.picks){p.t-=dt;p.b+=dt*5;const dx=R.x-p.x,dy=R.y-p.y,d=Math.hypot(dx,dy)||1;
+ for(const p of R.picks){p.t-=dt;p.b+=dt*5;const dx=R.x-p.x,dy=R.y-p.y,d=R.fly?1e9:Math.hypot(dx,dy)||1;
   if(d<S.magnet){p.x+=dx/d*170*dt;p.y+=dy/d*170*dt}
   if(d<9){p.t=0;addScrap(p.v);parts(R.x,R.y,8,'#ffe27a',2,30)}}
  R.picks=R.picks.filter(p=>p.t>0);
- R.crates=R.crates.filter(c=>{if(Math.hypot(R.x-c.x,R.y-c.y)<13){openCrate(c);return false}return true});
+ R.crates=R.crates.filter(c=>{if(!R.fly&&Math.hypot(R.x-c.x,R.y-c.y)<13){openCrate(c);return false}return true});
  R.fullT-=dt;
- for(const b of R.bags){const d=Math.hypot(R.x-b.x,R.y-b.y);if(b.nop){if(d>30)b.nop=0;continue}
+ for(const b of R.bags){const d=R.fly?1e9:Math.hypot(R.x-b.x,R.y-b.y);if(b.nop){if(d>30)b.nop=0;continue}
   if(d<13){const left=[];let sN=0,sV=0;for(const x of b.items){const id=sid(x);if(asvOn(x)){sN++;sV+=asvVal(x);continue}if(addSpec(R.inv,x)){R.texts.push({x:b.x,y:b.y,z:14+R.texts.length%3*6,s:'+'+ITEMS[id].a,t:1.3,c:id==='casing'?RAR[3][1]:ITEMS[id].k==='gear'?'#ffd34d':'#e8e0d0'});if(id==='casing')msg('LEGENDARY SHELL CASING',1.6);if(ITEMS[id].k==='gear'||ITEMS[id].k==='bp')msg((x.q>=2?RAR[x.q][0].toUpperCase()+' ':'')+ITEMS[id].n.toUpperCase()+' · NOW EXTRACT',3)}else left.push(x)}
    if(sN){R.scrap+=sV;R.texts.push({x:b.x,y:b.y,z:24,s:'AUTO-SALVAGED '+sN+' +'+sV,t:1.4,c:'#a89a80'})}b.items=left;b.fullAt=left.length?usedCells(R.inv):null;if(left.length&&R.fullT<=0){msg('BAG FULL · PRESS I TO MAKE ROOM',1.8);R.fullT=3}}}
  R.bags=R.bags.filter(b=>b.items.length);
@@ -3707,7 +3773,7 @@ function update(dt){if(R&&R.ow)OWF.tick();
  if(!((R.pf=(R.pf|0)+1)%15)){let b=1e18;for(const q of R.m.pads){if(R.lockP&&R.lockP.has(q))continue;const d=(q[0]*T-R.x)**2+(q[1]*T-R.y)**2;if(d<b){b=d;R.padX=q[0]*T;R.padY=q[1]*T;R.padZ=q[2]}}}
  const pd=Math.hypot(R.x-R.padX,R.y-R.padY);if(pd>120)R.left=true;
  const p=[R.padX/T,R.padY/T],onPad=R.x>=(p[0]-2)*T&&R.x<(p[0]+2)*T&&R.y>=(p[1]-2)*T&&R.y<(p[1]+2)*T;
- if(onPad&&R.left){R.extT+=dt;if(R.extT>=3){endRun(true);return}}else R.extT=Math.max(0,R.extT-dt*2);
+ if(onPad&&R.left&&!R.fly){R.extT+=dt;if(R.extT>=3){endRun(true);return}}else R.extT=Math.max(0,R.extT-dt*2);
  R.warn=R.left&&!onPad&&R.bat>0&&R.bat<(pd/(S.maxSpeed*.5))*.8*S.drain*1.3+10;
 
  while(R.xp>=R.need){R.xp-=R.need;R.lvl++;R.need=Math.round(R.need*1.25+3);R.pend++}
@@ -3919,6 +3985,7 @@ const EAL=[];let FRN=0;function edgeArrow(wx,wy,col,label){const gx=PX(wx,wy),gy
 function draw(){
  FRN++;const night=R.t>=NT();
  camX=Math.round(R.x-R.y+OX+(R.shake?rnd(-R.shake,R.shake):0));camY=Math.round((R.x+R.y)/2-6-liftAt(R.x,R.y)+(R.shake?rnd(-R.shake,R.shake):0));
+ {const F=R.fly,k=F&&F.mode!=='down'?.3:0,L=R.flyCam||(R.flyCam=[0,0]);L[0]+=(clamp((R.vx-R.vy)*k,-105,105)-L[0])*.05;L[1]+=(clamp((R.vx+R.vy)/2*k,-48,48)-flyZ()*.45-L[1])*.05;if(!F&&Math.abs(L[0])+Math.abs(L[1])<.6)L[0]=L[1]=0;camX+=Math.round(L[0]);camY+=Math.round(L[1])}// in the air the camera looks ahead
  const sx0=camX-W/2,sy0=camY-H/2;
  ctx.fillStyle='#0c0a08';ctx.fillRect(0,0,W,H);
  drawGround(sx0,sy0);
@@ -3942,7 +4009,7 @@ function draw(){
   ctx.fillStyle='#8fb8d0';ctx.fillRect(x-3,y-2,7,6);ctx.fillRect(x-2,y-3,5,8);ctx.fillStyle='#e8f6ff';ctx.fillRect(x-2,y-2,5,4);ctx.fillStyle='#ffffff';ctx.fillRect(x-1,y-2,2,2);continue}
  if(s.fall){const x=Math.round(PX(s.x,s.y)),y=Math.round(PY(s.x,s.y,s.t*120));ctx.fillStyle=s.fall;ctx.fillRect(x-2,y-2,5,5);ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(x-1,y-2,2,1)}}
  for(const w of R.waves){ring(w.x,w.y,w.r,w.c,Math.max(24,w.r|0));ring(w.x,w.y,w.r-3,'rgba(255,255,255,.35)',Math.max(24,w.r|0))}
- drawSites();
+ drawSites();drawFlyGround();
  if(R.fx)for(const q of R.fx){const f=1-q.t/q.T,r=q.r0+(q.r1-q.r0)*Math.sqrt(f),n=Math.max(20,r*1.6|0);
   if(q.k==='foam'){ring(q.x,q.y,r,'#ffc23a',n);ring(q.x,q.y,r-2,'#fff8e8',n);for(let i=0;i<10;i++){const a=i*.628+q.T*7,rr=r*(.35+.5*((i*37%10)/10)),sx=PX(q.x+Math.cos(a)*rr,q.y+Math.sin(a)*rr),sy=PY(q.x+Math.cos(a)*rr,q.y+Math.sin(a)*rr,2+f*6);ctx.fillStyle=i%3?'#fffaf0':'#ffd86a';ctx.fillRect(Math.round(sx),Math.round(sy),2,2)}}
   else if(q.k==='fire'){for(let i=0;i<5;i++)if((R.t*14+i|0)%2){const a=i*1.256,sx=PX(q.x+Math.cos(a)*q.r0,q.y+Math.sin(a)*q.r0),sy=PY(q.x+Math.cos(a)*q.r0,q.y+Math.sin(a)*q.r0,1+((R.t*20+i*3)%5));ctx.fillStyle=i%2?'#ffd34d':'#ff6a1a';ctx.fillRect(Math.round(sx),Math.round(sy),2,2)}}
@@ -3981,23 +4048,23 @@ function draw(){
  for(const c of R.crates){if(on(PX(c.x,c.y),PY(c.x,c.y,0)))Ls.push([c.x+c.y,2,c])}
  for(const p of R.props){const x=PX(p.x,p.y);if(x<-20||x>W+20)continue;const y=PY(p.x,p.y,0);if(on(x,y,20))Ls.push([p.x+p.y,6,p,x,y])}
  for(const z of R.zs){const x=PX(z.x,z.y);if(x<-30||x>W+30){z.ex=null;continue}const y=PY(z.x,z.y,0);if(on(x,y,30))Ls.push([z.x+z.y,3,z,x,y]);else z.ex=null}
- Ls.push([R.x+R.y,4]);
+ Ls.push([R.fly?1e9:R.x+R.y,4]);
  if(S.sk>1){const tr=R.ytr||(R.ytr=[]),n=Math.max(1,S.pMk|0),hx=R.x-Math.cos(R.ang)*11,hy=R.y-Math.sin(R.ang)*11;
   if(!tr.length||Math.hypot(tr[0][0]-hx,tr[0][1]-hy)>1.5){tr.unshift([hx,hy]);if(tr.length>160)tr.length=160}
   let d=0,k=0,px0=hx,py0=hy;R.ypods=[];for(let i=0;i<n;i++){const want=9+i*13;while(k<tr.length&&d+Math.hypot(tr[k][0]-px0,tr[k][1]-py0)<want){d+=Math.hypot(tr[k][0]-px0,tr[k][1]-py0);px0=tr[k][0];py0=tr[k][1];k++}
    let x,y,an;if(k<tr.length){const sx2=tr[k][0]-px0,sy2=tr[k][1]-py0,L2=Math.hypot(sx2,sy2)||1,f=(want-d)/L2;x=px0+sx2*f;y=py0+sy2*f;an=Math.atan2(-sy2,-sx2)}else{an=R.ang;x=hx-Math.cos(an)*(want-d);y=hy-Math.sin(an)*(want-d)}
-   const pd={x,y,an,hz:4+Math.sin(R.t*2.6+i*1.3)*1.1,i};R.ypods.push(pd);Ls.push([x+y,7,pd])}}
+   const pd={x,y,an,hz:4+flyZ()+Math.sin(R.t*2.6+i*1.3)*1.1,i};R.ypods.push(pd);Ls.push([R.fly?1e9-1:x+y,7,pd])}}
  Ls.sort((a,b)=>a[0]-b[0]);
- const tsx=PX(R.x,R.y),tsy=PY(R.x,R.y,6),tk=R.x+R.y;
+ const tsx=PX(R.x,R.y),tsy=PY(R.x,R.y,6),tk=R.fly?1e9:R.x+R.y;
  for(const e of Ls){
   if(e[1]<=1){const s=e[2].spr,fade=e[1]===0&&e[0]>tk&&tsx>e[3]&&tsx<e[3]+s.w&&tsy>e[4]&&tsy<e[4]+s.h;
    if(fade)ctx.globalAlpha=.45;ctx.drawImage(s.img,Math.round(e[3]),Math.round(e[4]));ctx.globalAlpha=1}
   else if(e[1]===5)drawTree(THL[m.thm[e[2].i]].tree,e[3],e[4],e[2].i);
   else if(e[1]===6)drawProp(e[2],e[3],e[4]);
   else if(e[1]===2){const c=e[2];boxAt(ctx,ox,oy-liftAt(c.x,c.y),c.x-3,c.y-3,c.x+3,c.y+3,0,5,c.night?'#5aa0c8':'#b07a40',c.night?'#3a7092':'#8a5a2b',c.night?'#2a5470':'#6a4220')}
-  else if(e[1]===7){const pd=e[2],pv=pd.i?R.ypods[pd.i-1]:null,X=PX(pd.x,pd.y)*ZM,Y=PY(pd.x,pd.y,0)*ZM;hi(()=>{const fx=pv?pv.x+Math.cos(pv.an)*-4:R.x-Math.cos(R.ang)*11,fy=pv?pv.y+Math.sin(pv.an)*-4:R.y-Math.sin(R.ang)*11,fz=pv?pv.hz+2:3.5,A=[PX(fx,fy)*ZM,PY(fx,fy,fz)*ZM],bx=pd.x+Math.cos(pd.an)*4,by=pd.y+Math.sin(pd.an)*4,B=[PX(bx,by)*ZM,PY(bx,by,pd.hz+2)*ZM];line(ctx,A[0],A[1],B[0],B[1],'#3fb8ff');drawYetiPod(ctx,X,Y,pd.an,ZM,pd.hz,false)})}
+  else if(e[1]===7){const pd=e[2],pv=pd.i?R.ypods[pd.i-1]:null,X=PX(pd.x,pd.y)*ZM,Y=PY(pd.x,pd.y,0)*ZM;hi(()=>{const fx=pv?pv.x+Math.cos(pv.an)*-4:R.x-Math.cos(R.ang)*11,fy=pv?pv.y+Math.sin(pv.an)*-4:R.y-Math.sin(R.ang)*11,fz=pv?pv.hz+2:3.5+flyZ(),A=[PX(fx,fy)*ZM,PY(fx,fy,fz)*ZM],bx=pd.x+Math.cos(pd.an)*4,by=pd.y+Math.sin(pd.an)*4,B=[PX(bx,by)*ZM,PY(bx,by,pd.hz+2)*ZM];line(ctx,A[0],A[1],B[0],B[1],'#3fb8ff');drawYetiPod(ctx,X,Y,pd.an,ZM,pd.hz,false)})}
   else if(e[1]===3)hi(()=>{drawZ(e[2],e[3]*ZM,e[4]*ZM);if(e[2].t==='nboss')drawRaider(e[2],e[3]*ZM,e[4]*ZM)});
-  else{const hz=hopZ(),tx=PX(R.x,R.y)*ZM,ty=PY(R.x,R.y,(R.liftZ||0)+hz)*ZM;if(hz>0)hi(()=>{const gx=PX(R.x,R.y)*ZM,gy=PY(R.x,R.y,0)*ZM;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(gx,gy,16*ZM*(1-hz/30),7*ZM*(1-hz/30),0,0,6.283);ctx.fill();for(const sg of [-1,1]){const bx=gx+sg*7*ZM;ctx.fillStyle=(R.t*20|0)%2?'#9fe8ff':'#3fb8ff';ctx.fillRect(Math.round(bx-ZM),Math.round(ty+2*ZM),2*ZM,Math.max(2,Math.round(gy-ty-2*ZM)))}});domeDraw(tx,ty,0);if(S.saws)hi(()=>drawSaws(true));hi(()=>drawTruck(ctx,tx,ty,R.ang,ZM,R.hurt>0,R.tAng,{halo:R.halo,wmk:S.wMk,fmk:S.fl.mk||1,pmk:S.pMk,tmk:S.tMk,front:S.front,weapon:S.weapon,wAng:R.wAng,fsdOn:!!R.fsd,lv:{...save.lv,...S.fl},cards:R.cards,bag:R.inv.items.length,drones:R.droneT>0,boost:R.boostT>0,flameR:S.fl.flameR,flameA:S.fl.flameA,solar:save.lv.solar>0,nv:S.nv,flame:!!S.flame,fOn:!!R.flameOn,mallow:R.mallow||0,yeti:S.sk>1,treads:S.treads,t:R.t*Math.hypot(R.vx,R.vy)/60,turrets:S.tShots,tAngs:R.tAngs,sway:R.sway}));
+  else{const hz=hopZ(),tx=PX(R.x,R.y)*ZM,ty=PY(R.x,R.y,(R.liftZ||0)+hz+flyZ())*ZM;if(hz>0)hi(()=>{const gx=PX(R.x,R.y)*ZM,gy=PY(R.x,R.y,0)*ZM;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(gx,gy,16*ZM*(1-hz/30),7*ZM*(1-hz/30),0,0,6.283);ctx.fill();for(const sg of [-1,1]){const bx=gx+sg*7*ZM;ctx.fillStyle=(R.t*20|0)%2?'#9fe8ff':'#3fb8ff';ctx.fillRect(Math.round(bx-ZM),Math.round(ty+2*ZM),2*ZM,Math.max(2,Math.round(gy-ty-2*ZM)))}});domeDraw(tx,ty,0);if(S.saws)hi(()=>drawSaws(true));hi(()=>drawTruck(ctx,tx,ty,R.ang,ZM,R.hurt>0,R.tAng,{halo:R.halo,wmk:S.wMk,fmk:S.fl.mk||1,pmk:S.pMk,tmk:S.tMk,front:S.front,weapon:S.weapon,wAng:R.wAng,fsdOn:!!R.fsd,lv:{...save.lv,...S.fl},cards:R.cards,bag:R.inv.items.length,drones:R.droneT>0,boost:R.boostT>0,flameR:S.fl.flameR,flameA:S.fl.flameA,solar:save.lv.solar>0,nv:S.nv,flame:!!S.flame,fOn:!!R.flameOn,mallow:R.mallow||0,yeti:S.sk>1,treads:S.treads,t:R.t*Math.hypot(R.vx,R.vy)/60,turrets:S.tShots,tAngs:R.tAngs,sway:R.sway}));
    if(S.saws)hi(()=>drawSaws(false));domeDraw(tx,ty,1)}
  }
 
@@ -4577,10 +4644,10 @@ function startRun(owm,mode){if(!(owm&&owm.ow))owm=null;
   for(const [x0,y0,bz] of m.bosses){const bk=ZONES[bz].boss,B=BOSSES[bk],bx=x0*T+8,by=y0*T+8;
   const blv=bossLv(ZONES[bz].id),bhp=Math.round(B.hp*(1+.35*blv));R.zs.push({bk,zi:bz,lv:blv,x:bx,y:by,lx:bx,ly:by,t:'boss',hp:bhp,mhp:bhp,kx:0,ky:0,hit:0,ram:0,saw:0,burn:0,an:0,fx:1,shirt:B.body,dead:false,mode:'sleep',st:0,ai:0})}
   R.blAt=new Int32Array(N*N).fill(-1);m.bl.forEach((b,bi)=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)R.blAt[y*N+x]=bi});R.sites=placeSites(m);if(save.jobs)for(const c of JOBS().list)if(c.k==='quest'&&c.acc&&c.g!==driverId()){const st=questSite(m,c.z,R.sites);if(st){st.q=c.id;st.qj=c;R.sites.push(st)}}if(!owm)R.sites.push(...farmSites(R.sites));
-  R.fsd=null;R.fcost=null;R.freach=null;R.mapImg=null;R.roadLab=null;R.roadT=null;R.roadSet=null;$('mapb').hidden=$('mini').hidden=!save.lv.stair;$('helib').hidden=!save.lv.heli;$('helib').classList.remove('used');
+  R.fsd=null;R.fcost=null;R.freach=null;R.mapImg=null;R.roadLab=null;R.roadT=null;R.roadSet=null;$('mapb').hidden=$('mini').hidden=!save.lv.stair;$('helib').hidden=!save.lv.heli;$('helib').classList.remove('used');flyBtn();
   $('load').hidden=true;$('hud').hidden=false;state='run';last=performance.now();cv.focus();
   R.hard=mode==='hard';if(R.hard){const M=hardM();for(const z of R.zs)if(!z.dead&&z.t!=='boss'&&z.t!=='nboss'&&ZT[z.t]){const v=ZT[z.t].hp*M*(z.elite?2.2:1);if(v>z.mhp){z.mhp=v;z.hp=v}}}cv.focus();
-  if(save.night){const K=DK();R.t=R.t0=NT();R.nextHorde=R.t+30;R.ev[240*K]=R.ev[300*K]=1;placeCrates(R.ow?Math.round(70*N*N/(384*384)):70,true);msg(Z.home.toUpperCase()+' · NIGHT RUN · LOOT x2',3)}else msg(Z.home.toUpperCase()+' · OPEN ROAD · EXTRACT AT ANY GARAGE',3);
+  if(save.night){const K=DK();R.t=R.t0=NT();R.nextHorde=R.t+30;R.ev[240*K]=R.ev[300*K]=1;placeCrates(R.ow?Math.round(70*N*N/(384*384)):70,true);msg(Z.home.toUpperCase()+' · NIGHT RUN · LOOT x2',3)}else msg(Z.home.toUpperCase()+(R.ow&&canFly()?' · OPEN SKY · '+flyHow('FLY'):' · OPEN ROAD · EXTRACT AT ANY GARAGE'),3);
  },40);
 }
 $('go').addEventListener('click',startRun);
@@ -4805,7 +4872,7 @@ function bagAct(a){if(state==='rinv'&&a==='unwear'){const K=PK(),B=slotBox(K,rse
  if(a==='use'){if(it.id==='kit')R.hp=Math.min(S.maxHp,R.hp+S.maxHp*.4);if(it.id==='pack')R.bat=Math.min(S.maxBat,R.bat+45);
   if(it.id==='flare')R.flares.push({x:R.x,y:R.y,t:30});if(it.id==='decoy')R.decoy={x:R.x,y:R.y,t:12};if(it.id==='flak'){R.flak={x:R.x,y:R.y,t:10};msg('FLAK BEACON · THE STRIKE GOES FOR IT FOR 10s',2)}if(it.id==='sandbag'){R.prB=(R.prB||0)+10;msg('SANDBAGS ON · PROJECTILE RESIST '+Math.round(pRes()*100)+'%',2)}if(it.id==='ocell'){R.bat=Math.min(S.maxBat,R.bat+90);R.freeBoost=20;R.boostT=20}
   R.inv.items.splice(k,1)}
- else{R.inv.items.splice(k,1);R.bags.push({x:R.x,y:R.y,items:[specOf(it)],nop:1,drop:1,boss:ITEMS[it.id].k==='gear'?1:0})}
+ else{R.inv.items.splice(k,1);R.bags.push({x:gSpot().x,y:gSpot().y,items:[specOf(it)],nop:1,drop:1,boss:ITEMS[it.id].k==='gear'?1:0})}
  csel=null;renderRunInv()}
 $('icard').addEventListener('click',e=>{if(e.target.id==='icard'){closeCard();return}const b=e.target.closest('[data-ca]');if(!b)return;const a=b.dataset.ca;if(a==='close'){closeCard();return}
  if(cardMode==='g'&&a==='kit'){const k=gsel&&!gsel.slot?save.stash.items.findIndex(i=>i.u===gsel.u):-1;if(k<0)return;const it=save.stash.items[k],x=specOf(it),n0=x.n||1,take=STK(it.id)?Math.min(n0,stCap(KIT(),it.id)):1;x.n=take;const r=addSpec(KIT(),x),put=r?take:take-(x.n||0);
@@ -4823,7 +4890,7 @@ $('icard').addEventListener('click',e=>{if(e.target.id==='icard'){closeCard();re
  if(cardMode==='g'){if(invAct(a))closeCard();else $('cmsg').textContent=a==='uneq'?'Stash is full. Sell or move something first.':'Could not do that: the stash is full.'}
  else{bagAct(a);closeCard()}});
 $('invc').addEventListener('click',()=>{closeCard();closeInv()});
-function endRun(ok,why){const b0=save.bank;
+function endRun(ok,why){if(R.fly){const q=gSpot();R.x=q.x;R.y=q.y;R.fly=null}const b0=save.bank;
  state='results';tripEnd();save.runs++;if(R.bossK.size){save.bossLv=save.bossLv||{};for(const k of R.bossK)save.bossLv[k]=(save.bossLv[k]|0)+1;R.bossUp=1}{const T=TALS(),c=driverId();if(T[c]&&(why!=='ABANDONED'||(R.tt||0)>=60)){T[c].pts++;R.talPt=c}/* backing straight out teaches nobody anything */for(const k in T)T[k].fresh={}}let sold=0;const got=[],bps=[];let kept=0,lost=0,dawn=0,wkMsg='';
  if(ok){gdAdd('ext');if(R.scrap>=100)gdAdd('h100');if(R.z0!==R.padZ)gdAdd('cross');gdAdd('cas',R.inv.items.reduce((a,i)=>a+(i.id==='casing'?(i.n||1):0),0));
   for(const it of R.inv.items.filter(i=>i.id==='stairkit')){save.lv.stair=1;R.stairNew=1}R.inv.items=R.inv.items.filter(i=>i.id!=='stairkit');
@@ -5833,7 +5900,7 @@ function vn(x,y,s){const i=Math.floor(x),j=Math.floor(y);let fx=x-i,fy=y-j;fx=fx
 function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return (s>>>0)/4294967296}}
 // ---------------------------------------------------------------- chunks of the real map (same reader as the map page)
 const RW=[9,8,6.5,5.5,4.5,3.5,2.6,2,1],CH=new Map(),want=new Set();let busy=false;
-function parseChunk(i,j,u8){
+function* parseChunk(i,j,u8){
  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);let p=0;const ox=i*S,oy=j*S;
  const lines=()=>{const n=dv.getUint16(p,true);p+=2;const cls=new Uint8Array(n),off=new Uint32Array(n+1);
   for(let f=0;f<n;f++){cls[f]=u8[p];off[f+1]=off[f]+dv.getUint16(p+1,true);p+=3}
@@ -5841,14 +5908,14 @@ function parseChunk(i,j,u8){
    if(k===off[f]){x=dx;y=dy}else{x+=dx;y+=dy}xy[2*k]=x+ox;xy[2*k+1]=y+oy}
   const bb=new Float32Array(n*4);for(let f2=0;f2<n;f2++){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let k=off[f2];k<off[f2+1];k++){const X=xy[2*k],Y=xy[2*k+1];if(X<a)a=X;if(X>b)b=X;if(Y<c)c=Y;if(Y>d)d=Y}bb[f2*4]=a;bb[f2*4+1]=b;bb[f2*4+2]=c;bb[f2*4+3]=d}
   return{n,cls,off,xy,bb}};
- const road=lines(),wl=lines(),rail=lines(),wp=lines();
+ const road=lines();yield;const wl=lines(),rail=lines(),wp=lines();yield;
  const nb=dv.getUint16(p,true);p+=2;const real=[];
  if(nb){const gu=(o,k)=>dv.getUint16(o+k*2,true);const pcx=p,pcy=p+nb*2,pw=p+nb*4,ph=p+nb*6,pa=p+nb*8,pz=p+nb*9;
   for(let k=0;k<nb;k++)real.push([dv.getInt16(pcx+k*2,true)+ox,dv.getInt16(pcy+k*2,true)+oy,gu(pw,k)/2,gu(ph,k)/2,u8[pa+k]/255*Math.PI,u8[pz+k],1]);p+=nb*10}
  const Q1=K1*K1,Q2=K2*K2;const cls=u8.slice(p,p+Q1);p+=Q1;const cnt=u8.subarray(p,p+Q2),sz=u8.subarray(p+Q2,p+2*Q2),hg=u8.subarray(p+2*Q2,p+3*Q2),zm=u8.subarray(p+3*Q2,p+4*Q2);
  const C={i,j,ox,oy,road,wl,rail,wp,cls};
  const G=GG,cells=Array.from({length:G*G},()=>[]);
- for(let f=0;f<road.n;f++){const hw=RW[road.cls[f]]+8;for(let k=road.off[f];k<road.off[f+1]-1;k++){const x0=road.xy[2*k],y0=road.xy[2*k+1],x1=road.xy[2*k+2],y1=road.xy[2*k+3];
+ for(let f=0;f<road.n;f++){if(f%300===299)yield;const hw=RW[road.cls[f]]+8;for(let k=road.off[f];k<road.off[f+1]-1;k++){const x0=road.xy[2*k],y0=road.xy[2*k+1],x1=road.xy[2*k+2],y1=road.xy[2*k+3];
   const a=cl(Math.floor((Math.min(x0,x1)-hw-ox)/50),0,G-1),b=cl(Math.floor((Math.max(x0,x1)+hw-ox)/50),0,G-1),c=cl(Math.floor((Math.min(y0,y1)-hw-oy)/50),0,G-1),d=cl(Math.floor((Math.max(y0,y1)+hw-oy)/50),0,G-1);
   for(let yy=c;yy<=d;yy++)for(let xx=a;xx<=b;xx++)cells[yy*G+xx].push(k,f)}}
  C.rg=cells;
@@ -5856,7 +5923,7 @@ function parseChunk(i,j,u8){
  const free=(x,y,r)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=occ.get((Math.floor(x/12)+a)+','+(Math.floor(y/12)+b));if(l)for(const q of l)if(Math.hypot(q[0]-x,q[1]-y)<q[2]+r)return false}return true};
  const mark=(x,y,r)=>{const k=okey(x,y);let l=occ.get(k);if(!l)occ.set(k,l=[]);l.push([x,y,r])};
  for(const b of real)mark(b[0],b[1],Math.min(b[2],b[3])/2);
- for(let cj=0;cj<K2;cj++)for(let ci=0;ci<K2;ci++){const ci2=cj*K2+ci,n=cnt[ci2];if(!n||zm[ci2])continue;
+ for(let cj=0;cj<K2;cj++)for(let ci=0;ci<K2;ci++){if(ci%3===0)yield;const ci2=cj*K2+ci,n=cnt[ci2];if(!n||zm[ci2])continue;
   const Rn=rng((i*7919+j*104729+ci2*31)^0x9e3779b9),cx=ox+ci*100+50,cy=oy+cj*100+50,s0=Math.max(4,sz[ci2]||9),h0=hg[ci2];
   const segs=[];for(let yy=Math.max(0,cj*2-1);yy<=Math.min(G-1,cj*2+2);yy++)for(let xx=Math.max(0,ci*2-1);xx<=Math.min(G-1,ci*2+2);xx++){const l=cells[yy*G+xx];for(let q=0;q<l.length;q+=2){const c2=road.cls[l[q+1]];if(c2>=3&&c2<=7)segs.push(l[q],l[q+1])}}
   for(let b=0;b<n;b++){for(let tr=0;tr<6;tr++){let x,y,a,w=s0*(.8+Rn()*.5),d=s0*(.7+Rn()*.4);
@@ -5874,7 +5941,8 @@ function parseChunk(i,j,u8){
 function roadAt(C,x,y,m){const G=GG,cx=Math.floor((x-C.ox)/50),cy=Math.floor((y-C.oy)/50);if(cx<0||cy<0||cx>=G||cy>=G)return false;
  const l=C.rg[cy*G+cx],xy=C.road.xy;for(let q=0;q<l.length;q+=2){const k=l[q],f=l[q+1],x0=xy[2*k],y0=xy[2*k+1],dx=xy[2*k+2]-x0,dy=xy[2*k+3]-y0,L2=dx*dx+dy*dy||1,t=cl(((x-x0)*dx+(y-y0)*dy)/L2,0,1);
   if(Math.hypot(x-x0-dx*t,y-y0-dy*t)-RW[C.road.cls[f]]<m)return true}return false}
-async function decode(i,j){const k=i*1000+j;if(CH.has(k))return;const [o,l]=HEAD.chunks[i*NY+j];const u8=await gunzip(WB.subarray(BLOB0+o,BLOB0+o+l));CH.set(k,parseChunk(i,j,u8))}
+async function decode(i,j){const k=i*1000+j;if(CH.has(k))return;const [o,l]=HEAD.chunks[i*NY+j];const u8=await gunzip(WB.subarray(BLOB0+o,BLOB0+o+l));const g=parseChunk(i,j,u8);if(state!=='run'){CH.set(k,drain(g));return}
+ for(;;){const t0=performance.now();while(performance.now()-t0<3){const q=g.next();if(q.done){CH.set(k,q.value);return}}await new Promise(ok=>setTimeout(ok,12))}}
 // chunks a cell needs: its own and any within 25 m (roads near an edge spill over it)
 function cellChunks(cx,cy){const x0=cx*CT*TM,x1=x0+CT*TM,yT=YM-cy*CT*TM,yB=yT-CT*TM,o=[];
  for(let i=Math.floor((x0-25)/S);i<=Math.floor((x1+25)/S);i++)for(let j=Math.floor((yB-25)/S);j<=Math.floor((yT+25)/S);j++)if(i>=0&&j>=0&&i<NX&&j<NY)o.push(i*1000+j);return o}
@@ -5889,8 +5957,12 @@ function garages(){return SPOT.map((n,zi)=>{const s=HEAD.spots.find(q=>q[0]===n)
 function zoneAt(xm,ym){let b=0,bd=1e18;for(const g of garages()){const d=(g.gx*TM-xm)**2+((YM-g.gy*TM)-ym)**2;if(d<bd){bd=d;b=g.zi}}return b}
 function cellReady(cx,cy){if(cx<0||cy<0||cx>=NX*CPC||cy>=NY*CPC)return true;return cellChunks(cx,cy).every(k=>CH.has(k))}
 function cell(cx,cy){const key=cx*100000+cy;let c=CELL.get(key);if(c){CELL.delete(key);CELL.set(key,c);return c}
- c=raster(cx,cy);CELL.set(key,c);if(CELL.size>36)CELL.delete(CELL.keys().next().value);return c}
-function raster(cx,cy){
+ return cellPut(key,drain(JOB&&JOB.key===key?JOB.g:raster(cx,cy)))}
+function cellPut(key,c){if(JOB&&JOB.key===key)JOB=null;CELL.set(key,c);if(CELL.size>36)CELL.delete(CELL.keys().next().value);return c}
+let JOB=null,PRE=null;
+// raster and build are generators, so tick can spread them over many frames; drain() runs one to the end at once
+function drain(g){for(;;){const r=g.next();if(r.done)return r.value}}
+function* raster(cx,cy){
  const n=CT,NN=n*n,t=new Uint8Array(NN),rc=new Uint8Array(NN),rn=new Uint16Array(NN),thm=new Uint8Array(NN),ht=new Float32Array(NN),lf=new Int16Array(NN),sh=new Int8Array(NN),lc=new Uint8Array(NN),bl=[],trees=[];
  const out={t,rc,rn,thm,ht,lf,sh,bl,trees,reg:0};
  if(cx<0||cy<0||cx>=NX*CPC||cy>=NY*CPC){t.fill(TT.CANYON);thm.fill(4);return out}
@@ -5898,12 +5970,13 @@ function raster(cx,cy){
  const chs=cellChunks(cx,cy).map(k=>CH.get(k)).filter(Boolean);
  const LX=xm=>(xm-x0)/TM,LY=ym=>(yT-ym)/TM;
  // ground: land cover with a wobble so the 25 m grid does not show, terrain height, hillshade, screen lift
- for(let ly=0;ly<n;ly++)for(let lx=0;lx<n;lx++){const i=ly*n+lx,xm=x0+(lx+.5)*TM,ym=yT-(ly+.5)*TM,jx=xm+vn(xm/37,ym/37,7)*11,jy=ym+vn(xm/37,ym/37,8)*11;
+ for(let ly=0;ly<n;ly++){if(ly%12===11)yield;for(let lx=0;lx<n;lx++){const i=ly*n+lx,xm=x0+(lx+.5)*TM,ym=yT-(ly+.5)*TM,jx=xm+vn(xm/37,ym/37,7)*11,jy=ym+vn(xm/37,ym/37,8)*11;
   const C=CH.get(Math.floor(jx/S)*1000+Math.floor(jy/S))||chs[0];let c=3;if(C)c=C.cls[cl(Math.floor((jy-C.oy)/25),0,K1-1)*K1+cl(Math.floor((jx-C.ox)/25),0,K1-1)];
-  lc[i]=c;t[i]=LT[c]!=null?LT[c]:TT.G}
- for(let ly=0;ly<n;ly+=2)for(let lx=0;lx<n;lx+=2){const xm=x0+(lx+1)*TM,ym=yT-(ly+1)*TM,h=bil(TZ,xm,ym),hb=bil(TB,xm,ym),gx=(bil(TZ,xm+40,ym)-bil(TZ,xm-40,ym))/80,gy=(bil(TZ,xm,ym-40)-bil(TZ,xm,ym+40))/80,
+  lc[i]=c;t[i]=LT[c]!=null?LT[c]:TT.G}}
+ for(let ly=0;ly<n;ly+=2){if(ly%16===0)yield;for(let lx=0;lx<n;lx+=2){const xm=x0+(lx+1)*TM,ym=yT-(ly+1)*TM,h=bil(TZ,xm,ym),hb=bil(TB,xm,ym),gx=(bil(TZ,xm+40,ym)-bil(TZ,xm-40,ym))/80,gy=(bil(TZ,xm,ym-40)-bil(TZ,xm,ym+40))/80,
   L=Math.round(cl((h-hb)*.6,-50,110)),SH=cl(Math.round((gx+gy)*300),-48,48);
-  for(let a=0;a<2;a++)for(let b=0;b<2;b++){const i=(ly+a)*n+lx+b;ht[i]=h;lf[i]=L;sh[i]=SH}}
+  for(let a=0;a<2;a++)for(let b=0;b<2;b++){const i=(ly+a)*n+lx+b;ht[i]=h;lf[i]=L;sh[i]=SH}}}
+ yield;
  // thick lines and polygons in tile space
  const inBox=(L,f,m)=>{const b=L.bb;return b[f*4+1]>=x0-m&&b[f*4]<=x0+n*TM+m&&b[f*4+3]>=yB-m&&b[f*4+2]<=yT+m};
  const seg=(ax,ay,bx,by,hw,fn)=>{const mx0=Math.max(0,Math.floor(Math.min(ax,bx)-hw)),mx1=Math.min(n-1,Math.ceil(Math.max(ax,bx)+hw)),my0=Math.max(0,Math.floor(Math.min(ay,by)-hw)),my1=Math.min(n-1,Math.ceil(Math.max(ay,by)+hw));
@@ -5915,14 +5988,16 @@ function raster(cx,cy){
   const y0=Math.max(0,Math.floor(LY(L.bb[f*4+3]))),y1=Math.min(n-1,Math.ceil(LY(L.bb[f*4+2])));
   for(let y=y0;y<=y1;y++){const yc=y+.5,xs=[];for(let k=o;k<e;k++){const k2=k+1<e?k+1:o,ay=LY(L.xy[2*k+1]),by=LY(L.xy[2*k2+1]);if((ay<=yc)!==(by<=yc)){const ax=LX(L.xy[2*k]),bx=LX(L.xy[2*k2]);xs.push(ax+(yc-ay)/(by-ay)*(bx-ax))}}
    xs.sort((a,b)=>a-b);for(let q=0;q+1<xs.length;q+=2){const a=Math.max(0,Math.ceil(xs[q]-.5)),b=Math.min(n-1,Math.floor(xs[q+1]-.5));for(let x=a;x<=b;x++)t[y*n+x]=TT.WATER}}}}
+ yield;
  lines(C=>C.wl,c=>[15,3.5,1.5,0][c]||0,i=>{t[i]=TT.WATER});
- lines(C=>C.rail,()=>1.6,i=>{if(t[i]!==TT.WATER)t[i]=TT.RAIL});
+ yield;lines(C=>C.rail,()=>1.6,i=>{if(t[i]!==TT.WATER)t[i]=TT.RAIL});
  lines(C=>C.road,c=>c>=2&&c<=6?RW[c]+2.2:0,i=>{if(URB.has(lc[i])&&t[i]!==TT.WATER)t[i]=TT.SIDE});
- for(let c=8;c>=0;c--)lines(C=>C.road,k=>k===c?RW[k]:0,(i,d,k,hw,f,C)=>{const nm=FN?FN[FOFF[C.i*NY+C.j]+f]:0;if(c>=7){if(t[i]!==TT.ROAD){t[i]=TT.PATH;if(nm)rn[i]=nm}return}t[i]=TT.ROAD;rc[i]=c<=1?3:c<=3?2:1;if(nm)rn[i]=nm});
+ for(let c=8;c>=0;c--){yield;lines(C=>C.road,k=>k===c?RW[k]:0,(i,d,k,hw,f,C)=>{const nm=FN?FN[FOFF[C.i*NY+C.j]+f]:0;if(c>=7){if(t[i]!==TT.ROAD){t[i]=TT.PATH;if(nm)rn[i]=nm}return}t[i]=TT.ROAD;rc[i]=c<=1?3:c<=3?2:1;if(nm)rn[i]=nm})}
+ yield;
  // buildings: the real footprints and the generated ones, squared to the grid (the field draws boxes), kept off roads
  const occ=new Uint8Array(NN),bad=v=>v===TT.ROAD||v===TT.SIDE||v===TT.WATER||v===TT.RAIL||v===TT.PATH;
  const hits=(x,y,w,h)=>{for(let yy=Math.max(0,y);yy<Math.min(n,y+h);yy++)for(let xx=Math.max(0,x);xx<Math.min(n,x+w);xx++){const i=yy*n+xx;if(occ[i]||bad(t[i]))return true}return false};
- for(const C of chs)for(let k=0;k<C.nB;k++){const o=k*8,xm=C.B[o],ym=C.B[o+1];if(xm<x0||xm>=x0+n*TM||ym>yT||ym<=yB)continue;
+ for(const C of chs)for(let k=0;k<C.nB;k++){if(k%400===399)yield;const o=k*8,xm=C.B[o],ym=C.B[o+1];if(xm<x0||xm>=x0+n*TM||ym>yT||ym<=yB)continue;
   const hw=C.B[o+2],hh=C.B[o+3],cs=C.B[o+4],sn=C.B[o+5];let a=Math.atan2(sn,cs);a=((a%(Math.PI/2))+Math.PI/2)%(Math.PI/2);let W,H;
   if(a<.35){W=2*hw;H=2*hh}else if(a>Math.PI/2-.35){W=2*hh;H=2*hw}else{const bw=2*(hw*Math.abs(cs)+hh*Math.abs(sn)),bh=2*(hw*Math.abs(sn)+hh*Math.abs(cs)),s=Math.sqrt(4*hw*hh/(bw*bh));W=bw*s;H=bh*s}
   let w=Math.max(2,Math.round(W/TM)),h=Math.max(2,Math.round(H/TM)),x=Math.round(LX(xm)-w/2),y=Math.round(LY(ym)-h/2),ok=false;
@@ -5930,18 +6005,21 @@ function raster(cx,cy){
   for(let yy=Math.max(0,y);yy<Math.min(n,y+h);yy++)for(let xx=Math.max(0,x);xx<Math.min(n,x+w);xx++)occ[yy*n+xx]=1;
   bl.push([gx0+x,gy0+y,w,h,cl(Math.round(C.B[o+6]*16/TM),12,110)])}
  // trees by land cover, never on or right beside a road
+ yield;
  for(let ly=2;ly<n-2;ly++)for(let lx=2;lx<n-2;lx++){const i=ly*n+lx,p=TREE[lc[i]]||0;if(!p||occ[i])continue;const v=t[i];if(v!==TT.G&&v!==TT.SCRUB&&v!==TT.PARK)continue;
   if(hash2(gx0+lx,gy0+ly,5)>=p*2.5*(zi===2?1.6:1))continue;if(bad(t[i-1])||bad(t[i+1])||bad(t[i-n])||bad(t[i+n]))continue;trees.push(i)}
  // look: town ground in the city palette, forest in the mountain one, snow up high near Warm Lake, desert the rest
+ yield;
  for(let i=0;i<NN;i++){const c=lc[i];thm[i]=zi===2?(ht[i]>1450?2:3):URB.has(c)||(zi===1&&t[i]===TT.SIDE)?1:c===7?3:0}
  return out}
 // ---------------------------------------------------------------- the window: 3 x 3 cells around the truck
 function wGarages(WX,WY){return garages().map(g=>[g.gx-WX,g.gy-WY,g.zi])}
 const BOSS_A=[.9,2.5,4.1];
 function bossAt(zi){const g=garages()[zi],a=BOSS_A[zi];return[g.gx+Math.round(Math.cos(a)*200),g.gy+Math.round(Math.sin(a)*200)]}
-function build(m,WX,WY,seed){
+function build(m,WX,WY,seed){return Object.assign(m,drain(buildG(WX,WY,seed)))}
+function* buildG(WX,WY,seed){
  const n=NW,NN=n*n,tiles=new Uint8Array(NN),rc=new Uint8Array(NN),rn=new Uint16Array(NN),reg=new Uint8Array(NN),thm=new Uint8Array(NN),ht=new Float32Array(NN),sh=new Int8Array(NN),lf=new Float32Array(NN),bl=[],trees=[],labels=[];
- for(let cy=0;cy<3;cy++)for(let cx=0;cx<3;cx++){const C=cell(WX/CT+cx,WY/CT+cy),bx=cx*CT,by=cy*CT;
+ for(let cy=0;cy<3;cy++)for(let cx=0;cx<3;cx++){yield;const C=cell(WX/CT+cx,WY/CT+cy),bx=cx*CT,by=cy*CT;
   for(let y=0;y<CT;y++){const o=(by+y)*n+bx,s=y*CT;tiles.set(C.t.subarray(s,s+CT),o);rc.set(C.rc.subarray(s,s+CT),o);rn.set(C.rn.subarray(s,s+CT),o);thm.set(C.thm.subarray(s,s+CT),o);ht.set(C.ht.subarray(s,s+CT),o);sh.set(C.sh.subarray(s,s+CT),o);lf.set(C.lf.subarray(s,s+CT),o);reg.fill(C.reg,o,o+CT)}
   for(const b of C.bl){const x=b[0]-WX,y=b[1]-WY;if(x<0||y<0||x+b[2]>n||y+b[3]>n)continue;bl.push({x,y,w:b[2],h:b[3],z:b[4],dome:false,home:false})}
   for(const i of C.trees)trees.push((by+(i/CT|0))*n+bx+i%CT)}
@@ -5955,23 +6033,29 @@ function build(m,WX,WY,seed){
   if(px+3>=0&&py-4>=0&&px+11<n&&py+3<n)bl.push({x:px+4,y:py-4,w:5,h:5,z:36,dome:false,home:true});
   labels.push([px+.5,py-3.5,ZONES[zi].home.toUpperCase()])}
  for(let k=trees.length-1;k>=0;k--){const i=trees[k],x=i%n,y=i/n|0;if(tiles[i]===TT.PAD||tiles[i]===TT.SIDE&&pads.some(p=>Math.abs(p[0]-x)<10&&Math.abs(p[1]-y)<10))trees.splice(k,1)}
+ yield;
  // solid map, then what the truck can reach from here and how far each spot is from the nearest garage
  const sol=new Uint8Array(NN);for(let i=0;i<NN;i++){const v=tiles[i];if(v===TT.WATER)sol[i]=4;else if(v===TT.CANYON)sol[i]=5}
  for(const b of bl)for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)sol[y*n+x]=1;
  for(const i of trees)if(!sol[i])sol[i]=3;
- const reach=new Uint8Array(NN),dist=new Int32Array(NN).fill(-1);let s0=cl(seed[1],0,n-1)*n+cl(seed[0],0,n-1);
+ yield;
+ let reach=new Uint8Array(NN);const dist=new Int32Array(NN).fill(-1);let s0=cl(seed[1],0,n-1)*n+cl(seed[0],0,n-1);
  if(sol[s0]){let best=-1,bd=1e9;for(let dy=-12;dy<=12;dy++)for(let dx=-12;dx<=12;dx++){const x=seed[0]+dx,y=seed[1]+dy;if(x<0||y<0||x>=n||y>=n)continue;const i=y*n+x;if(!sol[i]&&dx*dx+dy*dy<bd){bd=dx*dx+dy*dy;best=i}}if(best>=0)s0=best}
- const q=new Int32Array(NN);let qh=0,qt=0;q[qt++]=s0;reach[s0]=1;
- while(qh<qt){const i=q[qh++],x=i%n;if(x>0&&!reach[i-1]&&!sol[i-1]){reach[i-1]=1;q[qt++]=i-1}if(x<n-1&&!reach[i+1]&&!sol[i+1]){reach[i+1]=1;q[qt++]=i+1}
-  if(i>=n&&!reach[i-n]&&!sol[i-n]){reach[i-n]=1;q[qt++]=i-n}if(i<NN-n&&!reach[i+n]&&!sol[i+n]){reach[i+n]=1;q[qt++]=i+n}}
+ // flood from the truck; in the air it can be over a lake or a walled yard, so keep the largest piece of a few tries
+ const q=new Int32Array(NN);let bestN=0;const seeds=[s0];if(R&&R.fly)for(let k=0;k<12;k++)seeds.push((((k/4|0)+.5)*n/3|0)*n+((k%4+.5)*n/4|0));
+ for(const sd of seeds){if(bestN>NN*.12)break;if(sd!==s0&&(sol[sd]||reach[sd]))continue;const rc2=new Uint8Array(NN);let qh=0,qt=0;q[qt++]=sd;rc2[sd]=1;
+  while(qh<qt){if(!(qh&0x7fff))yield;const i=q[qh++],x=i%n;if(x>0&&!rc2[i-1]&&!sol[i-1]){rc2[i-1]=1;q[qt++]=i-1}if(x<n-1&&!rc2[i+1]&&!sol[i+1]){rc2[i+1]=1;q[qt++]=i+1}
+   if(i>=n&&!rc2[i-n]&&!sol[i-n]){rc2[i-n]=1;q[qt++]=i-n}if(i<NN-n&&!rc2[i+n]&&!sol[i+n]){rc2[i+n]=1;q[qt++]=i+n}}
+  if(qt>bestN){bestN=qt;reach=rc2}}
+ yield;
  {let P0=pads[0],bd=1e18;for(const p of pads){const e=(p[0]-n/2)**2+(p[1]-n/2)**2;if(e<bd){bd=e;P0=p}}const px=P0[0],py=P0[1];
   for(let y=0,i=0;y<n;y++){const dy2=(y-py)*(y-py);for(let x=0;x<n;x++,i++)if(reach[i])dist[i]=Math.sqrt((x-px)*(x-px)+dy2)+.5|0}}
- Object.assign(m,{tiles,rc,rn,names:NAMES,reg,thm,ht,sh,lf,bl,trees,labels,props:[],pads,bosses:[],slots:[],off:null,mpt:TM,sol,reach,dist,nb:bl.length,km:'112',ow:1,
-  treeP:trees.map(i=>({i,x:(i%n)*T+8,y:(i/n|0)*T+8})),spr:null,_vb:null});
- return m}
+ yield;
+ return {tiles,rc,rn,names:NAMES,reg,thm,ht,sh,lf,bl,trees,labels,props:[],pads,bosses:[],slots:[],off:null,mpt:TM,sol,reach,dist,nb:bl.length,km:'112',ow:1,
+  treeP:trees.map(i=>({i,x:(i%n)*T+8,y:(i/n|0)*T+8})),spr:null,_vb:null}}
 // ---------------------------------------------------------------- start: load the map around the chosen garage and hand it to the field run
 async function prepare(zi,onStep){await load();
- const g=garages()[zi],WX=Math.floor(g.gx/CT)*CT-CT,WY=Math.floor(g.gy/CT)*CT-CT;onStep&&onStep('Reading the real map…');
+ const g=garages()[zi],WX=Math.floor(g.gx/CT)*CT-CT,WY=Math.floor(g.gy/CT)*CT-CT;PRE=null;onStep&&onStep('Reading the real map…');
  const keys=new Set();for(let cy=-1;cy<4;cy++)for(let cx=-1;cx<4;cx++)for(const k of cellChunks(WX/CT+cx,WY/CT+cy))keys.add(k);
  const core=new Set();for(let cy=0;cy<3;cy++)for(let cx=0;cx<3;cx++)for(const k of cellChunks(WX/CT+cx,WY/CT+cy))core.add(k);
  await need(core);for(const k of keys)if(!CH.has(k))want.add(k);
@@ -6001,7 +6085,7 @@ function shift(nWX,nWY){const fo=R.fsd&&R.fsd.gg?R.fsd:null,t0=performance.now()
  const oldSolid=R.solid,oldSol=m.sol,oldBl=m.bl,oldDead=R.blDead,oldHp=R.blHp,oldCr=R.crushed;
  const P={};let tq=performance.now();const lap=k=>{const t=performance.now();P[k]=(t-tq).toFixed(1);tq=t};
  for(let cy=0;cy<3;cy++)for(let cx=0;cx<3;cx++)cell(nWX/CT+cx,nWY/CT+cy);lap('raster');
- build(m,nWX,nWY,[Math.round(R.x/T)-dX,Math.round(R.y/T)-dY]);lap('build');m.pad=m.pads[OWRUN.zi];OWRUN.WX=nWX;OWRUN.WY=nWY;
+ if(PRE&&PRE.wx===nWX&&PRE.wy===nWY)Object.assign(m,PRE.out||drain(PRE.g));else build(m,nWX,nWY,[Math.round(R.x/T)-dX,Math.round(R.y/T)-dY]);PRE=null;lap('build');m.pad=m.pads[OWRUN.zi];OWRUN.WX=nWX;OWRUN.WY=nWY;
  // what the run changed in the part both windows share stays changed: crushed buildings and trees, wrecks, props
  const solid=m.sol.slice(),inOld=(x,y)=>{const ox=x+dX,oy=y+dY;return ox>=0&&oy>=0&&ox<n&&oy<n};
  for(let y=Math.max(0,-dY);y<Math.min(n,n-dY);y++){const oy=y+dY;for(let x=Math.max(0,-dX);x<Math.min(n,n-dX);x++){const j=oy*n+x+dX;if(oldSolid[j]!==oldSol[j])solid[y*n+x]=oldSolid[j]}}
@@ -6035,12 +6119,24 @@ function shift(nWX,nWY){const fo=R.fsd&&R.fsd.gg?R.fsd:null,t0=performance.now()
  if(save.jobs)for(const c of JOBS().list)if(c.k==='quest'&&c.acc&&c.g!==driverId()&&!R.sites.some(o=>o.q===c.id)){const st=questSite(m,c.z,R.sites);if(st){st.q=c.id;st.qj=c;R.sites.push(st)}}
  lap('sites');// FSD keeps its route (moved with the map) and plans the next stretch when it gets near the end of this one
  R.fsdAv=null;if(fo){fo.pts=fo.pts.map(q=>[q[0]+sx,q[1]+sy]);fo.lx+=sx;fo.ly+=sy;fo.tried=0;fo.re=0;R.fsd=fo}OWRUN.prof=P;OWRUN.lastShift=performance.now()-t0}
+// a few milliseconds a frame: draw the cells ahead one by one, then lay out the window the truck is about to cross into
+function work(CX,CY,fx,fy,HY){const t0=performance.now(),spent=()=>performance.now()-t0>3.5;
+ while(!spent()){
+  if(!JOB){const vx=R.vx/T/CT,vy=R.vy/T/CT;let best=null,bd=1e9;for(let dy=-1;dy<=3;dy++)for(let dx=-1;dx<=3;dx++){const a=CX+dx,b=CY+dy;if(CELL.has(a*100000+b)||!cellReady(a,b))continue;const d=Math.hypot(dx+.5-fx-vx*4,dy+.5-fy-vy*4);if(d<bd){bd=d;best=[a,b]}}
+   if(best)JOB={key:best[0]*100000+best[1],g:raster(best[0],best[1])}}
+  if(!JOB)break;
+  while(!spent()){const r=JOB.g.next();if(r.done){cellPut(JOB.key,r.value);break}}}
+ if(spent())return;
+ const vx=R.vx/T/CT,vy=R.vy/T/CT,tx=vx>.004?(2+HY-fx)/vx:vx<-.004?(1-HY-fx)/vx:99,ty=vy>.004?(2+HY-fy)/vy:vy<-.004?(1-HY-fy)/vy:99,te=Math.max(0,Math.min(tx,ty));if(te>5)return;
+ const ex=Math.floor(fx+vx*te+Math.sign(vx)*.002)-1,ey=Math.floor(fy+vy*te+Math.sign(vy)*.002)-1,wx=OWRUN.WX+ex*CT,wy=OWRUN.WY+ey*CT;if(!ex&&!ey)return;
+ if(!PRE||PRE.wx!==wx||PRE.wy!==wy){for(let dy=0;dy<3;dy++)for(let dx=0;dx<3;dx++)if(!CELL.has((wx/CT+dx)*100000+wy/CT+dy))return;PRE={wx,wy,out:null,g:buildG(wx,wy,[Math.round(R.x/T)+OWRUN.WX-wx,Math.round(R.y/T)+OWRUN.WY-wy])}}
+ while(!PRE.out&&!spent()){const r=PRE.g.next();if(r.done)PRE.out=r.value}}
 // each frame: keep the window centred on the truck, read map chunks ahead, rasterise the next cells when there is time
 let fr=0;
 function tick(){if(!R||!R.ow||!OWRUN||state!=='run')return;const cx=Math.floor(R.x/T/CT),cy=Math.floor(R.y/T/CT),CX=OWRUN.WX/CT,CY=OWRUN.WY/CT;
  if(!(fr++%20)){const ci=(OWRUN.WX+384)*TM/S,cj=(YM-(OWRUN.WY+384)*TM)/S;if(CH.size>48)for(const [k,C] of CH)if(Math.max(Math.abs(C.i+.5-ci),Math.abs(C.j+.5-cj))>3.5)CH.delete(k)}
  if(!(fr%20))for(let dy=-1;dy<=3;dy++)for(let dx=-1;dx<=3;dx++)for(const k of cellChunks(CX+dx,CY+dy))if(!CH.has(k))want.add(k);pump();
- const fx=R.x/T/CT,fy=R.y/T/CT,HY=.15;if(fx>1-HY&&fx<2+HY&&fy>1-HY&&fy<2+HY){if(fr%6===0){for(let dy=-1;dy<=3;dy++)for(let dx=-1;dx<=3;dx++){const a=CX+dx,b=CY+dy;if(CELL.has(a*100000+b)||!cellReady(a,b))continue;cell(a,b);return}}return}
+ const fx=R.x/T/CT,fy=R.y/T/CT,HY=.15;if(fx>1-HY&&fx<2+HY&&fy>1-HY&&fy<2+HY){work(CX,CY,fx,fy,HY);return}
  const nWX=OWRUN.WX+(cx-1)*CT,nWY=OWRUN.WY+(cy-1)*CT;
  for(let dy=0;dy<3;dy++)for(let dx=0;dx<3;dx++)if(!cellReady(nWX/CT+dx,nWY/CT+dy))return;
  shift(nWX,nWY)}
