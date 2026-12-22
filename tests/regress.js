@@ -62,7 +62,20 @@ const KEY='xybertruck.save.v1',only=process.argv[2];// node tests/regress.js fly
   await p.run();await p.E(`gdToast('FIELD GUIDE ✓ Deploy: walk to the garage door, or press DEPLOY','x');R.xp=9999;'k'`);await p.until(`state==='levelup'`,8000);await p.waitForTimeout(700);
   await p.check('pop-ups wait while the level-up menu is open',`state==='levelup'&&!$('gdt').classList.contains('on')`);
   await p.E(`while(state==='levelup')pickCard(0);'k'`);await p.waitForTimeout(900);await p.check('and come back afterwards',`$('gdt').classList.contains('on')||state`);
-  no('pop-up stays off the run message',await hit('#gdt','#msg'));await c.close()};
+  no('pop-up stays off the run message',await hit('#gdt','#msg'));
+  // two thumbs: the left one steers, also from the black bar beside the game, while the right one holds a button
+  await p.E(`endRun(false,'WRECKED');showGarage();save.lv.solar=3;save.lv.stair=1;persist();'k'`);await p.run('open');await p.until(`SKY.ready()`);
+  const bot=['#bagb','#mapb','#spdb','#flyb','#abar button'];for(let i=0;i<bot.length;i++)for(let j=i+1;j<bot.length;j++)if(await hit(bot[i],bot[j])||bot[j]==='#abar button'&&await p.evaluate(s=>{const a=document.querySelector(s).getBoundingClientRect(),b=document.querySelector('#abar').getBoundingClientRect();return a.left<b.right&&b.left<a.right},bot[i]))no('ground buttons overlap: '+bot[i]+' '+bot[j],true);
+  await p.E(`while(state==='levelup')pickCard(0);R.zs=[];R.bat=S.maxBat;flyKey();'k'`);await p.until(`!!R.sky`);
+  await p.E(`(()=>{const g=R.sky,f=g.flocks[0];f.x=g.x+9;f.y=g.y;SKY.engage(f);return 1})()`);await p.waitForTimeout(200);
+  const cd=await c.newCDPSession(p),touch=(type,pts)=>cd.send('Input.dispatchTouchEvent',{type,touchPoints:pts}),fb=await p.locator('#skyb [data-b=fi]').boundingBox(),V=p.viewportSize(),L={x:20,y:V.height*.7,id:1};
+  for(const q of ['#bagb','#mapb','#flyb','#skyg'])no('no '+q+' under the thumb in a sky fight',await p.locator(q).isVisible());
+  await touch('touchStart',[L]);await touch('touchMove',[{...L,x:60}]);await touch('touchStart',[{...L,x:60},{x:fb.x+fb.width/2,y:fb.y+fb.height/2,id:2}]);await p.waitForTimeout(100);
+  await p.check('the bar steers while the other thumb holds rockets',`joy.on&&joy.dx>.9&&R.sky.hold===1||JSON.stringify([joy,R.sky.hold])`);
+  await touch('touchEnd',[]);await p.check('letting go stops both',`!joy.on&&R.sky.hold===0`);
+  await p.locator('#pzb').tap();await p.check('the pause button pauses',`state==='paused'`);await p.locator('#resume').tap();
+  await p.E(`(()=>{const g=R.sky,q=g.L.find(p=>p.id==='nampa');g.en=[];g.res=[];g.fight=null;g.flocks=[];g.x=q.x;g.y=q.y;g.park=q;g.later=[];R.msgT=.01;return 1})()`);await p.until(`R.msgT<=0`);await p.waitForTimeout(100);const cb=await p.locator('#cv').boundingBox();await p.touchscreen.tap(cb.x+cb.width/2,cb.y+cb.height*.35);
+  await p.check('tapping the landing sign lands',`!!R.sky.dive`);await p.until(`if(state==='levelup')pickCard(0);!R.sky`);await p.waitForTimeout(200);no('the ground buttons come back after landing',!await p.locator('#bagb').isVisible());await c.close()};
 
 // flying: Open World only, maxed solar; the sky view waits on its own, landing puts the truck on clear ground anywhere on the map
  const fly=async()=>{const c=await ctx(),p=await open(c),T=(n,f)=>p.check('flying: '+n,`(()=>{${f}})()`);
