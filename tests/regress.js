@@ -2,8 +2,8 @@
 // Saves (closed tab, damaged save, two tabs, full storage), hordes on Day 2 and at Night Run start, talent points, Open World and Hard starts, phone pop-ups, flying.
 const path=require('path'),http=require('http'),fs=require('fs');const {chromium,devices}=require('playwright');
 const root=path.resolve(__dirname,'..'),TY={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.bin':'application/octet-stream','.jpg':'image/jpeg','.webmanifest':'application/manifest+json','.woff2':'font/woff2'};
-const net={off:false,page:null,slow:0};// offline cuts every connection; page answers in place of the game
-const srv=http.createServer((q,r)=>{if(net.off){q.socket.destroy();return}if(net.page&&/index\.html|\/\?|\/$/.test(q.url)){const h=net.page;setTimeout(()=>{r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end(h)},net.slow);return}const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
+const net={off:false,page:null,slow:0,ver:null};// offline cuts every connection; page answers in place of the game
+const srv=http.createServer((q,r)=>{if(net.off){q.socket.destroy();return}if(net.page&&/index\.html|\/\?|\/$/.test(q.url)){const h=net.page;setTimeout(()=>{r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end(h)},net.slow);return}if(net.ver&&/version\.json/.test(q.url)){r.writeHead(200,{'Content-Type':'application/json'});return r.end(JSON.stringify({v:net.ver}))}const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
  r.writeHead(200,{'Content-Type':TY[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
 const KEY='xybertruck.save.v1',only=process.argv[2];// node tests/regress.js fly   runs one group: saves, hordes, night, fly, phone or offline
 (async()=>{await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));const url='http://127.0.0.1:'+srv.address().port+'/index.html?smoke';
@@ -69,7 +69,13 @@ const KEY='xybertruck.save.v1',only=process.argv[2];// node tests/regress.js fly
   net.page=next('new1');await p.goto(url+'&sw');await p.until(`state==='garage'`,20000);await p.check('with a signal the newest version opens at once',`VERSION==='new1'||VERSION`);
   net.page=next('new2')+'\n';net.slow=6000;await p.goto(url+'&sw');await p.until(`state==='garage'`,20000);await p.check('a slow signal opens the saved version',`VERSION==='new1'||VERSION`);
   await p.check('and says when the new one is in',`new Promise(ok=>{let n=0;const t=setInterval(()=>{const a=$('gdt').textContent+JSON.stringify(gdQ);if(a.includes('NEW VERSION')||++n>80){clearInterval(t);ok(n<=80||a)}},100)})`);
-  net.slow=0;net.off=true;await p.goto(url+'&sw');await p.until(`state==='garage'`,20000);await p.check('which then opens without a signal',`VERSION==='new2'||VERSION`);net.off=false;net.page=null;await c.close()};
+  net.slow=0;net.off=true;await p.goto(url+'&sw');await p.until(`state==='garage'`,20000);await p.check('which then opens without a signal',`VERSION==='new2'||VERSION`);
+  // the update button: no signal, already newest, a broken download, a real update
+  const tap=async(name,s)=>{await p.evaluate(()=>{if(!document.querySelector('#gbmenu.on'))document.getElementById('gbm').click()});await p.click('#gbmenu [data-upd]');await p.until(`UPD.s==='${s}'`,8000);await p.check('update button: '+name,`UPD.s==='${s}'&&document.querySelector('#gbmenu [data-upd]').textContent===updTxt()||UPD.s`)};
+  await tap('says when there is no signal','off');net.off=false;net.ver='v0.0.0';await tap('says when this is the newest','same');
+  net.ver='v99.0.0';await tap('finds a newer version','new');net.page=next('v99.0.0').slice(0,-300);await tap('a cut-off download changes nothing','fail');await p.check('and the game keeps running',`VERSION==='new2'`);
+  net.page=next('v99.0.0');await p.E(`save.bank=5555;'k'`);await p.click('#gbmenu [data-upd]');await p.until(`VERSION==='v99.0.0'&&state==='garage'`,20000);await p.check('one tap installs it and keeps the save',`VERSION==='v99.0.0'&&save.bank===5555||[VERSION,save.bank].join()`);
+  net.off=true;await p.goto(url+'&sw');await p.until(`state==='garage'`,20000);await p.check('and it opens without a signal',`VERSION==='v99.0.0'||VERSION`);net.off=false;net.page=net.ver=null;await c.close()};
 
  const phone=async()=>{const {defaultBrowserType,...d}=devices['iPhone 13 landscape'];const c=await ctx(d),p=await open(c);
   const hit=(a,b)=>p.evaluate(([a,b])=>{const A=document.querySelector(a),B=document.querySelector(b);if(!A||!B||A.hidden||B.closest('[hidden]'))return false;const x=A.getBoundingClientRect(),y=B.getBoundingClientRect();return x.width>0&&y.width>0&&x.left<y.right&&y.left<x.right&&x.top<y.bottom&&y.top<x.bottom},[a,b]);

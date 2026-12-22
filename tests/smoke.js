@@ -66,6 +66,8 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
  await E(`showGarage();'k'`);await W(500);
  await check('shell casing is legendary',`RAR[itemQ({id:'casing'})][0]==='Legendary'`);
  for(const t of ['u','w','s','i','c','k','j','t','g','p'])await check('garage tab '+t,`gtab='${t}';renderGarage();true`);
+ await check('every garage station can be walked to and opens with keys 1 to 7',`(async()=>{const z0=gbTest.home,bad=[],w=ms=>new Promise(r=>setTimeout(r,ms));for(const z of [0,1,2]){gbTest.zone(z);await w(200);for(const id of ['door','lift','sky','stash','bench','crew','guide']){gbTest.open('shop',id);const u=gbTest.P.u,v=gbTest.P.v;gbTest.close();gbTest.at(11,12);gbTest.walkTo(u,v);const p=gbTest.P.path,e=p&&p[p.length-1];gbTest.P.path=null;if(!e||Math.hypot(e[0]-u,e[1]-v)>.1)bad.push(z+id)}}
+  for(let k=1;k<8;k++){dispatchEvent(new KeyboardEvent('keydown',{key:''+k}));const on=[...$('gbrail').children].findIndex(b=>b.className==='on');if(on!==k-1||!$('gbdr').classList.contains('st'))bad.push('key'+k)}gbTest.close();gbTest.zone(z0);await w(200);return bad.length?bad.join():true})()`);
  await check('the sky garage opens at home and its rigs can be picked',`gtab='s';renderGarage();const s=save.sky,r=s.rigs.greg;s.rigs.greg=1;const ok=SKY.pickRig('greg')&&s.rig==='greg'&&!$('skyp').hidden&&$('skyp').contains($('skysg'));SKY.pickRig('');s.rigs.greg=r;gtab='u';renderGarage();ok`);
  await E(`asFlush()`);await W(300);
  await check('field guide ticks steps',`!!save.guide.done.r1&&!!save.guide.done.r5&&save.stat.kills>0`);
