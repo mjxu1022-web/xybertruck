@@ -65,7 +65,8 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
  await check('extract shows results',`state==='results'&&!$('res').hidden`);
  await E(`showGarage();'k'`);await W(500);
  await check('shell casing is legendary',`RAR[itemQ({id:'casing'})][0]==='Legendary'`);
- for(const t of ['u','w','i','c','k','j','t','g','p'])await check('garage tab '+t,`gtab='${t}';renderGarage();true`);
+ for(const t of ['u','w','s','i','c','k','j','t','g','p'])await check('garage tab '+t,`gtab='${t}';renderGarage();true`);
+ await check('the sky garage opens at home and its rigs can be picked',`gtab='s';renderGarage();const s=save.sky,r=s.rigs.greg;s.rigs.greg=1;const ok=SKY.pickRig('greg')&&s.rig==='greg'&&!$('skyp').hidden&&$('skyp').contains($('skysg'));SKY.pickRig('');s.rigs.greg=r;gtab='u';renderGarage();ok`);
  await E(`asFlush()`);await W(300);
  await check('field guide ticks steps',`!!save.guide.done.r1&&!!save.guide.done.r5&&save.stat.kills>0`);
  await check('run log and records',`Array.isArray(save.log)&&save.log.length===1&&!!save.rec&&save.stat.banked>0`);
