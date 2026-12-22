@@ -54,6 +54,12 @@ const KEY='xybertruck.save.v1',only=process.argv[2];// node tests/regress.js fly
 
  const night=async()=>{const c=await ctx(),p=await open(c);await p.E(`save.night=1;persist();'k'`);await p.run();
   await p.check('Night Run starts without a horde pile-up',`(()=>{let nh=R.nextHorde,n=0;const t0=R.t;for(let i=0;i<60;i++){if(state!=='run')break;R.hp=S.maxHp;R.shield=99;update(1/60);if(R.nextHorde!==nh){n++;nh=R.nextHorde}}return R.t>=NT()&&n===0||n+' hordes '+[R.t,NT(),state]})()`);
+  await p.check('Night Run zombies are tougher than a normal night',`(()=>{const hp=()=>{const o=R.zs;R.zs=[];for(let i=0;i<400;i++)spawnZ('near',0,0,'sh');const v=R.zs.filter(z=>!z.elite),m=v.reduce((a,z)=>a+z.mhp/ZONES[regAt(z.x,z.y)].hp,0)/v.length,e=R.zs.some(z=>z.elite);R.zs=o;return [m,e]};const a=hp();R.nr=0;const b=hp();R.nr=1;return Math.abs(a[0]/b[0]-NRUN.hp)<.02&&a[1]&&!b[1]||JSON.stringify([a,b])})()`);
+  await p.check('a Moonlight Drop lands at 1:30 with gear and a charm',`(()=>{const o=R.bags;R.bags=[];R.nrT=89.99;R.nrD=0;nrStep(.05);nrStep(.05);const b=R.bags;R.bags=o;return b.length===1&&ITEMS[sid(b[0].items[0])].k==='gear'&&b[0].items.length===2&&R.nrD===1||JSON.stringify(b)})()`);
+  await p.check('night pay stops at +100% and does not grow by day',`(()=>{R.nrD=9;R.nrT=9999;const m=nrPay();R.nrT=95;const t=R.t;R.t=10;nrStep(40);const d=R.nrT;R.t=t;return m===1&&d===95&&Math.round(nrPay()*100)===30||[m,d,nrPay()].join()})()`);
+  await p.check('extracting pays the night bonus',`(()=>{R.scrap=200;R.inv.items=[];R.sweep=null;R.inf=null;const b=save.bank;save.jobs=null;endRun(true);return save.bank-b===260&&$('resS').textContent.includes('Night pay +30%')||save.bank-b+$('resS').textContent})()`);
+  await p.E(`showGarage();save.night=1;'k'`);await p.run();await p.check('a wreck loses the night bonus',`(()=>{R.scrap=200;R.nrT=95;R.inv.items=[];const b=save.bank;endRun(false,'WRECKED');return save.bank-b===100||save.bank-b})()`);
+  await p.E(`showGarage();save.night=0;'k'`);await p.run();await p.check('driving into the night by day is unchanged',`(()=>{R.t=NT()+60;return !nrOn()&&nrPay()===0})()`);
   await p.E(`endRun(false,'WRECKED');showGarage();save.night=0;save.stat.deploys=0;'k'`);await p.run('open');
   await p.check('Open World counts as one deploy',`save.stat.deploys===1&&R.ow===true||save.stat.deploys`);await c.close()};
 
