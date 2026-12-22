@@ -824,7 +824,7 @@ const ITEMS={
  boom:{n:'Nail cannon',a:'NAIL',w:3,h:1,v:500,c:'#6a4a2a',k:'gear',slot:'front',use:'Front weapon. A shotgun burst of nails at zombies ahead, with heavy knockback. Craft it from its blueprint (Boise) or kill the Mayor at night.'},
  snow:{n:'Snow blower',a:'SNOW',w:3,h:2,v:500,c:'#cfe6f2',k:'gear',slot:'front',use:'Front weapon. A wide cone of ice that pushes zombies back and slows them. Craft it from its blueprint (Warm Lake) or kill the Bull Elk at night.'},
  shock:{n:'Shock grille',a:'ZAP',w:3,h:1,v:500,c:'#e8d84a',k:'gear',slot:'front',use:'Front weapon. Arcs lightning into zombies right in front of the grille and stuns them. Craft it from its blueprint (Warm Lake crates).'},
- drill:{n:'Corkscrew drill',a:'DRILL',w:3,h:2,v:700,c:'#ffc22e',k:'gear',slot:'front',get use(){return this.txt+ugSouv()},txt:'Front weapon. Grinds up zombies and cars in front, and it is the only thing that digs. The Moo-tant carries the first one. With it on the bumper, drive to the cracked floor at Kuna Cave to go underground.'},
+ drill:{n:'Corkscrew drill',a:'DRILL',w:3,h:2,v:700,c:'#ffc22e',k:'gear',slot:'front',get use(){return this.txt+ugSouv()},txt:'Front weapon. Grinds up zombies and cars in front, and it is the only thing that digs. The Moo-tant always drops one. With it on the bumper, drive to the cracked floor at Kuna Cave to go underground.'},
  harpoon:{n:'Whale harpoon',a:'HARP',w:3,h:1,v:500,c:'#3a6a8a',k:'gear',slot:'front',use:'Front weapon. Fires barbed harpoons that skewer a line of zombies and drag them back. Craft it from its blueprint (Boise crates).'},
  yeti:{n:"Greg's Terminal Cap",a:'CAP',w:2,h:2,v:550,c:'#1f6fd8',k:'gear',slot:'power',use:'Boss loot. Greg once swapped a battery and forgot to take the cap off the terminal. "Technically, that extends your battery life." More battery and much stronger drones, Tesla and mines. Higher rarity makes the base power bigger.'},
  rpg:{n:'Rocket launcher',a:'RPG',w:3,h:1,v:800,c:'#4a5a2a',k:'gear',slot:'weapon',use:'Night raider loot. Fires a rocket at the nearest zombie every 2.5s. The blast hurts everything nearby and levels buildings.'},
@@ -917,11 +917,13 @@ const DEEPG={
    player a drill (ug.due) until one is theirs, so a wreck, a closed tab or an older Moo-tant win still pays out. */
 const BIGD={
  has:()=>!!save.bp.drill||owned('drill')||(save.kit&&save.kit.items||[]).some(i=>i.id==='drill'),
- drop(x,y){R.bigD={x,y,z:150,v:0,t:0,b:0};ugSV().due=1;persist()},
- stash(){const x=mkGear('drill',1,1);let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2;save.bp.drill=1;ugSV().due=0},
- tick(dt){const d=R.bigD;if(!d)return;d.t+=dt;if(d.z>0||d.v){d.v-=420*dt;d.z+=d.v*dt;if(d.z<=0){d.z=0;R.shake=Math.max(R.shake,d.b?2:7);parts(d.x,d.y,3,'#8a6a3a',d.b?8:26,110);R.waves.push({x:d.x,y:d.y,r:6,v:150,max:d.b?24:48,c:'#ffd34d',hit:true});d.v=d.b++<2?-d.v*.32:0}return}
+ // rarity by the drop table, better after dark; luck gets a second look at it. Now and then it is already Mk II or III
+ roll(night){const T=night?[0,0,50,32,18]:[18,34,26,13,9];let q=rollQ(T);if(Math.random()<luckNow()/100)q=Math.max(q,rollQ(T));const r=Math.random();return mkGear('drill',q,r<.04?3:r<.16?2:1,q===4?Math.random()<.22?'santy':'greg':null)},
+ drop(x,y,night){R.bigD={x,y,z:150,v:0,t:0,b:0,it:this.roll(night)};if(!this.has())ugSV().due=1;persist()},
+ stash(x){x=x||this.roll();let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2;save.bp.drill=1;ugSV().due=0;return x},
+ tick(dt){if(DCUT.pump())return;const d=R.bigD;if(!d)return;d.t+=dt;if(d.z>0||d.v){d.v-=420*dt;d.z+=d.v*dt;if(d.z<=0){d.z=0;R.shake=Math.max(R.shake,d.b?2:7);parts(d.x,d.y,3,'#8a6a3a',d.b?8:26,110);R.waves.push({x:d.x,y:d.y,r:6,v:150,max:d.b?24:48,c:'#ffd34d',hit:true});d.v=d.b++<2?-d.v*.32:0}return}
   if(Math.random()<dt*14)parts(d.x+rnd(-6,6),d.y+rnd(-6,6),2,Math.random()<.5?'#ffd34d':'#8a6a3a',1,50);
-  if(!R.fly&&!R.bur&&Math.hypot(R.x-d.x,R.y-d.y)<24){R.bigD=null;parts(d.x,d.y,14,'#ffd34d',40,130);R.shake=4;R.drillNew=1;this.stash();persist();R.texts.push({x:d.x,y:d.y,z:40,s:'DRILL!',t:2,c:'#ffd34d'});setTimeout(()=>{if(R&&state==='run')msg('YOU GOT THE DRILL · IT IS WAITING IN YOUR STASH',4)},60)}},
+  if(!R.fly&&!R.bur&&Math.hypot(R.x-d.x,R.y-d.y)<24){R.bigD=null;parts(d.x,d.y,14,'#ffd34d',40,130);R.shake=4;if(!save.bp.drill)R.drillNew=1;this.stash(d.it);persist();DCUT.play(d.it)}},
  // a run ended without picking it up, or the Moo-tant went down before drills existed
  home(){if(state!=='garage'||this.has())return;const s=ugSV();if(!s.due&&!(save.bossLv&&save.bossLv.kuna)&&!(save.beaten&&save.beaten.kuna))return;this.stash();persist();renderGarage();gdToast('THE MOO-TANT\'S DRILL IS IN YOUR STASH','Put it on the front, then pick THE BASEMENT when you deploy')},
  sprites(Ls){const d=R.bigD;if(d)Ls.push([d.x+d.y+8,8,()=>this.draw(d)]);const c=R.crack;if(c&&!c.need&&!R.ug)Ls.push([c.x+c.y-20,8,()=>{const X=PX(c.x,c.y)*ZM,Y=PY(c.x,c.y,0)*ZM;if(X<-60*ZM||X>(W+60)*ZM||Y<-20*ZM||Y>(H+150)*ZM)return;const pu=.5+.5*Math.sin(R.t*4);this.beam(X,Y,17,'255,150,46',pu);this.label('DIG SITE',X,Y-(44+2*pu)*ZM,'#ffb02e');this.label('STOP HERE',X,Y-(32+2*pu)*ZM,'#fff6d8')}])},
@@ -929,12 +931,12 @@ const BIGD={
  label(t,x,y,col){const s=ZM;ctx.font=Math.round(9*s)+'px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillStyle='#15120f';for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[1,1]])ctx.fillText(t,x+a*s,y+b*s);ctx.fillStyle=col;ctx.fillText(t,x,y);ctx.textAlign='left'},
  draw(d){const X=PX(d.x,d.y)*ZM,Y0=PY(d.x,d.y,0)*ZM,s=ZM,Y=Y0-d.z*s,H=36,el=(y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(X,y,r*s,r*.5*s,0,0,6.283);ctx.fill()},pu=.5+.5*Math.sin(d.t*5);
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(X,Y0,13*s,6.5*s,0,0,6.283);ctx.fill();
-  if(!d.z)this.beam(X,Y0,15,'255,211,77',pu);
+  if(!d.z)this.beam(X,Y0,15,d.it?['189,189,189','74,160,255','176,96,255','255,176,32','58,224,90'][d.it.q|0]:'255,211,77',pu);
   // the bit stands on its point: rings from the tip up, a gold stripe winding round it
   for(let z=0;z<=H;z++){const r=1+z*.38,y=Y-z*s;el(y,r+1,'#15120f')}
   for(let z=0;z<=H;z++){const r=1+z*.38,y=Y-z*s;el(y,r,z%2?'#aeb6c0':'#c4cbd4');for(const o of[0,3.1416]){const a=(z*.3+d.t*5+o)%6.283;if(Math.sin(a)<-.15)continue;ctx.fillStyle='#ffc22e';const w=(2.2+z*.12)*(.4+.6*Math.abs(Math.sin(a)));ctx.fillRect(X+(Math.cos(a)*r*.86-w/2)*s,y+Math.sin(a)*r*.4*s-s,w*s,2.2*s)}ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(X-r*.55*s,y+r*.3*s,1.4*s,1.2*s)}
   const T0=Y-H*s;for(let z=0;z<8;z++)el(T0-z*s,16.4,'#15120f');for(let z=0;z<8;z++)el(T0-z*s,15.2,z<2||z>5?'#ffc22e':'#3a3f47');el(T0-8*s,15.2,'#ffe08a');el(T0-8*s,11,'#4a4f56');for(let z=0;z<5;z++)el(T0-(8+z)*s,5,'#2b2f36');el(T0-13*s,5,'#8a8f96');
-  if(!d.z)this.label('THE DRILL',X,T0-(24+2*pu)*s,'#ffd34d')}
+  if(!d.z)this.label(d.it?RAR[d.it.q|0][0].toUpperCase()+' DRILL':'THE DRILL',X,T0-(24+2*pu)*s,d.it?RAR[d.it.q|0][1]:'#ffd34d')}
 };
 const GQ=q=>[0,.2,.45,.9,.65][q|0],RQF=[1,1,1.4,1.9,1.6];
 const yetiBase=x=>{const q=(x&&x.q)|0,mk=(x&&x.mk)||1;return {bat:Math.round(40*mk*(1+GQ(q))),sk:+(1+.25*mk*(1+GQ(q))).toFixed(2),regen:+(.05*mk).toFixed(2)}};
@@ -1213,7 +1215,7 @@ function shopStock(){if(!save.shop||save.shop.run!==save.runs)save.shop={run:sav
 const LOOT=[['ap',12],['kit',2],['pack',2]];// 'ap' = the area part of wherever it drops
 const RECIPES=[['g_light',[['obsidian',2]]],['g_grip',[['obsidian',2]]],['g_mag',[['turf',1]]],['g_scope',[['turf',2]]],['p_helm',[['obsidian',3]]],['p_pack',[['obsidian',2],['turf',1]]],['kit',[['obsidian',3]]],['pack',[['obsidian',2]]],['flare',[['obsidian',2]]],['decoy',[['turf',1]]],['ocell',[['icecore',1]]],['flak',[['casing',3],['turf',1]]],['sandbag',[['casing',3],['obsidian',2]]]];
 const SLOTS=[['front','FRONT'],['power','POWER'],['tracks','TRACKS'],['weapon','WEAPON'],['charm','CHARM']];
-const BPSRC={drill:'Kuna: the Moo-tant carries the first drill',flamer:'Kuna: far or night crates, or the Moo-tant\'s first kill',buzz:'Kuna: far or night crates',mines:'Kuna: far or night crates',boom:'Boise: far or night crates, or the Mayor\'s first kill',harpoon:'Boise: far or night crates',drone:'Boise: far or night crates',snow:'Warm Lake: far or night crates, or the Bull Elk\'s first kill',shock:'Warm Lake: far or night crates',tesla:'Warm Lake: far or night crates'};
+const BPSRC={drill:'Kuna: the Moo-tant always drops one',flamer:'Kuna: far or night crates, or the Moo-tant\'s first kill',buzz:'Kuna: far or night crates',mines:'Kuna: far or night crates',boom:'Boise: far or night crates, or the Mayor\'s first kill',harpoon:'Boise: far or night crates',drone:'Boise: far or night crates',snow:'Warm Lake: far or night crates, or the Bull Elk\'s first kill',shock:'Warm Lake: far or night crates',tesla:'Warm Lake: far or night crates'};
 const BZR=l=>5+1.5*(l|0),FRONT_RARE=['flamer','buzz','boom','harpoon'];
 const FSPREAD=[40,75,120,200,360];
 const UPG=[
@@ -3202,7 +3204,7 @@ function domeDraw(tx,ty,half){const mk=save.lv.deflect|0,sh=clamp(R.shU||0,0,1),
 function domePark(c,x,y,s,t,half){const mk=save.lv.deflect|0;if(!mk)return;const k=Math.floor(t/5),a=k*2.4;DOME.render(c,x,y,s,{mk,t,hits:[{d:[Math.cos(a)*.7,Math.sin(a)*.7,.7],t0:k*5+2,p:.9}],glow:0,z:2},half)}
 // DATAV names the current set of map, art, font and music files (tools/offline.js writes it)
 const DATAV='e8fa74974c',DQ='?d='+DATAV;
-const VERSION='v0.22.1';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.22.2';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Terminal Cap pack: a hovering battery with the red cap still on (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3638,11 +3640,11 @@ function killZ(z){
   const carried=R.inv.items.some(i=>i.id===B.reward);
   const isG=ITEMS[B.reward].k==='gear',rw=!isG&&(owned(B.reward)||carried)?B.trophy:B.reward,items=[isG?rollGear(rw,z.frenzy?T_BOSS:T_DAYBOSS,1,ZB.id):rw];if(!items.includes(B.trophy))items.push(B.trophy);if(S.lg&&S.lg.harpoon){items.push(B.trophy);R.texts.push({x:z.x,y:z.y,z:30,s:'TROPHY HUNT +1',t:1.4,c:'#ffd34d'})}
   const sw=SIG_W[z.bk];if(!z.frenzy&&!save.beaten[ZB.id]&&sw&&!save.bp[sw])items.push('bp_'+sw);
-  if(z.bk==='cow'&&!save.bp.drill&&!owned('drill')&&!R.inv.items.some(i=>i.id==='drill'))BIGD.drop(z.x,z.y);
+  if(z.bk==='cow')BIGD.drop(z.x,z.y,z.frenzy);
   if(z.frenzy){items.push(ZB.special,ZB.special,B.trophy);if(sw)items.push(rollGear(sw,T_BOSS,1,ZB.id));
    for(let i=0;i<24;i++)R.picks.push({x:z.x+rnd(-40,40),y:z.y+rnd(-40,40),v:Math.round(5*ZB.loot),t:60,b:rnd(0,6)})}
   items.push(rollCharm());for(let k=0;k<Math.min(3,z.lv|0);k++)items.push(ZB.special);if((z.lv|0)>=3)items.push(rollCharm());R.bags.push({x:z.x,y:z.y,items,boss:1});
-  msg(z.frenzy?frenzyName(B.name)+' DOWN · '+(R.bigD?'IT HAD A DRILL?!':'LEGENDARY LOOT'):B.name+' DOWN · '+(R.bigD?'IT HAD A DRILL?!':'GRAB THE LOOT'),3);return;
+  msg(z.frenzy?frenzyName(B.name)+' DOWN · '+(R.bigD?(save.bp.drill?'ANOTHER DRILL?!':'IT HAD A DRILL?!'):'LEGENDARY LOOT'):B.name+' DOWN · '+(R.bigD?(save.bp.drill?'ANOTHER DRILL?!':'IT HAD A DRILL?!'):'GRAB THE LOOT'),3);return;
  }
  if(z.t==='nboss'){explode(z.x,z.y,40,20,false);parts(z.x,z.y,10,'#ffd34d',24,120);R.shake=5;R.raider=null;
   for(let i=0;i<14;i++)R.picks.push({x:z.x+rnd(-24,24),y:z.y+rnd(-24,24),v:Math.round(3*R.Z.loot),t:60,b:rnd(0,6)});
@@ -4479,7 +4481,7 @@ function update(dt){if(R.crack&&state==='run'&&!R.sky)UG.surfStep(dt);if(R.sky){
  R.crates=R.crates.filter(c=>{if(!R.fly&&Math.hypot(R.x-c.x,R.y-c.y)<13){openCrate(c);return false}return true});
  R.fullT-=dt;
  for(const b of R.bags){const d=R.fly?1e9:Math.hypot(R.x-b.x,R.y-b.y);if(b.nop){if(d>30)b.nop=0;continue}
-  if(d<13){const left=[];let sN=0,sV=0;for(const x of b.items){const id=sid(x);if(asvOn(x)){sN++;sV+=asvVal(x);continue}if(addSpec(R.inv,x)){R.texts.push({x:b.x,y:b.y,z:14+R.texts.length%3*6,s:'+'+ITEMS[id].a,t:1.3,c:id==='casing'?RAR[3][1]:ITEMS[id].k==='gear'?'#ffd34d':'#e8e0d0'});if(id==='casing')msg('LEGENDARY SHELL CASING',1.6);if(ITEMS[id].k==='gear'||ITEMS[id].k==='bp')msg((x.q>=2?RAR[x.q][0].toUpperCase()+' ':'')+ITEMS[id].n.toUpperCase()+' · NOW EXTRACT',3)}else left.push(x)}
+  if(d<13){const left=[];let sN=0,sV=0;for(const x of b.items){const id=sid(x);if(asvOn(x)){sN++;sV+=asvVal(x);continue}if(addSpec(R.inv,x)){if(id==='drill'&&!b.drop&&typeof x==='object')DCUT.play(x,1);R.texts.push({x:b.x,y:b.y,z:14+R.texts.length%3*6,s:'+'+ITEMS[id].a,t:1.3,c:id==='casing'?RAR[3][1]:ITEMS[id].k==='gear'?'#ffd34d':'#e8e0d0'});if(id==='casing')msg('LEGENDARY SHELL CASING',1.6);if(ITEMS[id].k==='gear'||ITEMS[id].k==='bp')msg((x.q>=2?RAR[x.q][0].toUpperCase()+' ':'')+ITEMS[id].n.toUpperCase()+' · NOW EXTRACT',3)}else left.push(x)}
    if(sN){R.scrap+=sV;R.texts.push({x:b.x,y:b.y,z:24,s:'AUTO-SALVAGED '+sN+' +'+sV,t:1.4,c:'#a89a80'})}b.items=left;b.fullAt=left.length?usedCells(R.inv):null;if(left.length&&R.fullT<=0){msg('BAG FULL · PRESS I TO MAKE ROOM',1.8);R.fullT=3}}}
  R.bags=R.bags.filter(b=>b.items.length);
 
@@ -5289,7 +5291,7 @@ function startRun(owm,mode){if(!(owm&&owm.ow))owm=null;
   R.blAt=new Int32Array(N*N).fill(-1);m.bl.forEach((b,bi)=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)R.blAt[y*N+x]=bi});R.sites=placeSites(m);if(save.jobs)for(const c of JOBS().list)if(c.k==='quest'&&c.acc&&c.g!==driverId()){const st=questSite(m,c.z,R.sites);if(st){st.q=c.id;st.qj=c;R.sites.push(st)}}if(!owm)R.sites.push(...farmSites(R.sites));
   R.fsd=null;R.fcost=null;R.freach=null;R.mapImg=null;R.roadLab=null;R.roadT=null;R.roadSet=null;$('mapb').hidden=$('mini').hidden=!save.lv.stair;$('helib').hidden=!save.lv.heli;$('helib').classList.remove('used');flyBtn();
   $('load').hidden=true;$('hud').hidden=false;state='run';last=performance.now();cv.focus();
-  DEEPG.clear();R.bigD=null;UG.surface(m);R.hard=mode==='hard';if(R.hard){const M=hardM();for(const z of R.zs)if(!z.dead&&z.t!=='boss'&&z.t!=='nboss'&&ZT[z.t]){const v=ZT[z.t].hp*M*(z.elite?2.2:1);if(v>z.mhp){z.mhp=v;z.hp=v}}}cv.focus();
+  DEEPG.clear();R.bigD=null;DCUT.clear();UG.surface(m);R.hard=mode==='hard';if(R.hard){const M=hardM();for(const z of R.zs)if(!z.dead&&z.t!=='boss'&&z.t!=='nboss'&&ZT[z.t]){const v=ZT[z.t].hp*M*(z.elite?2.2:1);if(v>z.mhp){z.mhp=v;z.hp=v}}}cv.focus();
   if(save.night){const K=DK();R.nr=1;R.wv.t=18;R.nrT=0;R.t=R.t0=NT();R.nextHorde=R.t+30;R.ev[240*K]=R.ev[300*K]=1;placeCrates(nrCrates(),true);msg(Z.home.toUpperCase()+' · NIGHT RUN · TOUGHER ZOMBIES · SCRAP x'+NRUN.scrap+' · PAY GROWS UNTIL DAWN',4)}else msg(Z.home.toUpperCase()+(R.ow&&canFly()?' · OPEN SKY · '+flyHow('FLY'):' · OPEN ROAD · EXTRACT AT ANY GARAGE'),3);
   if(R.crack&&!R.crack.need){if(mode==='ug')UG.enter();else msg('DIG SITE MARKED · FOLLOW THE ORANGE ARROW',4)}
   if(mode!=='ug')UG.gift();
@@ -5621,7 +5623,7 @@ let bgmCur='';function bgmPick(){const B=window.XyberBGM;if(!B||!B.use)return;if
  if(state==='garage'||state==='loading')id='lawn';
  else if(state==='results')id='results';
  else if((state==='raid'||state==='rexit'||state==='rinv')&&RD){const P=RD.P;id=RD.mobs.some(m=>m.hp>0&&m.awake&&(m.t==='lodge'||m.warden||m.q)&&Math.hypot(m.x-P.x,m.y-P.y)<280)?'boss':'raid'}
- else if((state==='run'||state==='levelup'||state==='inv'||state==='map'||state==='skyui')&&R){id=R.sky?(SKY.boss()?'boss':'road'):(R.sweep&&R.t<R.sweep.end)||(R.sweepWarn&&!R.sweep)?'dawn':(R.zs&&R.zs.some(z=>z.t==='uglord'&&!z.dead||z.t==='boss'&&!z.dead&&z.mode&&z.mode!=='sleep'))?'boss':'road'}
+ else if((state==='run'||state==='levelup'||state==='inv'||state==='map'||state==='skyui'||state==='drcut')&&R){id=R.sky?(SKY.boss()?'boss':'road'):(R.sweep&&R.t<R.sweep.end)||(R.sweepWarn&&!R.sweep)?'dawn':(R.zs&&R.zs.some(z=>z.t==='uglord'&&!z.dead||z.t==='boss'&&!z.dead&&z.mode&&z.mode!=='sleep'))?'boss':'road'}
  if(id&&id!==bgmCur){bgmCur=id;B.use(id)}}
 /* ================= loop ================= */
 let last=performance.now();
@@ -5633,6 +5635,7 @@ function frame(now){
  if(R&&gm&&['run','levelup','paused','results','inv','map','skyui'].includes(state)){draw();if(state!=='results')hud()}
  if(state==='run'){const w=performance.now()-w0;FT=FT*.95+w*.05;// auto quality: thin out cosmetic particles when a frame gets heavy
   if(FT>16){PQ=.35;PCAP=300}else if(FT>11){PQ=.6;PCAP=550}else if(FT<7){PQ=1;PCAP=900}}
+ if(state==='drcut')DCUT.tick(dt);
  if(state==='cut'){cutUpdate(dt);if(state==='cut'){draw();drawCut()}}
  if(state==='raid'){raidUpdate(dt);if(state==='raid')raidDraw()}else if(state==='rexit'&&RD)raidDraw();
  if(state==='garage'){if(gtab==='k')drawKit(pc,480,240,now,driverId(),{gw:kgw});else drawPreview(now)}if(state==='rinv'){const c2=$('rpv');if(c2)drawKit(c2.getContext('2d'),c2.width,c2.height,now,driverId(),{fire:false,solo:true})}
@@ -8155,6 +8158,93 @@ const MODE={id:'ug',n:'THE BASEMENT',hd:1,d:'Dig under Kuna Cave for gems and ge
 {const F=RUNMODS.field;Object.defineProperty(RUNMODS,'field',{get:()=>save.equip.front==='drill'?[...F,MODE]:F})}
 return{CARDS,COMBO,SV,enter,step,ai,kill,mul,hit,boom,los,dig,texel,drawMob,sprites,blit,ground,lights,arrows,top,clock,hudText,pool,deal,face,picked,pauseHTML,bank,surface,gift,surfStep,surfDraw,lv,complaint,done,floor,useOre,take,spend,art,lift,get U(){return U},A}})();
 
+/* ================= the drill cutscene: plays every time you pick a drill up =================
+   One of four little scenes, never the same one twice in a row, then a card that shows what you got. The road is
+   frozen meanwhile (state 'drcut'). One tap jumps to the card, the next one goes back to driving. */
+const DCUT=(()=>{
+const CW=768,CH=432,GY=318,RC=['189,189,189','74,160,255','176,96,255','255,176,32','58,224,90'];
+let cv=null,c=null,X=null,lastS=-1;const q=[];
+const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},seg=(t,a,b)=>clamp((t-a)/(b-a),0,1),snd=(...a)=>{try{SKY.snd(...a)}catch(e){}};
+const at=(t,f)=>{if(X.t>=t&&!X.did[t]){X.did[t]=1;f()}};
+const puff=(x,y,n,col,v=120)=>{for(let i=0;i<n;i++)X.px.push({x,y,vx:rnd(-v,v),vy:rnd(-v*1.3,-v*.1),t:rnd(.4,1),c:pickA(col),s:pickA([4,6,8])})};
+function txt(s,x,y,col,sz=14,al='center'){c.font=sz+'px "Press Start 2P",monospace';c.textAlign=al;c.fillStyle='#15120f';for(const[a,b]of[[-2,0],[2,0],[0,-2],[0,2],[2,2]])c.fillText(s,x+a,y+b);c.fillStyle=col;c.fillText(s,x,y)}
+// a speech bubble, clamped to the screen; ty is the point it talks from
+function say(s,x,y){c.font='13px "Press Start 2P",monospace';const w=c.measureText(s).width+24,l=clamp(x-w/2,10,CW-w-10);c.fillStyle='#15120f';c.fillRect(l-3,y-37,w+6,36);c.fillRect(x-8,y-3,16,10);c.fillStyle='#fffaf0';c.fillRect(l,y-34,w,30);c.fillRect(x-5,y-6,10,9);c.fillStyle='#15120f';c.textAlign='left';c.fillText(s,l+12,y-12)}
+// the drill, standing on its point at 0,0 before the turn
+function drill(x,y,s,t,rot,rgb){c.save();c.translate(x,y);c.rotate(rot||0);const H=36,el=(y,r,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(0,y,r*s,r*.42*s,0,0,6.283);c.fill()},col='rgb('+rgb+')';
+ for(let z=0;z<=H;z++)el(-z*s,2+z*.38,'#15120f');
+ for(let z=0;z<=H;z++){const r=1+z*.38;el(-z*s,r,z%2?'#aeb6c0':'#c4cbd4');for(const o of[0,3.1416]){const a=(z*.3+t+o)%6.283;if(Math.sin(a)<-.15)continue;const w=(2.2+z*.12)*(.4+.6*Math.abs(Math.sin(a)));c.fillStyle=col;c.fillRect((Math.cos(a)*r*.86-w/2)*s,-z*s+Math.sin(a)*r*.34*s-s,w*s,2*s)}}
+ for(let z=0;z<8;z++)el(-(H+z)*s,16.4,'#15120f');for(let z=0;z<8;z++)el(-(H+z)*s,15.2,z<2||z>5?col:'#3a3f47');el(-(H+8)*s,11,'#4a4f56');for(let z=8;z<13;z++)el(-(H+z)*s,5,'#2b2f36');el(-(H+13)*s,5,'#8a8f96');c.restore()}
+function truck(x,y,right,on,rot,s=4){c.save();c.translate(x,y);if(rot)c.rotate(rot);const fl=on?{...fLv({...X.it,id:'drill'})}:{...fLv(eqSpec('front'))},a=right?-Math.PI/4:Math.PI*.75;
+ try{drawTruck(c,0,0,a,s,false,a,{halo:haloC(),wmk:(save.eqx.weapon&&save.eqx.weapon.mk)||1,fmk:fl.mk||1,pmk:1,tmk:(save.eqx.tracks&&save.eqx.tracks.mk)||1,front:on?'drill':save.equip.front==='drill'?null:save.equip.front,weapon:save.equip.weapon,lv:{...save.lv,...fl},cards:{},bag:0,t:X.t*2,turrets:1,solar:save.lv.solar>0,nv:save.lv.nv>0,dig:on?1:0,treads:save.equip.tracks==='treads'||save.equip.tracks==='burrow'})}catch(e){}c.restore()}
+const px=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+// the late Moo-tant, with a halo she did not earn
+function ghost(x,y,t,sad){c.save();c.globalAlpha=.88;c.translate(Math.round(x),Math.round(y+Math.sin(t*4)*5));const B='#f4f7ff',K='#3a3f58';
+ px('#ffe27a',-22,-78,44,5);px('#ffe27a',-28,-74,8,5);px('#ffe27a',20,-74,8,5);px('#ffe27a',-22,-70,44,4);
+ px(B,-34,-30,88,46);px(K,4,-26,22,18);px(K,34,-8,16,16);px(B,-30,16,14,16);px(B,28,16,14,16);px('#ff9ab0',6,16,16,9);
+ px(B,-52,-58,48,40);px('#d8c8a0',-58,-66,10,12);px('#d8c8a0',-10,-66,10,12);px(K,-24,-56,18,14);px('#ffb0c0',-56,-32,40,16);px('#8a4a5a',-50,-27,6,6);px('#8a4a5a',-32,-27,6,6);
+ px('#15120f',-44,sad?-46:-50,7,sad?4:9);px('#15120f',-20,sad?-46:-50,7,sad?4:9);
+ const f=Math.sin(t*9)*9;for(const d of[0,1]){c.fillStyle='#ffffff';c.beginPath();c.moveTo(18+d*8,-28);c.lineTo(38+d*14,-62-f);c.lineTo(54+d*8,-34);c.fill()}c.restore()}
+function mole(x,y,h){if(h<=0)return;c.save();c.beginPath();c.rect(x-60,y-90,120,90);c.clip();c.translate(x,y-h);const s=4,b=(f,a,d,w,e)=>px(f,a*s,d*s,w*s,e*s);b('#2a1c14',-5,-5,10,20);b('#5a4032',-4,-4,8,19);b('#7a5a46',-3,1,6,12);b('#ff9ab0',-1,-1,3,2);b('#111',-3,-2,1,1);b('#111',2,-2,1,1);b('#ffc22e',-5,-7,10,3);b('#ffe08a',-3,-8,6,1);b('#fff6c8',-1,-6,2,1);b('#ffb0c0',-7,1,3,3);b('#ffb0c0',4,1,3,3);c.restore()}
+function hole(x,w){c.fillStyle='#15120f';c.beginPath();c.ellipse(x,GY+22,w,w*.3,0,0,6.283);c.fill();c.strokeStyle='#8a5a2c';c.lineWidth=6;c.stroke()}
+function field(){const g=c.createLinearGradient(0,0,0,250);g.addColorStop(0,'#3a2a5a');g.addColorStop(.6,'#d8683a');g.addColorStop(1,'#ffc46a');c.fillStyle=g;c.fillRect(0,0,CW,250);
+ c.fillStyle='#fff0b0';c.beginPath();c.arc(600,206,38,0,6.283);c.fill();
+ for(let k=0;k<2;k++){c.fillStyle=k?'#6a3a3a':'#8a4a4a';for(let x=0;x<CW;x+=8){const h=k?34+18*Math.sin(x*.011+2)+8*Math.sin(x*.05):56+24*Math.sin(x*.008)+9*Math.sin(x*.037);c.fillRect(x,250-h,8,h)}}
+ c.fillStyle='#b8914a';c.fillRect(0,250,CW,CH);c.fillStyle='#a57e3c';for(let i=0;i<70;i++)c.fillRect(hash(i,3)%CW,258+hash(i,9)%170,14+hash(i,5)%26,4);
+ c.fillStyle='#6f7a34';for(let i=0;i<46;i++){const x=hash(i,17)%CW,y=262+hash(i,23)%160;c.fillRect(x,y,3,9);c.fillRect(x+5,y-4,3,13);c.fillRect(x+10,y+2,3,7)}}
+const hash=(a,b)=>{let h=Math.imul(a+1,374761393)^Math.imul(b+7,668265263);h=Math.imul(h^h>>>13,1274126177);return(h^h>>>16)>>>0};
+const shk=v=>{X.sh=Math.max(X.sh,v)};
+const S=[
+ // 1. it is stuck. it is very stuck. somebody lives on the other end
+ {T:5.2,f(t){const pull=t>1&&t<3,x=lerpX(-90,250,ease(t/.8))+(pull?-26*seg(t,1,3)+Math.sin(t*46)*2.5:0),dx=470;
+  if(t<3){c.strokeStyle='#e8d8a0';c.lineWidth=4;if(t>.8){c.beginPath();c.moveTo(x+44,GY-14);c.quadraticCurveTo((x+dx)/2,GY-14+(pull?0:34),dx,GY-90);c.stroke()}drill(dx+(pull?Math.sin(t*46)*2:0),GY+22,3,0,pull?-.12*seg(t,1,3):0,X.rgb)}
+  at(1,()=>{snd(120,60,.5,'sawtooth')});at(1.9,()=>{snd(100,50,.7,'sawtooth');puff(x-50,GY+20,12,['#c8a05a','#8a6a3a'])});if(pull&&Math.random()<.4)puff(x-46,GY+22,1,['#c8a05a','#8a6a3a'],70);
+  if(t>1.1&&t<1.9)say(X.l[0],x,GY-76);if(t>2&&t<2.95)say(X.l[1],x,GY-76);
+  if(t>=3){hole(dx,60);at(3,()=>{shk(14);snd(200,900,.25,'square');puff(dx,GY+10,46,['#8a5a2c','#c8a05a','#5a3a1e'],260)});
+   const u=seg(t,3,3.8),mx=dx+(x-dx+36)*u,my=GY-20-230*4*u*(1-u)*.8;if(u<1){drill(mx,my,3,t*20,-6.283*u,X.rgb);truck(x,GY,true,false)}else{at(3.8,()=>{shk(7);snd(90,50,.2,'square')});truck(x,GY,true,true)}
+   mole(dx,GY+22,46*ease(seg(t,3.5,3.9)));if(t>3.95)say(X.l[2],dx,GY-52)}else truck(x,GY,false,false)},
+  l:()=>[pickA(['HNNNGH','LIFT WITH THE AXLE','COME ON, BABY']),pickA(['IT IS GLUED?!','HNNNNNNNGH','WHO PARKED THIS']),pickA(['THAT WAS MY CHIMNEY.','I WAS SHOWERING.','THAT HELD UP MY HOUSE.'])]},
+ // 2. the previous owner would like a word
+ {T:5.6,f(t){const x=lerpX(-90,220,ease(t/.8)),w=t>1.7&&t<3.7?Math.sin((t-1.7)*7)*26:0,dx=lerpX(400,360,seg(t,1,1.7))+w,gy=lerpX(-60,GY-34,ease(seg(t,.7,1.5))),off=t>3.7?ease(seg(t,3.9,5.4))*330:0;
+  if(t<3.7){drill(dx,GY+22-(t>1.7?20:0),3,t*3,t>1.7?w*.006:0,X.rgb);truck(x+w*.7,GY,true,false);ghost(dx+100,gy,t)}
+  else{at(3.7,()=>{shk(10);snd(300,80,.3,'square');puff(x+60,GY,24,['#c8a05a','#fff'],180)});const b=ease(seg(t,3.7,4.1));truck(x-60*b,GY,true,true,-.12*Math.sin(b*3.14));ghost(dx+100,GY-34-off,t,1)}
+  at(1.5,()=>snd(140,90,.6,'sawtooth'));if(t>1.75&&t<2.65)say(X.l[0],dx+66,GY-122);if(t>2.75&&t<3.65)say(X.l[1],x+w*.7,GY-76);if(t>3.95&&t<5.3)say(X.l[2],dx+66,Math.max(84,GY-122-off))},
+  l:()=>[pickA(['MOOOVE. MINE.','I HAVE A RECEIPT.','THAT IS A FAMILY DRILL.']),pickA(['YOU ARE A GHOST','FINDERS KEEPERS','YOU HAVE HOOVES']),pickA(['WARRANTY IS VOID NOW.','UDDERLY RUDE.','IT PULLS TO THE LEFT.'])]},
+ // 3. the drill takes the truck for a walk
+ {T:5.6,f(t){const x0=lerpX(-90,330,ease(t/.8)),dx=430;
+  if(t<1.3){drill(dx,GY+22,3,t*(t>.9?30:1),0,X.rgb);truck(x0,GY,true,false);if(t>.9)say('BZZT?',dx,GY-128)}
+  else if(t<3){at(1.3,()=>{snd(90,700,1.5,'sawtooth')});const a=(t-1.3)*11,ex=ease(seg(t,2.5,3));c.save();c.beginPath();c.rect(0,0,CW,GY+30);c.clip();const y=GY+Math.sin(a)*22+ex*140;truck(380+Math.cos(a)*90*(1-ex),y,Math.sin(a)<0,true,a*.0+Math.sin(a*2)*.3);c.restore();if(Math.random()<.8)puff(380+Math.cos(a)*90,GY+18,2,['#c8a05a','#8a6a3a'],130);shk(4);say(X.l[0],380,GY-110);if(ex>0)hole(380,70*ex)}
+  else if(t<4.1){hole(380,70);if(t>3.3)say('. . .',380,GY-24)}
+  else{hole(380,70);hole(610,64);at(4.1,()=>{shk(14);snd(200,900,.25,'square');puff(610,GY+10,46,['#8a5a2c','#c8a05a','#5a3a1e'],260)});const u=seg(t,4.1,4.75),y=GY-150*4*u*(1-u);at(4.75,()=>{shk(6);snd(90,50,.2,'square')});truck(610,u<1?y:GY,false,true,6.283*u*(u<1));if(u>=1)say(X.l[1],600,GY-76)}},
+  l:()=>[pickA(['BAD DRILL! BAD!','HEEL! HEEL!','WHERE IS THE OFF BUTTON']),pickA(['WE ARE KEEPING IT.','AGAIN! AGAIN!','THERE IS A BASEMENT.'])]},
+ // 4. hat
+ {T:5,f(t){const x=lerpX(-90,370,ease(t/.8)),f=seg(t,1.2,1.6),hy=lerpX(-160,GY-30,f*f);
+  if(t<3.4){truck(x,GY+(t>1.6&&t<1.75?8:0),true,false);if(t>1.2)drill(x-4,t<1.6?hy:GY-30+(t<1.75?8:0),3,0,t>1.6?Math.sin(t*5)*.09:0,X.rgb)}
+  if(t>.85&&t<1.35){c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,GY+26,60*f+20,(60*f+20)*.25,0,0,6.283);c.fill();say('WHERE IS IT?',x,GY-60)}
+  at(1.6,()=>{shk(12);snd(160,50,.3,'square');puff(x,GY-30,24,['#ffd34d','#fff','#c8ccd2'],200)});if(t>1.9&&t<2.6)say(X.l[0],x+120,GY-70);if(t>2.65&&t<3.35)say('NO.',x+120,GY-70);
+  if(t>=3.4){const u=seg(t,3.4,3.8);if(u<1){truck(x,GY,true,false);drill(x-4+74*u,GY-30-90*4*u*(1-u)*.6,3,0,1.57*u,X.rgb)}else{at(3.8,()=>{shk(8);snd(90,400,.2,'square');puff(x+60,GY,18,['#ffd34d','#fff'],160)});truck(x,GY,true,true);say(X.l[1],x,GY-70)}}},
+  l:()=>[pickA(['HAT?','IS THIS A HAT?','DO I LOOK TALL?']),pickA(['OH. IT IS A NOSE.','POINTY END FIRST. OK.','STILL A GOOD HAT.'])]}];
+const lerpX=(a,b,f)=>a+(b-a)*f;
+const SMELL=['MILK, BUT ANGRY','WET GARAGE','OLD FRIES','A FIELD WITH SECRETS','PENNIES','A TRACTOR IN LOVE','HAY AND REGRET','ZOMBIE DENTIST'];
+function card(t){const it=X.it,u=ease(t/.35),rg=X.rgb;c.fillStyle='#17110f';c.fillRect(0,0,CW,CH);c.save();c.translate(210,226);c.rotate(t*.25);for(let k=0;k<14;k++){c.rotate(Math.PI/7);c.fillStyle='rgba('+rg+','+(k%2?.2:.09)+')';c.beginPath();c.moveTo(0,0);c.lineTo(700,-90);c.lineTo(700,90);c.fill()}c.restore();
+ drill(210,226+128*u+Math.sin(t*3)*5,5.2*(.4+.6*u),t*7,Math.sin(t*2)*.05,rg);
+ const L=[],col='rgb('+rg+')',x=400;txt(RAR[it.q][0].toUpperCase(),x,74,col,20,'left');
+ const nm=gearName(it).toUpperCase().split(' '),ls=['']; for(const w of nm){if((ls[ls.length-1]+' '+w).length>21)ls.push(w);else ls[ls.length-1]=(ls[ls.length-1]+' '+w).trim()}ls.slice(0,3).forEach((s,i)=>txt(s,x,106+i*24,'#fffaf0',16,'left'));
+ let y=118+Math.min(3,ls.length)*24;const row=(s,f,d)=>{if(t>d)txt(s,x,y,f,11,'left');y+=23};
+ (it.m||[]).forEach((m,i)=>row('· '+modTxt(m).replace(/ \+/,' +').toUpperCase(),'#ffe9b0',.35+i*.12));if(it.sig)row('* '+LEGFX.drill[0],'#ffb020',.8);row('+'+ugRes(it)+' PROJECTILE RATING','#9fe0ff',.85);row('SMELLS LIKE: '+X.sm,'#8fe06a',1.05);
+ const o=save.equip.front==='drill'?{...save.eqx.front,id:'drill'}:null;if(o&&t>1.2){const d=(it.q-(o.q|0))||((it.mk||1)-(o.mk||1));txt(d>0?'BETTER THAN YOURS!':d<0?'YOURS IS FANCIER':'YOURS HAS A TWIN NOW',x,y+8,d>0?'#7dff9a':'#bdb29a',11,'left')}
+ if(t>.9)txt((X.bag?'IN YOUR BAG':'IN YOUR STASH')+' · TAP TO DRIVE ON',CW/2,CH-18,(t*2|0)%2?'#fffaf0':'#bdb29a',11)}
+function mount(){if(cv)return;cv=document.createElement('canvas');cv.id='drcut';cv.width=CW;cv.height=CH;cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:60;image-rendering:pixelated;touch-action:none;cursor:pointer;display:none';$('lvl').parentNode.appendChild(cv);c=cv.getContext('2d');cv.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();tap()});
+ addEventListener('keydown',e=>{if(state==='drcut'&&/^( |Enter|Escape|e)$/i.test(e.key)&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();tap()}},true)}
+// the first half second ignores taps: a thumb is usually still on the screen from driving
+function tap(){if(!X||X.t0<.5)return;if(X.card==null){X.card=0;X.px=[];return}if(X.card>.5)close()}
+function close(){if(!X)return;const bag=X.bag;X=null;cv.style.display='none';if(state!=='drcut')return;state='run';last=performance.now();R.shield=Math.max(R.shield||0,1.5);msg(bag?'DRILL IN THE BAG · BRING IT HOME':'THE DRILL IS WAITING IN YOUR STASH',3)}
+function start(it,bag){mount();let k;do k=Math.random()*S.length|0;while(k===lastS);lastS=k;state='drcut';keys.clear();joy.on=false;joy.dx=joy.dy=0;X={it,bag,s:k,t:0,t0:0,card:null,px:[],did:{},sh:0,rgb:RC[it.q|0],l:S[k].l(),sm:pickA(SMELL)};cv.style.display='block';tick(0)}
+function tick(dt){if(!X)return;dt=Math.min(dt,.05);X.t0+=dt;if(X.card!=null){X.card+=dt;c.setTransform(1,0,0,1,0,0);card(X.card);if(X.card>7)close();return}
+ X.t+=dt;X.sh*=Math.exp(-8*dt);c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.save();c.translate(rnd(-X.sh,X.sh)|0,rnd(-X.sh,X.sh)|0);field();S[X.s].f(X.t);
+ for(const p of X.px){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;c.fillStyle=p.c;c.fillRect(p.x|0,p.y|0,p.s,p.s)}X.px=X.px.filter(p=>p.t>0);c.restore();
+ c.fillStyle='#000';c.fillRect(0,0,CW,34);c.fillRect(0,CH-34,CW,34);txt('TAP TO SKIP',CW-14,CH-12,'#8a7f6a',9,'right');if(X.t>=S[X.s].T)X.card=0}
+return{play(it,bag){q.push([it,bag])},pump(){if(q.length&&state==='run'&&R&&!R.fly&&!R.sky){start(...q.shift());return true}},clear(){q.length=0;if(X){X=null;cv.style.display='none'}},tick,start,force(k,t){X.s=k;X.l=S[k].l();X.t=t;X.did={}},n:S.length,get X(){return X}}})();
 setTimeout(()=>BIGD.home(),1500);
 if(/[?&]smoke\b/.test(location.search))window.__ev=f=>eval(f); // test hook for tests/smoke.js only
 window.__owf={OWF,get R(){return R},get OWRUN(){return OWRUN},get st(){return state},get N(){return N},mapImg:lv=>mapImage(lv==null?2:lv).toDataURL()};
