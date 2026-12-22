@@ -1,0 +1,2 @@
+{"id":"/xybertruck/","name":"Xybertruck","short_name":"Xybertruck","description":"Zombie extraction roguelite in Idaho","start_url":"../","scope":"../","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"landscape","background_color":"#14110d","theme_color":"#14110d","categories":["games"],
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-mask-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

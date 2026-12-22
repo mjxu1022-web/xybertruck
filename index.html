@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Xybertruck</title>
 <meta name="claude:search" content="A pixel-art isometric zombie survival game prototype that runs in the browser, set on maps of Kuna, Boise and Meridian, and Warm Lake in Idaho. You prep an angular electric pickup truck in a garage, drive into a zone, ram and shoot zombies, loot crates into a grid inventory, fight a boss for gear and get back to the garage pad before the battery dies. Plays like Vampire Survivors crossed with an extraction game such as Escape from Duckov, and can build maps from OpenStreetMap exports.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="app/manifest.webmanifest">
+<link rel="icon" type="image/png" href="app/icon-192.png"><link rel="apple-touch-icon" href="app/icon-192.png"><meta name="theme-color" content="#14110d"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
+@font-face{font-family:'Press Start 2P';font-display:swap;src:url(app/pressstart.woff2) format('woff2')}
+@font-face{font-family:Silkscreen;font-weight:400;font-display:swap;src:url(app/silkscreen-400.woff2) format('woff2')}
+@font-face{font-family:Silkscreen;font-weight:700;font-display:swap;src:url(app/silkscreen-700.woff2) format('woff2')}
 :root{color-scheme:dark;--bg:#14110d;--panel:#1d1914;--edge:#4a3e31;--ink:#efe6d6;--dim:#a8998a;--accent:#ff7a1a;--gold:#ffd34d;--red:#ff4d4d;--cell:#5fd4ff;--steel:#c9ced6;--px:'Press Start 2P',ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -48,7 +50,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.11.1</span></p>
+<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.11.2</span></p>
 </header>
 
 <main>
@@ -1603,7 +1605,7 @@ function drawCut(){const C=R.cut,st=C.st,t=C.t,rv=t>2.8&&t<2.8+REV,ts=t-REV,zid=
 /* ---- optional Seedream art from assets/raid (falls back to pixel placeholders) ---- */
 const RART={},RAP='assets/raid/game/';
 function raidArt(name){if(!name.startsWith('lot_'))return RART[name]||null;if(name in RART)return RART[name];RART[name]=null;const im=new Image();
- im.onload=()=>{RART[name]=im;if(RD)RD.img=null};im.onerror=()=>{};im.src=RAP+name+(name.startsWith('lot_')?'.jpg':'.png');return null}
+ im.onload=()=>{RART[name]=im;if(RD)RD.img=null};im.onerror=()=>{};im.src=RAP+name+(name.startsWith('lot_')?'.jpg':'.png')+DQ;return null}
 const RART_ALL=['crew_greg','crew_mingjie','crew_xay','crew_santy','mob_shambler','mob_runner','mob_brute','mob_bloater','mob_burrower','mob_frostwolf','boss_lodge','prop_crate','prop_locker','prop_medcab','prop_body','prop_vault','prop_generator','prop_door_closed','prop_barrel','prop_shelf','prop_desk','prop_bed','prop_terminal','prop_trophy','prop_weaponrack','prop_barricade','item_ammo','item_medkit','item_grenade','item_keycard','wpn_pistol'];
 // which way each drawing faces: 'u' up, 'd' down (rotated with aim), 'f' front view (flipped only)
 const AFACE={crew_greg:'d',crew_xay:'d',crew_mingjie:'u',crew_santy:'u',mob_shambler:'u',mob_frostwolf:'u'};
@@ -2607,7 +2609,9 @@ function domeDraw(tx,ty,half){const mk=save.lv.deflect|0,sh=clamp(R.shU||0,0,1),
  hi(()=>{for(let i=0;i<n;i++){const l=half?i:n-1-i;DOME.render(ctx,tx,ty,ZM,{mk:l?0:mk,lay:l,t:R.t,hits:n>1?H.map(h=>({...h,t0:h.t0+.09*(n-1-l)})):H,sh,glow:R.t<NT()?0:.35*(1-sh)},half)}})}
 // the parked truck in the garage wears the same dome, with a test hit every 5s to show what it does
 function domePark(c,x,y,s,t,half){const mk=save.lv.deflect|0;if(!mk)return;const k=Math.floor(t/5),a=k*2.4;DOME.render(c,x,y,s,{mk,t,hits:[{d:[Math.cos(a)*.7,Math.sin(a)*.7,.7],t0:k*5+2,p:.9}],glow:0,z:2},half)}
-const VERSION='v0.11.1';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+// DATAV names the current set of map, art, font and music files (tools/offline.js writes it)
+const DATAV='e8fa74974c',DQ='?d='+DATAV;
+const VERSION='v0.11.2';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -4639,11 +4643,21 @@ function slotClear(j){const o=slots();if(j===o.act)return;delete o.d[j];localSto
 function stRender(){const o=slots(),b=$('stb');let h='<div style="display:flex"><h3 style="flex:1">SETTINGS</h3><button data-st="x">✕</button></div>';
  h+='<h3>Save slots</h3><p>Three separate profiles in this browser. Switching keeps the slot you leave exactly as it is'+(AS.fh?', and unlinks the save file (link it again for the new slot)':'')+'.</p>';
  for(let j=1;j<=3;j++){const a=j===o.act,js=a?JSON.stringify(save):o.d[j];h+=`<div class="sr"><b>Slot ${j}</b><span>${a?'<small style="color:#9be04a">playing · </small>':''}<small>${js?slotSum(js):'empty'}</small></span>${a?'':`<button data-st="go:${j}">${js?'Switch to it':'Start new here'}</button>`+(js?` <button data-st="clr:${j}">Clear</button>`:'')}</div>`}
+ h+=`<h3>Offline play</h3><p>${offTxt()}</p>`;
  h+='<h3>Keys</h3><p>Tap a key, then press the new one. Esc cancels. The default keys keep working unless you give them to another action.</p>';
  for(const [k,n] of ACTS){const c=CFG.bind[k];h+=`<div class="sr"><span>${n}</span><small>${c?'default '+keyName(k):''}</small><button class="kb${stWait===k?' wait':c?' on':''}" data-st="key:${encodeURIComponent(k)}">${stWait===k?'press a key…':keyName(c||k)}</button></div>`}
  h+='<div style="margin-top:6px"><button data-st="kreset">Reset all keys</button></div>';
  h+='<h3>Safe-zone colour</h3><p>The rings you shelter in during the Dawn Strike, on the road and on the map.</p><div style="display:flex;gap:6px;flex-wrap:wrap">'+Object.keys(SZP).map(k=>`<button data-st="sz:${k}" class="${(CFG.sz||'std')===k?'on':''}" style="border-left:12px solid ${SZP[k][1]}">${SZP[k][0]}</button>`).join('')+'</div>';
  b.innerHTML=h}
+// ---- offline play: sw.js keeps a copy of the game in the browser
+let offOK=false;const offTxt=()=>offOK?'Ready. The game starts without a signal.':!('serviceWorker' in navigator)?'This browser cannot save the game.':!navigator.onLine?'Not saved yet. Open the game once with a signal.':'Saving about 20 MB. Keep the game open for a minute.';
+function offStart(){if(!('serviceWorker' in navigator)||location.protocol==='file:'||/[?&]smoke\b/.test(location.search)&&!/[?&]sw\b/.test(location.search))return;const S=navigator.serviceWorker;
+ const done=()=>{offOK=true;if($('stm').style.display!=='none'&&$('stm').style.display)stRender();try{if(localStorage.getItem('xybertruck.off')!=='1'){localStorage.setItem('xybertruck.off','1');gdToast('READY FOR OFFLINE PLAY','the game now starts without a signal')}}catch(e){}};
+ S.addEventListener('message',e=>{if(e.data&&e.data.offline)done();if(e.data&&e.data.update)gdToast('NEW VERSION DOWNLOADED','close the game and open it again to get it')});S.startMessages();
+ // ready means this exact set of files is saved, not an older one
+ S.register('sw.js?d='+DATAV).then(r=>{const ok=()=>{if(r.active&&r.active.scriptURL.endsWith('?d='+DATAV)){done();return true}};if(!ok()){const w=r.installing||r.waiting;if(w)w.addEventListener('statechange',ok)}
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}).catch(e=>console.warn('offline',e))}
+addEventListener('load',()=>setTimeout(offStart,1500));
 function stOpen(){stWait=null;stRender();$('stm').style.display='flex'}
 function stClose(){stWait=null;$('stm').style.display='none'}
 $('setb').addEventListener('click',stOpen);document.addEventListener('click',e=>{if(e.target.closest('#gbst,#pzst'))stOpen()});
@@ -5918,15 +5932,15 @@ function owWrecks(nW){const m=R.m;for(let i=0,tries=0;i<nW&&tries<900000;tries++
 let OWRUN=null;const OW_PROPS=2200;
 function owPick(){return OWRUN&&OWRUN.pick?OWRUN.pick():Math.random()*N*N|0}
 const OWF=(()=>{
-const URL='openworld/world-1km.bin',TM=1000/256,CT=256,NW=768,S=1000,K1=40,K2=10,GG=20,SPOT=['Kuna garage','City garage','Warm Lake garage'];
+const URL='openworld/world-1km.bin'+DQ,TM=1000/256,CT=256,NW=768,S=1000,K1=40,K2=10,GG=20,SPOT=['Kuna garage','City garage','Warm Lake garage'];
 let ROADS=null,NAMES=[''],FN=null,FOFF=null,LAB=[],MINI=null,HEAD=null,WB=null,BLOB0=0,TZ=null,TB=null,TW=0,TH=0,NX=0,NY=0,YM=0,loading=null;
 const cl=(v,a,b)=>v<a?a:v>b?b:v,CPC=Math.round(S/(CT*TM));
 async function gunzip(u8){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
 function load(){if(loading)return loading;return loading=(async()=>{
  const r=await fetch(URL);if(!r.ok)throw Error('map file '+r.status);WB=new Uint8Array(await r.arrayBuffer());
  const dv=new DataView(WB.buffer,WB.byteOffset),hl=dv.getUint32(4,true);HEAD=JSON.parse(new TextDecoder().decode(WB.subarray(8,8+hl)));
- MINI=new Image();MINI.src='openworld/mini.jpg';ROADS=new Image();ROADS.src='openworld/roads.png';
- try{const r2=await fetch('openworld/names.bin');if(r2.ok){const o=JSON.parse(new TextDecoder().decode(await gunzip(new Uint8Array(await r2.arrayBuffer()))));NAMES=o.names;FOFF=o.off;LAB=o.lab;
+ MINI=new Image();MINI.src='openworld/mini.jpg'+DQ;ROADS=new Image();ROADS.src='openworld/roads.png'+DQ;
+ try{const r2=await fetch('openworld/names.bin'+DQ);if(r2.ok){const o=JSON.parse(new TextDecoder().decode(await gunzip(new Uint8Array(await r2.arrayBuffer()))));NAMES=o.names;FOFF=o.off;LAB=o.lab;
   const bs=atob(o.f),u=new Uint8Array(bs.length);for(let k=0;k<bs.length;k++)u[k]=bs.charCodeAt(k);FN=new Uint16Array(u.buffer)}}catch(e){console.warn('road names',e)}
  const tz0=8+hl;BLOB0=tz0+HEAD.tzlen;[TW,TH]=HEAD.tz;NX=HEAD.nx;NY=HEAD.ny;YM=NY*S;
  const zb=await gunzip(WB.subarray(tz0,BLOB0)),zd=new DataView(zb.buffer);TZ=new Float32Array(TW*TH);
@@ -6248,7 +6262,7 @@ const PLACES=[
  {id:'warmlake',n:'Warm Lake',x:86.2,y:5.3,c:'#8fe3ff',j:'IT IS LUKEWARM AT BEST.'}];
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),seen=()=>save.places||(save.places={});
 let TX=null,HT=null,IMG=null,loading=null,scr=null,sg=null,buf=null,clouds=[],spots=[];
-function load(){if(loading)return loading;return loading=(async()=>{const r=await fetch('openworld/sky.jpg');if(!r.ok)throw Error('sky '+r.status);const im=await createImageBitmap(await r.blob());
+function load(){if(loading)return loading;return loading=(async()=>{const r=await fetch('openworld/sky.jpg'+DQ);if(!r.ok)throw Error('sky '+r.status);const im=await createImageBitmap(await r.blob());
  const k=document.createElement('canvas');k.width=k.height=TS;const g=k.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);TX=new Uint32Array(g.getImageData(0,0,TS,TS).data.buffer);
  const ht=new Uint16Array(TS*TS);for(let y=0;y<TS;y++){const ym=(1-(y+.5)/TS)*KM*1000;for(let x=0;x<TS;x++)ht[y*TS+x]=Math.max(0,OWF.height((x+.5)/TS*KM*1000,ym)-Z0);if(y%48===47)await new Promise(ok=>setTimeout(ok,0))}HT=ht;
  const v=document.createElement('canvas');v.width=VW;v.height=VH;sg=v.getContext('2d');scr=sg.createImageData(VW,VH);buf=new Uint32Array(scr.data.buffer);

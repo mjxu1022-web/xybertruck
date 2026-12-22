@@ -1,10 +1,11 @@
 // Regression test for bugs that once shipped: run before every push.  node tests/regress.js   (needs playwright with chromium)
 // Saves (closed tab, damaged save, two tabs, full storage), hordes on Day 2 and at Night Run start, talent points, Open World and Hard starts, phone pop-ups, flying.
 const path=require('path'),http=require('http'),fs=require('fs');const {chromium,devices}=require('playwright');
-const root=path.resolve(__dirname,'..'),TY={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.bin':'application/octet-stream'};
-const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
+const root=path.resolve(__dirname,'..'),TY={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.bin':'application/octet-stream','.jpg':'image/jpeg','.webmanifest':'application/manifest+json','.woff2':'font/woff2'};
+const net={off:false,page:null,slow:0};// offline cuts every connection; page answers in place of the game
+const srv=http.createServer((q,r)=>{if(net.off){q.socket.destroy();return}if(net.page&&/index\.html|\/\?|\/$/.test(q.url)){const h=net.page;setTimeout(()=>{r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end(h)},net.slow);return}const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
  r.writeHead(200,{'Content-Type':TY[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
-const KEY='xybertruck.save.v1',only=process.argv[2];// node tests/regress.js fly   runs one group: saves, hordes, night, fly or phone
+const KEY='xybertruck.save.v1',only=process.argv[2];// node tests/regress.js fly   runs one group: saves, hordes, night, fly, phone or offline
 (async()=>{await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));const url='http://127.0.0.1:'+srv.address().port+'/index.html?smoke';
  const b=await chromium.launch(),fails=[],errs=[];
  const open=async ctx=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(url);
@@ -55,6 +56,20 @@ const KEY='xybertruck.save.v1',only=process.argv[2];// node tests/regress.js fly
   await p.check('Night Run starts without a horde pile-up',`(()=>{let nh=R.nextHorde,n=0;const t0=R.t;for(let i=0;i<60;i++){if(state!=='run')break;R.hp=S.maxHp;R.shield=99;update(1/60);if(R.nextHorde!==nh){n++;nh=R.nextHorde}}return R.t>=NT()&&n===0||n+' hordes '+[R.t,NT(),state]})()`);
   await p.E(`endRun(false,'WRECKED');showGarage();save.night=0;save.stat.deploys=0;'k'`);await p.run('open');
   await p.check('Open World counts as one deploy',`save.stat.deploys===1&&R.ow===true||save.stat.deploys`);await c.close()};
+
+ const offline=async()=>{const list=require('child_process').spawnSync('node',[path.join(root,'tools/offline.js'),'--check'],{encoding:'utf8'});console.log((list.status?'FAIL ':'ok   ')+'offline file list is current');if(list.status)fails.push('offline list');
+  const c=await ctx(),p=await open(c);await p.goto(url+'&sw');if(!await p.until(`state==='garage'&&offOK`,40000)){console.log('FAIL never saved for offline');fails.push('offline save');return}
+  await p.E(`save.bank=4321;save.lv.solar=3;persist();'k'`);const gone=[];p.on('requestfailed',r=>{if(!r.url().includes('sw.js')&&!r.url().startsWith('blob:'))gone.push(r.url())});
+  net.off=true;await p.goto(url.replace('index.html','')+'&sw');await p.until(`state==='garage'`,20000);await p.check('offline: the game opens with its save',`save.bank===4321`);
+  await p.check('offline: fonts load',`document.fonts.load('12px "Press Start 2P"').then(f=>f.length===1)`);await p.run('open');await p.until(`SKY.ready()`,30000);await p.check('offline: Open World and the sky map load',`state==='run'&&R.ow&&SKY.ready()`);
+  await p.check('offline: raid art loads',`new Promise(ok=>{const i=new Image();i.onload=()=>ok(true);i.onerror=()=>ok('no art');i.src=RAP+'mob_brute.png'+DQ})`);
+  console.log((gone.length?'FAIL ':'ok   ')+'offline: nothing asks for a file that is missing '+gone.slice(0,3));if(gone.length)fails.push('offline missing');
+  net.off=false;net.page='<html><title>Hotel Wi-Fi</title></html>';await p.goto(url+'&sw');await p.until(`state==='garage'`,20000);await p.check('a Wi-Fi sign-in page never replaces the game',`save.bank>=4321&&document.title==='Xybertruck'||save.bank`);
+  const next=v=>fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/const VERSION='[^']*'/,`const VERSION='${v}'`);
+  net.page=next('new1');await p.goto(url+'&sw');await p.until(`state==='garage'`,20000);await p.check('with a signal the newest version opens at once',`VERSION==='new1'||VERSION`);
+  net.page=next('new2')+'\n';net.slow=6000;await p.goto(url+'&sw');await p.until(`state==='garage'`,20000);await p.check('a slow signal opens the saved version',`VERSION==='new1'||VERSION`);
+  await p.check('and says when the new one is in',`new Promise(ok=>{let n=0;const t=setInterval(()=>{const a=$('gdt').textContent+JSON.stringify(gdQ);if(a.includes('NEW VERSION')||++n>80){clearInterval(t);ok(n<=80||a)}},100)})`);
+  net.slow=0;net.off=true;await p.goto(url+'&sw');await p.until(`state==='garage'`,20000);await p.check('which then opens without a signal',`VERSION==='new2'||VERSION`);net.off=false;net.page=null;await c.close()};
 
  const phone=async()=>{const {defaultBrowserType,...d}=devices['iPhone 13 landscape'];const c=await ctx(d),p=await open(c);
   const hit=(a,b)=>p.evaluate(([a,b])=>{const A=document.querySelector(a),B=document.querySelector(b);if(!A||!B||A.hidden||B.closest('[hidden]'))return false;const x=A.getBoundingClientRect(),y=B.getBoundingClientRect();return x.width>0&&y.width>0&&x.left<y.right&&y.left<x.right&&x.top<y.bottom&&y.top<x.bottom},[a,b]);
@@ -113,5 +128,6 @@ const KEY='xybertruck.save.v1',only=process.argv[2];// node tests/regress.js fly
 
  await Promise.all(Object.entries({saves,hordes,night,fly}).filter(([n])=>!only||only===n).map(([,f])=>f().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')})));
  if(!only||only==='phone')await phone().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')});
+ if(!only||only==='offline')await offline().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')});
  if(errs.length){console.log('PAGE ERRORS:\n'+[...new Set(errs)].slice(0,10).join('\n'));fails.push('page errors')}
  await b.close();srv.close();console.log(fails.length?`\nREGRESSION FAILED: ${fails.length}`:'\nREGRESSION PASSED');process.exit(fails.length?1:0)})();
