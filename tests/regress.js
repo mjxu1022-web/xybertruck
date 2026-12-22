@@ -117,7 +117,23 @@ const KEY='xybertruck.save.v1',only=process.argv[2];// node tests/regress.js fly
   await touch('touchEnd',[]);await p.check('letting go stops both',`!joy.on&&R.sky.hold===0`);
   await p.locator('#pzb').tap();await p.check('the pause button pauses',`state==='paused'`);await p.locator('#resume').tap();
   await p.E(`(()=>{const g=R.sky,q=g.L.find(p=>p.id==='nampa');g.en=[];g.res=[];g.fight=null;g.flocks=[];g.x=q.x;g.y=q.y;g.park=q;g.later=[];R.msgT=.01;return 1})()`);await p.until(`R.msgT<=0`);await p.waitForTimeout(100);const cb=await p.locator('#cv').boundingBox();await p.E(`R.sky.pick=0;'k'`);await p.touchscreen.tap(cb.x+cb.width/2,cb.y+cb.height*.35);
-  await p.check('tapping the landing sign lands',`!!R.sky.dive`);await p.until(`if(state==='levelup')pickCard(0);!R.sky`);await p.waitForTimeout(200);no('the ground buttons come back after landing',!await p.locator('#bagb').isVisible());await c.close()};
+  await p.check('tapping the landing sign lands',`!!R.sky.dive`);await p.until(`if(state==='levelup')pickCard(0);!R.sky`);await p.waitForTimeout(200);no('the ground buttons come back after landing',!await p.locator('#bagb').isVisible());
+  // the map by touch: pinch, drag, tap to pick, button to go
+  await p.E(`while(state==='levelup')pickCard(0);save.lv.fsd=1;R.zs=[];R.fsd=null;'k'`);await p.locator('#mapb').tap();await p.waitForTimeout(450);await p.check('phone: the map opens full screen',`state==='map'&&$('mapc').clientWidth>=$('frame').clientWidth-2`);
+  const mb=['#mapcl','#mapky','#mzi','#mzo','#mzc','#mapd'];for(let i=0;i<mb.length;i++)for(let j=i+1;j<mb.length;j++)if(await hit(mb[i],mb[j]))no('map buttons overlap: '+mb[i]+' '+mb[j],true);
+  const at=(x,y,id)=>({x:cb.x+cb.width*x,y:cb.y+cb.height*y,id}),z0=await p.E(`MV.z`);await touch('touchStart',[at(.4,.5,1)]);await touch('touchStart',[at(.4,.5,1),at(.5,.5,2)]);await touch('touchMove',[at(.35,.5,1),at(.5,.5,2)]);await touch('touchMove',[at(.35,.5,1),at(.55,.5,2)]);await touch('touchEnd',[]);
+  await p.check('phone: a pinch zooms smoothly and picks nothing',`(Math.abs(MV.z/${z0}-2)<.1&&!MV.pin&&state==='map')||JSON.stringify([MV.z,MV.pin])`);
+  await p.E(`MV.c0=MV.cx;'k'`);await touch('touchStart',[at(.5,.5,1)]);await touch('touchMove',[at(.4,.5,1)]);await touch('touchEnd',[]);await p.check('phone: a drag moves the map and picks nothing',`MV.cx>MV.c0&&!MV.pin`);
+  await p.locator('#mzc').tap();await p.touchscreen.tap(at(.4,.4).x,at(.4,.4).y);await p.check('phone: a tap picks a place without driving off',`!!MV.pin&&!R.fsd&&state==='map'&&!$('mapgo').hidden`);
+  await p.locator('#mapgo').tap();await p.check('phone: the button starts the drive',`!!R.fsd||MV.note`);await p.until(`state==='run'`,3000);await p.check('phone: and the map closes',`state==='run'`);
+  // the same in the sky, from the corner map, the full map and the AUTO map
+  await p.E(`while(state==='levelup')pickCard(0);R.fsd=null;R.zs=[];R.flyCd=0;R.bat=S.maxBat;R.hp=S.maxHp;R.fly=null;flyKey();'k'`);await p.until(`!!R.sky`);const calm=()=>p.E(`if(SKY.cardUp())SKY.pick(-1,1);R.sky.pick=0;R.sky.fight=null;R.sky.busy=false;R.sky.flocks.forEach(f=>f.gone=99);'k'`);await calm();await p.waitForTimeout(200);
+  await p.touchscreen.tap(at(.92,.36).x,at(.92,.36).y);await p.waitForTimeout(450);await p.check('phone: tapping the corner map opens the big one',`(state==='map'&&MV.z===4)||state+MV.z`);
+  const k=JSON.parse(await p.E(`(()=>{const q=mapSpots().find(s=>s.n==='Meridian'),sc=mvScale();return JSON.stringify([(q.x-MV.cx)*sc/MV.w+.5,(q.y-MV.cy)*sc/MV.h+.5])})()`));await p.touchscreen.tap(at(...k).x+8,at(...k).y+6);await p.check('phone: a tap near a place catches it',`(MV.pin&&MV.pin.n==='Meridian')||JSON.stringify(MV.pin)`);
+  await p.touchscreen.tap(at(...k).x,at(...k).y);await p.check('phone: a second tap flies there',`state==='run'&&(R.sky.dest||R.sky.glide||{}).n==='Meridian'||state`);
+  await p.E(`SKY.takeWheel('');'k'`);await calm();await p.locator('#autob').tap();await p.waitForTimeout(600);const db=await p.locator('#skydc').boundingBox(),nq=JSON.parse(await p.E(`(()=>{const q=R.sky.L.find(p=>p.id==='nampa');return JSON.stringify([q.x/112,q.y/112])})()`));
+  await p.touchscreen.tap(db.x+db.width*nq[0],db.y+db.height*nq[1]);await p.check('phone: the AUTO map takes a tap',`state==='skyui'&&/NAMPA/.test($('skydgo').textContent)||$('skydgo').textContent`);await p.locator('#skydgo').tap();await p.check('phone: and flies there',`state==='run'&&(R.sky.dest||R.sky.glide||R.sky.park||{}).id==='nampa'||state`);
+  await c.close()};
 
 // flying: Open World only, maxed solar; the sky view waits on its own, landing puts the truck on clear ground anywhere on the map
  const fly=async()=>{const c=await ctx(),p=await open(c),T=(n,f)=>p.check('flying: '+n,`(()=>{${f}})()`),calm=()=>p.E(`if(SKY.cardUp())SKY.pick(-1,1);if(R.sky){R.sky.pick=R.sky.wn=0;R.sky.cards={};R.sky.ev=[];R.sky.race=null}'k'`);
