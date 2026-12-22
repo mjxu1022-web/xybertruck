@@ -912,6 +912,30 @@ const DEEPG={
  sprites(Ls){for(const m of R.moles)Ls.push([m.x+m.y+6,8,()=>{if(!m.up){this.hump(m.x,m.y,.7);return}this.hump(m.x,m.y,1);const f=1-m.up/.7,h=Math.round(Math.sin(Math.min(1,f*1.15)*3.14)*13),X=0,Y=-h-2,b=(c,x,y,w,q)=>{ctx.fillStyle=c;ctx.fillRect(X+x,Y+y,w,q)};if(h<2)return;ctx.save();ctx.translate(Math.round(PX(m.x,m.y)*ZM),Math.round(PY(m.x,m.y,0)*ZM));ctx.scale(ZM*.8,ZM*.8);ctx.beginPath();ctx.rect(X-20,Y-20,40,18+h+1);ctx.clip();
    b('#2a1c14',-5,-5,10,14);b('#5a4032',-4,-4,8,13);b('#7a5a46',-3,1,6,7);b('#ff9ab0',-1,-1,3,2);b('#111',-3,-2,1,1);b('#111',2,-2,1,1);b('#ffc22e',-5,-7,10,3);b('#ffe08a',-3,-8,6,1);b('#fff6c8',-1,-6,2,1);b('#ffb0c0',-7,1,3,3);b('#ffb0c0',4,1,3,3);b('#fff',-8,0,1,2);b('#fff',7,0,1,2);ctx.restore()}])}
 };
+/* ---- the first drill: it falls out of the Moo-tant as big as the truck, and it cannot be lost ----
+   It is not a loot bag, so a full bag, auto-salvage and drones never touch it. Once it has dropped the save owes the
+   player a drill (ug.due) until one is theirs, so a wreck, a closed tab or an older Moo-tant win still pays out. */
+const BIGD={
+ has:()=>!!save.bp.drill||owned('drill')||(save.kit&&save.kit.items||[]).some(i=>i.id==='drill'),
+ drop(x,y){R.bigD={x,y,z:150,v:0,t:0,b:0};ugSV().due=1;persist()},
+ stash(){const x=mkGear('drill',1,1);let g=0;while(!addSpec(save.stash,x)&&g++<10)save.stash.h+=2;save.bp.drill=1;ugSV().due=0},
+ tick(dt){const d=R.bigD;if(!d)return;d.t+=dt;if(d.z>0||d.v){d.v-=420*dt;d.z+=d.v*dt;if(d.z<=0){d.z=0;R.shake=Math.max(R.shake,d.b?2:7);parts(d.x,d.y,3,'#8a6a3a',d.b?8:26,110);R.waves.push({x:d.x,y:d.y,r:6,v:150,max:d.b?24:48,c:'#ffd34d',hit:true});d.v=d.b++<2?-d.v*.32:0}return}
+  if(Math.random()<dt*14)parts(d.x+rnd(-6,6),d.y+rnd(-6,6),2,Math.random()<.5?'#ffd34d':'#8a6a3a',1,50);
+  if(!R.fly&&!R.bur&&Math.hypot(R.x-d.x,R.y-d.y)<24){R.bigD=null;parts(d.x,d.y,14,'#ffd34d',40,130);R.shake=4;R.drillNew=1;this.stash();persist();R.texts.push({x:d.x,y:d.y,z:40,s:'DRILL!',t:2,c:'#ffd34d'});setTimeout(()=>{if(R&&state==='run')msg('YOU GOT THE DRILL · IT IS WAITING IN YOUR STASH',4)},60)}},
+ // a run ended without picking it up, or the Moo-tant went down before drills existed
+ home(){if(state!=='garage'||this.has())return;const s=ugSV();if(!s.due&&!(save.bossLv&&save.bossLv.kuna)&&!(save.beaten&&save.beaten.kuna))return;this.stash();persist();renderGarage();gdToast('THE MOO-TANT\'S DRILL IS IN YOUR STASH','Put it on the front, then pick THE BASEMENT when you deploy')},
+ sprites(Ls){const d=R.bigD;if(d)Ls.push([d.x+d.y+8,8,()=>this.draw(d)]);const c=R.crack;if(c&&!c.need&&!R.ug)Ls.push([c.x+c.y-20,8,()=>{const X=PX(c.x,c.y)*ZM,Y=PY(c.x,c.y,0)*ZM;if(X<-60*ZM||X>(W+60)*ZM||Y<-20*ZM||Y>(H+150)*ZM)return;const pu=.5+.5*Math.sin(R.t*4);this.beam(X,Y,17,'255,150,46',pu);this.label('DIG SITE',X,Y-(44+2*pu)*ZM,'#ffb02e');this.label('STOP HERE',X,Y-(32+2*pu)*ZM,'#fff6d8')}])},
+ beam(X,Y,w,rgb,pu){const s=ZM,g=ctx.createLinearGradient(0,Y-130*s,0,Y);g.addColorStop(0,'rgba('+rgb+',0)');g.addColorStop(1,'rgba('+rgb+','+(.3+.2*pu).toFixed(2)+')');ctx.fillStyle=g;ctx.fillRect(X-w*s,Y-130*s,2*w*s,130*s);ctx.strokeStyle='rgb('+rgb+')';ctx.lineWidth=2*s;ctx.beginPath();ctx.ellipse(X,Y,(w+3+5*pu)*s,(w/2+1.5+2.5*pu)*s,0,0,6.283);ctx.stroke()},
+ label(t,x,y,col){const s=ZM;ctx.font=Math.round(9*s)+'px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillStyle='#15120f';for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[1,1]])ctx.fillText(t,x+a*s,y+b*s);ctx.fillStyle=col;ctx.fillText(t,x,y);ctx.textAlign='left'},
+ draw(d){const X=PX(d.x,d.y)*ZM,Y0=PY(d.x,d.y,0)*ZM,s=ZM,Y=Y0-d.z*s,H=36,el=(y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(X,y,r*s,r*.5*s,0,0,6.283);ctx.fill()},pu=.5+.5*Math.sin(d.t*5);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(X,Y0,13*s,6.5*s,0,0,6.283);ctx.fill();
+  if(!d.z)this.beam(X,Y0,15,'255,211,77',pu);
+  // the bit stands on its point: rings from the tip up, a gold stripe winding round it
+  for(let z=0;z<=H;z++){const r=1+z*.38,y=Y-z*s;el(y,r+1,'#15120f')}
+  for(let z=0;z<=H;z++){const r=1+z*.38,y=Y-z*s;el(y,r,z%2?'#aeb6c0':'#c4cbd4');for(const o of[0,3.1416]){const a=(z*.3+d.t*5+o)%6.283;if(Math.sin(a)<-.15)continue;ctx.fillStyle='#ffc22e';const w=(2.2+z*.12)*(.4+.6*Math.abs(Math.sin(a)));ctx.fillRect(X+(Math.cos(a)*r*.86-w/2)*s,y+Math.sin(a)*r*.4*s-s,w*s,2.2*s)}ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(X-r*.55*s,y+r*.3*s,1.4*s,1.2*s)}
+  const T0=Y-H*s;for(let z=0;z<8;z++)el(T0-z*s,16.4,'#15120f');for(let z=0;z<8;z++)el(T0-z*s,15.2,z<2||z>5?'#ffc22e':'#3a3f47');el(T0-8*s,15.2,'#ffe08a');el(T0-8*s,11,'#4a4f56');for(let z=0;z<5;z++)el(T0-(8+z)*s,5,'#2b2f36');el(T0-13*s,5,'#8a8f96');
+  if(!d.z)this.label('THE DRILL',X,T0-(24+2*pu)*s,'#ffd34d')}
+};
 const GQ=q=>[0,.2,.45,.9,.65][q|0],RQF=[1,1,1.4,1.9,1.6];
 const yetiBase=x=>{const q=(x&&x.q)|0,mk=(x&&x.mk)||1;return {bat:Math.round(40*mk*(1+GQ(q))),sk:+(1+.25*mk*(1+GQ(q))).toFixed(2),regen:+(.05*mk).toFixed(2)}};
 const treadBase=x=>{const q=(x&&x.q)|0,f=mkF(x);return {ram:+(1.6*(1+.5*GQ(q))*f).toFixed(2),spd:Math.round((10+20*GQ(q))*f)}};
@@ -3178,7 +3202,7 @@ function domeDraw(tx,ty,half){const mk=save.lv.deflect|0,sh=clamp(R.shU||0,0,1),
 function domePark(c,x,y,s,t,half){const mk=save.lv.deflect|0;if(!mk)return;const k=Math.floor(t/5),a=k*2.4;DOME.render(c,x,y,s,{mk,t,hits:[{d:[Math.cos(a)*.7,Math.sin(a)*.7,.7],t0:k*5+2,p:.9}],glow:0,z:2},half)}
 // DATAV names the current set of map, art, font and music files (tools/offline.js writes it)
 const DATAV='e8fa74974c',DQ='?d='+DATAV;
-const VERSION='v0.22.0';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.22.1';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Terminal Cap pack: a hovering battery with the red cap still on (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -3614,11 +3638,11 @@ function killZ(z){
   const carried=R.inv.items.some(i=>i.id===B.reward);
   const isG=ITEMS[B.reward].k==='gear',rw=!isG&&(owned(B.reward)||carried)?B.trophy:B.reward,items=[isG?rollGear(rw,z.frenzy?T_BOSS:T_DAYBOSS,1,ZB.id):rw];if(!items.includes(B.trophy))items.push(B.trophy);if(S.lg&&S.lg.harpoon){items.push(B.trophy);R.texts.push({x:z.x,y:z.y,z:30,s:'TROPHY HUNT +1',t:1.4,c:'#ffd34d'})}
   const sw=SIG_W[z.bk];if(!z.frenzy&&!save.beaten[ZB.id]&&sw&&!save.bp[sw])items.push('bp_'+sw);
-  if(z.bk==='cow'&&!save.bp.drill&&!owned('drill')&&!R.inv.items.some(i=>i.id==='drill')){items.push(mkGear('drill',1,1));R.texts.push({x:z.x,y:z.y,z:40,s:'IT HAD A DRILL?!',t:2.4,c:'#ffd34d'})}
+  if(z.bk==='cow'&&!save.bp.drill&&!owned('drill')&&!R.inv.items.some(i=>i.id==='drill'))BIGD.drop(z.x,z.y);
   if(z.frenzy){items.push(ZB.special,ZB.special,B.trophy);if(sw)items.push(rollGear(sw,T_BOSS,1,ZB.id));
    for(let i=0;i<24;i++)R.picks.push({x:z.x+rnd(-40,40),y:z.y+rnd(-40,40),v:Math.round(5*ZB.loot),t:60,b:rnd(0,6)})}
   items.push(rollCharm());for(let k=0;k<Math.min(3,z.lv|0);k++)items.push(ZB.special);if((z.lv|0)>=3)items.push(rollCharm());R.bags.push({x:z.x,y:z.y,items,boss:1});
-  msg(z.frenzy?frenzyName(B.name)+' DOWN · LEGENDARY LOOT':B.name+' DOWN · GRAB THE LOOT',3);return;
+  msg(z.frenzy?frenzyName(B.name)+' DOWN · '+(R.bigD?'IT HAD A DRILL?!':'LEGENDARY LOOT'):B.name+' DOWN · '+(R.bigD?'IT HAD A DRILL?!':'GRAB THE LOOT'),3);return;
  }
  if(z.t==='nboss'){explode(z.x,z.y,40,20,false);parts(z.x,z.y,10,'#ffd34d',24,120);R.shake=5;R.raider=null;
   for(let i=0;i<14;i++)R.picks.push({x:z.x+rnd(-24,24),y:z.y+rnd(-24,24),v:Math.round(3*R.Z.loot),t:60,b:rnd(0,6)});
@@ -4358,7 +4382,7 @@ function update(dt){if(R.crack&&state==='run'&&!R.sky)UG.surfStep(dt);if(R.sky){
   R.flameOn=any;if(any){R.mallow=(R.mallow||0)+dt*.12;if(R.mallow>1.35){R.mallow=0;R.texts.push({x:R.x,y:R.y,z:20,s:'FRESH MALLOW!',t:1,c:'#fffaf0'})}}
   if(any){R.bat-=.35*dt*S.fEco;const ring=F.a>=6.2,ox=ring?R.x:R.x+Math.cos(R.ang)*12,oy=ring?R.y:R.y+Math.sin(R.ang)*12;
    for(let i=0;i<(ring?7:3);i++){const a=R.ang+rnd(-F.a/2,F.a/2),v=F.r*rnd(1.7,2.4);R.parts.push({x:ox,y:oy,z:5,vx:Math.cos(a)*v+R.vx,vy:Math.sin(a)*v+R.vy,vz:rnd(0,12),t:rnd(.32,.42),c:pickA(['#ffd34d','#ff9a3a','#ff5a1a','#fff3b0']),ng:1,big:1})}}}
- if(!R.bur)fireWeapon(dt);DEEPG.tick(dt);heliUpdate(dt);if(state!=='run')return;
+ if(!R.bur)fireWeapon(dt);DEEPG.tick(dt);BIGD.tick(dt);heliUpdate(dt);if(state!=='run')return;
  if(R.droneT>0||R.drones.length){R.droneT-=dt;const haul=[];for(const c of R.crates)if(canTake(c))haul.push(c);for(const b of R.bags)if(!b.drop&&!b.nop&&canTake(b))haul.push(b);
   const gun=DRONE_RANGE*S.sk,onScr=(x,y)=>Math.abs((x-y)-(R.x-R.y))<W/2-10&&Math.abs((x+y-R.x-R.y)/2)<H/2-14,claimed=new Set();
   for(const d of R.drones){d.cd-=dt;d.a+=dt*1.8;let tx,ty,pk=null,pd=1e9,ck=null,cd=1e9;
@@ -4616,7 +4640,7 @@ function draw(){if(R.sky){SKY.draw();return}
   let d=0,k=0,px0=hx,py0=hy;R.ypods=[];for(let i=0;i<n;i++){const want=9+i*13;while(k<tr.length&&d+Math.hypot(tr[k][0]-px0,tr[k][1]-py0)<want){d+=Math.hypot(tr[k][0]-px0,tr[k][1]-py0);px0=tr[k][0];py0=tr[k][1];k++}
    let x,y,an;if(k<tr.length){const sx2=tr[k][0]-px0,sy2=tr[k][1]-py0,L2=Math.hypot(sx2,sy2)||1,f=(want-d)/L2;x=px0+sx2*f;y=py0+sy2*f;an=Math.atan2(-sy2,-sx2)}else{an=R.ang;x=hx-Math.cos(an)*(want-d);y=hy-Math.sin(an)*(want-d)}
    const pd={x,y,an,hz:4+flyZ()+Math.sin(R.t*2.6+i*1.3)*1.1,i};R.ypods.push(pd);Ls.push([R.fly?1e9-1:x+y,7,pd])}}
- LAND.sprites(Ls);DEEPG.sprites(Ls);if(R.ug)UG.sprites(Ls);Ls.sort((a,b)=>a[0]-b[0]);
+ LAND.sprites(Ls);DEEPG.sprites(Ls);BIGD.sprites(Ls);if(R.ug)UG.sprites(Ls);Ls.sort((a,b)=>a[0]-b[0]);
  const tsx=PX(R.x,R.y),tsy=PY(R.x,R.y,6),tk=R.fly?1e9:R.x+R.y;
  for(const e of Ls){
   if(e[1]<=1){const s=e[2].spr,fade=e[1]===0&&e[0]>tk&&tsx>e[3]&&tsx<e[3]+s.w&&tsy>e[4]&&tsy<e[4]+s.h;
@@ -4669,6 +4693,7 @@ VIS.clouds(dark);VIS.grade(R.ug?0:dark,R.t<ST()-40);
   ctx.fillStyle='#3a3f47';ctx.fillRect(x-2,y-18,5,2);ctx.fillStyle='#8a9099';const rp=(R.t*30|0)%2;ctx.fillRect(x-3+rp,y-19,2,1);ctx.fillRect(x+2-rp,y-19,2,1);ctx.fillStyle=(R.t*6|0)%2?'#7ff':'#1a6a6a';ctx.fillRect(x,y-19,1,1);if(d.got){ctx.fillStyle='#ffe27a';ctx.fillRect(x,y-16,1,2)}}
  for(const o of R.texts){const x=Math.round(PX(o.x,o.y)),y=Math.round(PY(o.x,o.y,o.z));ctx.fillStyle='#000';ctx.fillText(o.s,x+1,y+1);ctx.fillStyle=o.c;ctx.fillText(o.s,x,y)}
 
+ if(R.bigD&&!R.ug)edgeArrow(R.bigD.x,R.bigD.y,'#ffd34d','THE DRILL');
  if(R.crack&&!R.crack.need)edgeArrow(R.crack.x,R.crack.y,'#ffb02e','DIG SITE');
  const gx=PX(R.padX,R.padY),gy=PY(R.padX,R.padY,0);
  if(R.ug)UG.arrows();else if(gx>-10&&gx<W+10&&gy>-10&&gy<H+10){if(R.left){ctx.fillStyle='#000';ctx.fillText('GARAGE',Math.round(gx)+1,Math.round(gy)-25);ctx.fillStyle='#ff7a1a';ctx.fillText('GARAGE',Math.round(gx),Math.round(gy)-26)}}
@@ -4830,7 +4855,7 @@ function drawPreview(now){
 }
 function fixSets(){const fx=x=>{if(!x||typeof x!=='object')return;if((x.q|0)>=4&&PMD[sid(x)]&&!CSETS[x.set])x.set=pickA(DRIVERS);if(x.gm)for(const k in x.gm)fx(x.gm[k])};
  for(const it of (save.stash&&save.stash.items)||[])fx(it);for(const it of (save.kit&&save.kit.items)||[])fx(it);for(const c in save.pk||{}){const K=save.pk[c];if(!K)continue;for(const sl in K.m||{})fx(K.m[sl]);if(K.gun&&typeof K.gun==='object')fx(K.gun)}}
-function renderGarage(){OPV=null;JOBS();if((save.setv|0)<1){fixSets();save.setv=1;persist()}if((save.szv|0)<1){repackInv(save.stash,true);stashFit();save.szv=1;persist()}
+function renderGarage(){if(save.equip.front==='drill'){const u=ugSV();if(!u.told){u.told=1;setTimeout(()=>gdToast('DIG SITE MARKED','Follow the orange arrow at Kuna Cave, or pick THE BASEMENT when you deploy'),400)}}OPV=null;JOBS();if((save.setv|0)<1){fixSets();save.setv=1;persist()}if((save.szv|0)<1){repackInv(save.stash,true);stashFit();save.szv=1;persist()}
  $('bank').textContent=save.bank;
  $('rec').textContent=(COS().title?'“'+COS().title+'” · ':'')+(save.runs?`Runs ${save.runs} · best haul ${save.best}`:'Progress saves in this browser');
  $('zones').innerHTML=ZONES.map((z,i)=>`<button class="zone${i===zoneSel?' on':''}" data-z="${i}"><b>${esc(z.home)}</b><span>${z.name} ${'★'.repeat(z.stars)}${'☆'.repeat(3-z.stars)} x${z.loot}${save.beaten[z.id]?' ✓':''}</span></button>`).join('');
@@ -5223,7 +5248,7 @@ function stClose(){stWait=null;$('stm').style.display='none'}
 $('setb').addEventListener('click',stOpen);document.addEventListener('click',e=>{if(e.target.closest('#gbst,#pzst'))stOpen()});
 $('stm').addEventListener('click',e=>{if(e.target===$('stm')){stClose();return}const b=e.target.closest('[data-st]');if(!b)return;const [c,v]=b.dataset.st.split(/:(.*)/);
  if(c==='x')stClose();else if(c==='go')slotGo(+v);else if(c==='clr')slotClear(+v);else if(c==='key'){const k=decodeURIComponent(v);stWait=stWait===k?null:k;stRender()}else if(c==='kreset'){CFG.bind={};cfgSave();stRender()}else if(c==='sz'){CFG.sz=v;cfgSave();stRender()}});
-function showGarage(){closeCard();state='garage';setTimeout(()=>{try{asUI()}catch(e){}},0);['hud','res','pz','lvl','invm'].forEach(id=>$(id).hidden=true);$('gar').hidden=false;renderGarage();ctx.fillStyle='#0f0d0a';ctx.fillRect(0,0,W,H)}
+function showGarage(){closeCard();state='garage';setTimeout(()=>BIGD.home(),700);setTimeout(()=>{try{asUI()}catch(e){}},0);['hud','res','pz','lvl','invm'].forEach(id=>$(id).hidden=true);$('gar').hidden=false;renderGarage();ctx.fillStyle='#0f0d0a';ctx.fillRect(0,0,W,H)}
 
 /* ================= run lifecycle ================= */
 // break a crate open where it stands: rolls the bonus loot and leaves a loot bag (driven over, or delivered by a drone)
@@ -5264,9 +5289,9 @@ function startRun(owm,mode){if(!(owm&&owm.ow))owm=null;
   R.blAt=new Int32Array(N*N).fill(-1);m.bl.forEach((b,bi)=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)R.blAt[y*N+x]=bi});R.sites=placeSites(m);if(save.jobs)for(const c of JOBS().list)if(c.k==='quest'&&c.acc&&c.g!==driverId()){const st=questSite(m,c.z,R.sites);if(st){st.q=c.id;st.qj=c;R.sites.push(st)}}if(!owm)R.sites.push(...farmSites(R.sites));
   R.fsd=null;R.fcost=null;R.freach=null;R.mapImg=null;R.roadLab=null;R.roadT=null;R.roadSet=null;$('mapb').hidden=$('mini').hidden=!save.lv.stair;$('helib').hidden=!save.lv.heli;$('helib').classList.remove('used');flyBtn();
   $('load').hidden=true;$('hud').hidden=false;state='run';last=performance.now();cv.focus();
-  DEEPG.clear();UG.surface(m);R.hard=mode==='hard';if(R.hard){const M=hardM();for(const z of R.zs)if(!z.dead&&z.t!=='boss'&&z.t!=='nboss'&&ZT[z.t]){const v=ZT[z.t].hp*M*(z.elite?2.2:1);if(v>z.mhp){z.mhp=v;z.hp=v}}}cv.focus();
+  DEEPG.clear();R.bigD=null;UG.surface(m);R.hard=mode==='hard';if(R.hard){const M=hardM();for(const z of R.zs)if(!z.dead&&z.t!=='boss'&&z.t!=='nboss'&&ZT[z.t]){const v=ZT[z.t].hp*M*(z.elite?2.2:1);if(v>z.mhp){z.mhp=v;z.hp=v}}}cv.focus();
   if(save.night){const K=DK();R.nr=1;R.wv.t=18;R.nrT=0;R.t=R.t0=NT();R.nextHorde=R.t+30;R.ev[240*K]=R.ev[300*K]=1;placeCrates(nrCrates(),true);msg(Z.home.toUpperCase()+' · NIGHT RUN · TOUGHER ZOMBIES · SCRAP x'+NRUN.scrap+' · PAY GROWS UNTIL DAWN',4)}else msg(Z.home.toUpperCase()+(R.ow&&canFly()?' · OPEN SKY · '+flyHow('FLY'):' · OPEN ROAD · EXTRACT AT ANY GARAGE'),3);
-  if(R.crack&&!R.crack.need){if(mode==='ug')UG.enter();else msg('THE DRILL IS TWITCHING · SOMETHING IS UNDER KUNA CAVE',4)}
+  if(R.crack&&!R.crack.need){if(mode==='ug')UG.enter();else msg('DIG SITE MARKED · FOLLOW THE ORANGE ARROW',4)}
   if(mode!=='ug')UG.gift();
  },40);
 }
@@ -5310,6 +5335,7 @@ function mapLabels(g,sc,ox,oy){ox=ox||0;oy=oy||0;const CW=MV.w,CH=MV.h,vis=(x,y)
  // places that matter first: home base, boss, then roads by class, then landmarks
  for(const q of m.pads){const hp=P(q[0]+.5,q[1]-5);put(hp[0],hp[1],'★ '+ZONES[q[2]].home,'#5aff7a',15,true)}
  for(const bz of R.zs)if(bz.t==='boss'&&!bz.dead){const p=P(bz.x/T,bz.y/T-6);put(p[0],p[1],'☠ '+BOSSES[bz.bk].name+bossTag(bz),'#ff6a5a',13,true)}
+ if(R.crack&&!R.crack.need)put(clamp((R.crack.x/T-ox)*sc,60,CW-60),clamp((R.crack.y/T-oy)*sc+14,14,CH-64),'▼ DIG SITE ▼','#ff9a2e',16,true);
  if(m.off&&MV.z<=2)WREG.forEach((id,zi)=>{const o=m.off[id],Z=ZONES[zi],p=P(o[0]+192,o[1]+150);put(p[0],p[1],Z.name.toUpperCase()+' '+'★'.repeat(Z.stars),'#ffd34d',16,true)});
  if(!R.roadLab&&m.rc&&m.rn){const per=new Map();for(let i=0;i<N*N;i++){const n=m.rn[i];if(!n||m.rc[i]<2)continue;const x=i%N,y=i/N|0;let a=per.get(n);if(!a)per.set(n,a={c:m.rc[i],pts:[]});a.c=Math.max(a.c,m.rc[i]);if((x+y*7)%5===0)a.pts.push([x,y])}
   const out=[];for(const [n,a] of per){if(a.pts.length<6)continue;const L=[];for(let k=0;k<a.pts.length;k+=1){const q=a.pts[(k*37)%a.pts.length];if(L.every(l=>Math.hypot(l[0]-q[0],l[1]-q[1])>90))L.push(q);if(L.length>=(a.c===3?2:1))break}
@@ -5346,7 +5372,7 @@ function mapMarks(g,sc,ox,oy){const P=(x,y)=>[(x/T-ox)*sc,(y/T-oy)*sc],z=Math.ma
  mapTruck(g,P(R.x,R.y),R.ang,Math.max(big?8:5,sc*3.5))}
 function mapTruck(g,t,a,r){g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1;g.beginPath();g.moveTo(t[0]+Math.cos(a)*r,t[1]+Math.sin(a)*r);g.lineTo(t[0]+Math.cos(a+2.5)*r*.8,t[1]+Math.sin(a+2.5)*r*.8);g.lineTo(t[0]+Math.cos(a-2.5)*r*.8,t[1]+Math.sin(a-2.5)*r*.8);g.closePath();g.fill();g.stroke()}
 function drawMini(){const c=$('mini'),g=c.getContext('2d'),V=R.ow?192:48,ox=R.x/T-V/2,oy=R.y/T-V/2,sc=c.width/V;g.imageSmoothingEnabled=!!R.ow;g.fillStyle='#0c0a08';g.fillRect(0,0,c.width,c.height);if(R.bl&&R.bl.dark&&R.t>=NT()){g.fillStyle='#5a4a6a';g.font='bold 14px monospace';g.textAlign='center';g.fillText('BLACKOUT',c.width/2,c.height/2);g.textAlign='left';return}
- g.drawImage(mapImage(),ox,oy,V,V,0,0,c.width,c.height);if(R.t>=NT()&&!S.nv){g.fillStyle='rgba(4,6,20,.55)';g.fillRect(0,0,c.width,c.height)}mapMarks(g,sc,ox,oy);g.fillStyle='#fff';g.font='9px monospace';g.fillText('N',c.width-9,10)}
+ g.drawImage(mapImage(),ox,oy,V,V,0,0,c.width,c.height);if(R.t>=NT()&&!S.nv){g.fillStyle='rgba(4,6,20,.55)';g.fillRect(0,0,c.width,c.height)}mapMarks(g,sc,ox,oy);if(R.crack&&!R.crack.need){const x=clamp((R.crack.x/T-ox)*sc,6,c.width-6),y=clamp((R.crack.y/T-oy)*sc,6,c.height-6),q=4+(R.t*2|0)%2;g.fillStyle='#15120f';g.fillRect(x-q-1,y-q-1,q*2+2,q*2+2);g.fillStyle='#ff9a2e';g.fillRect(x-q,y-q,q*2,q*2);g.fillStyle='#15120f';g.fillRect(x-1,y-2,2,4)}g.fillStyle='#fff';g.font='9px monospace';g.fillText('N',c.width-9,10)}
 // map view: zoom 1 shows the whole world, top to bottom; more zooms in around a centre you can drag. w and h are the canvas in drawing units
 const MV={z:2,cx:0,cy:0,w:768,h:768,k:1,pin:null,note:''};
 const mapTouch=()=>matchMedia('(pointer:coarse)').matches;
@@ -5570,7 +5596,7 @@ function endRun(ok,why){if(R.fly||R.sky){const q=gSpot();R.x=q.x;R.y=q.y;R.fly=R
   save.bank+=R.scrap+sold;save.best=Math.max(save.best,R.scrap+R.inv.items.reduce((s,i)=>s+ITEMS[i.id].v*(i.n||1),0));for(const k of R.bossK)save.beaten[k]=1}
  else{kept=Math.floor(R.scrap/2);lost=R.scrap-kept;save.bank+=kept;
   const items=R.inv.items.map(specOf).concat(((R.pack&&R.pack.items)||[]).map(specOf));R.pack=null;let place='';if(R.ug)place='Kuna Cave';else try{place=roadHere().replace(/<[^>]+>/g,'').replace(/^[▲◆] /,'')}catch(e){}
-  if(items.length){save.wreck={zone:R.ow?'ow':'world',w:1,x:R.ug?UG.U.ret.x:R.x,y:R.ug?UG.U.ret.y:R.y,gx:R.ow&&OWRUN?R.x+OWRUN.WX*T:0,gy:R.ow&&OWRUN?R.y+OWRUN.WY*T:0,items,place,used:0};wkMsg='left in wreck at '+place}else{if(save.wreck&&save.wreck.used)save.wreck=null;wkMsg='none'}}
+  if(items.length){save.wreck={zone:R.ow||R.ug&&UG.U.ret.ow?'ow':'world',w:1,x:R.ug?UG.U.ret.x:R.x,y:R.ug?UG.U.ret.y:R.y,gx:R.ug?UG.U.ret.gx||0:R.ow&&OWRUN?R.x+OWRUN.WX*T:0,gy:R.ug?UG.U.ret.gy||0:R.ow&&OWRUN?R.y+OWRUN.WY*T:0,items,place,used:0};wkMsg='left in wreck at '+place}else{if(save.wreck&&save.wreck.used)save.wreck=null;wkMsg='none'}}
  try{gdAdd('banked',save.bank-b0);save.stat.daysMax=Math.max(save.stat.daysMax|0,R.day|0||1);runLog(ok,why)}catch(e){console.error(e)}
  persist();try{asSnap('after run '+save.runs)}catch(e){}
  $('msg').classList.remove('on');$('hud').hidden=true;$('lvl').hidden=true;$('invm').hidden=true;
@@ -5583,7 +5609,7 @@ function endRun(ok,why){if(R.fly||R.sky){const q=gSpot();R.x=q.x;R.y=q.y;R.fly=R
  if(bps.length)rows.push(['Blueprints unlocked',bps.join(', ')]);
  if(!ok&&R.inv.items.length)rows.push(['Wreck','Your next run can recover it, from any garage']);
  if(sold)rows.push(['Spare blueprints, sold','+'+sold]);
- if(R.ug)UG.bank(ok,rows);if(R.drillNew)rows.push(['New quest: THE BASEMENT','Bolt the drill onto the front, then drive to the cracked floor at Kuna Cave']);
+ if(R.ug)UG.bank(ok,rows);if(R.drillNew)rows.push(['New quest: THE BASEMENT','Put the drill on the front, then follow DIG SITE, or pick THE BASEMENT when you deploy']);
  if(R.stairNew)rows.push(['Installed','Stairlink mini200']);
  $('resS').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
  $('res').hidden=false;
@@ -7842,7 +7868,7 @@ function floor(){const g=makeMap(),m=g.m;U.dep++;Object.assign(U,{k:g.k,hp:g.hp,
  for(let i=0;i<4+U.dep;i++)put('ugshift',g.rooms[i%g.rooms.length]);
  msg('LAVA TUBES · '+feet()+' FT · TRY NOT TO WAKE ANYBODY',3)}
 const feet=()=>50*U.dep;
-function enter(){if(!R||R.ug||R.ow)return false;const s=SV(),rt=R.crack||{x:R.x,y:R.y};s.in=1;s.runs++;R.fly=null;R.sky=null;R.ug=U=fresh();U.ret={x:rt.x,y:rt.y};R.crack=null;
+function enter(){if(!R||R.ug)return false;const s=SV(),rt=R.crack||{x:R.x,y:R.y},ow=R.ow&&OWRUN?{ow:1,gx:rt.x+OWRUN.WX*T,gy:rt.y+OWRUN.WY*T}:{};if(R.ow){R.ow=false;OWRUN=null}s.in=1;s.runs++;R.fly=null;R.sky=null;R.ug=U=fresh();U.ret={x:rt.x,y:rt.y,...ow};R.crack=null;
  if(save.wreck&&save.wreck.used)save.wreck.used=0;// the wreck up there keeps until the next surface run
  const h=R.hp/S.maxHp;R.t0ug=R.t;R.t=0;R.cards={};R.lvl=1;R.xp=0;R.need=6;R.pend=0;R.dbl=false;R.banned=null;R.rrLeft=null;S=baseStats();S.solar=0;S.drain=0;S.regen+=.5;R.hp=Math.max(S.maxHp*.5,h*S.maxHp);R.bat=S.maxBat;
  let op=100;try{op=opScore()}catch(e){}const rich=Math.max(1,op/600);U.pm=Math.max(1,(op/140)**.62*rich**.75);U.hm=rich**.4;U.nm=clamp((op/140)**.3,1,1.7)*Math.min(1.35,rich**.15);
@@ -8119,15 +8145,17 @@ const pauseHTML=()=>`<p><b style="color:#ffd34d">${clock()}</b> · complaints ${
 // the run is over: garnets are the drill's money. A wreck keeps half
 function bank(ok,rows){const s=SV(),g=ok?U.gem:Math.floor(U.gem/2);s.gem+=g;rows.push(['Underground',feet()+' ft down · '+U.c+' complaint'+(U.c===1?'':'s')+' survived (best '+s.best+')'],['Star garnets','+'+g+(ok?'':' kept, '+(U.gem-g)+' lost')+' · you have '+s.gem+' for underground gear upgrades']);if(ok&&U.won){const c=Math.min(3,s.card+U.won);s.card=c;rows.push(['Next land run','starts with '+c+' free card'+(c>1?'s':'')])}for(const q of U.souv||[])rows.push(['Souvenir: '+q[1],q[2]+', for good']);const ob=[];for(const k in U.po){const n=ok?U.po[k]:U.po[k]>>1;for(let i=0;i<n;i++)addItem(save.stash,k);if(n)ob.push(n+' '+ITEMS[k].n.toLowerCase())}if(ob.length)rows.push([ok?'Ores to the stash':'Ores saved',ob.join(', ')]);leave();persist()}
 // ---- the way in, on the surface: with a drill on the bumper, the floor at Kuna Cave turns out to be hollow
-function surface(m){U=null;R.crack=null;if(R.ow)return;const need=save.equip.front!=='drill';const b=m.bosses.find(q=>q[2]===0);if(!b)return;for(let r=5;r<14;r++)for(let k=0;k<24;k++){const x=Math.round(b[0]+Math.cos(k*.262)*r),y=Math.round(b[1]+Math.sin(k*.262)*r),i=y*N+x;if(m.reach[i]&&!R.solid[i]&&!R.solid[i+1]&&!R.solid[i+N]){R.crack={x:x*T+8,y:y*T+8,h:0,need};return}}}
+function surface(m){U=null;R.crack=null;const need=save.equip.front!=='drill';if(R.ow){const[x,y]=OWF.bossAt(0);R.crack={x:(x-OWRUN.WX+9)*T+8,y:(y-OWRUN.WY+4)*T+8,h:0,need,far:1};owSnap();return}const b=m.bosses.find(q=>q[2]===0);if(!b)return;for(let r=5;r<14;r++)for(let k=0;k<24;k++){const x=Math.round(b[0]+Math.cos(k*.262)*r),y=Math.round(b[1]+Math.sin(k*.262)*r),i=y*N+x;if(m.reach[i]&&!R.solid[i]&&!R.solid[i+1]&&!R.solid[i+N]){R.crack={x:x*T+8,y:y*T+8,h:0,need};return}}}
 // what the last trip down gives the next run up here
 function gift(){const s=SV(),n=s.card+(s.keys>=15?1:0);if(!n)return;s.card=0;R.pend+=n;R.why='FROM THE BASEMENT WITH LOVE · FREE CARD'+(n>1?'S x'+n:'');persist()}
-function surfStep(dt){const c=R.crack;if(!c||R.fly)return;const d=Math.hypot(R.x-c.x,R.y-c.y);if(c.need){if(d<60&&!c.s){c.s=1;msg(save.bp.drill||owned('drill')?'IT SOUNDS HOLLOW DOWN THERE · PUT THE DRILL ON FIRST':'IT SOUNDS HOLLOW DOWN THERE · THE MOO-TANT HAS A DRILL',3)}return}if(d<20&&Math.hypot(R.vx,R.vy)<45){c.h+=dt;R.shake=Math.max(R.shake,1+c.h*2);if(Math.random()<dt*30)parts(c.x+rnd(-9,9),c.y+rnd(-9,9),2,'#6a5a50',2,70);if(!c.s){c.s=1;msg('DRILLING DOWN · HOLD STILL',1.6)}if(c.h>1.6)enter()}else{c.h=0;c.s=0}}
+function owSnap(){const c=R.crack,x0=c.x/T|0,y0=c.y/T|0;if(x0<44||y0<44||x0>N-44||y0>N-44)return;for(let r=0;r<40;r++)for(let k=0;k<Math.max(1,r*6);k++){const x=Math.round(x0+Math.cos(k/(r*6||1)*6.283)*r),y=Math.round(y0+Math.sin(k/(r*6||1)*6.283)*r),i=y*N+x;if(R.m.reach[i]&&!R.solid[i]&&!R.solid[i+1]&&!R.solid[i+N]){c.x=x*T+8;c.y=y*T+8;c.far=0;return}}c.far=0}
+function surfStep(dt){const c=R.crack;if(!c||R.fly)return;if(c.far){owSnap();return}const d=Math.hypot(R.x-c.x,R.y-c.y);if(c.need){if(d<60&&!c.s){c.s=1;msg(save.bp.drill||owned('drill')?'IT SOUNDS HOLLOW DOWN THERE · PUT THE DRILL ON FIRST':'IT SOUNDS HOLLOW DOWN THERE · THE MOO-TANT HAS A DRILL',3)}return}if(d<20&&Math.hypot(R.vx,R.vy)<45){c.h+=dt;R.shake=Math.max(R.shake,1+c.h*2);if(Math.random()<dt*30)parts(c.x+rnd(-9,9),c.y+rnd(-9,9),2,'#6a5a50',2,70);if(!c.s){c.s=1;msg('DRILLING DOWN · HOLD STILL',1.6)}if(c.h>1.6)enter()}else{c.h=0;c.s=0}}
 function surfDraw(){const c=R.crack;if(!c)return;const X=PX(c.x,c.y),Y=PY(c.x,c.y,0);if(X>-40&&X<W+40&&Y>-30&&Y<H+30){isoPath(c.x,c.y,15,22);ctx.fillStyle='rgba(20,12,10,.55)';ctx.fill();isoPath(c.x,c.y,7+c.h*5,16);ctx.fillStyle='#0c0608';ctx.fill();ctx.fillStyle='#0c0608';for(let i=0;i<7;i++){const a=i*.9;for(let q=6;q<24;q+=2)ctx.fillRect(PX(c.x+Math.cos(a+Math.sin(q)*.12)*q,c.y+Math.sin(a+Math.sin(q)*.12)*q)|0,PY(c.x+Math.cos(a)*q,c.y+Math.sin(a)*q,0)|0,2,1)}ctx.fillStyle='#ff7a1a';ctx.globalAlpha=.4+.3*Math.sin(R.t*5);isoPath(c.x,c.y,4+c.h*4,12);ctx.fill();ctx.globalAlpha=1}}
 const MODE={id:'ug',n:'THE BASEMENT',hd:1,d:'Dig under Kuna Cave for gems and gear. Get loud and the neighbors complain. Beat the Landlord to ride home. New cards down there.',x:()=>(save.equip.front==='drill'?'':'PUT THE DRILL ON FIRST · ')+SV().gem+' STAR GARNETS · '+SV().keys+' LANDLORDS BEATEN'};
-{const F=RUNMODS.field;Object.defineProperty(RUNMODS,'field',{get:()=>SV().in&&save.equip.front==='drill'?[...F,MODE]:F})}
+{const F=RUNMODS.field;Object.defineProperty(RUNMODS,'field',{get:()=>save.equip.front==='drill'?[...F,MODE]:F})}
 return{CARDS,COMBO,SV,enter,step,ai,kill,mul,hit,boom,los,dig,texel,drawMob,sprites,blit,ground,lights,arrows,top,clock,hudText,pool,deal,face,picked,pauseHTML,bank,surface,gift,surfStep,surfDraw,lv,complaint,done,floor,useOre,take,spend,art,lift,get U(){return U},A}})();
 
+setTimeout(()=>BIGD.home(),1500);
 if(/[?&]smoke\b/.test(location.search))window.__ev=f=>eval(f); // test hook for tests/smoke.js only
 window.__owf={OWF,get R(){return R},get OWRUN(){return OWRUN},get st(){return state},get N(){return N},mapImg:lv=>mapImage(lv==null?2:lv).toDataURL()};
 function msg2(t){try{$('loadt').textContent=t}catch(e){}}
