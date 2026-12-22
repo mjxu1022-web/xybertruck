@@ -48,7 +48,7 @@ h1{margin:0;font:clamp(26px,5vw,48px)/1.05 var(--px);color:var(--steel);text-sha
 header p{margin:0;color:var(--dim);font-size:15px}
 </style>
 <h1>XYBERTRUCK</h1>
-<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.10.0</span></p>
+<p>Zombie extraction roguelite · Idaho · <span id="verh">v0.10.1</span></p>
 </header>
 
 <main>
@@ -2572,7 +2572,7 @@ function domeDraw(tx,ty,half){const mk=save.lv.deflect|0,sh=clamp(R.shU||0,0,1),
  hi(()=>{for(let i=0;i<n;i++){const l=half?i:n-1-i;DOME.render(ctx,tx,ty,ZM,{mk:l?0:mk,lay:l,t:R.t,hits:n>1?H.map(h=>({...h,t0:h.t0+.09*(n-1-l)})):H,sh,glow:R.t<NT()?0:.35*(1-sh)},half)}})}
 // the parked truck in the garage wears the same dome, with a test hit every 5s to show what it does
 function domePark(c,x,y,s,t,half){const mk=save.lv.deflect|0;if(!mk)return;const k=Math.floor(t/5),a=k*2.4;DOME.render(c,x,y,s,{mk,t,hits:[{d:[Math.cos(a)*.7,Math.sin(a)*.7,.7],t0:k*5+2,p:.9}],glow:0,z:2},half)}
-const VERSION='v0.10.0';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.10.1';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Blue-Yeti pack: a hovering battery car (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));
@@ -6190,7 +6190,9 @@ return{prepare,tick,global,goTo,garages,bossAt,height:(x,y)=>bil(TZ,x,y),TM,worl
 // The run on the ground waits while the truck is up. Units here are km from the north-west corner of the map, y pointing south.
 // The land is the painted map (openworld/sky.jpg) draped over the real heights, drawn column by column from near to far.
 const SKY=(()=>{
-const KM=112,TS=2048,HS=1024,PK=TS/KM,VW=384,VH=216,CW=768,CH2=432,HZ=62,F=300,VEX=1.7,HR=2.2/255;
+const KM=112,TS=2048,PK=TS/KM,VW=384,VH=216,CW=768,CH2=432,HZ=70,F=300,VEX=2.3,Z0=600,HR=VEX/1000;// heights are real metres above 600 m, drawn 2.3 times as tall
+// summits read from the height data: km east, km south, feet, name where one is sure
+const PEAKS=[[60.8,62.3,7580,'Shafer Butte'],[49,28.7,8320,'Snowbank Mtn'],[109.7,76.8,9010],[91.6,17.4,8780],[88.2,29.6,8290],[109.1,26.8,8280],[91.4,42.1,8090],[75.7,3.4,8070],[45.7,6,7900],[75.2,15.7,7820],[103.6,13.9,7760],[70.2,28.7,7730],[109.6,99.7,7630],[64.4,10.4,7600],[88,65.2,7450],[98.6,51.7,7390],[64,44.8,7020],[108.8,64.7,6880],[95.6,102,6650],[38.3,15.5,6360],[97.2,77.2,6320],[78.1,74.5,6270]];
 const PLACES=[
  {id:'micron',n:'Micron',x:56.1,y:89.3,c:'#5ad0ff',j:'MEMORY UNLOCKED. IT REMEMBERS WHAT YOU DID.'},
  {id:'costco',n:'Costco',x:45.9,y:83,c:'#ff6a6a',j:'THE ZOMBIES ONLY COME IN PACKS OF 48.'},
@@ -6207,11 +6209,11 @@ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),seen=()=>save.places||(save.pl
 let TX=null,HT=null,IMG=null,loading=null,scr=null,sg=null,buf=null,clouds=[],spots=[];
 function load(){if(loading)return loading;return loading=(async()=>{const r=await fetch('openworld/sky.jpg');if(!r.ok)throw Error('sky '+r.status);const im=await createImageBitmap(await r.blob());
  const k=document.createElement('canvas');k.width=k.height=TS;const g=k.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);TX=new Uint32Array(g.getImageData(0,0,TS,TS).data.buffer);
- HT=new Uint8Array(HS*HS);for(let y=0;y<HS;y++){for(let x=0;x<HS;x++)HT[y*HS+x]=clamp((OWF.height((x+.5)/HS*KM*1000,(1-(y+.5)/HS)*KM*1000)-600)/2200*255,0,255);if(y%128===127)await new Promise(ok=>setTimeout(ok,0))}
+ const ht=new Uint16Array(TS*TS);for(let y=0;y<TS;y++){const ym=(1-(y+.5)/TS)*KM*1000;for(let x=0;x<TS;x++)ht[y*TS+x]=Math.max(0,OWF.height((x+.5)/TS*KM*1000,ym)-Z0);if(y%48===47)await new Promise(ok=>setTimeout(ok,0))}HT=ht;
  const v=document.createElement('canvas');v.width=VW;v.height=VH;sg=v.getContext('2d');scr=sg.createImageData(VW,VH);buf=new Uint32Array(scr.data.buffer);
- clouds=Array.from({length:150},()=>({x:rnd(0,KM),y:rnd(0,KM),h:rnd(1.6,3.1),s:rnd(1,2.6),k:rnd(0,9)}));IMG=im})().catch(e=>{loading=null;console.warn(e)})}
+ clouds=Array.from({length:90},()=>({x:rnd(0,KM),y:rnd(0,KM),h:rnd(2.6,4.2),s:rnd(1,2.6),k:rnd(0,9)}));IMG=im})().catch(e=>{loading=null;console.warn(e)})}
 const ready=()=>!!IMG||(load(),false);
-const hAt=(x,y)=>HT[clamp(y/KM*HS|0,0,HS-1)*HS+clamp(x/KM*HS|0,0,HS-1)]*HR*VEX;
+const hAt=(x,y)=>HT[clamp(y*PK|0,0,TS-1)*TS+clamp(x*PK|0,0,TS-1)]*HR;
 const wet=(x,y)=>{const q=TX[clamp(y*PK|0,0,TS-1)*TS+clamp(x*PK|0,0,TS-1)];return (q>>16&255)>(q&255)+45};
 const kmX=()=>(R.x/T+OWRUN.WX)*OWF.TM/1000,kmY=()=>(R.y/T+OWRUN.WY)*OWF.TM/1000;
 function enter(){const ret={...(landSpot(R.x,R.y,250)||{x:R.x,y:R.y})},g=OWF.garages(),t2k=v=>v*OWF.TM/1000,home=g[OWRUN.zi],first=!save.skyN;save.skyN=(save.skyN|0)+1;R.fly=null;R.hop=null;
@@ -6244,7 +6246,7 @@ function step(dt){const P=R.sky,D=P.dive;P.t+=dt;P.fade=Math.max(0,P.fade-dt*1.3
   if(P.to){const q=P.to,d=Math.hypot(q.x-P.x,q.y-P.y);turn=clamp(wrap(Math.atan2(q.y-P.y,q.x-P.x)-P.a)*2.5,-1,1);want=d<2.5?.5:Math.abs(turn)>.8?1:2.8;if(d<.5){P.to=null;P.v=.3}}
   else{turn=ix;want=iy<-.4?3.2:iy>.4?.5:P.near&&!P.near.got?.8:1.6}}
  P.a=wrap(P.a+turn*1.25*dt);P.v+=(want-P.v)*Math.min(1,dt*1.6);P.bank+=(turn-P.bank)*Math.min(1,dt*5);P.x=clamp(P.x+Math.cos(P.a)*P.v*dt,2,KM-2);P.y=clamp(P.y+Math.sin(P.a)*P.v*dt,2,KM-2);P.ca+=wrap(P.a-P.ca)*Math.min(1,dt*3.2);
- let g=0;const cx=P.x-Math.cos(P.ca)*2.6,cy=P.y-Math.sin(P.ca)*2.6;for(let d=0;d<8;d++)g=Math.max(g,hAt(cx+Math.cos(P.ca)*d,cy+Math.sin(P.ca)*d));P.ch+=(g+(D?.9:2.3)-P.ch)*Math.min(1,dt*3);
+ let g=0;const cx=P.x-Math.cos(P.ca)*2.6,cy=P.y-Math.sin(P.ca)*2.6;for(let d=0;d<6;d+=.5)g=Math.max(g,hAt(cx+Math.cos(P.ca)*d,cy+Math.sin(P.ca)*d)-Math.max(0,d-3)*.35);P.ch+=(g+(D?.8:1.9)-P.ch)*Math.min(1,dt*2.4);
  R.x=(P.x*1000/OWF.TM-OWRUN.WX)*T;R.y=(P.y*1000/OWF.TM-OWRUN.WY)*T;R.ang=P.a;
  P.near=null;let b=1.3;for(const p of P.L){const d=Math.hypot(p.x-P.x,p.y-P.y);if(d<b){b=d;P.near=p}}
  if(R.t>=NT()){R.bat=Math.max(0,R.bat-1.2*S.drain*dt);if(R.bat<=0&&!D){msg('BATTERY DEAD · THIS IS YOUR CAPTAIN HONKING',2);land(P.near)}}else R.bat=Math.min(S.maxBat,R.bat+3*dt);
@@ -6253,19 +6255,22 @@ function step(dt){const P=R.sky,D=P.dive;P.t+=dt;P.fade=Math.max(0,P.fade-dt*1.3
 const label=(s,x,y,col,px)=>{ctx.font=px+'px "Press Start 2P",monospace';ctx.textAlign='center';const w=s.length*px/2+6;x=clamp(x,w,CW-w);ctx.fillStyle='#000';ctx.fillText(s,x+2,y+2);ctx.fillStyle=col;ctx.fillText(s,x,y)};
 function beam(x,y,h,w,col,got,t){const g=ctx.createLinearGradient(0,y-h,0,y);g.addColorStop(0,col+'00');g.addColorStop(1,col+(got?'50':'e0'));ctx.fillStyle=g;ctx.fillRect(Math.round(x-w/2),Math.round(y-h),Math.max(2,Math.round(w)),Math.round(h));ctx.fillStyle=col+'70';ctx.beginPath();ctx.ellipse(x,y,w*2.2*(1+.15*Math.sin(t*4)),w*.9,0,0,6.29);ctx.fill()}
 function puff(x,y,s,k){ctx.fillStyle='#fff';for(let i=0;i<6;i++){const a=Math.sin(k*9+i*2.1),b=Math.sin(k*5+i*3.7);ctx.beginPath();ctx.ellipse(x+a*s*.5,y+b*s*.12,s*(.28+.1*b),s*.17,0,0,6.29);ctx.fill()}}
-function terrain(P,cx,cy,ca,sa,h,nt){buf.fill(0);const yb=new Int16Array(VW).fill(VH),fr=nt?26:196,fg=nt?34:218,fb=nt?62:226,m=nt?.42:1,mb=nt?.6:1;
- for(let z=.9,dz;z<62;z+=dz){dz=.03+z*.011;const f=clamp((z-14)/46,0,1),fi=(1-f)*m,fj=(1-f)*mb,hw=z*VW/2/F,sx=-sa*hw*2/VW,sy=ca*hw*2/VW,k=F/z;let x=cx+ca*z+sa*hw,y=cy+sa*z-ca*hw;
-  for(let i=0;i<VW;i++,x+=sx,y+=sy){if(x<0||y<0||x>=KM||y>=KM)continue;const Y=Math.max(0,HZ+(h-HT[(y*HS/KM|0)*HS+(x*HS/KM|0)]*HR*VEX)*k|0);if(Y>=yb[i])continue;
-   const q=TX[(y*PK|0)*TS+(x*PK|0)],c=0xff000000|((q>>16&255)*fj+fb*f|0)<<16|((q>>8&255)*fi+fg*f|0)<<8|((q&255)*fi+fr*f|0);for(let Yy=Y,o=Y*VW+i;Yy<yb[i];Yy++,o+=VW)buf[o]=c;yb[i]=Y}}
- sg.putImageData(scr,0,0)}
-function draw(){hi(()=>{const P=R.sky,D=P.dive,t=P.t,nt=R.t>=NT(),ca=Math.cos(P.ca),sa=Math.sin(P.ca),cx=P.x-ca*2.6,cy=P.y-sa*2.6,h=Math.max(P.ch,hAt(cx,cy)+.5);
+// on a slow device the land is drawn in columns two pixels wide, which halves the work
+let CS=1,tms=0;
+function terrain(P,cx,cy,ca,sa,h,nt){const t0=performance.now();buf.fill(0);const yb=new Int16Array(VW).fill(VH),fr=nt?26:196,fg=nt?34:218,fb=nt?62:226,m=nt?.42:1,mb=nt?.6:1;
+ for(let z=.8,dz;z<85;z+=dz){dz=.02+z*.0165;const f=clamp((z-22)/72,0,.82),fi=(1-f)*m,fj=(1-f)*mb,hw=z*VW/2/F,sx=-sa*hw*2/VW*CS,sy=ca*hw*2/VW*CS,k=F/z;let x=cx+ca*z+sa*hw,y=cy+sa*z-ca*hw;
+  for(let i=0;i<VW;i+=CS,x+=sx,y+=sy){if(x<0||y<0||x>=KM||y>=KM)continue;const e=(y*PK|0)*TS+(x*PK|0),Y=Math.max(0,HZ+(h-HT[e]*HR)*k|0);if(Y>=yb[i])continue;
+   const q=TX[e],c=0xff000000|((q>>16&255)*fj+fb*f|0)<<16|((q>>8&255)*fi+fg*f|0)<<8|((q&255)*fi+fr*f|0);if(CS===1)for(let Yy=Y,o=Y*VW+i;Yy<yb[i];Yy++,o+=VW)buf[o]=c;else for(let Yy=Y,o=Y*VW+i;Yy<yb[i];Yy++,o+=VW){buf[o]=c;buf[o+1]=c}yb[i]=Y}}
+ sg.putImageData(scr,0,0);tms+=(performance.now()-t0-tms)*.05;if(tms>7)CS=2}
+function draw(){hi(()=>{const P=R.sky,D=P.dive,t=P.t,nt=R.t>=NT(),ca=Math.cos(P.ca),sa=Math.sin(P.ca),cx=P.x-ca*2.6,cy=P.y-sa*2.6,h=Math.max(P.ch,hAt(cx,cy)+.6);
  terrain(P,cx,cy,ca,sa,h,nt);const bg=ctx.createLinearGradient(0,0,0,HZ*2+30);bg.addColorStop(0,nt?'#080c22':'#5aa9e0');bg.addColorStop(1,nt?'#1a223e':'#c4dae2');ctx.fillStyle=bg;ctx.fillRect(0,0,CW,CH2);
  if(nt){ctx.fillStyle='#fff';for(let i=0;i<60;i++){const x=((i*197.3-P.ca*230)%CW+CW)%CW,y=(i*53.7)%120;ctx.fillRect(x|0,y|0,2,2)}}
  ctx.imageSmoothingEnabled=false;ctx.drawImage(sg.canvas,0,0,CW,CH2);
  const pj=(X,Y,Z)=>{const dx=X-cx,dy=Y-cy,z=dx*ca+dy*sa;return[CW/2+(-dx*sa+dy*ca)/z*F*2,(HZ+(h-Z)*F/z)*2,z]};
  spots=[];const tags=[];for(const[q,[x,y,z]]of P.L.map(p=>[p,pj(p.x,p.y,hAt(p.x,p.y))]).sort((a,b)=>b[1][2]-a[1][2])){if(z<.8||x<-60||x>CW+60)continue;const s=clamp(7/z,.35,2.2),y2=clamp(y,HZ*2-6,CH2+100),bh=60+90*s;beam(x,y2,bh,8*s+2,q.c,q.got,t);tags.push([q,x,y2-bh-6,z]);spots.push([q,x,y2-bh/2,34])}
- for(const k of clouds){const[x,y,z]=pj(k.x,k.y,k.h+h*.4);if(z<1.5||z>40)continue;const s=k.s*F*2/z;if(x<-s||x>CW+s)continue;ctx.globalAlpha=Math.min(.75,(z-1.5)*.25)*(1-z/42)*(nt?.3:1);puff(x,y,s,k.k)}ctx.globalAlpha=1;
- const used=[];for(const[q,x,y,z]of tags.sort((a,b)=>a[3]-b[3])){const s=q.n+' '+Math.round(Math.hypot(q.x-P.x,q.y-P.y)),px=z<12?14:12,w=s.length*px+8;let Y=Math.max(78,y);for(let n=0;n<6&&used.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2&&Math.abs(b[1]-Y)<17);n++)Y-=17;if(Y<70||used.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2&&Math.abs(b[1]-Y)<17))continue;used.push([x,Y,w]);label(s,x,Y,q.got?'#c8c0b0':q.c,px)}
+ for(const k of clouds){const[x,y,z]=pj(k.x,k.y,k.h+h*.4);if(z<1.5||z>40)continue;const s=k.s*F*2/z;if(x<-s||x>CW+s)continue;ctx.globalAlpha=Math.min(.6,(z-1.5)*.2)*(1-z/42)*(nt?.3:1);puff(x,y,s,k.k)}ctx.globalAlpha=1;
+ const used=[];for(const[q,x,y,z]of tags.sort((a,b)=>a[3]-b[3])){const s=q.n+' '+Math.round(Math.hypot(q.x-P.x,q.y-P.y)),px=z<12?14:12,w=s.length*px+8;let Y=Math.max(106,y);for(let n=0;n<6&&used.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2&&Math.abs(b[1]-Y)<17);n++)Y-=17;if(Y<104||used.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2&&Math.abs(b[1]-Y)<17))continue;used.push([x,Y,w]);label(s,x,Y,q.got?'#c8c0b0':q.c,px)}
+ for(const[X,Y0,ft,nm]of PEAKS){const[x,y,z]=pj(X,Y0,hAt(X,Y0));if(z<3||z>48||x<40||x>CW-40||y<118||y>300)continue;const a=nm?nm+' '+ft.toLocaleString('en-US')+' ft':ft.toLocaleString('en-US')+' ft',w=a.length*10+8;if(used.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2&&Math.abs(b[1]-(y-12))<20))continue;used.push([x,y-12,w]);ctx.fillStyle='#000';ctx.fillRect(x-1,y-9,3,9);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x,y-8);ctx.lineTo(x+5,y);ctx.fill();label(a,x,y-12,'#fff',10)}
  // the truck, seen from behind
  const tx=CW/2+P.bank*20,ty=CH2*.64+Math.sin(t*2.2)*4;ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(tx,CH2*.84,34,9,0,0,6.29);ctx.fill();
  ctx.fillStyle='rgba(255,255,255,.4)';for(const sd of[-1,1])for(let i=0;i<3;i++)ctx.fillRect(tx+sd*(80+i*11),ty-20+((t*220*P.v+i*30)%90),2,14);
@@ -6273,7 +6278,7 @@ function draw(){hi(()=>{const P=R.sky,D=P.dive,t=P.t,nt=R.t>=NT(),ca=Math.cos(P.
  // compass
  const X0=292,X1=560,mx=(X0+X1)/2;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(X0,10,X1-X0,24);for(const[n,a]of[['N',-Math.PI/2],['E',0],['S',Math.PI/2],['W',Math.PI]]){const x=mx+wrap(a-P.ca)*100;if(x>X0+10&&x<X1-10)label(n,x,29,'#fff',12)}
  for(const q of P.L){const x=mx+wrap(Math.atan2(q.y-P.y,q.x-P.x)-P.ca)*100;if(x>X0+4&&x<X1-4){ctx.fillStyle=q.got?'#8a8478':q.c;ctx.fillRect(x-3,13,6,6)}}
- label('PLACES '+PLACES.filter(p=>seen()[p.id]).length+'/'+PLACES.length,mx,52,'#ffd34d',10);
+ label('PLACES '+PLACES.filter(p=>seen()[p.id]).length+'/'+PLACES.length,mx,52,'#ffd34d',10);label('GROUND '+(Math.round((hAt(P.x,P.y)/HR+Z0)*.328084)*10).toLocaleString('en-US')+' FT',mx,68,'#fff',10);
  mini(P);
  if(P.near&&!D&&!(R.msgT>0)){const s=(matchMedia('(pointer:coarse)').matches?'TAP LAND · ':'F TO LAND · ')+P.near.n.toUpperCase();ctx.fillStyle='rgba(20,17,13,.8)';ctx.fillRect(CW/2-s.length*7-14,CH2*.36-22,s.length*14+28,32);label(s,CW/2,CH2*.36,P.near.c,14)}
  const w=Math.max(P.fade,D?D.t/.8:0);if(w>0){ctx.fillStyle=`rgba(236,246,252,${Math.min(1,w).toFixed(3)})`;ctx.fillRect(0,0,CW,CH2)}
