@@ -444,6 +444,18 @@ main{max-width:1240px;margin:0 auto;padding:0 16px}
  addEventListener('DOMContentLoaded',()=>{watch();fit()});addEventListener('resize',later);setInterval(fit,2000)})();
 </script>
 <script>
+/* One press works one screen. Many buttons act on finger-down (BAG, MAP, USE...), and the browser sends its click on finger-up to whatever is under the finger by then.
+   A click only counts on the screen where the press began, and screens that pop up by themselves ignore presses from their first moment, so a tap meant for the game picks nothing. */
+(function(){const SCREENS='.ov,#stm,#bkm,#gbdr,#gbmenu,#tabx,.info',POPUPS=['lvl','rex','res','modm','skyc'],FRESH=400;
+ const screenOf=t=>t&&t.closest?t.closest(SCREENS):null,press=new Map(),born=new Map();let last=null;
+ const seen=new MutationObserver(L=>{for(const m of L)if(!m.target.hidden)born.set(m.target,performance.now())});
+ for(const id of POPUPS){const el=document.getElementById(id);if(el)seen.observe(el,{attributes:true,attributeFilter:['hidden']})}
+ addEventListener('pointerdown',e=>{const s=screenOf(e.target);if(press.size>20)press.clear();last={s,early:performance.now()-(born.has(s)?born.get(s):-1e9)<FRESH};press.set(e.pointerId,last)},true);
+ // mousedown is held back too: it is what opens a list or puts the cursor in a text box
+ for(const n of['mousedown','mouseup','click'])addEventListener(n,e=>{if(!e.isTrusted||n==='click'&&!e.detail)return;// detail 0: a click from the keyboard
+  const p=press.get(e.pointerId)||last;if(p&&(p.early||screenOf(e.target)!==p.s)){e.preventDefault();e.stopImmediatePropagation()}},true)})();
+</script>
+<script>
 {
 const $=id=>document.getElementById(id);
 const W=384,H=216,T=16;let RVW=W,RVH=H,HIZ=1;let N=384,WS=N*T,OX=WS;
@@ -3106,7 +3118,7 @@ function domeDraw(tx,ty,half){const mk=save.lv.deflect|0,sh=clamp(R.shU||0,0,1),
 function domePark(c,x,y,s,t,half){const mk=save.lv.deflect|0;if(!mk)return;const k=Math.floor(t/5),a=k*2.4;DOME.render(c,x,y,s,{mk,t,hits:[{d:[Math.cos(a)*.7,Math.sin(a)*.7,.7],t0:k*5+2,p:.9}],glow:0,z:2},half)}
 // DATAV names the current set of map, art, font and music files (tools/offline.js writes it)
 const DATAV='e8fa74974c',DQ='?d='+DATAV;
-const VERSION='v0.20.1';try{document.getElementById('verh').textContent=VERSION}catch(e){}
+const VERSION='v0.20.2';try{document.getElementById('verh').textContent=VERSION}catch(e){}
 // one Terminal Cap pack: a hovering battery with the red cap still on (ox,oy = ground point under it, hz = hover height)
 function drawYetiPod(c,ox,oy,a,s,hz,flash){const ca=Math.cos(a),sa=Math.sin(a),pr=v=>[ox+(v[0]-v[1])*s,oy+((v[0]+v[1])/2-v[2])*s],at=(l,q,z)=>pr([l*ca-q*sa,l*sa+q*ca,z]),px=Math.max(1,Math.round(s));
  const box=(l0,l1,q0,q1,z0,z1,col)=>{const cc=hex(col),P=[[l0,q0,z0],[l1,q0,z0],[l1,q1,z0],[l0,q1,z0],[l0,q0,z1],[l1,q0,z1],[l1,q1,z1],[l0,q1,z1]].map(v=>at(...v));

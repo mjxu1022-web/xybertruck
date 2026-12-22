@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..'),TY={'.html':'text/html','.js':'text/java
 const net={off:false,page:null,slow:0,ver:null};// offline cuts every connection; page answers in place of the game
 const srv=http.createServer((q,r)=>{if(net.off){q.socket.destroy();return}if(net.page&&/index\.html|\/\?|\/$/.test(q.url)){const h=net.page;setTimeout(()=>{r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end(h)},net.slow);return}if(net.ver&&/version\.json/.test(q.url)){r.writeHead(200,{'Content-Type':'application/json'});return r.end(JSON.stringify({v:net.ver}))}const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
  r.writeHead(200,{'Content-Type':TY[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
-const KEY='xybertruck.save.v1',only=process.argv[2];// node tests/regress.js fly   runs one group: saves, hordes, land, night, fly, phone or offline
+const KEY='xybertruck.save.v1',only=process.argv[2];// node tests/regress.js fly   runs one group: saves, hordes, land, night, fly, phone, taps or offline
 (async()=>{await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));const url='http://127.0.0.1:'+srv.address().port+'/index.html?smoke';
  const b=await chromium.launch(),fails=[],errs=[];
  const open=async ctx=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(url);
@@ -195,8 +195,29 @@ const KEY='xybertruck.save.v1',only=process.argv[2];// node tests/regress.js fly
   await p.check('flying: found places are saved',`!!save.places.costco&&!!save.places.warmlake`);
   await p.run('open');await p.until(`SKY.ready()`);await up();await p.check('flying: a new run from the garage starts at wave one',`R.sky.wn===0&&!Object.keys(R.sky.cards).length`);await p.E(`endRun(false,'ABANDONED');'k'`);await p.check('flying: quitting in the sky ends the run cleanly',`state==='results'&&!R.sky&&R.x>0&&R.x<WS`);await c.close()};
 
+ // one tap, one screen: the finger that opens a screen must not also press what appears under it
+ const taps=async()=>{const {defaultBrowserType,...d}=devices['Pixel 7 landscape'];const c=await ctx(d),p=await open(c);p.setDefaultTimeout(6000);
+  await p.evaluate(()=>{window.__hits=[];document.addEventListener('click',e=>{if(e.isTrusted)__hits.push((e.target.closest('[id]')||e.target).id)})});
+  // a transparent button of the opened screen is laid over the whole phone, so a leaking tap always hits something
+  const cover=on=>p.evaluate(on=>{let s=document.getElementById('cvr');if(!s){s=document.createElement('style');s.id='cvr';document.head.append(s)}s.textContent=on?'#invc,#mapcl,#resume,#rexb [data-x=back]{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:99!important}':'';__hits.length=0},on);
+  const opens=async(name,sel,st)=>{await calm();await cover(true);await p.locator(sel).tap();await p.waitForTimeout(150);await p.check('tap: '+name+' opens and nothing on it is pressed',`(state==='${st}'&&!__hits.length)||state+' '+__hits`);await cover(false)};
+  const calm=()=>p.E(`while(state==='levelup')pickCard(0);R.zs=[];R.pend=0;R.xp=-1e9;Object.assign(R.wv,{on:0,pick:0,t:1e9});'k'`);
+  await p.E(`save.lv.stair=1;'k'`);await p.run();await calm();await p.until(`$('bagb').getBoundingClientRect().width>0`);
+  await opens('BAG','#bagb','inv');await p.locator('#invc').tap();await p.check('tap: the next tap closes the bag',`state==='run'||state`);
+  await opens('PAUSE','#pzb','paused');await p.locator('#resume').tap();await p.check('tap: the next tap resumes',`state==='run'||state`);
+  await opens('MAP','#mapb','map');await p.waitForTimeout(400);await p.locator('#mapcl').tap();await p.check('tap: the next tap closes the map',`state==='run'||state`);
+  // cards that pop up on their own ignore the first moment, then work
+  await p.E(`R.zs=[];R.pend=1;openLevel();'k'`);await p.locator('#cards button').first().tap({force:true,noWaitAfter:true});await p.check('tap: a tap as the level-up cards appear picks nothing',`state==='levelup'||state`);
+  await p.waitForTimeout(500);await p.locator('#cards button').first().tap();await p.check('tap: a moment later it picks the card',`state==='run'||state`);
+  // in a raid the buttons are drawn on the picture: press the real leave button
+  await p.E(`while(state==='levelup')pickCard(0);enterRaid0(R.sites[0]);'k'`);await p.until(`state==='raid'`);await p.E(`RD.mobs=[];'k'`);
+  const q=JSON.parse(await p.E(`(()=>{const L=rdPads().quit,a=cpt({clientX:0,clientY:0}),b=cpt({clientX:100,clientY:100});return JSON.stringify([0,1].map(i=>(L[i]-a[i])/(b[i]-a[i])*100))})()`));
+  await cover(true);await p.touchscreen.tap(q[0],q[1]);await p.waitForTimeout(150);await p.check('tap: leaving a raid opens the menu and picks nothing',`(state==='rexit'&&!__hits.length)||state+' '+__hits`);await cover(false);
+  await p.waitForTimeout(450);await p.locator('#rexb [data-x=back]').tap();await p.check('tap: the next tap leaves',`state==='run'||state==='levelup'||state`);await c.close()};
+
  await Promise.all(Object.entries({saves,hordes,land,night,fly}).filter(([n])=>!only||only===n).map(([,f])=>f().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')})));
  if(!only||only==='phone')await phone().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')});
+ if(!only||only==='taps')await taps().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')});
  if(!only||only==='offline')await offline().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')});
  if(errs.length){console.log('PAGE ERRORS:\n'+[...new Set(errs)].slice(0,10).join('\n'));fails.push('page errors')}
  await b.close();srv.close();console.log(fails.length?`\nREGRESSION FAILED: ${fails.length}`:'\nREGRESSION PASSED');process.exit(fails.length?1:0)})();
