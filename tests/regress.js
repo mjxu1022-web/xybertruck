@@ -4,7 +4,7 @@ const path=require('path'),http=require('http'),fs=require('fs');const {chromium
 const root=path.resolve(__dirname,'..'),TY={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.bin':'application/octet-stream'};
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
  r.writeHead(200,{'Content-Type':TY[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
-const KEY='xybertruck.save.v1';
+const KEY='xybertruck.save.v1',only=process.argv[2];// node tests/regress.js fly   runs one group: saves, hordes, night, fly or phone
 (async()=>{await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));const url='http://127.0.0.1:'+srv.address().port+'/index.html?smoke';
  const b=await chromium.launch(),fails=[],errs=[];
  const open=async ctx=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(url);
@@ -74,19 +74,31 @@ const KEY='xybertruck.save.v1';
   const clear=`const i=tIdx(R.x,R.y);return !R.solid[i]&&!!R.m.reach[i]&&R.x>0&&R.y>0&&R.x<WS&&R.y<WS||JSON.stringify([R.x,R.y,R.solid[i],state])`;
   await up();await p.check('flying: takes off into the sky view',`!!R.sky&&!$('autob').hidden&&R.sky.L.length>=SKY.PLACES.length+1`);
   await T('the run on the ground waits',`const t=R.t,h=R.hp,n=R.zs.length;for(let i=0;i<120;i++)update(1/60);return R.t===t&&R.hp===h&&R.zs.length===n&&!!R.sky`);
-  await T('autopilot reaches the nearest new place',`SKY.auto();const q=R.sky.to;for(let i=0;i<60*70&&R.sky.to;i++)update(1/60);return R.sky.near===q||JSON.stringify([q&&q.n,R.sky.near&&R.sky.near.n])`);
+  // the sky's own fights. fly(n,f) plays n seconds, calling f before every tick
+  await p.E(`window.fly=(n,f)=>{for(let i=0;i<n*60&&R.sky;i++){if(f&&f(R.sky))return true;if(R.t>NT()-20)R.t=100;update(1/60)}return false};window.shoo=g=>{g.en=[];g.haz=[];g.next=[];g.hp=100};'k'`);
+  await T('autopilot reaches a far place and waits there',`const g=R.sky,q=g.L.find(p=>p.id==='nampa');g.flocks=[];g.dest=null;SKY.auto(q);const m=g.mode;const ok=fly(120,g=>{shoo(g);return g.park===q});g.flocks=[];update(1/60);const x=g.x,y=g.y;fly(5);return m==='run'&&ok&&g.near===q&&Math.hypot(g.x-x,g.y-y)<1.3||JSON.stringify([m,ok,g.mode,g.near&&g.near.n,g.x-x,g.y-y])`);
+  await T('a place close by is a short hop',`const g=R.sky,q=g.L.find(p=>p.id==='costco'),b=g.L.find(p=>p.id==='bestbuy');g.flocks=[];g.x=b.x;g.y=b.y;SKY.auto(q);const m=g.mode,ok=fly(20,g=>g.park===q);update(1/60);return m==='open'&&ok&&g.near===q||JSON.stringify([m,ok,g.near&&g.near.n])`);
+  await T('landing waits until the fight is over',`const g=R.sky;g.flocks=[{kind:'geese',x:g.x+9,y:g.y,crew:['goose',3],full:['goose',3],a:0,gone:0,d:9}];SKY.engage(g.flocks[0]);SKY.land();const no=!g.dive&&!!g.fight&&g.en.length===3;g.en[0].hp=g.en[1].hp=g.en[2].hp=.1;const c=save.sky.cnt;for(const e of g.en){e.x=g.x+Math.cos(g.a)*4;e.y=g.y+Math.sin(g.a)*4}fly(20,g=>!g.fight);return no&&save.sky.cnt===c+1&&!g.fight||JSON.stringify([no,save.sky.cnt-c,g.en.length])`);
+  await T('losing in the sky costs nothing on the ground',`const g=R.sky,h=R.hp,s=R.scrap;g.hp=1;g.hurt=0;g.roll=0;SKY.ouch(50);const down=g.end===1;fly(3);return down&&!g.end&&g.hp>=100&&R.hp===h&&R.scrap===s&&state==='run'||JSON.stringify([down,g.end,g.hp,R.hp,state])`);
+  await T('feathers buy sky upgrades and are saved',`save.sky.fea=5;save.sky.up.tur=0;const a=SKY.buy('tur'),b=SKY.buy('tur'),q=JSON.parse(localStorage.getItem(KEY)).sky;return a&&!b&&q.fea===3&&q.up.tur===1||JSON.stringify([a,b,q])`);
+  await p.keyboard.press('u');await T('the sky garage stops the flight and Esc closes it',`return state==='skyui'&&!$('skys').hidden`);await p.keyboard.press('Escape');await T('and flying goes on',`return state==='run'&&$('skys').hidden&&!!R.sky`);
+  await p.keyboard.press('e');await T('E opens the list of places',`return state==='skyui'&&$('skydl').children.length===R.sky.L.length||state`);await p.keyboard.press('e');
+  await T('space locks on and never spends battery on a skill',`const b=R.cds[0];return state==='run'&&b<=0||state+b`);await p.keyboard.down(' ');await T('rockets held',`return R.sky.hold===1`);await p.keyboard.up(' ');await T('rockets let go',`return R.sky.hold===0`);
+  await T('beating the boss opens the next storm level',`const g=R.sky,s=save.sky,t=s.top,q=g.L.find(p=>p.id==='cascade');g.flocks=[{kind:'boss',x:g.x+9,y:g.y,crew:['boss',1],full:['boss',1],a:0,gone:0,d:9}];q.hot=true;s.storm=t;SKY.engage(g.flocks[0]);g.en[0].hp=.1;g.en[0].x=g.x+Math.cos(g.a)*4;g.en[0].y=g.y+Math.sin(g.a)*4;fly(20,g=>!g.fight);update(1/60);const ok=s.top===t+1&&!q.hot&&s.bw===4&&!g.flocks.length;s.storm=0;return ok||JSON.stringify([s,q.hot,g.flocks.length])`);
+  await p.E(`R.sky.food=[];R.sky.flocks=[];save.sky.mail=3;save.sky.vis={};window.fe0=save.sky.fea;window.cr0=R.crates.length;'k'`);
   await T('is free by day and costs battery at night',`const t=R.t;R.bat=50;update(.5);const d=R.bat;R.t=NT()+5;R.bat=50;update(.5);const n=R.bat;R.t=t;R.bat=S.maxBat;return d>=50&&n<50||d+' '+n`);
   const s0=await p.E(`R.scrap`);await down('costco');await T('landing at a new place marks it and pays',`return !!save.places.costco&&R.scrap>=${s0}+60`);await T('landing puts the truck on clear ground',clear);
+  await T('air mail comes down with the truck, with a feather for the first landing',`return save.sky.mail===0&&!!save.sky.vis.costco&&save.sky.fea===window.fe0+1||JSON.stringify([save.sky,R.crates.length,window.cr0])`);
   await up();await down('warmlake');await T('landing across the map works too',`return OWF.global().ym>100000||OWF.global().ym`);await T('and is on clear ground',clear);
   await up();const s1=await p.E(`R.scrap`);await down('costco');await T('a second visit pays nothing',`return R.scrap-${s1}<60||R.scrap-${s1}`);
   await T('a flop on a crowd squashes it and bounces',`R.zs=[];const k=save.stat.flopped|0;flyDrop(R.x,R.y,60,.5,0);const q=R.fly.to;for(let i=0;i<14;i++)spawnZ('at',q.x,q.y,'sh');for(const z of R.zs){z.x=q.x+rnd(-12,12);z.y=q.y+rnd(-12,12);z.hp=1}let b=0;for(let i=0;i<90&&!b;i++){while(state==='levelup')pickCard(0);R.hp=S.maxHp;update(1/60);if(R.fly&&R.fly.chain===1)b=1}return b===1&&(save.stat.flopped|0)>k||JSON.stringify([R.fly,R.zs.length,state])`);
-  await up();await p.E(`R.t=NT()+5;R.bat=.2;'k'`);await p.until(`!R.sky`,15000);await T('a dead battery at night brings it down',`R.t=100;R.bat=S.maxBat;return !R.sky`);
+  await up();await p.E(`SKY.engage(R.sky.flocks[0]);R.t=NT()+5;R.bat=.2;'k'`);await p.until(`!R.sky`,15000);await T('a dead battery at night brings it down',`R.t=100;R.bat=S.maxBat;return !R.sky`);
   await up();await down('home');await T('flying home lands by the garage',`return Math.hypot(R.x-R.padX,R.y-R.padY)<200||Math.hypot(R.x-R.padX,R.y-R.padY)`);
   await up();await p.E(`R.scrap=900;R.inv.items=[];addItem(R.inv,'icecore');save.bank=1000;tripSave();persist();'k'`);await p.reload();await p.until(`state==='garage'`);await p.check('flying: closing the tab in the sky brings the loot home',`save.stash.items.concat(KIT().items).some(i=>i.id==='icecore')&&save.bank===1450||save.bank`);
   await p.check('flying: found places are saved',`!!save.places.costco&&!!save.places.warmlake`);
   await p.run('open');await p.until(`SKY.ready()`);await up();await p.E(`endRun(false,'ABANDONED');'k'`);await p.check('flying: quitting in the sky ends the run cleanly',`state==='results'&&!R.sky&&R.x>0&&R.x<WS`);await c.close()};
 
- await Promise.all([saves(),hordes(),night(),fly()].map(x=>x.catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')})));
- await phone().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')});
+ await Promise.all(Object.entries({saves,hordes,night,fly}).filter(([n])=>!only||only===n).map(([,f])=>f().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')})));
+ if(!only||only==='phone')await phone().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')});
  if(errs.length){console.log('PAGE ERRORS:\n'+[...new Set(errs)].slice(0,10).join('\n'));fails.push('page errors')}
  await b.close();srv.close();console.log(fails.length?`\nREGRESSION FAILED: ${fails.length}`:'\nREGRESSION PASSED');process.exit(fails.length?1:0)})();
