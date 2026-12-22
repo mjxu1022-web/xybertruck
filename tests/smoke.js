@@ -36,8 +36,8 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
  await check('melee leaves the dome dark',`!R.dome`);
  await E(`R.slams.push({x:R.x+10,y:R.y,t:.1,T:.1,r:22,dmg:1,kind:'shell',zd:0,fall:'#222'});'k'`);await W(600);
  await check('shell lights the dome',`(!!R.dome&&R.dome.h.length>0)||JSON.stringify([R.dome,R.shield,state])`);
- await E(`save.lv.deflect=0;R.dome=null;R.shU=2;hurtTruck(1);'k'`);await W(300);
- await check('Shield skill lights the dome without a Deflector',`!!R.dome&&R.dome.h.length>0&&state==='run'`);
+ await E(`while(state==='levelup')pickCard(0);R.zs=[];R.pend=0;Object.assign(R.wv,{on:0,pick:0,t:30});save.lv.deflect=0;R.dome=null;R.shU=2;hurtTruck(1);'k'`);await W(300);
+ await check('Shield skill lights the dome without a Deflector',`(!!R.dome&&R.dome.h.length>0&&state==='run')||JSON.stringify([R.dome,R.shU,R.pend,R.wv,state])`);
  // Shield layers block 50%, 75%, 100%; duration and cooldown have their own cards
  await check('Shield layers block 50/75/100%',`(()=>{const o=[R.inf,R.hp,R.shield];R.inf=null;R.shield=0;R.shU=2;const g=n=>{R.shR=n;R.hp=100;hurtTruck(10);return 100-R.hp};const v=[1,2,3].map(g).join();[R.inf,R.hp,R.shield]=o;R.shR=1;return v==='5,2.5,0'||v})()`);
  await check('Shield cards change layers, time and cooldown',`(()=>{R.shR=1;R.shD=R.shC=0;for(const n of ['Shield layer','Shield battery','Shield capacitor'])CARDS.find(c=>c.name===n).f(S,R);const v=[shLay(),shDur(),SKL[4].cd].join();R.shR=1;R.shD=R.shC=0;return v==='2,4,28'||v})()`);
