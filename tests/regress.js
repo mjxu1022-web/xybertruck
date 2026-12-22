@@ -215,7 +215,19 @@ const KEY='xybertruck.save.v1',only=process.argv[2];// node tests/regress.js fly
   await cover(true);await p.touchscreen.tap(q[0],q[1]);await p.waitForTimeout(150);await p.check('tap: leaving a raid opens the menu and picks nothing',`(state==='rexit'&&!__hits.length)||state+' '+__hits`);await cover(false);
   await p.waitForTimeout(450);await p.locator('#rexb [data-x=back]').tap();await p.check('tap: the next tap leaves',`state==='run'||state==='levelup'||state`);await c.close()};
 
- await Promise.all(Object.entries({saves,hordes,land,night,fly}).filter(([n])=>!only||only===n).map(([,f])=>f().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')})));
+ // the ride between homes: every set piece plays through, the truck arrives and the scrap is paid once
+ const trips=async()=>{const c=await ctx({viewport:{width:1280,height:720}}),p=await open(c);
+  await p.E(`for(const k in save.lv)if(k!=='nv')save.lv[k]=Math.max(save.lv[k],2);save.zone=1;gbTest.zone(1);window.__st=TRIP.step;window.__dr=TRIP.draw;TRIP.step=()=>false;TRIP.draw=()=>{};'k'`);
+  const go=async(ride,to,seen)=>{await p.E(`save.bank=1000;save.pet='${ride==='boomba'?'boomba':'lacy'}';save.rides={n:1,seen:${JSON.stringify(seen)}};gbTest.table();'k'`);await p.waitForTimeout(500);await p.E(`gbTest.slideTo(${to});'k'`);await p.waitForTimeout(2500);await p.E(`gbTest.ride('${ride}');'k'`)};
+  const film=honk=>p.E(`(()=>{let n=0,k='';const sx=save.bank;while(TRIP.x&&n<60*70){n++;if(__st(1/60))break;if(n%30===0){__dr();if(${honk})TRIP.key(n%60?'w':'s')}}window.__tr={n,gold:TRIP.x.gold,ev:TRIP.x.ev.map(e=>e.k),paid:save.bank-sx};TRIP.step=__st;return'k'})()`);
+  const back=async to=>{await p.until(`!TRIP.x&&document.getElementById('gbtc').hidden`);await p.E(`TRIP.step=()=>false;'k'`);return p.E('save.zone')};
+  const all=['bowl','elk','train','ufo','hitch','spud'];
+  for(const [ride,to,want,honk] of [['drive',2,['bowl','elk'],0],['drive',1,['train','ufo'],1],['drive',0,['hitch','spud'],1],['heli',1,[],1],['boomba',0,[],0]]){
+   await go(ride,to,want.length?all.filter(k=>!want.includes(k)):[]);await film(honk);const nm='ride: '+ride+' '+(want.join('+')||'set pieces');
+   await p.check(nm+' reaches the end and pays once',`(__tr.n<60*55&&__tr.paid===__tr.gold&&${JSON.stringify(want)}.every(k=>__tr.ev.includes(k)))||JSON.stringify(__tr)`);await back();await p.check(nm+' arrives home',`(save.zone===${to})||save.zone`)}
+  await go('drive',1,[]);await p.E(`for(let i=0;i<300;i++)__st(1/60);TRIP.x.gold=7;'k'`);const b0=await p.E('save.bank');await p.keyboard.press('Escape');await back();await p.check('ride: skipping keeps the scrap and still arrives',`(save.bank===${b0}+7&&save.zone===1)||save.bank+' '+save.zone`);await c.close()};
+
+ await Promise.all(Object.entries({saves,hordes,land,night,fly,trips}).filter(([n])=>!only||only===n).map(([,f])=>f().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')})));
  if(!only||only==='phone')await phone().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')});
  if(!only||only==='taps')await taps().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')});
  if(!only||only==='offline')await offline().catch(e=>{console.log('FAIL script: '+e.message);fails.push('script')});
